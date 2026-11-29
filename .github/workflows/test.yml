@@ -307,7 +307,7 @@ jobs:
       component: cee
       baseline-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
       candidate-artifact: cee-npm-package
-      harness-ref: d8cb951aa33c57a09f6a88b0355ccb980e4a0059
+      harness-ref: 43de591e2d07acbba2ee0445addb900759d180b3
 
   # Every merge to develop reaches the Nexus dev channel. Until this existed CEE was
   # published only by a release train, so between releases its dev channel stood
