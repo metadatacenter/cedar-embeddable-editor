@@ -51,7 +51,7 @@
     "@angular/material": "22.3.0",
     "@angular/platform-browser": "~22.3.0",
     "@ngx-translate/core": "~18.1.0",
-    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.30-dev.20261128.bf0455f",
+    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.30-dev.20261129.ca464bc",
     "dompurify": "^3.5.0",
     "jsonld": "^9.0.0",
     "n3": "^2.7.12",
