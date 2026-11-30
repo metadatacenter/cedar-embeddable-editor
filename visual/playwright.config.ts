@@ -1,6 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 import { NARROW_ONLY, WIDTH_INDEPENDENT } from './tests/width-tags';
 import { PIXEL_ONLY } from './tests/browser-policy';
+import { mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+// macOS 27 refuses Firefox its Application Support folder unless the app that started the run
+// has been granted access, and Firefox then exits with "Could not find profile folder". On macOS
+// it gets a home folder of its own; the profile Playwright gives it is unchanged. Firefox marks
+// the Downloads and Library folders it creates there undeletable, so the home is a fixed folder
+// beside Playwright's browser cache, never one a build's temporary directory would remove.
+const firefoxHome = join(homedir(), 'Library', 'Caches', 'playwright-firefox-home');
+if (process.platform === 'darwin') mkdirSync(firefoxHome, { recursive: true });
+const firefoxLaunch =
+  process.platform === 'darwin'
+    ? { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome } as Record<string, string> }
+    : {};
 
 /**
  * Visual baseline for the built web component.
@@ -112,13 +127,21 @@ export default defineConfig({
       name: browserName,
       // New functional/accessibility specs enter every engine without an inclusion list.
       grepInvert: new RegExp(`${PIXEL_ONLY}|${NARROW_ONLY}`),
-      use: { browserName, viewport: { width: 1280, height: 900 } },
+      use: {
+        browserName,
+        viewport: { width: 1280, height: 900 },
+        ...(browserName === 'firefox' ? { launchOptions: firefoxLaunch } : {}),
+      },
     })),
     ...(['firefox', 'webkit'] as const).map((browserName) => ({
       name: `${browserName}-narrow`,
       grep: new RegExp(NARROW_ONLY),
       grepInvert: new RegExp(PIXEL_ONLY),
-      use: { browserName, viewport: { width: 480, height: 900 } },
+      use: {
+        browserName,
+        viewport: { width: 480, height: 900 },
+        ...(browserName === 'firefox' ? { launchOptions: firefoxLaunch } : {}),
+      },
     })),
     {
       name: 'desktop',
