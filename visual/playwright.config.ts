@@ -62,8 +62,17 @@ export default defineConfig({
   // Stop a known-red CI/reactor run after its first failed test.
   maxFailures: process.env.CI ? 1 : 0,
   reporter: process.env.CI
-    ? [['./shards/reporter.ts'], ['github']]
-    : [['./shards/reporter.ts'], ['list'], ['html', { open: 'never' }]],
+    ? [
+        ['json', { outputFile: `test-reports/cedar-playwright-${process.pid}.json` }],
+        ['./shards/reporter.ts'],
+        ['github'],
+      ]
+    : [
+        ['json', { outputFile: `test-reports/cedar-playwright-${process.pid}.json` }],
+        ['./shards/reporter.ts'],
+        ['list'],
+        ['html', { open: 'never' }],
+      ],
 
   use: {
     baseURL: 'http://127.0.0.1:4455',

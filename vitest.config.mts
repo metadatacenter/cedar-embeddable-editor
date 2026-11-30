@@ -23,6 +23,7 @@ import { DOMAIN_OWNED_SPECS } from './scripts/test-support/domain-owned-specs.ts
  */
 export default defineConfig({
   test: {
+    reporters: ['default', './scripts/test-monitor-vitest.mjs'],
     maxWorkers: process.env.CEDAR_TEST_WORKERS ? Number(process.env.CEDAR_TEST_WORKERS) : undefined,
     // Jasmine's `describe`/`it`/`expect` were globals under Karma, and keeping
     // them global is what makes this a runner change rather than a rewrite of

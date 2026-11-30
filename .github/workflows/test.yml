@@ -169,6 +169,15 @@ jobs:
         working-directory: cedar-embeddable-editor
         run: npm run audit:prod
 
+      - name: Retain individual test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-records-gates
+          path: '**/test-reports/**'
+          if-no-files-found: ignore
+          retention-days: 90
+
   visual:
     name: Visual shard ${{ matrix.shard }}/4
     needs: prepare
@@ -230,6 +239,15 @@ jobs:
             cedar-embeddable-editor/visual/test-results
           if-no-files-found: error
           retention-days: 14
+
+      - name: Retain individual test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-records-visual-${{ matrix.shard }}
+          path: '**/test-reports/**'
+          if-no-files-found: ignore
+          retention-days: 90
 
   visual-coverage:
     name: Complete visual shard inventory
@@ -298,6 +316,15 @@ jobs:
           name: framework-browser-results
           path: cedar-component-demo/browser/reports
           if-no-files-found: ignore
+
+      - name: Retain individual test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-records-cee-demos
+          path: 'cedar-component-demo/browser/reports/**/structured-tests/**'
+          if-no-files-found: ignore
+          retention-days: 90
 
   performance:
     name: Standalone performance

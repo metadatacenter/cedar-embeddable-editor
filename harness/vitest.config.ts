@@ -115,6 +115,7 @@ export default defineConfig({
     noExternal: TRANSFORM,
   },
   test: {
+    reporters: ['default', './scripts/test-monitor-vitest.mjs'],
     setupFiles: [path.resolve(here, '../scripts/test-support/regex-worker.ts')],
     maxWorkers: process.env.CEDAR_TEST_WORKERS ? Number(process.env.CEDAR_TEST_WORKERS) : undefined,
     globals: true,

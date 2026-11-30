@@ -77,3 +77,9 @@ dist-types/
 # derives the scoped dev or unscoped release manifest from the root version. Keep
 # an accidentally copied model-library package-dist.json out of this repository.
 /package-dist.json
+
+# Per-invocation structured test evidence
+test-results/
+
+# Structured reports survive browser artifact cleanup
+test-reports/

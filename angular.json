@@ -189,7 +189,11 @@
               "branches": 35,
               "functions": 55,
               "lines": 45
-            }
+            },
+            "reporters": [
+              "default",
+              "./scripts/test-monitor-vitest.mjs"
+            ]
           }
         },
         "lint": {
