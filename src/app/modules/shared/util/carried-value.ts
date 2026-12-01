@@ -27,9 +27,13 @@ import { InstanceValueNode } from './instance-value-node';
  * reader emptied becomes the new field's empty slot, because clearing a default is
  * an answer as well. The first candidate in which `FieldValueValidator`, which the
  * form's own report is built from, finds no error the entry did not already have
- * where it was typed is the one kept. So the carrying never brings an error with it,
- * and an entry the reader has not finished making valid, say an address still
- * missing its domain, stays as it was while the template changes around it.
+ * where it was typed is the one kept. So the carrying brings no error that
+ * `FieldValueValidator` can find, and an entry the reader has not finished making
+ * valid, say an address still missing its domain, stays as it was while the
+ * template changes around it. A pattern is the exception. Its check runs
+ * asynchronously and is still pending when the entry is carried, so an entry that
+ * fails the new field's pattern is carried, and its error appears once the check
+ * completes. The reader keeps what they wrote and can correct it.
  *
  * A literal never becomes an IRI or the reverse, since neither can be read as the
  * other: text that looks like a web address is still text.
