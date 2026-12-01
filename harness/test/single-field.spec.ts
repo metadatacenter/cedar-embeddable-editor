@@ -13,7 +13,7 @@
  * new input type joins `FIELD_KINDS` and is swept here the same day.
  */
 import { describe, expect, it } from 'vitest';
-import { CedarWriters, JsonNode } from 'cedar-model-typescript-library';
+import { CedarWriters, InstanceDataStringAtom, JsonNode } from 'cedar-model-typescript-library';
 import { FIELD_KINDS, FieldKind } from '../src/axes';
 import { buildField, ChildSpec } from '../src/generate';
 import { RecordingMessageHandler } from '../src/driver';
@@ -24,7 +24,7 @@ import { CedarComponent } from '@cee/models/component/cedar-component.model';
 import { FieldComponent } from '@cee/models/component/field-component.model';
 import { decideFieldWidget } from '@cee/components/cedar-component-renderer/component-render-decision';
 import { SINGLE_FIELD_PROPERTY, templateForField } from '@cee/util/single-field-template';
-import { readFieldValue, sameFieldValue, writeFieldValue } from '@cee/util/cedar-field-value';
+import { isCedarFieldValue, readFieldValue, sameFieldValue, writeFieldValue } from '@cee/util/cedar-field-value';
 import type { CedarEmbeddableFieldValue } from '../../src/app/cee-public-api';
 
 /** The three choice kinds need options before a choice among them means anything. */
@@ -409,6 +409,150 @@ describe('two values, the same or not', () => {
   ])('%o and %o', (left, right, expected) => {
     expect(sameFieldValue(left, right)).toBe(expected);
     expect(sameFieldValue(right, left)).toBe(expected);
+  });
+});
+
+describe('what an unfilled or partly filled field reads as', () => {
+  const kindNamed = (key: string): FieldKind => FIELD_KINDS.find((candidate) => candidate.key === key) as FieldKind;
+  const mounted = (key: string) => {
+    const { children, handlerContext } = mount(fieldArtifact(kindNamed(key)));
+    return { field: valuedField(children), handlerContext };
+  };
+
+  it.each([[null], ['']])('reads a text field holding %j as nothing', (value) => {
+    const { field, handlerContext } = mounted('text');
+    handlerContext.changeValue(field, value);
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
+  });
+
+  it('leaves an empty literal in a cleared text field, not a list', () => {
+    const { field, handlerContext } = mounted('text');
+    expect(writeFieldValue({ kind: 'literal', value: 'x' }, field, handlerContext)).toBeNull();
+    expect(writeFieldValue({ kind: 'none' }, field, handlerContext)).toBeNull();
+    const held = handlerContext.getDataObjectNodeByPath(field.path);
+    expect(held).toBeInstanceOf(InstanceDataStringAtom);
+    expect(held instanceof InstanceDataStringAtom ? held.value : 'not a literal').toBeNull();
+  });
+
+  it('reads only the entries of a checkbox group that hold text', () => {
+    const { field, handlerContext } = mounted('checkbox');
+    handlerContext.changeListValue(field, ['Option A', '']);
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'literals', values: ['Option A'] });
+  });
+
+  it('reads an attribute row that has no name yet as nothing', () => {
+    const { field, handlerContext } = mounted('attrValue');
+    handlerContext.addMultiInstance(field);
+    handlerContext.changeAttributeValue(field, null, 'pending');
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
+  });
+
+  it('stores a link as its IRI alone, dropping a label the host sent with it', () => {
+    const { field, handlerContext } = mounted('link');
+    expect(
+      writeFieldValue({ kind: 'iri', iri: 'https://example.org/x', label: 'X' }, field, handlerContext),
+    ).toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'iri', iri: 'https://example.org/x', label: null });
+  });
+
+  it('refuses a malformed value and leaves the field as it was', () => {
+    const { field, handlerContext } = mounted('text');
+    expect(writeFieldValue({ kind: 'literal', value: 'kept' }, field, handlerContext)).toBeNull();
+    // What an untyped host page can hand over: the declared type does not hold at run time.
+    const malformed: unknown = { kind: 'literal', value: 1 };
+    expect(isCedarFieldValue(malformed)).toBe(false);
+    expect(writeFieldValue(malformed as CedarEmbeddableFieldValue, field, handlerContext)).not.toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'literal', value: 'kept' });
+  });
+});
+
+describe('two values of different kinds', () => {
+  /** One value of each kind, chosen so that every pair shares whatever a text comparison would see. */
+  const OF_EACH_KIND: CedarEmbeddableFieldValue[] = [
+    { kind: 'none' },
+    { kind: 'literal', value: '1' },
+    { kind: 'number', value: '1' },
+    { kind: 'temporal', value: '1' },
+    { kind: 'iri', iri: '1', label: null },
+    { kind: 'literals', values: ['1'] },
+    { kind: 'attributes', values: { '1': '1' } },
+  ];
+
+  it('are never the same, in either order', () => {
+    for (const left of OF_EACH_KIND) {
+      for (const right of OF_EACH_KIND) {
+        expect(sameFieldValue(left, right), `${left.kind} and ${right.kind}`).toBe(left.kind === right.kind);
+      }
+    }
+  });
+
+  it.each<[CedarEmbeddableFieldValue, CedarEmbeddableFieldValue]>([
+    [
+      { kind: 'number', value: 1 },
+      { kind: 'number', value: 2 },
+    ],
+    [
+      { kind: 'iri', iri: 'http://x', label: 'X' },
+      { kind: 'iri', iri: 'http://y', label: 'X' },
+    ],
+    [
+      { kind: 'literals', values: ['a', 'b'] },
+      { kind: 'literals', values: ['a', 'c'] },
+    ],
+    [
+      { kind: 'attributes', values: { a: '1', b: '2' } },
+      { kind: 'attributes', values: { a: '1', b: '3' } },
+    ],
+  ])('differ when one part differs: %o and %o', (left, right) => {
+    expect(sameFieldValue(left, right)).toBe(false);
+    expect(sameFieldValue(right, left)).toBe(false);
+  });
+});
+
+describe('the shapes a host may hand over as a field value', () => {
+  it.each([
+    [{ kind: 'none' }],
+    [{ kind: 'literal', value: '' }],
+    [{ kind: 'temporal', value: '2026-08-09' }],
+    [{ kind: 'number', value: 1.5 }],
+    [{ kind: 'number', value: '9007199254740993' }],
+    [{ kind: 'iri', iri: 'https://example.org/1', label: null }],
+    [{ kind: 'iri', iri: 'https://example.org/1', label: 'One' }],
+    [{ kind: 'literals', values: [] }],
+    [{ kind: 'literals', values: ['a', 'b'] }],
+    [{ kind: 'attributes', values: { colour: 'green', size: null } }],
+    [{ kind: 'attributes', values: Object.assign(Object.create(null), { colour: 'green' }) }],
+  ])('accepts %o', (value) => {
+    expect(isCedarFieldValue(value)).toBe(true);
+  });
+
+  it.each([
+    [null],
+    ['literal'],
+    [[{ kind: 'none' }]],
+    [{}],
+    [{ kind: 'unknown' }],
+    [{ kind: 'literal', value: 1 }],
+    [{ kind: 'temporal', value: null }],
+    [{ kind: 'number', value: Number.NaN }],
+    [{ kind: 'number', value: Number.POSITIVE_INFINITY }],
+    [{ kind: 'number', value: 'one' }],
+    [{ kind: 'number', value: null }],
+    [{ kind: 'iri', iri: null, label: null }],
+    [{ kind: 'iri', iri: 'https://example.org/1', label: 1 }],
+    [{ kind: 'iri', iri: 'https://example.org/1' }],
+    [{ kind: 'literals', values: 'a' }],
+    [{ kind: 'literals', values: ['a', 1] }],
+    [{ kind: 'literals', values: [1, 'a'] }],
+    [{ kind: 'literals', values: { 0: 'a', length: 1 } }],
+    [{ kind: 'attributes', values: null }],
+    [{ kind: 'attributes', values: ['green'] }],
+    [{ kind: 'attributes', values: 'green' }],
+    [{ kind: 'attributes', values: new Map([['colour', 'green']]) }],
+    [{ kind: 'attributes', values: { colour: 1 } }],
+    [{ kind: 'attributes', values: { colour: 'green', size: 1 } }],
+  ])('refuses %o', (value) => {
+    expect(isCedarFieldValue(value)).toBe(false);
   });
 });
 

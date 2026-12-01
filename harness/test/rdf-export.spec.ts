@@ -368,3 +368,66 @@ describe('independent RDF contract corpus', () => {
       expect(JSON.stringify(fixture.source)).toEqual(before);
     });
 });
+
+describe('the IRIs RDF can state', () => {
+  /** An instance whose one field links to `iri`, or names it as its own identifier. */
+  const linking = (iri: string) => ({
+    '@context': { ...PREFIXES, Link: P + 'link' },
+    '@id': 'https://repo.metadatacenter.org/template-instances/1',
+    Link: { '@id': iri },
+  });
+  const linked = async (iri: string) =>
+    fromNQuads(await toNQuads(linking(iri))).find((quad) => quad.predicate.value === P + 'link')?.object;
+
+  it.each([
+    'https://example.org/a?b=c#d',
+    'urn:isbn:0451450523',
+    'https://example.org/%41%2f',
+    'https://example.org/café',
+    'https://example.org/豈ﷰ￯',
+    'https://example.org/\u{10000}',
+    'https://example.org/\u{e1000}',
+    'https://[::1]/x',
+    'https://example.org/?q=',
+    'https://example.org/?q=\u{f0000}\u{100000}',
+  ])('states %s exactly as written', async (iri) => {
+    expect(await linked(iri)).toMatchObject({ termType: 'NamedNode', value: iri });
+  });
+
+  it.each(['_:b0', '_:a.b', '_:a-b_c'])('states the blank node %s', async (iri) => {
+    expect((await linked(iri))?.termType).toBe('BlankNode');
+  });
+
+  it.each([
+    ['no scheme', 'example.org/a'],
+    ['a scheme that starts with a digit', '1http://example.org/a'],
+    ['a scheme and nothing after it', 'https:'],
+    ['a broken percent escape', 'https://example.org/%4'],
+    ['a percent escape that is not hexadecimal', 'https://example.org/%zz'],
+    ['two fragments', 'https://example.org/#a#b'],
+    ['brackets in the path', 'https://example.org/[x]'],
+    ['an authority bracket that is not an IP literal', 'https://[zz]/x'],
+    ['a space', 'https://example.org/a b'],
+    ['a control character', 'https://example.org/a\u0001'],
+    ['the delete character', 'https://example.org/a\u007f'],
+    ['an angle bracket', 'https://example.org/a<b'],
+    ['a quotation mark', 'https://example.org/a"b'],
+    ['a brace', 'https://example.org/a{b'],
+    ['a vertical bar', 'https://example.org/a|b'],
+    ['a backslash', 'https://example.org/a\\b'],
+    ['a caret', 'https://example.org/a^b'],
+    ['a backtick', 'https://example.org/a`b'],
+    ['a C1 control character', 'https://example.org/a\u0085'],
+    ['a noncharacter', 'https://example.org/a﷐'],
+    ['a plane-end noncharacter', 'https://example.org/a\u{1fffe}'],
+    ['a code point between the character ranges', 'https://example.org/a\u{e0100}'],
+    ['a private-use character in the path', 'https://example.org/a'],
+    ['a private-use character in the fragment', 'https://example.org/?q#'],
+    ['a private-use character after a question mark in the fragment', 'https://example.org/#?'],
+    ['a blank node label that starts with a hyphen', '_:-a'],
+    ['a blank node label that ends with a dot', '_:a.'],
+    ['a blank node label with a space', '_:a b'],
+  ])('refuses %s', async (_label, iri) => {
+    await expect(toNQuads(linking(iri))).rejects.toThrow();
+  });
+});

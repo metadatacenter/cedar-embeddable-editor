@@ -21,7 +21,7 @@ import { CedarBuilders, NumberType, TemporalGranularity, TemporalType } from 'ce
 import { FieldKind, FIELD_KINDS } from '../src/axes';
 import { buildTemplate } from '../src/generate';
 import { CeeDriver } from '../src/driver';
-import { linkNode, literalNode, termNode } from '../src/values';
+import { instanceWith, linkNode, literalNode, templateIdOf, termNode } from '../src/values';
 import { ValidationProblem } from '@cee/validation/validation-problem.model';
 
 const TEXT = FIELD_KINDS.find((k) => k.inputType === 'textfield')!;
@@ -396,6 +396,37 @@ describe('cardinality', () => {
     expect(driver.extract.values._el).toHaveLength(2);
   });
 
+  it('refuses to delete from a list with nothing in it', () => {
+    const template = buildTemplate({
+      name: 'card_empty',
+      children: [{ kind: TEXT, name: 'f', cardinality: 'multi', minItems: 0 }],
+    });
+    const driver = new CeeDriver(template);
+    const field = driver.findOrThrow(['_f']);
+    expect(driver.extract.values._f).toHaveLength(0);
+    expect(driver.handlerContext.deleteMultiInstance(field)).toBe(false);
+    expect(driver.extract.values._f).toHaveLength(0);
+  });
+
+  it('tells the host which operation changed which path, with the count it left', () => {
+    const driver = new CeeDriver(bounded());
+    const el = driver.findOrThrow(['_el']);
+    const mutations: unknown[] = [];
+    driver.handlerContext.setMutationListener((mutation) => mutations.push(mutation));
+
+    driver.handlerContext.addMultiInstance(el);
+    driver.handlerContext.deleteMultiInstance(el);
+    driver.handlerContext.copyMultiInstance(el);
+    driver.handlerContext.changeValue(driver.findOrThrow(['_el', '_f']), 'x');
+
+    expect(mutations).toEqual([
+      { operation: 'multiInstanceAdded', path: ['_el'], value: { count: 3 } },
+      { operation: 'multiInstanceDeleted', path: ['_el'], value: { count: 2 } },
+      { operation: 'multiInstanceCopied', path: ['_el'], value: { count: 3 } },
+      { operation: 'valueChanged', path: ['_el', '_f'], value: 'x' },
+    ]);
+  });
+
   it('refuses to add past maxItems', () => {
     const driver = new CeeDriver(bounded());
     const el = driver.findOrThrow(['_el']);
@@ -589,4 +620,41 @@ it('compares precise decimal and long bounds without rounding either side', () =
   expect(codesFor(decimal, '1.00000000000000004')).toContain('maxValue');
   const long = numeric((b) => b.withNumberType(NumberType.LONG).withMaxValue('9007199254740992'));
   expect(codesFor(long, '9007199254740993')).toContain('maxValue');
+});
+
+describe('a required controlled term', () => {
+  /**
+   * The requirement asks for a term, and a term is its IRI. A label stored without
+   * one names no term, so the field stays unfilled.
+   */
+  it('is not satisfied by a label without its IRI', () => {
+    const template = buildTemplate({ name: `rq${seq++}`, children: [{ kind: CONTROLLED, name: 'f', required: true }] });
+    const driver = new CeeDriver(template, {
+      instance: { ...instanceWith(templateIdOf(template), {}), _f: { 'rdfs:label': 'Homo sapiens' } },
+    });
+    expect(driver.qualityReport.requiredFieldValueCount).toBe(1);
+    expect(driver.qualityReport.nonNullRequiredFieldValueCount).toBe(0);
+    expect(driver.qualityReport.problems.map((p: ValidationProblem) => p.code)).toContain('required');
+  });
+});
+
+describe('the shape an element slot holds', () => {
+  const template = buildTemplate({
+    name: 'element_shape',
+    elements: [{ name: 'el', children: [{ kind: TEXT, name: 'f' }] }],
+  });
+  const elementShapeCodes = (held: unknown): string[] => {
+    const driver = new CeeDriver(template, { instance: { ...instanceWith(templateIdOf(template), {}), _el: held } });
+    return driver.qualityReport.problems
+      .filter((p: ValidationProblem) => p.path.length === 1 && p.path[0] === '_el' && p.inputType === 'element')
+      .map((p: ValidationProblem) => p.code);
+  };
+
+  it.each([[null], [{}]])('reports nothing about the element itself when it holds %j', (held) => {
+    expect(elementShapeCodes(held)).toEqual([]);
+  });
+
+  it.each([[{ '@value': 'x' }], [{ '@value': null }], [[]]])('reports a value in place of the element: %j', (held) => {
+    expect(elementShapeCodes(held)).toEqual(['valueShape']);
+  });
 });
