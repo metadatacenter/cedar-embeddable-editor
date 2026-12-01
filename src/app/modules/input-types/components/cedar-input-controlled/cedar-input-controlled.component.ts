@@ -145,12 +145,19 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // this is cancellation, not a failed search. Keep the query stream alive if
     // navigation is cancelled, and re-read the current query on a bfcache return.
     const departing = typeof window === 'undefined' ? NEVER : fromEvent(window, 'beforeunload');
-    const active = typeof window === 'undefined' ? of(true) : merge(
-      fromEvent(window, 'pagehide').pipe(map(() => false)),
-      fromEvent<PageTransitionEvent>(window, 'pageshow').pipe(filter(event => event.persisted), map(() => true)),
-    ).pipe(startWith(true));
+    const active =
+      typeof window === 'undefined'
+        ? of(true)
+        : merge(
+            fromEvent(window, 'pagehide').pipe(map(() => false)),
+            fromEvent<PageTransitionEvent>(window, 'pageshow').pipe(
+              filter((event) => event.persisted),
+              map(() => true),
+            ),
+          ).pipe(startWith(true));
     this.filteredOptions = combineLatest([
-      this.userPreferencesService.readOnlyMode$.pipe(distinctUntilChanged()), active,
+      this.userPreferencesService.readOnlyMode$.pipe(distinctUntilChanged()),
+      active,
     ]).pipe(
       switchMap(([readOnly, pageActive]) =>
         readOnly || !pageActive

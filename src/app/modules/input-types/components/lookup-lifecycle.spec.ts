@@ -156,7 +156,10 @@ for (const departure of ['beforeunload', 'pagehide']) {
       requests[1].next([{ iri: 'urn:restored', label: 'Restored' }]);
       requests[1].complete();
       expect(delivered.at(-1)).toEqual([{ iri: 'urn:restored', label: 'Restored' }]);
-    } finally { injector.destroy(); vi.useRealTimers(); }
+    } finally {
+      injector.destroy();
+      vi.useRealTimers();
+    }
   });
 }
 
@@ -177,9 +180,14 @@ it('a cancelled navigation leaves terminology input usable and genuine failures 
     expect(component.lookupFailed).toBe(true);
     component.inputValueControl.setValue('retry');
     vi.advanceTimersByTime(400);
-    requests[2].next([]); requests[2].complete();
+    requests[2].next([]);
+    requests[2].complete();
     expect(component.lookupFailed).toBe(false);
-  } finally { window.removeEventListener('beforeunload', stay); injector.destroy(); vi.useRealTimers(); }
+  } finally {
+    window.removeEventListener('beforeunload', stay);
+    injector.destroy();
+    vi.useRealTimers();
+  }
 });
 
 it('departure cancels terminology debounce and hidden pages cannot start new requests', () => {
@@ -197,5 +205,8 @@ it('departure cancels terminology debounce and hidden pages cannot start new req
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
     vi.advanceTimersByTime(400);
     expect(requests).toHaveLength(1);
-  } finally { injector.destroy(); vi.useRealTimers(); }
+  } finally {
+    injector.destroy();
+    vi.useRealTimers();
+  }
 });
