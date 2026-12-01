@@ -104,3 +104,19 @@ describe('an action the terminology server would reject', () => {
     expect(carried).toEqual(declared.slice(1));
   });
 });
+
+describe('a move the terminology server would reject', () => {
+  it.each([
+    ['omits', (action: Record<string, unknown>) => delete action['to']],
+    ['is null', (action: Record<string, unknown>) => (action['to'] = null)],
+  ])('is dropped where the position it moves to %s', (_label, spoil) => {
+    const template = structuredClone(corpusTemplate('036')) as object;
+    const declared = declaredActions(template);
+    expect(declared.length).toBeGreaterThan(1);
+    expect(declared[0]['action']).toBe('move');
+
+    spoil(declared[0]);
+
+    expect(parsedActions(template)).toEqual(declared.slice(1));
+  });
+});
