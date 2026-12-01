@@ -33,8 +33,8 @@ import { HandlerContext } from '../../../shared/util/handler-context';
 import { catchLookupFailure } from '../../../shared/util/lookup-failure';
 import { WidgetMessage } from '../../../shared/a11y/message-links';
 import { ErrorStateMatcher, MatOptionSelectionChange } from '@angular/material/core';
-import { Observable, of, timer } from 'rxjs';
-import { distinctUntilChanged, map, scan, startWith, switchMap, finalize } from 'rxjs/operators';
+import { combineLatest, fromEvent, merge, NEVER, Observable, of, timer } from 'rxjs';
+import { distinctUntilChanged, filter, map, scan, startWith, switchMap, finalize, takeUntil } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { isAuthorityTerm } from '../../../shared/models/authority/authority-term.guard';
@@ -140,10 +140,20 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // control this line replaces — see `input-control-binding.spec.ts`.
     this.options = this.fb.group({ inputValue: this.inputValueControl });
 
-    this.filteredOptions = this.userPreferencesService.readOnlyMode$.pipe(
-      distinctUntilChanged(),
-      switchMap((readOnly) =>
-        readOnly
+    // Full-page navigation does not destroy Angular components before the browser
+    // aborts their requests. Unsubscribe while the page still owns the transport;
+    // this is cancellation, not a failed search. Keep the query stream alive if
+    // navigation is cancelled, and re-read the current query on a bfcache return.
+    const departing = typeof window === 'undefined' ? NEVER : fromEvent(window, 'beforeunload');
+    const active = typeof window === 'undefined' ? of(true) : merge(
+      fromEvent(window, 'pagehide').pipe(map(() => false)),
+      fromEvent<PageTransitionEvent>(window, 'pageshow').pipe(filter(event => event.persisted), map(() => true)),
+    ).pipe(startWith(true));
+    this.filteredOptions = combineLatest([
+      this.userPreferencesService.readOnlyMode$.pipe(distinctUntilChanged()), active,
+    ]).pipe(
+      switchMap(([readOnly, pageActive]) =>
+        readOnly || !pageActive
           ? of<AuthorityTerm[]>([])
           : this.inputValueControl.valueChanges.pipe(
               startWith(this.inputValueControl.value ?? ''),
@@ -165,6 +175,7 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
                 this.loading = true;
                 const lookup = timer(400).pipe(
                   switchMap(() => this.filter(val || '')),
+                  takeUntil(departing),
                   catchLookupFailure<AuthorityTerm>((error) => {
                     this.lookupFailed = true;
                     this.messageHandlerService.errorObject(`terminology lookup failed for "${val}"`, error as object);
