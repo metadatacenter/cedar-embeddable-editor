@@ -83,7 +83,16 @@ describe('numeric constraints', () => {
     expect(codesFor(make(), value)).toContain(code);
   });
 
-  it.each([-1, 1.5])('reports malformed decimal precision %s without throwing', (decimalPlaces) => {
+  it('refuses a template whose decimal precision is not an integer, as the Java reader does', () => {
+    const field = numeric((b) => b.withNumberType(NumberType.DECIMAL));
+    const template = buildTemplate({
+      name: 'invalid imported precision',
+      children: [{ kind: field, name: 'f' }],
+    }) as any;
+    template.properties._f._valueConstraints.decimalPlace = 1.5;
+    expect(() => new CeeDriver(template)).toThrow(/Invalid decimalPlace 1\.5/);
+  });
+  it.each([-1])('reports malformed decimal precision %s without throwing', (decimalPlaces) => {
     const field = numeric((b) => b.withNumberType(NumberType.DECIMAL));
     const template = buildTemplate({
       name: 'invalid imported precision',
