@@ -27,7 +27,6 @@ import { ExternalAuthorityLookupService } from '../../../shared/service/external
 import { AuthoritySearchControl } from '../../../shared/util/authority-search-control';
 import { AuthorityDescriptor } from '../../../shared/models/authority/authority-descriptor.model';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
-import { InputType } from '../../../shared/models/input-type.model';
 import { narrowByQuery } from '../../../shared/util/authority-narrowing';
 import { catchLookupFailure } from '../../../shared/util/lookup-failure';
 import { holdsConstraintError } from '../../edited-field-error-state-matcher';
@@ -138,11 +137,6 @@ export abstract class AbstractAuthorityInputComponent
 
   /** Which authority this field searches. The only thing a subclass decides. */
   abstract get descriptor(): AuthorityDescriptor;
-
-  /** PubMed's human label is an article title; keep it from turning one selected value into a card. */
-  get truncatesSelectedLabel(): boolean {
-    return this.descriptor.inputType === InputType.pmid;
-  }
 
   protected constructor(
     protected fb: FormBuilder,
@@ -427,9 +421,8 @@ export abstract class AbstractAuthorityInputComponent
    * The box holds "Label - https://iri", and an `input` shows one line of it, cut wherever the box
    * ends. With a long label the identifier is what went out of view, at desktop widths for a
    * PubMed title and on a phone for every authority. So until the user enters the box, it shows the
-   * term as read-only does: a PubMed title shortened with an ellipsis and its identifier beside it,
-   * and any other term wrapped, the box growing to hold it. The input stays on top, transparent and
-   * holding the same text, so a click or Tab goes straight into it and editing is unchanged.
+   * term as read-only does: wrapped, the box growing to hold it. The input stays on top, transparent
+   * and holding the same text, so a click or Tab goes straight into it and editing is unchanged.
    */
   get showsSettledTerm(): boolean {
     return !this.readOnlyMode && !this.editing && this.showsSelectedTerm;

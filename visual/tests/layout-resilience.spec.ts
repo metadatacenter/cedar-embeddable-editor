@@ -719,28 +719,27 @@ for (const { name, show: reach, shown } of OPEN_OVERLAYS) {
 }
 
 /**
- * A PubMed term keeps its title to one line beside its identifier and link-out. At 320 CSS px the
- * identifier and the link-out cannot share that line, and the box cut them off at its edge. They now
- * take lines of their own inside the box. At 480 CSS px, the width the narrow baselines capture, the
- * term stays on one line.
+ * A PubMed term wraps its title as every authority term wraps its label. At 320 and 480 CSS px the
+ * title takes the lines it needs, and the identifier and the link-out follow it, all inside the box.
  */
-test('a PubMed term wraps its identifier and link-out at 320 CSS px rather than cutting them off', async ({ page }) => {
-  for (const [width, wraps] of [
-    [320, true],
-    [480, false],
-  ] as const) {
+test('a PubMed term wraps its title, identifier and link-out inside its box at narrow widths', async ({ page }) => {
+  for (const width of [320, 480]) {
     await page.setViewportSize({ width, height: 640 });
     await show(page, '08-authority', 'read only');
-    const layout = await page.locator('.cee-term-link-single-line').evaluate((term) => {
+    const layout = await page.locator('app-cedar-input-pmid .cee-term-link').evaluate((term) => {
       const frame = term.getBoundingClientRect();
-      const [label, identifier, action] = ['.cee-term-link-label', '.cee-term-link-iri', '.cee-term-link-action'].map(
-        (selector) => term.querySelector(selector)!.getBoundingClientRect(),
+      const [title, identifier, action] = ['.cee-term-link-label', '.cee-term-link-iri', '.cee-term-link-action'].map(
+        (selector) => term.querySelector(selector)!,
       );
+      const box = (part: Element) => part.getBoundingClientRect();
       return {
-        inside: [identifier, action].every((part) => part.left >= frame.left - 0.5 && part.right <= frame.right + 0.5),
-        wraps: identifier.top >= label.bottom,
+        inside: [title, identifier, action].every(
+          (part) => box(part).left >= frame.left - 0.5 && box(part).right <= frame.right + 0.5,
+        ),
+        titleWhole: title.scrollWidth <= title.clientWidth + 1 && getComputedStyle(title).textOverflow !== 'ellipsis',
+        wraps: box(identifier).top >= box(title).bottom,
       };
     });
-    expect(layout, `at ${width} CSS px`).toEqual({ inside: true, wraps });
+    expect(layout, `at ${width} CSS px`).toEqual({ inside: true, titleWhole: true, wraps: true });
   }
 });

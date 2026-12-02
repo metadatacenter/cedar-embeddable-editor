@@ -24,7 +24,6 @@ genuinely theirs.
         [iri]="selectedData?.iri ?? null"
         [fieldLabel]="cds.getRenderingLabelForComponent(component)"
         [fieldLabelLanguage]="textLanguage"
-        [truncateLabel]="truncatesSelectedLabel"
       >
         @if (detailsUrl) {
           <a
@@ -69,7 +68,7 @@ genuinely theirs.
       />
       @if (showsSettledTerm) {
         <!-- The term as read-only draws it, for the eye only: the input under it holds the same text. -->
-        <span class="cee-settled-term" [class.cee-settled-term-single-line]="truncatesSelectedLabel" aria-hidden="true">
+        <span class="cee-settled-term" aria-hidden="true">
           @if (selectedData?.label) {
             <span class="cee-settled-term-label">{{ selectedData?.label }}</span>
             <!-- The line may break after the dash, never before it. -->

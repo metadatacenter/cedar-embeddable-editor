@@ -3470,16 +3470,25 @@ test.describe('a link rendered as a value', () => {
   });
 });
 
+/*
+ * The dash follows the title's last line where it fits there. A title that wraps fills its lines, so
+ * the dash then starts the next line, at the title's left edge and its own margin.
+ */
 test('a PubMed IRI follows its title instead of being pushed to the far edge', async ({ page }) => {
   await open(page, '08-authority', 'readonly', '08-authority-instance');
 
   const pubmed = page.locator('app-cedar-input-pmid .cee-term-link');
   const geometry = await pubmed.evaluate((row) => {
-    const label = row.querySelector('.cee-term-link-label')!.getBoundingClientRect();
+    const title = row.querySelector('.cee-term-link-label')!;
+    const label = title.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(title);
+    const lastLine = [...text.getClientRects()].filter((line) => line.width > 0).at(-1)!;
     const dash = row.querySelector('.cee-term-link-dash')!.getBoundingClientRect();
     const iri = row.querySelector('.cee-term-link-iri')!.getBoundingClientRect();
+    const sameLine = dash.top < label.bottom - 1;
     return {
-      dashAfterLabel: dash.left - label.right,
+      dashAfterLabel: sameLine ? dash.left - lastLine.right : dash.left - label.left,
       iriAfterDash: iri.left - dash.right,
     };
   });
