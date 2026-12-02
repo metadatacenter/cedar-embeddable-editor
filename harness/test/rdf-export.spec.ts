@@ -523,9 +523,14 @@ describe('what an instance must be to convert', () => {
   });
 
   it('refuses a remote context because CEE does not fetch it, not because loading it failed', async () => {
-    await expect(toNQuads({ '@context': 'https://example.org/context.jsonld', '@id': ID })).rejects.toMatchObject({
-      details: { cause: { message: expect.stringContaining('does not fetch remote JSON-LD contexts') } },
-    });
+    const reason = 'CEE does not fetch remote JSON-LD contexts; the instance names https://example.org/context.jsonld';
+    await expect(toNQuads({ '@context': 'https://example.org/context.jsonld', '@id': ID })).rejects.toThrow(reason);
+    await expect(
+      toNQuads({ '@context': 'https://example.org/context.jsonld', '@id': ID, 'https://example.org/p': 'v' }),
+    ).rejects.toThrow(reason);
+    await expect(
+      toTurtle({ '@context': 'https://example.org/context.jsonld', '@id': ID, 'https://example.org/p': 'v' }),
+    ).rejects.toThrow(reason);
   });
 });
 
