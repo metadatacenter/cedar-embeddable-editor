@@ -312,6 +312,41 @@ describe('an artifact the element cannot render', () => {
   });
 });
 
+/**
+ * The model library's strict reader refuses a field without a name, as Java's reader does. A designer
+ * hands this element a field the moment its author adds one, before a name is typed, so the element
+ * reads past the missing name and renders the field without one.
+ */
+describe('a field its author has not named yet', () => {
+  const NAMES: Array<[string, (artifact: CeeJsonObject) => CeeJsonObject]> = [
+    ['empty', (artifact) => ({ ...artifact, 'schema:name': '' })],
+    ['null', (artifact) => ({ ...artifact, 'schema:name': null })],
+    [
+      'left out',
+      (artifact) => {
+        const { ['schema:name']: _name, ...unstated } = artifact;
+        return unstated as CeeJsonObject;
+      },
+    ],
+  ];
+
+  it.each(NAMES)('renders its control when its name is %s', async (_stated, unname) => {
+    const mounted = await mount(unname(textArtifact()));
+
+    expect(mounted.errors).not.toHaveBeenCalled();
+    expect(inputIn(mounted)).toBeTruthy();
+  });
+
+  it.each(NAMES)('shows no name of its own when its name is %s', async (_stated, unname) => {
+    const mounted = await mount(unname(pageBreakArtifact()), { readOnlyMode: true });
+
+    expect(mounted.errors).not.toHaveBeenCalled();
+    expect(mounted.fixture.debugElement.query(By.css('.title-label')).nativeElement.textContent).not.toContain(
+      'unnamed',
+    );
+  });
+});
+
 describe('replacing a field and tracking validity', () => {
   it('updates the live validators after replacing a field of the same type', async () => {
     const mounted = await mount(textArtifact((builder) => builder.withMaxLength(3)));
