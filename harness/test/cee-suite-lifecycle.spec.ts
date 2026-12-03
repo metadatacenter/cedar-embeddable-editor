@@ -185,8 +185,13 @@ describe('the production-derived CEE lifecycle corpus', () => {
       // naming the exact inherited finding keeps it visible and self-expiring.
       const expectedValidation =
         id === '016'
-          ? // The template requires a child it does not declare; see REFUSED_WHEN_EMPTY.
-            [{ code: 'missingProperty', path: '/Phone field' }]
+          ? // The instance maps Phone Field to a property IRI other than the one the template's
+            // @context admits, and completion keeps the instance's mapping, as Java's inflater
+            // does. The template also requires a child it does not declare; see REFUSED_WHEN_EMPTY.
+            [
+              { code: 'valueShape', path: '/@context/Phone Field' },
+              { code: 'missingProperty', path: '/Phone field' },
+            ]
           : id === '029'
             ? [
                 {
