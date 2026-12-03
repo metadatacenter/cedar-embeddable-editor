@@ -1,4 +1,4 @@
-// Canonical source: cedar-development/ops/test-reporters/vitest.mjs.
+// Canonical source: cedar-development/ops/testing/reporters/vitest.mjs.
 // Vendored beside each runner so isolated builds and CI need no sibling checkout.
 import {mkdirSync, appendFileSync} from 'node:fs';
 import {resolve, relative} from 'node:path';

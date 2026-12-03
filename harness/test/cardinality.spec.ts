@@ -462,7 +462,7 @@ describe('required values are page-independent', () => {
    * so the property has to be present whatever the floor says, and an array is the
    * only shape that satisfies it. Settled by **running
    * `cedar-model-validation-library`** rather than reading the schema —
-   * `ops/cedar_validate.sh instance`, with `minItems` stripped from
+   * `ops/artifacts/cedar_validate.sh instance`, with `minItems` stripped from
    * `multiple-element-items-template.json`:
    *
    *   element `[]`      -> valid
