@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CedarReaders, InstanceValidator, JsonNode } from 'cedar-model-typescript-library';
 import type { InstanceObject } from '@cee/models/instance-node.model';
-import { ceeSuiteCases } from '../src/corpus';
+import { CeeSuiteCase, ceeSuiteCases } from '../src/corpus';
 import { CeeDriver } from '../src/driver';
 import { InstanceSerializer } from '@cee/util/instance-serializer';
 
 type PathSegment = string | number;
-type PairedCase = { id: string; template: object; instance: InstanceObject };
+type PairedCase = CeeSuiteCase & { template: object; instance: InstanceObject };
 
 const allCases = ceeSuiteCases();
 const templates = allCases.filter((entry): entry is typeof entry & { template: object } => entry.template !== null);
@@ -16,7 +16,6 @@ const paired = allCases.filter((entry): entry is PairedCase => entry.template !=
 // template link; the remaining five warnings are the null root @id and four
 // provenance values the repository assigns on save.
 const PRE_SAVE_ENVELOPE_WARNING_IDS = new Set([
-  '004',
   '008',
   '009',
   '011',
@@ -55,13 +54,9 @@ const PRE_SAVE_ENVELOPE_WARNING_IDS = new Set([
  * Template 016's `required` names `Phone field`, which the template does not declare, so
  * no instance can hold it. Templates 076 and 087 require `@id` in the value of the
  * required controlled field `Cell Type`, so an empty one is refused until a term is
- * chosen. Template 004 is described with its paired case below.
+ * chosen.
  */
 const REFUSED_WHEN_EMPTY: Record<string, Array<{ code: string; path: string }>> = {
-  '004': [0, 1].map((index) => ({
-    code: 'templateConstraint',
-    path: `/Number 2/${index}/_valueConstraints/decimalPlace`,
-  })),
   '016': [{ code: 'missingProperty', path: '/Phone field' }],
   '076': [{ code: 'missingProperty', path: '/Cell Type/@id' }],
   '087': [{ code: 'missingProperty', path: '/Cell Type/@id' }],
@@ -102,12 +97,20 @@ const lifecycle = (entry: PairedCase) => {
 };
 
 describe('the production-derived CEE lifecycle corpus', () => {
-  it('keeps the complete inventory and declares the one malformed template', () => {
+  it('keeps the complete inventory and declares the malformed template and the refused one', () => {
     expect(allCases).toHaveLength(85);
     expect(allCases.filter((entry) => entry.instance !== null)).toHaveLength(57);
-    expect(allCases.filter((entry) => entry.template === null).map((entry) => entry.id)).toEqual(['086']);
-    expect(paired).toHaveLength(56);
+    expect(allCases.filter((entry) => entry.template === null).map((entry) => entry.id)).toEqual(['004', '086']);
+    expect(allCases.filter((entry) => entry.refusal !== null).map((entry) => entry.id)).toEqual(['004']);
+    expect(paired).toHaveLength(55);
   });
+
+  it.each(allCases.flatMap((entry) => (entry.refusal === null ? [] : [[entry.id, entry.refusal] as const])))(
+    'template %s is refused, as the Java reader refuses it',
+    (_id, refusal) => {
+      expect(() => new CeeDriver(refusal.template)).toThrow(refusal.message);
+    },
+  );
 
   it.each(templates.map((entry) => [entry.id, entry] as const))(
     'template %s creates a model-readable instance and reports inconsistent definitions',
@@ -181,31 +184,29 @@ describe('the production-derived CEE lifecycle corpus', () => {
       // CEE preserves those two rather than silently inventing eight values;
       // naming the exact inherited finding keeps it visible and self-expiring.
       const expectedValidation =
-        id === '004'
-          ? // Historical xsd:long fields declare decimalPlace=2. Keep the original artifact
-            // visible and blocked; its populated occurrences do not repair the definition.
-            [0, 1, 2].map((index) => ({
-              code: 'templateConstraint',
-              path: `/Number 2/${index}/_valueConstraints/decimalPlace`,
-            }))
-          : id === '016'
-            ? // The template requires a child it does not declare; see REFUSED_WHEN_EMPTY.
-              [{ code: 'missingProperty', path: '/Phone field' }]
-            : id === '029'
-              ? [
-                  {
-                    code: 'missingProperty',
-                    path: '/Element with Several Fields, some Multi/1/Another text field/2/@value',
-                  },
-                ]
-              : id === '046'
-                ? // Two element occurrences list {"@value": null} in an attribute-value field, where
-                  // only attribute names belong; the Java validator refuses the document for both.
-                  [1, 2].map((occurrence) => ({
-                    code: 'valueShape',
-                    path: `/Element 1/Element 2/0/Element 3/${occurrence}/Sample Attribute Value/0`,
-                  }))
-                : [];
+        id === '016'
+          ? // The instance maps Phone Field to a property IRI other than the one the template's
+            // @context admits, and completion keeps the instance's mapping, as Java's inflater
+            // does. The template also requires a child it does not declare; see REFUSED_WHEN_EMPTY.
+            [
+              { code: 'valueShape', path: '/@context/Phone Field' },
+              { code: 'missingProperty', path: '/Phone field' },
+            ]
+          : id === '029'
+            ? [
+                {
+                  code: 'missingProperty',
+                  path: '/Element with Several Fields, some Multi/1/Another text field/2/@value',
+                },
+              ]
+            : id === '046'
+              ? // Two element occurrences list {"@value": null} in an attribute-value field, where
+                // only attribute names belong; the Java validator refuses the document for both.
+                [1, 2].map((occurrence) => ({
+                  code: 'valueShape',
+                  path: `/Element 1/Element 2/0/Element 3/${occurrence}/Sample Attribute Value/0`,
+                }))
+              : [];
       const actualValidation = validation
         .getValidationReport()
         .findings.filter((finding) => finding.category === 'structural')

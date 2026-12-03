@@ -14,8 +14,11 @@ import type { JsonNode } from 'cedar-model-typescript-library';
  * Expansion warnings and invalid RDF terms fail conversion rather than discard information: a
  * download that fails says so, and one that silently loses a field does not.
  */
+/** CEE's own refusal to fetch a context, which jsonld wraps in a generic loading error. */
+class RemoteContextRefusal extends Error {}
+
 const refuseRemoteContexts = async (url: string): Promise<never> => {
-  throw new Error(`CEE does not fetch remote JSON-LD contexts; the instance names ${url}`);
+  throw new RemoteContextRefusal(`CEE does not fetch remote JSON-LD contexts; the instance names ${url}`);
 };
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -350,6 +353,10 @@ const member = (value: unknown, key: string): unknown =>
   typeof value === 'object' && value !== null ? (Reflect.get(value, key) as unknown) : undefined;
 
 const explained = (error: unknown): unknown => {
+  // jsonld reports a refused context as a URL it could not dereference and suggests CORS. CEE's
+  // reason is the cause it wraps, so the cause is what the reader is told.
+  const cause = member(member(error, 'details'), 'cause');
+  if (cause instanceof RemoteContextRefusal) return cause;
   const event = member(member(error, 'details'), 'event');
   const property = member(member(event, 'details'), 'property');
   if (member(event, 'code') === 'invalid property' && typeof property === 'string') {
@@ -392,15 +399,19 @@ export const toNQuads = async (instance: JsonNode, schema?: JsonNode): Promise<s
   if (Object.keys(document).every((key) => ['@context', '@id'].includes(key))) {
     if (typeof document['@id'] === 'string') assertIri(document['@id']);
     // Still validate contexts, including the no-network rule, using an empty anonymous node.
-    await jsonld.expand(
-      { '@context': document['@context'] ?? {} } as JsonLdDocument,
-      {
-        ...options,
-        eventHandler: ({ event }: { event: Event }) => {
-          if (event.code !== 'empty object') options.eventHandler({ event });
-        },
-      } as typeof options,
-    );
+    try {
+      await jsonld.expand(
+        { '@context': document['@context'] ?? {} } as JsonLdDocument,
+        {
+          ...options,
+          eventHandler: ({ event }: { event: Event }) => {
+            if (event.code !== 'empty object') options.eventHandler({ event });
+          },
+        } as typeof options,
+      );
+    } catch (error) {
+      throw explained(error);
+    }
     return '';
   }
   let nquads: unknown;

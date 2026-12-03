@@ -368,3 +368,326 @@ describe('independent RDF contract corpus', () => {
       expect(JSON.stringify(fixture.source)).toEqual(before);
     });
 });
+
+describe('the IRIs RDF can state', () => {
+  /** An instance whose one field links to `iri`, or names it as its own identifier. */
+  const linking = (iri: string) => ({
+    '@context': { ...PREFIXES, Link: P + 'link' },
+    '@id': 'https://repo.metadatacenter.org/template-instances/1',
+    Link: { '@id': iri },
+  });
+  const linked = async (iri: string) =>
+    fromNQuads(await toNQuads(linking(iri))).find((quad) => quad.predicate.value === P + 'link')?.object;
+
+  it.each([
+    'https://example.org/a?b=c#d',
+    'urn:isbn:0451450523',
+    'https://example.org/%41%2f',
+    'https://example.org/café',
+    'https://example.org/豈ﷰ￯',
+    'https://example.org/\u{10000}',
+    'https://example.org/\u{e1000}',
+    'https://[::1]/x',
+    'https://example.org/?q=',
+    'https://example.org/?q=\u{f0000}\u{100000}',
+  ])('states %s exactly as written', async (iri) => {
+    expect(await linked(iri)).toMatchObject({ termType: 'NamedNode', value: iri });
+  });
+
+  it.each(['_:b0', '_:a.b', '_:a-b_c'])('states the blank node %s', async (iri) => {
+    expect((await linked(iri))?.termType).toBe('BlankNode');
+  });
+
+  it.each([
+    ['no scheme', 'example.org/a'],
+    ['a scheme that starts with a digit', '1http://example.org/a'],
+    ['a scheme and nothing after it', 'https:'],
+    ['a broken percent escape', 'https://example.org/%4'],
+    ['a percent escape that is not hexadecimal', 'https://example.org/%zz'],
+    ['two fragments', 'https://example.org/#a#b'],
+    ['brackets in the path', 'https://example.org/[x]'],
+    ['an authority bracket that is not an IP literal', 'https://[zz]/x'],
+    ['a space', 'https://example.org/a b'],
+    ['a control character', 'https://example.org/a\u0001'],
+    ['the delete character', 'https://example.org/a\u007f'],
+    ['an angle bracket', 'https://example.org/a<b'],
+    ['a quotation mark', 'https://example.org/a"b'],
+    ['a brace', 'https://example.org/a{b'],
+    ['a vertical bar', 'https://example.org/a|b'],
+    ['a backslash', 'https://example.org/a\\b'],
+    ['a caret', 'https://example.org/a^b'],
+    ['a backtick', 'https://example.org/a`b'],
+    ['a C1 control character', 'https://example.org/a\u0085'],
+    ['a noncharacter', 'https://example.org/a﷐'],
+    ['a plane-end noncharacter', 'https://example.org/a\u{1fffe}'],
+    ['a code point between the character ranges', 'https://example.org/a\u{e0100}'],
+    ['a private-use character in the path', 'https://example.org/a'],
+    ['a private-use character in the fragment', 'https://example.org/?q#'],
+    ['a private-use character after a question mark in the fragment', 'https://example.org/#?'],
+    ['a blank node label that starts with a hyphen', '_:-a'],
+    ['a blank node label that ends with a dot', '_:a.'],
+    ['a blank node label with a space', '_:a b'],
+  ])('refuses %s', async (_label, iri) => {
+    await expect(toNQuads(linking(iri))).rejects.toThrow();
+  });
+});
+
+describe('the IRIs RDF can state, at the edges of each character range', () => {
+  const linking = (iri: string) => ({
+    '@context': { ...PREFIXES, Link: P + 'link' },
+    '@id': 'https://repo.metadatacenter.org/template-instances/1',
+    Link: { '@id': iri },
+  });
+
+  it.each([
+    ['the last character before the surrogates', 'https://example.org/\u{d7ff}'],
+    ['the last character before the Arabic noncharacters', 'https://example.org/\u{fdcf}'],
+    ['the last character of a supplementary plane', 'https://example.org/\u{1fffd}'],
+    ['the last character of plane 13', 'https://example.org/\u{dfffd}'],
+    ['the last character of plane 14', 'https://example.org/\u{efffd}'],
+    ['the last private-use character of the basic plane, in a query', 'https://example.org/?q=\u{f8ff}'],
+    ['the last private-use character of plane 15, in a query', 'https://example.org/?q=\u{ffffd}'],
+    ['the last private-use character of plane 16, in a query', 'https://example.org/?q=\u{10fffd}'],
+  ])('states %s', async (_label, iri) => {
+    const quad = fromNQuads(await toNQuads(linking(iri))).find((q) => q.predicate.value === P + 'link');
+    expect(quad?.object).toMatchObject({ termType: 'NamedNode', value: iri });
+  });
+
+  it.each([
+    ['the first C1 control character', 'https://example.org/a\u{80}'],
+    ['an opening bracket alone in the path', 'https://example.org/a[b'],
+    ['a private-use character of plane 15 in the path', 'https://example.org/a\u{f0000}'],
+    ['a noncharacter in a query', 'https://example.org/?q=\u{fdd0}'],
+    ['a plane 15 noncharacter in a query', 'https://example.org/?q=\u{ffffe}'],
+    ['a plane 16 noncharacter in a query', 'https://example.org/?q=\u{10ffff}'],
+  ])('refuses %s', async (_label, iri) => {
+    await expect(toNQuads(linking(iri))).rejects.toThrow();
+  });
+});
+
+describe('what an instance must be to convert', () => {
+  const ID = 'https://repo.metadatacenter.org/template-instances/1';
+
+  it('refuses a document that is not a JSON object', async () => {
+    await expect(toNQuads([{ '@id': ID }] as never)).rejects.toThrow('An instance is a JSON object');
+  });
+
+  it('refuses a value JSON cannot state', async () => {
+    await expect(toNQuads({ '@context': { ...PREFIXES }, '@id': ID, f: (() => 1) as never })).rejects.toThrow(
+      'which JSON cannot state',
+    );
+  });
+
+  it('states booleans and numbers as the literals JSON-LD gives them', async () => {
+    const quads = fromNQuads(
+      await toNQuads({
+        '@context': { ...PREFIXES, Flag: P + 'flag', Count: P + 'count' },
+        '@id': ID,
+        Flag: { '@value': true },
+        Count: { '@value': 3 },
+      }),
+    );
+    const object = (predicate: string) => quads.find((q) => q.predicate.value === predicate)?.object;
+    expect(object(P + 'flag')).toMatchObject({ value: 'true', datatype: { value: XSD + 'boolean' } });
+    expect(object(P + 'count')).toMatchObject({ value: '3', datatype: { value: XSD + 'integer' } });
+  });
+
+  it('states nothing for an empty literal that names a language', async () => {
+    expect(
+      await toNQuads({
+        '@context': { ...PREFIXES, Title: P + 'title' },
+        '@id': ID,
+        Title: { '@value': null, '@language': 'en' },
+      }),
+    ).toBe('');
+  });
+
+  it('refuses a number whose datatype is not an absolute IRI', async () => {
+    await expect(
+      toNQuads({
+        '@context': { ...PREFIXES, Count: P + 'count' },
+        '@id': ID,
+        Count: { '@value': 3, '@type': 'count' },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('refuses a literal with a base direction, which RDF cannot keep', async () => {
+    await expect(
+      toNQuads({
+        '@context': { ...PREFIXES, Title: P + 'title' },
+        '@id': ID,
+        Title: { '@value': 'a', '@language': 'ar', '@direction': 'rtl' },
+      }),
+    ).rejects.toThrow('cannot preserve @direction');
+  });
+
+  it('refuses a remote context because CEE does not fetch it, not because loading it failed', async () => {
+    const reason = 'CEE does not fetch remote JSON-LD contexts; the instance names https://example.org/context.jsonld';
+    await expect(toNQuads({ '@context': 'https://example.org/context.jsonld', '@id': ID })).rejects.toThrow(reason);
+    await expect(
+      toNQuads({ '@context': 'https://example.org/context.jsonld', '@id': ID, 'https://example.org/p': 'v' }),
+    ).rejects.toThrow(reason);
+    await expect(
+      toTurtle({ '@context': 'https://example.org/context.jsonld', '@id': ID, 'https://example.org/p': 'v' }),
+    ).rejects.toThrow(reason);
+  });
+});
+
+describe('an instance that states nothing', () => {
+  it('converts to no statements when it holds only its identifier', async () => {
+    expect(await toNQuads({ '@context': { ...PREFIXES }, '@id': 'https://repo.metadatacenter.org/i/1' })).toBe('');
+    expect(await toNQuads({ '@context': { ...PREFIXES }, '@id': null })).toBe('');
+  });
+
+  it('refuses an identifier that is not an IRI even when there is nothing else', async () => {
+    await expect(toNQuads({ '@context': { ...PREFIXES }, '@id': 'not an iri' })).rejects.toThrow();
+  });
+});
+
+describe('the terms a context gives', () => {
+  const ID = 'https://repo.metadatacenter.org/template-instances/1';
+  const predicates = async (instance: Parameters<typeof toNQuads>[0], schema?: Parameters<typeof toNQuads>[1]) =>
+    statements(fromNQuads(await toNQuads(instance, schema))).map((line) => line.split(' ').slice(1).join(' '));
+
+  it('renames a term that is an absolute IRI, though its scheme is a declared prefix', async () => {
+    expect(
+      await predicates({
+        '@context': { https: 'https://example.org/ns/', 'https://example.org/a': P + 'a' },
+        '@id': ID,
+        'https://example.org/a': { '@value': 'v' },
+      }),
+    ).toEqual([`${P}a Literal:v`]);
+  });
+
+  it('renames a term whose prefix is a term but not a namespace', async () => {
+    expect(
+      await predicates({
+        '@context': { Link: P + 'link', 'Link:start': P + 'start' },
+        '@id': ID,
+        Link: { '@value': 'l' },
+        'Link:start': { '@value': 's' },
+      }),
+    ).toEqual([`${P}link Literal:l`, `${P}start Literal:s`]);
+  });
+
+  it('renames a term whose prefix is an object definition that is not marked as a prefix', async () => {
+    expect(
+      await predicates({
+        '@context': { Link: { '@id': P + 'link' }, 'Link:start': P + 'start' },
+        '@id': ID,
+        'Link:start': { '@value': 's' },
+      }),
+    ).toEqual([`${P}start Literal:s`]);
+  });
+
+  it('stops renaming a term once a nested context declares its prefix', async () => {
+    expect(
+      await predicates({
+        '@context': { 'ex:a': P + 'outer', Part: P + 'part' },
+        '@id': ID,
+        Part: {
+          '@context': { ex: 'https://example.org/ns/', 'ex:a': 'https://example.org/ns/a' },
+          '@id': null,
+          'ex:a': { '@value': 'v' },
+        },
+      }),
+    ).toContain('https://example.org/ns/a Literal:v');
+  });
+
+  it('forgets every renamed term under a context reset by null', async () => {
+    expect(
+      await predicates({
+        '@context': { 'https://example.org/a': P + 'a', Part: P + 'part' },
+        '@id': ID,
+        Part: { '@context': null, '@id': null, 'https://example.org/a': { '@value': 'v' } },
+      }),
+    ).toContain('https://example.org/a Literal:v');
+  });
+
+  it('chooses a new name no nested object uses, however deep in a list it sits', async () => {
+    expect(
+      (
+        await predicates({
+          '@context': { Items: P + 'items' },
+          '@id': ID,
+          Items: [
+            {
+              '@context': { 'cee-term-0': P + 'other', Inner: P + 'inner' },
+              '@id': null,
+              Inner: {
+                '@context': { 'Date (a/b)': P + 'date' },
+                '@id': null,
+                'cee-term-0': { '@value': 'other' },
+                'Date (a/b)': { '@value': 'date' },
+              },
+            },
+          ],
+        })
+      ).filter((line) => line.endsWith('Literal:other') || line.endsWith('Literal:date')),
+    ).toEqual([`${P}date Literal:date`, `${P}other Literal:other`]);
+  });
+
+  it('states a list of strings under the vocabulary, though they name sibling keys', async () => {
+    expect(
+      await predicates({
+        '@context': { '@vocab': 'https://example.org/v/' },
+        '@id': ID,
+        tags: ['note'],
+        note: { '@value': 'n' },
+      }),
+    ).toEqual(['https://example.org/v/note Literal:n', 'https://example.org/v/tags Literal:note']);
+  });
+
+  it('states a list of names that are not all keys of the object, and so refuses it unmapped', async () => {
+    await expect(
+      toNQuads({
+        '@context': { colour: P + 'colour' },
+        '@id': ID,
+        Attributes: ['colour', 'ghost'],
+        colour: { '@value': 'blue' },
+      }),
+    ).rejects.toThrow('"Attributes" has no property IRI yet');
+  });
+
+  it('drops the names of an attribute-value field the schema declares as a list, though the field has an IRI', async () => {
+    expect(
+      await predicates(
+        {
+          '@context': { Attributes: P + 'group', colour: P + 'colour' },
+          '@id': ID,
+          Attributes: ['colour'],
+          colour: { '@value': 'blue' },
+        },
+        { properties: { Attributes: { type: 'array', items: { _ui: { inputType: 'attribute-value' } } } } },
+      ),
+    ).toEqual([`${P}colour Literal:blue`]);
+  });
+});
+
+describe('the prefixes a Turtle download declares', () => {
+  const ID = 'https://repo.metadatacenter.org/template-instances/1';
+
+  it('declares only the context terms that name a namespace and can be written as a prefix', async () => {
+    const turtle = await toTurtle({
+      '@context': {
+        ex: 'https://example.org/ns/',
+        Link: P + 'link',
+        '1ns': 'https://example.org/one/',
+        'my ns': 'https://example.org/two/',
+      },
+      '@id': ID,
+      Link: { '@value': 'l' },
+      'ex:a': { '@value': 'a' },
+    });
+    expect(turtle).toContain('@prefix ex: <https://example.org/ns/>.');
+    expect(turtle).not.toContain('@prefix Link:');
+    expect(turtle).not.toContain('1ns');
+    expect(turtle).not.toContain('my ns');
+  });
+
+  it('writes an instance with no context of its own', async () => {
+    const turtle = await toTurtle({ '@id': ID, 'https://example.org/p/a': { '@value': 'v' } });
+    expect(turtle).toContain('<https://example.org/p/a> "v"');
+  });
+});

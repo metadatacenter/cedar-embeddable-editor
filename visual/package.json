@@ -12,19 +12,19 @@
     "fixtures": "node generate-fixtures.mjs && rm -rf public/fixtures public/served && cp -r fixtures public/fixtures && cp -r fixtures/served public/served",
     "prepare:all": "npm run bundle && npm run fixtures",
     "test": "npm run test:packaging && node check-bundle-fresh.mjs && npm run check:size && playwright test",
-    "test:packaging": "node --test packaging.test.mjs shards/sharding.test.mjs",
+    "test:packaging": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-c9820f68-$$.xml packaging.test.mjs shards/sharding.test.mjs",
     "check:fresh": "node check-bundle-fresh.mjs",
     "check:size": "node check-bundle-size.mjs",
     "update": "node check-bundle-fresh.mjs && playwright test --update-snapshots",
     "report": "playwright show-report",
     "check-fresh": "node check-bundle-fresh.mjs",
-    "flake-hunt": "node check-bundle-fresh.mjs && for i in $(seq 1 ${RUNS:-20}); do echo \"--- run $i\"; playwright test --retries=0 --reporter=line || exit 1; done"
+    "flake-hunt": "node check-bundle-fresh.mjs && for i in $(seq 1 ${RUNS:-20}); do echo \"--- run $i\"; playwright test --retries=0 || exit 1; done"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "cedar-model-typescript-library": "1.0.30"
+    "cedar-model-typescript-library": "1.0.31"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

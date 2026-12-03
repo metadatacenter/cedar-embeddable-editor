@@ -207,3 +207,105 @@ test.describe('the page-break chips', () => {
     await expect(firstPageText(page)).toHaveCount(0);
   });
 });
+
+/**
+ * WCAG 2.4.7, Focus Visible, on CEE's icon buttons.
+ *
+ * Material's icon button removes the outline, so keyboard focus on a clear, occurrence or paging
+ * action showed only the grey state layer that hover also shows. Each now draws the shared focus
+ * ring the property mark draws, and only under keyboard focus: a pointer resting on it draws none.
+ */
+test.describe('an icon button under keyboard focus draws the shared focus ring', () => {
+  /** The ring as the computed style states it. */
+  const ring = (control: Locator) =>
+    control.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        style: style.outlineStyle,
+        width: style.outlineWidth,
+        color: style.outlineColor,
+        offset: style.outlineOffset,
+      };
+    });
+
+  /** Focus a control as the keyboard does, so it matches `:focus-visible`. */
+  async function keyboardFocus(page: Page, control: Locator): Promise<void> {
+    await page.keyboard.press('Shift');
+    await control.focus();
+    expect(await control.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+  }
+
+  /** The ring a property mark draws under keyboard focus, which every icon button matches. */
+  async function sharedRing(page: Page) {
+    await open(page, '01-input-types');
+    const mark = page.getByRole('img', { name: /^Property IRI: / }).first();
+    await keyboardFocus(page, mark);
+    const shared = await ring(mark);
+    expect(shared).toEqual({ style: 'solid', width: '2px', color: 'rgb(15, 118, 134)', offset: '2px' });
+    await mark.blur();
+    return shared;
+  }
+
+  test('the clear action', async ({ page }) => {
+    const shared = await sharedRing(page);
+    await open(page, '02-choices');
+    const clear = page.locator('app-cedar-input-select').getByRole('button', { name: 'Clear', exact: true });
+    await keyboardFocus(page, clear);
+    expect(await ring(clear)).toEqual(shared);
+  });
+
+  test('the occurrence actions and their paging', async ({ page }) => {
+    const shared = await sharedRing(page);
+    await open(page, '22-multi-field-values', undefined, '22-multi-field-values-instance');
+    const occurrences = page.locator('app-cedar-multi-pager').first();
+    const add = occurrences.getByRole('button', { name: 'Add empty instance here', exact: true });
+    for (const name of ['Add empty instance here', 'Add copy of this instance', 'Delete current']) {
+      const action = occurrences.getByRole('button', { name, exact: true });
+      await keyboardFocus(page, action);
+      expect(await ring(action), name).toEqual(shared);
+    }
+    // Paging appears after five occurrences, and Previous is enabled once a later page shows. The
+    // keyboard adds them, since after a click some browsers no longer show focus set by a script.
+    for (let count = 2; count < 6; count++) await add.press('Enter');
+    const next = occurrences.getByRole('button', { name: 'Next page', exact: true });
+    await keyboardFocus(page, next);
+    expect(await ring(next), 'Next page').toEqual(shared);
+    await page.keyboard.press('Enter');
+    const previous = occurrences.getByRole('button', { name: 'Previous page', exact: true });
+    await keyboardFocus(page, previous);
+    expect(await ring(previous), 'Previous page').toEqual(shared);
+  });
+
+  test("the template's page navigation", async ({ page }) => {
+    const shared = await sharedRing(page);
+    await open(page, '05-static-paged');
+    const pager = page.locator('.page-break-pager');
+    const next = pager.getByRole('button', { name: 'Next page', exact: true });
+    await keyboardFocus(page, next);
+    expect(await ring(next), 'Next page').toEqual(shared);
+    await page.keyboard.press('Enter');
+    const previous = pager.getByRole('button', { name: 'Previous page', exact: true });
+    await keyboardFocus(page, previous);
+    expect(await ring(previous), 'Previous page').toEqual(shared);
+  });
+
+  test('a pointer resting on an icon button draws no ring and keeps its hover layer', async ({ page }) => {
+    await open(page, '22-multi-field-values', undefined, '22-multi-field-values-instance');
+    const add = page
+      .locator('app-cedar-multi-pager')
+      .first()
+      .getByRole('button', { name: 'Add empty instance here', exact: true });
+    const layer = (control: Locator) =>
+      control.evaluate(
+        (element) => getComputedStyle(element.querySelector('.mat-mdc-button-persistent-ripple')!, '::before').opacity,
+      );
+    expect(await layer(add)).toBe('0');
+    await add.hover();
+    await expect.poll(() => layer(add)).not.toBe('0');
+    expect((await ring(add)).style).toBe('none');
+    // A click focuses the button without making that focus visible, so it draws no ring either.
+    await add.click();
+    expect(await add.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
+    expect((await ring(add)).style).toBe('none');
+  });
+});

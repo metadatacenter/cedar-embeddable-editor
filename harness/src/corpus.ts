@@ -64,9 +64,14 @@ export interface CorpusInstance {
 
 export interface CeeSuiteCase {
   id: string;
-  /** Null only for the one deliberately malformed source document, case 086. */
+  /**
+   * Null for the one deliberately malformed source document, case 086, and for
+   * a template CEE refuses to open, which `refusal` then holds.
+   */
   template: object | null;
   instance: InstanceObject | null;
+  /** A template every CEDAR reader refuses, as the Java reader refuses it, and the refusal. */
+  refusal: { template: object; message: string } | null;
 }
 
 const load = <T extends object = object>(
@@ -161,6 +166,15 @@ export const hubmapTemplates = (): CorpusArtifact[] => {
 const CEE_SUITE_ROOT = path.resolve(__dirname, '../fixtures/cee-suite');
 const MALFORMED_CEE_TEMPLATE_IDS = new Set(['086']);
 
+/**
+ * Templates CEE refuses to open, with the refusal. The model library's readers
+ * refuse each as the Java reader does, so no CEDAR server stores one.
+ * Template 004 states two decimal places for an `xsd:long` field.
+ */
+const REFUSED_CEE_TEMPLATES: Readonly<Record<string, string>> = {
+  '004': 'An integer datatype cannot have decimal places',
+};
+
 export const ceeSuiteCases = (): CeeSuiteCase[] => {
   requireDirectory(CEE_SUITE_ROOT, 'CEE compatibility corpus');
   const ids = fs
@@ -209,7 +223,9 @@ export const ceeSuiteCases = (): CeeSuiteCase[] => {
     const instance = fs.existsSync(instanceFile)
       ? (JSON.parse(fs.readFileSync(instanceFile, 'utf8')) as InstanceObject)
       : null;
-    return { id, template, instance };
+    if (template !== null && Object.hasOwn(REFUSED_CEE_TEMPLATES, id))
+      return { id, template: null, instance, refusal: { template, message: REFUSED_CEE_TEMPLATES[id] } };
+    return { id, template, instance, refusal: null };
   });
 };
 

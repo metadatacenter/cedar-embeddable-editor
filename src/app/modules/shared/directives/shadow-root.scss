@@ -3,6 +3,14 @@
 // puts it into each root.
 @use '../../../../styles-own';
 @use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '@org.metadatacenter/cedar-design-tokens/tokens';
 
 // The shared focus ring for everything in the shadow root that does not draw its own.
 @include controls.focus-states;
+
+// Material's icon button sets `outline: none` with one class, which outranks the zero-specificity
+// ring above, so keyboard focus showed only as the grey state layer that hover also shows. The
+// clear, occurrence and paging actions take the shared ring here. Hover is unchanged.
+.mat-mdc-icon-button:focus-visible {
+  @include controls.focus-ring(var(--cedar-control-focus, var(--cedar-color-primary, #{tokens.$color-primary})));
+}

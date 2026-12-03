@@ -664,3 +664,44 @@ describe('an instance that leaves a multi field out', () => {
     driver.expectNoErrors('writing into a complete instance');
   });
 });
+
+describe('a value the reader had to discard', () => {
+  /**
+   * The field shows empty, and the message handler is told which field lost what,
+   * wherever the field sits: inside a repeated element, and inside a repeated field.
+   */
+  it('is reported with the path of every place it was found and what was discarded', () => {
+    const LINK: FieldKind = {
+      key: 'link',
+      inputType: 'link',
+      make: () => CedarBuilders.linkFieldBuilder(),
+      isStatic: false,
+      write: 'value',
+      sample: 'https://example.org/1',
+    };
+    const template = buildTemplate({
+      name: 'discarded_nested',
+      elements: [
+        {
+          name: 'el',
+          cardinality: 'multi',
+          minItems: 1,
+          children: [
+            { kind: TEXT, name: 'f', cardinality: 'multi', minItems: 2 },
+            { kind: LINK, name: 'l' },
+          ],
+        },
+      ],
+    });
+    const instance = new CeeDriver(template).emitted;
+    instance._el[0]._f[1] = { '@language': 'en' };
+    instance._el[0]._l = { '@language': 'en' };
+
+    const driver = new CeeDriver(template, { instance });
+
+    expect(driver.messages.errors).toHaveLength(2);
+    expect(driver.messages.errors[0]).toContain('"_el[0] > _f[1]"');
+    expect(driver.messages.errors[1]).toContain('"_el[0] > _l"');
+    for (const message of driver.messages.errors) expect(message).toContain('{"@language":"en"}');
+  });
+});

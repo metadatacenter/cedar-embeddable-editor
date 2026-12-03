@@ -212,6 +212,50 @@ describe('renaming an attribute', () => {
     expect(context.hue).toBe(original);
     expect(context.colour).toBeUndefined();
   });
+
+  /**
+   * A name typed in the editor carries no property IRI, so the case above moves
+   * nothing. An attribute read from a stored instance does carry one, assigned by
+   * the server, and that is the identity a rename must keep.
+   */
+  it('carries a stored property IRI across to the new name', () => {
+    const template = flat();
+    const base = instanceWith(templateIdOf(template), {}) as Record<string, any>;
+    const iri = 'https://example.org/properties/colour';
+    const driver = new CeeDriver(template, {
+      instance: {
+        ...base,
+        [DocumentKey.atContext]: { ...base[DocumentKey.atContext], colour: iri },
+        _av: ['colour'],
+        colour: { [DocumentKey.atValue]: 'blue' },
+      },
+    });
+    const component = driver.findOrThrow(['_av']);
+
+    expect(driver.handlerContext.changeAttributeValue(component, 'hue', 'blue')).toBeNull();
+
+    const context = driver.emitted[DocumentKey.atContext];
+    expect(context.hue).toBe(iri);
+    expect(context.colour).toBeUndefined();
+    expect(driver.emitted.hue).toEqual({ [DocumentKey.atValue]: 'blue' });
+  });
+
+  it("leaves no property IRI under the field's own name once an attribute is named", () => {
+    const template = flat();
+    const base = instanceWith(templateIdOf(template), {}) as Record<string, any>;
+    const driver = new CeeDriver(template, {
+      instance: {
+        ...base,
+        [DocumentKey.atContext]: { ...base[DocumentKey.atContext], _av: 'https://example.org/properties/av' },
+        _av: [],
+      },
+    });
+    const component = driver.findOrThrow(['_av']);
+    expect(driver.fullData.hasIri('_av')).toBe(true);
+    addAttribute(driver, component, 'colour', 'blue');
+
+    expect(driver.fullData.hasIri('_av')).toBe(false);
+  });
 });
 
 describe('copying an attribute', () => {
@@ -330,6 +374,11 @@ describe('names the user did not supply', () => {
     ['   ', 'Validation.Attribute.NameInvalid', 'Attribute name must contain text and no control characters.'],
     [
       'bad\u0007name',
+      'Validation.Attribute.NameInvalid',
+      'Attribute name must contain text and no control characters.',
+    ],
+    [
+      'bad\u007fname',
       'Validation.Attribute.NameInvalid',
       'Attribute name must contain text and no control characters.',
     ],
@@ -460,6 +509,28 @@ describe('names the user did not supply', () => {
     const driver = new CeeDriver(flat());
     addAttribute(driver, driver.findOrThrow(['_av']), '', 'blue');
     driver.expectNoErrors('an empty attribute name is not a complaint');
+  });
+
+  /**
+   * Quiet towards the message handler, but not towards the save decision: a value
+   * typed before its name is held as unfinished input, which the report names, and an
+   * empty value is nothing to hold.
+   */
+  it.each([
+    [null, 'blue', true],
+    ['', 'blue', true],
+    [null, '', false],
+    [null, null, false],
+    ['colour', 'blue', false],
+  ])('holds name %j with value %j as unfinished input: %s', (name, value, held) => {
+    const driver = new CeeDriver(flat());
+    const component = driver.findOrThrow(['_av']);
+    addAttribute(driver, component, name, value);
+
+    expect(driver.handlerContext.validation.draftFor(component) !== null).toBe(held);
+    const codes = driver.qualityReport.problems.map((problem: { code: string }) => problem.code);
+    if (held) expect(codes).toContain('attributeName');
+    else expect(codes).not.toContain('attributeName');
   });
 
   it('writes a pending value when the user subsequently supplies its name', () => {

@@ -21,6 +21,11 @@ import { InstanceNode } from '../models/instance-node.model';
 export class FieldValueValidator {
   private static field(component: FieldComponent, plainValue = false): ValidationField {
     return {
+      // `controlled` is CEE's internal type. The shared policy recognizes IRI slots
+      // through their schema; the extracted label still needs literal validation.
+      ...(component.basicInfo.inputType === InputType.controlled && !plainValue
+        ? { properties: { '@id': { type: 'string' } } }
+        : {}),
       _ui: {
         // The report extracts the label for a controlled term. Its IRI is checked on the node.
         inputType:

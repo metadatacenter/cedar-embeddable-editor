@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { ChangeDetectorRef, Injector, runInInjectionContext } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
@@ -128,6 +129,84 @@ it.each(['controlled', 'authority'] as const)('%s lookup state belongs to each l
   } finally {
     first.injector.destroy();
     second.injector.destroy();
+    vi.useRealTimers();
+  }
+});
+
+for (const departure of ['beforeunload', 'pagehide']) {
+  it(`controlled lookup retires pending work on ${departure} without reporting a failure`, () => {
+    vi.useFakeTimers();
+    const { component, injector, requests, delivered } = mountLookup('controlled');
+    try {
+      component.inputValueControl.setValue('pending');
+      vi.advanceTimersByTime(400);
+      const pending = requests[0];
+      delivered.length = 0;
+      const event = new Event(departure, { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(pending.observed).toBe(false);
+      pending.error({ status: 0 });
+      expect(component.lookupFailed).toBe(false);
+      expect(loading(component)).toBe(false);
+      expect(delivered.flat()).toEqual([]);
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      vi.advanceTimersByTime(400);
+      expect(requests).toHaveLength(2);
+      requests[1].next([{ iri: 'urn:restored', label: 'Restored' }]);
+      requests[1].complete();
+      expect(delivered.at(-1)).toEqual([{ iri: 'urn:restored', label: 'Restored' }]);
+    } finally {
+      injector.destroy();
+      vi.useRealTimers();
+    }
+  });
+}
+
+it('a cancelled navigation leaves terminology input usable and genuine failures visible', () => {
+  vi.useFakeTimers();
+  const { component, injector, requests } = mountLookup('controlled');
+  const stay = (event: Event) => event.preventDefault();
+  window.addEventListener('beforeunload', stay);
+  try {
+    component.inputValueControl.setValue('pending');
+    vi.advanceTimersByTime(400);
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    expect(requests[0].observed).toBe(false);
+    component.inputValueControl.setValue('new query');
+    vi.advanceTimersByTime(400);
+    expect(requests[1].observed).toBe(true);
+    requests[1].error({ status: 0 });
+    expect(component.lookupFailed).toBe(true);
+    component.inputValueControl.setValue('retry');
+    vi.advanceTimersByTime(400);
+    requests[2].next([]);
+    requests[2].complete();
+    expect(component.lookupFailed).toBe(false);
+  } finally {
+    window.removeEventListener('beforeunload', stay);
+    injector.destroy();
+    vi.useRealTimers();
+  }
+});
+
+it('departure cancels terminology debounce and hidden pages cannot start new requests', () => {
+  vi.useFakeTimers();
+  const { component, injector, requests } = mountLookup('controlled');
+  try {
+    component.inputValueControl.setValue('pending');
+    window.dispatchEvent(new Event('beforeunload'));
+    vi.advanceTimersByTime(400);
+    expect(requests).toHaveLength(0);
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    component.inputValueControl.setValue('while hidden');
+    vi.advanceTimersByTime(400);
+    expect(requests).toHaveLength(0);
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    vi.advanceTimersByTime(400);
+    expect(requests).toHaveLength(1);
+  } finally {
+    injector.destroy();
     vi.useRealTimers();
   }
 });

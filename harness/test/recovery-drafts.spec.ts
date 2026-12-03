@@ -53,9 +53,30 @@ describe('recovery input addresses', () => {
       [entry, { ...entry, path: ['_level0', 99, '_f'] }],
       [entry, { ...entry, path: ['missing'] }],
       [{ ...entry, draft: {} }],
+      [{ ...entry, draft: { ...entry.draft, code: 1 } }],
+      [{ ...entry, draft: { code: 'draft', value: 'x', state: {} } }],
     ]) {
       expect(() => coordinator.restoreDrafts(root, invalid as never)).toThrow();
       expect(coordinator.captureDrafts(root)).toEqual([]);
     }
+  });
+
+  it('gives each copy of an element the unfinished input its source held, at every depth', () => {
+    const driver = new CeeDriver(draftTemplate(2, 'temporal'));
+    const root = driver.dataContext.instanceFullData!.dataContainer;
+    const coordinator = driver.handlerContext.validation;
+    const input = { code: 'temporalDraft', message: 'Complete date', value: '2026-', state: { date: '2026-' } };
+    const source = ['_level0', 0, '_level1', 1, '_f'];
+    coordinator.restoreDraft(
+      source.reduce<InstanceNode | null>((parent, key) => childOf(parent, key), root)!,
+      input,
+    );
+
+    expect(driver.handlerContext.copyMultiInstance(driver.findOrThrow(['_level0']))).toBe(true);
+
+    expect(coordinator.captureDrafts(root)).toEqual([
+      { path: source, draft: input },
+      { path: ['_level0', 1, '_level1', 1, '_f'], draft: input },
+    ]);
   });
 });

@@ -20,7 +20,17 @@
  * field's own kind decides them — so neither is the library's to answer.
  */
 import { describe, expect, it } from 'vitest';
-import { CedarBuilders, ControlledTermOntologyBuilder, Iri } from 'cedar-model-typescript-library';
+import {
+  CedarBuilders,
+  ControlledTermOntologyBuilder,
+  InstanceDataContainer,
+  InstanceDataControlledAtom,
+  InstanceDataLabelAtom,
+  InstanceDataLinkAtom,
+  InstanceDataStringAtom,
+  InstanceDataTypedAtom,
+  Iri,
+} from 'cedar-model-typescript-library';
 import type { InstanceNode } from '@cee/models/instance-node.model';
 import { FIELD_KINDS, FieldKind } from '../src/axes';
 import { buildTemplate } from '../src/generate';
@@ -190,5 +200,53 @@ describe('the language a text value carries', () => {
     expect(InstanceValueNode.sharedLanguage([german, french])).toBeNull();
     expect(InstanceValueNode.sharedLanguage([german, untagged])).toBeNull();
     expect(InstanceValueNode.sharedLanguage([])).toBeNull();
+  });
+});
+
+describe('what a node holds, asked of the node alone', () => {
+  it('treats an element and a list as holders of values rather than values', () => {
+    expect(InstanceValueNode.isValue(new InstanceDataContainer())).toBe(false);
+    expect(InstanceValueNode.isValue([])).toBe(false);
+    expect(InstanceValueNode.isValue(new InstanceDataStringAtom('x'))).toBe(true);
+  });
+
+  it('reads no IRI from an element, even one that carries its own identifier', () => {
+    const element = new InstanceDataContainer();
+    element.id = 'https://example.org/element/1';
+    expect(InstanceValueNode.iri(element)).toBeUndefined();
+  });
+
+  it('reads no label from a typed literal that carries one', () => {
+    expect(InstanceValueNode.label(new InstanceDataTypedAtom('3', 'xsd:int', 'three'))).toBeUndefined();
+  });
+
+  it('counts a list as holding a value when any occurrence holds one', () => {
+    expect(InstanceValueNode.holdsValue([new InstanceDataStringAtom(null), new InstanceDataStringAtom('x')])).toBe(
+      true,
+    );
+    expect(InstanceValueNode.holdsValue([new InstanceDataStringAtom(null), new InstanceDataStringAtom('')])).toBe(
+      false,
+    );
+    expect(InstanceValueNode.holdsValue([])).toBe(false);
+  });
+
+  it('does not count a null literal as a value', () => {
+    expect(InstanceValueNode.holdsValue(new InstanceDataStringAtom(null))).toBe(false);
+    expect(InstanceValueNode.holdsValue(new InstanceDataTypedAtom(null, 'xsd:int'))).toBe(false);
+  });
+
+  it('reads a lone label as text for a field whose value is not its IRI, and as nothing otherwise', () => {
+    const label = new InstanceDataLabelAtom('Homo sapiens');
+    expect(InstanceValueNode.plainValue(label, false)).toBe('Homo sapiens');
+    expect(InstanceValueNode.plainValue(label, true)).toBeNull();
+    expect(InstanceValueNode.plainValue(new InstanceDataLabelAtom(''), false)).toBeNull();
+  });
+
+  it('builds a link, not a controlled term, for an IRI with no label', () => {
+    for (const label of [undefined, null, '']) {
+      const node = InstanceValueNode.iriValue('https://example.org/t/1', label);
+      expect(node, String(label)).toBeInstanceOf(InstanceDataLinkAtom);
+    }
+    expect(InstanceValueNode.iriValue('https://example.org/t/1', 'Term')).toBeInstanceOf(InstanceDataControlledAtom);
   });
 });

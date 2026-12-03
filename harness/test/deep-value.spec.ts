@@ -186,3 +186,65 @@ describe('deepClone and deepEqual on shapes the generator rarely builds', () => 
     expect(deepEqual(null, {})).toBe(false);
   });
 });
+
+describe('deepEqual on mismatched shapes', () => {
+  it('treats NaN as equal only to NaN', () => {
+    expect(deepEqual(NaN, 1)).toBe(false);
+    expect(deepEqual(1, NaN)).toBe(false);
+    expect(deepEqual(NaN, NaN)).toBe(true);
+  });
+
+  it('answers false for an object against null, in either order', () => {
+    expect(deepEqual({}, null)).toBe(false);
+    expect(deepEqual(null, {})).toBe(false);
+  });
+
+  it('does not equate an array with an array-like object, in either order', () => {
+    const arrayLike = { 0: 1, length: 1 };
+    expect(deepEqual([1], arrayLike)).toBe(false);
+    expect(deepEqual(arrayLike, [1])).toBe(false);
+  });
+
+  it('does not equate a map or a set with an object that has a size', () => {
+    expect(deepEqual({ size: 0 }, new Map())).toBe(false);
+    expect(deepEqual(new Map(), { size: 0 })).toBe(false);
+    expect(deepEqual({ size: 1 }, new Set([1]))).toBe(false);
+    expect(deepEqual(new Set([1]), { size: 1 })).toBe(false);
+  });
+
+  it('compares sets by every member and by size', () => {
+    expect(deepEqual(new Set(['a']), new Set(['a', 'b']))).toBe(false);
+    expect(deepEqual(new Set(['a', 'b']), new Set(['a', 'c']))).toBe(false);
+    expect(deepEqual(new Set(['a', 'b']), new Set(['b', 'a']))).toBe(true);
+  });
+});
+
+describe('deepClone on cycles and hidden properties', () => {
+  it('copies an array, a map and a set that contain themselves as cycles', () => {
+    const list: unknown[] = ['a'];
+    list.push(list);
+    const listCopy = deepClone(list);
+    expect(listCopy).not.toBe(list);
+    expect(listCopy[1]).toBe(listCopy);
+
+    const map = new Map<string, unknown>();
+    map.set('self', map);
+    const mapCopy = deepClone(map);
+    expect(mapCopy).not.toBe(map);
+    expect(mapCopy.get('self')).toBe(mapCopy);
+
+    const set = new Set<unknown>();
+    set.add(set);
+    const setCopy = deepClone(set);
+    expect(setCopy).not.toBe(set);
+    expect([...setCopy][0]).toBe(setCopy);
+  });
+
+  it('copies own enumerable properties and leaves non-enumerable ones behind', () => {
+    const source: Record<string, unknown> = { shown: 1 };
+    Object.defineProperty(source, 'hidden', { value: 2, enumerable: false });
+    const copy = deepClone(source);
+    expect(copy['shown']).toBe(1);
+    expect(Object.getOwnPropertyDescriptor(copy, 'hidden')).toBeUndefined();
+  });
+});

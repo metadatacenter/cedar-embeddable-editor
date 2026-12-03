@@ -7,6 +7,7 @@
  * Constraint counts quoted here come from the 51 HuBMAP assay templates, 1,416 fields.
  */
 import { describe, expect, it } from 'vitest';
+import { ExactDecimal } from 'cedar-model-typescript-library';
 import { sourceReference } from '@cee/models/terminology-resource';
 import { SingleFieldComponent } from '@cee/models/field/single-field-component.model';
 import { ChoiceOption } from '@cee/models/info/choice-option.model';
@@ -181,8 +182,46 @@ describe('what a temporal field states', () => {
     expect(keysOf(field)).toStrictEqual([SpecFactKey.notationDay]);
   });
 
+  it('carries the clock a time is shown on', () => {
+    const field = temporal('minute', 'xsd:time');
+    field.basicInfo.inputTimeFormat = '12h';
+
+    expect(specValueFactsOf(field)).toContainEqual({
+      key: SpecFactKey.temporalTimeFormat,
+      params: { inputTimeFormat: '12h' },
+    });
+  });
+
+  it('states no time for a date and time recorded to the day', () => {
+    const field = temporal('day', 'xsd:dateTime');
+    field.basicInfo.inputTimeFormat = '24h';
+
+    expect(keysOf(field)).toStrictEqual([SpecFactKey.notationDay]);
+  });
+
   it('says nothing about a zone that is not required, since its absence is the default', () => {
     expect(keysOf(temporal('minute', 'xsd:time'))).toStrictEqual([SpecFactKey.notationMinute]);
+  });
+});
+
+describe('the values a fact carries', () => {
+  it('carries a length bound as the number declared', () => {
+    const field = textField();
+    field.valueInfo.maxLength = 200;
+
+    expect(specValueFactsOf(field)).toStrictEqual([{ key: SpecFactKey.maxLength, params: { maxLength: 200 } }]);
+  });
+
+  it('carries a numeric bound as a number, and a bound beyond a double as its exact text', () => {
+    const field = new SingleFieldComponent();
+    field.basicInfo.inputType = InputType.numeric;
+    field.numberInfo.minValue = 1;
+    field.numberInfo.maxValue = ExactDecimal.forValue('9007199254740993');
+
+    expect(specValueFactsOf(field)).toStrictEqual([
+      { key: SpecFactKey.minValue, params: { minValue: 1 } },
+      { key: SpecFactKey.maxValue, params: { maxValue: '9007199254740993' } },
+    ]);
   });
 });
 

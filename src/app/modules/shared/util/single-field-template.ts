@@ -5,6 +5,7 @@ import {
   CedarReaders,
   CedarWriters,
   JsonNode,
+  JsonSourcePolicy,
   SchemaVersion,
   TemplateField,
 } from 'cedar-model-typescript-library';
@@ -19,6 +20,50 @@ import { TemplateParser } from '../factory/template-parser';
  * or unusable as a key is not a special case.
  */
 export const SINGLE_FIELD_PROPERTY = 'value';
+
+/**
+ * The name a field is read with when it states none.
+ *
+ * The strict reader refuses a field whose name is empty, absent or null, as Java's reader does, and
+ * one that leaves out its title or its description. A designer hands this element a field the moment
+ * its author adds one, before a name is typed. The field is read with this name in place of a missing
+ * one, an empty title and description in place of missing ones, and the name the field stated is then
+ * put back on the model, so an unnamed field renders as it did before the reader refused one.
+ */
+const STAND_IN_NAME = 'unnamed';
+
+/** The definition a field document states: the items of an attribute-value field's array, or the document. */
+function definitionOf(fieldJson: JsonNode): JsonNode {
+  const items = fieldJson['items'];
+  return fieldJson['type'] === 'array' && items !== null && typeof items === 'object' && !Array.isArray(items)
+    ? (items as JsonNode)
+    : fieldJson;
+}
+
+/** Whether a field states no name: it leaves the name out, or states null or nothing. */
+function statesNoName(definition: JsonNode): boolean {
+  const name = definition['schema:name'];
+  return name === undefined || name === null || name === '';
+}
+
+function withStandInName(fieldJson: JsonNode): JsonNode {
+  const copy = JsonSourcePolicy.clone(fieldJson);
+  const definition = definitionOf(copy);
+  if (statesNoName(definition)) definition['schema:name'] = STAND_IN_NAME;
+  for (const key of ['title', 'schema:description'])
+    if (definition[key] === undefined || definition[key] === null) definition[key] = '';
+  return copy;
+}
+
+/** Put back on the model the empty name, or the absence of one, that `withStandInName` read past. */
+function restoreStatedName(field: TemplateField, fieldJson: JsonNode): void {
+  const definition = definitionOf(fieldJson);
+  if (!statesNoName(definition)) return;
+  const stated = definition['schema:name'] === '' ? '' : null;
+  // The title restates the name, so it restates the one the field gave.
+  field.title = stated === null || field.title === null ? null : stated + field.title.slice(STAND_IN_NAME.length);
+  field.schema_name = stated;
+}
 
 /** What the synthetic template calls itself, which nothing renders. */
 const SINGLE_FIELD_TEMPLATE_NAME = 'Single field';
@@ -54,7 +99,11 @@ const SINGLE_FIELD_TEMPLATE_ID = 'urn:cedar:cee:single-field-template';
  * requirement, such as an attribute-value field or a static one, takes none.
  */
 export function templateForField(fieldJson: JsonNode, required = false): { source: JsonNode; parser: TemplateParser } {
-  const field: TemplateField = CedarReaders.json().getStrict().getTemplateFieldReader().readFromObject(fieldJson).field;
+  const field: TemplateField = CedarReaders.json()
+    .getStrict()
+    .getTemplateFieldReader()
+    .readFromObject(withStandInName(fieldJson)).field;
+  restoreStatedName(field, fieldJson);
   const template = CedarBuilders.templateBuilder()
     .withAtId(SINGLE_FIELD_TEMPLATE_ID)
     .withSchemaName(SINGLE_FIELD_TEMPLATE_NAME)

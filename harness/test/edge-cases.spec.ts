@@ -282,6 +282,42 @@ describe('multi-instance elements', () => {
     expect(infoOf(state.getMultiInstanceInfoForComponent(inner), inner).currentIndex).toBe(1);
   });
 
+  it('keeps the nested cursor of the occurrence that moves up when an earlier one is deleted', () => {
+    const driver = new CeeDriver(
+      buildTemplate({
+        name: 'delete_nested_cursor',
+        elements: [
+          {
+            name: 'outer',
+            cardinality: 'multi',
+            minItems: 1,
+            elements: [
+              {
+                name: 'inner',
+                cardinality: 'multi',
+                minItems: 2,
+                children: [{ kind: TEXT, name: 'value' }],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const outer = driver.findOrThrow(['_outer']);
+    const inner = driver.findOrThrow(['_outer', '_inner']);
+    const state = driver.handlerContext.multiInstanceObjectService;
+
+    driver.handlerContext.addMultiInstance(outer);
+    state.setCurrentIndex(inner, 1);
+    state.setCurrentIndex(outer, 0);
+    expect(infoOf(state.getMultiInstanceInfoForComponent(inner), inner).currentIndex).toBe(0);
+
+    expect(driver.handlerContext.deleteMultiInstance(outer)).toBe(true);
+
+    expect(infoOf(state.getMultiInstanceInfoForComponent(outer), outer).currentIndex).toBe(0);
+    expect(infoOf(state.getMultiInstanceInfoForComponent(inner), inner).currentIndex).toBe(1);
+  });
+
   /**
    * A copy does not inherit the identity of what it was copied from.
    *

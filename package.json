@@ -2,7 +2,7 @@
   "name": "cedar-embeddable-editor",
   "description": "A reusable Web Component for creating and editing CEDAR metadata instances.",
   "license": "BSD-2-Clause",
-  "version": "2.0.39",
+  "version": "2.0.40",
   "engines": {
     "node": "^24.15.0"
   },
@@ -13,8 +13,8 @@
     "build:production": "node scripts/compile-shadow-root-styles.mjs && ng build --configuration=production && ng build --configuration=production,host-fonts && node scripts/build-integration.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:unit:ci": "node --test scripts/coverage-policy.test.mjs && vitest run --coverage.enabled --coverage.reporter=text-summary",
-    "test:unit:coverage": "node --test scripts/coverage-policy.test.mjs && vitest run --coverage.enabled",
+    "test:unit:ci": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-853b76e9-$$.xml scripts/coverage-policy.test.mjs && vitest run --coverage.enabled --coverage.reporter=text-summary",
+    "test:unit:coverage": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-46122b8e-$$.xml scripts/coverage-policy.test.mjs && vitest run --coverage.enabled",
     "test:coordinator": "node scripts/compile-shadow-root-styles.mjs && ng run cedar-embeddable-editor:coordinator-test --watch=false",
     "test:domain": "npm --prefix harness test",
     "test:domain:coverage": "npm --prefix harness run test:coverage",
@@ -30,7 +30,7 @@
     "test:ci": "node scripts/test-gate.mjs full",
     "types:public": "tsc -p tsconfig.public-api.json",
     "package:npm:prebuilt": "npm --prefix visual run check:fresh && npm --prefix visual run check:size && npm run types:public && node scripts/stage-npm-package.mjs && npm run check:npm-package && npm run check:readme-examples",
-    "check:npm-package": "node --test scripts/npm-package.test.mjs scripts/test-gate.test.mjs && node scripts/check-npm-package.mjs",
+    "check:npm-package": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-9e2b8e46-$$.xml scripts/npm-package.test.mjs scripts/test-gate.test.mjs && node scripts/check-npm-package.mjs",
     "lint": "ng lint",
     "check:readme-examples": "node scripts/check-readme-examples.mjs"
   },
@@ -51,7 +51,7 @@
     "@angular/material": "22.3.0",
     "@angular/platform-browser": "~22.3.0",
     "@ngx-translate/core": "~18.1.0",
-    "cedar-model-typescript-library": "1.0.30",
+    "cedar-model-typescript-library": "1.0.31",
     "dompurify": "^3.5.0",
     "jsonld": "^9.0.0",
     "n3": "^2.7.12",
@@ -64,7 +64,7 @@
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "~22.3.0",
     "@eslint/js": "^10.0.1",
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261125.ca48ed0f",
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261202.65915855",
     "@types/jsonld": "^1.5.15",
     "@types/n3": "^1.26.4",
     "@types/node": "^24.9.2",
@@ -82,6 +82,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "minimatch@>=7 <11.0.1": "11.0.5"
+    "minimatch@>=7 <11.0.10": "11.0.10"
   }
 }

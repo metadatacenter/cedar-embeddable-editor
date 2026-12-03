@@ -256,3 +256,104 @@ describe('semantic verification lifecycle', () => {
     driver.handlerContext.validation.dispose();
   });
 });
+
+describe('one verification request', () => {
+  /** A fetch whose replies the test releases, recording the request each call made. */
+  const deferredFetch = () => {
+    const calls: Array<{ url: string; init: RequestInit; reply: (value: Response) => void }> = [];
+    const fetcher = vi.fn(
+      (url: string, init: RequestInit) => new Promise<Response>((resolve) => calls.push({ url, init, reply: resolve })),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    return calls;
+  };
+
+  /** A controlled-term check: the body carries the field's constraints, so a terminology answer applies. */
+  const termBody = { iri: term, valueConstraints: {} };
+  const inspectOnce = (checks: SemanticChecks, url: string, body: Record<string, unknown> = termBody) => {
+    checks.begin();
+    const answer = checks.inspect(url, body, term);
+    checks.end();
+    return answer;
+  };
+
+  it('posts the body as JSON and asks for JSON back', async () => {
+    const calls = deferredFetch();
+    const checks = new SemanticChecks(() => {});
+    inspectOnce(checks, 'https://service');
+    expect(calls).toHaveLength(1);
+    const { init } = calls[0];
+    expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json', Accept: 'application/json' });
+    expect(JSON.parse(String(init.body))).toEqual(termBody);
+    calls[0].reply(new Response(JSON.stringify(answer('passed'))));
+    await checks.settled();
+    expect(inspectOnce(checks, 'https://service').status).toBe('passed');
+    checks.dispose();
+  });
+
+  it.each([
+    ['an error status with a passing body', () => new Response(JSON.stringify(answer('passed')), { status: 500 })],
+    ['a message that is not text', () => new Response(JSON.stringify({ ...answer('passed'), message: 42 }))],
+  ])('reports %s as unavailable', async (_label, response) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => response()),
+    );
+    const checks = new SemanticChecks(() => {});
+    inspectOnce(checks, 'https://service');
+    await checks.settled();
+    expect(inspectOnce(checks, 'https://service').status).toBe('unavailable');
+    checks.dispose();
+  });
+
+  it('cancels a check the next report no longer asks for, and keeps nothing pending for it', async () => {
+    const calls = deferredFetch();
+    const changed = vi.fn();
+    const checks = new SemanticChecks(changed);
+    inspectOnce(checks, 'https://service/dropped');
+    expect(checks.pending).toBe(true);
+    checks.begin();
+    checks.end();
+    expect(calls[0].init.signal?.aborted).toBe(true);
+    expect(checks.pending).toBe(false);
+    calls[0].reply(new Response(JSON.stringify(answer('passed'))));
+    await checks.settled();
+    await Promise.resolve();
+    expect(changed).not.toHaveBeenCalled();
+    expect(checks.pending).toBe(false);
+  });
+
+  it('cancels every check when disposed, and publishes no answer that arrives afterwards', async () => {
+    const calls = deferredFetch();
+    const changed = vi.fn();
+    const checks = new SemanticChecks(changed);
+    inspectOnce(checks, 'https://service/one');
+    checks.dispose();
+    expect(calls[0].init.signal?.aborted).toBe(true);
+    expect(checks.pending).toBe(false);
+    calls[0].reply(new Response(JSON.stringify(answer('passed'))));
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('reports an expired answer while another is still fresh', async () => {
+    let now = 1000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const calls = deferredFetch();
+    const checks = new SemanticChecks(() => {});
+    checks.begin();
+    checks.inspect('https://service/unavailable', termBody, term);
+    checks.inspect('https://service/passed', termBody, term);
+    checks.end();
+    calls[0].reply(new Response(JSON.stringify(answer('unavailable'))));
+    calls[1].reply(new Response(JSON.stringify(answer('passed'))));
+    await checks.settled();
+    expect(checks.inspect('https://service/passed', termBody, term).status).toBe('passed');
+    now += 30_000;
+    expect(checks.hasExpired()).toBe(true);
+    checks.dispose();
+  });
+});
