@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.40] - 2026-12-03
+
+Aligns with `cedar-model-typescript-library@1.0.31`.
+
+### Changed
+
+- Bundles `cedar-model-typescript-library@1.0.31`, which reads, completes and writes instances as the Java libraries do in more cases.
+- Shows the shared focus ring on CEE's icon buttons.
+- Cancels terminology lookups when the editor page departs.
+
+### Fixed
+
+- Renders a field whose name is still empty instead of refusing it.
+- Wraps a PubMed title like every other authority term.
+- Reports CEE's own reason when an RDF download meets a remote context.
+- Says that a carried entry can still fail the new field's pattern.
+
 ## [2.0.39] - 2026-11-29
 
 Aligns with `cedar-model-typescript-library@1.0.30`.
