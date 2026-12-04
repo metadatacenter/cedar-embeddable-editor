@@ -29,7 +29,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   standalone: false,
 })
 export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
-  private static INNER_VERSION = '2026-12-03 22:03';
+  private static INNER_VERSION = '2026-12-03 22:40 bb4b129e';
 
   dataContext: DataContext | null = null;
   handlerContext: HandlerContext | null = null;
