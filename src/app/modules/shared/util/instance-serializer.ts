@@ -2,6 +2,7 @@ import {
   CedarArtifactId,
   CedarWriters,
   InstanceInflater,
+  InstanceTemplateDisagreement,
   JsonNode,
   Template,
   TemplateInstance,
@@ -84,10 +85,20 @@ export class InstanceSerializer {
    * template requires it. A deep copy of the tree made here carried no record, so
    * the document CEE wrote dropped the null, and the server refused an instance it
    * had stored.
+   *
+   * The library refuses to complete an instance that holds a child as another kind
+   * than its template declares, such as a list where the template declares a single
+   * field. Such an instance is invalid and cannot be saved. It is written as it is
+   * held, so the form still opens it and a host can still read it.
    */
   private static contracted(instance: TemplateInstance, template: Template | null): TemplateInstance {
     if (template === null) return instance;
-    return InstanceInflater.inflated(instance, template, 'empty');
+    try {
+      return InstanceInflater.inflated(instance, template, 'empty');
+    } catch (error) {
+      if (error instanceof InstanceTemplateDisagreement) return instance;
+      throw error;
+    }
   }
 
   /**
