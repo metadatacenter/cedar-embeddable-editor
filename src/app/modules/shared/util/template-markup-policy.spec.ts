@@ -12,6 +12,7 @@
  * static content blocks across the CEDAR, HuBMAP and test-artifact corpora actually
  * contain — rather than invented.
  */
+import DOMPurify from 'dompurify';
 import { describe, expect, it } from 'vitest';
 import { sanitizeTemplateMarkup } from './template-markup-policy';
 
@@ -53,6 +54,9 @@ describe('formatting a template author composed survives', () => {
     const out = clean('<a href="https://example.org/doc">doc</a>');
     expect(out).toContain('href="https://example.org/doc"');
     expect(out).toContain('doc');
+    expect(out).not.toContain('noopener');
+    expect(clean('<a href="https://example.org/doc" target="_self">doc</a>')).not.toContain('noopener');
+    expect(clean('<span target="_blank">plain</span>')).not.toContain('noopener');
   });
 
   it('keeps mailto and relative links', () => {
@@ -71,6 +75,10 @@ describe('formatting a template author composed survives', () => {
     const out = clean(`<img src="${png}" alt="inline">`);
     expect(out).toContain('src="data:image/png;base64');
     expect(out).toContain('alt="inline"');
+    expect(clean('<img src="https://example.org/pic.png" alt="remote">')).toContain(
+      'src="https://example.org/pic.png"',
+    );
+    expect(clean('<img alt="placeholder">')).toContain('alt="placeholder"');
   });
 });
 
@@ -102,8 +110,12 @@ describe('executable content does not', () => {
    * exactly these, pasted from CEDAR's own interface.
    */
   it('drops AngularJS directive attributes', () => {
-    const out = clean('<a href="https://example.org/" ng-click="dc.goToMyWorkspace()" ng-class="{active: x}">go</a>');
+    const out = clean(
+      '<a href="https://example.org/" ng-click="dc.goToMyWorkspace()" data-ng-init="x=1" x-ng-bind="y" ng-class="{active: x}">go</a>',
+    );
     expect(out).not.toContain('ng-click');
+    expect(out).not.toContain('data-ng-init');
+    expect(out).not.toContain('x-ng-bind');
     expect(out).not.toContain('ng-class');
     expect(out).toContain('go');
   });
@@ -131,7 +143,12 @@ describe('executable content does not', () => {
   it('drops an svg data URI while keeping the image element', () => {
     const svg = 'data:image/svg+xml;base64,PHN2Zz48c2NyaXB0Lz48L3N2Zz4=';
     const out = clean(`<img src="${svg}" alt="x">`);
+    expect(out).toContain('<img');
+    expect(out).not.toContain('src=');
     expect(out).not.toContain('svg+xml');
+    const upper = clean(`<img src="DATA:image/svg+xml;base64,PHN2Zz4=" alt="x">`);
+    expect(upper).toContain('<img');
+    expect(upper).not.toContain('src=');
   });
 
   it('drops a style element, which can reach outside the component', () => {
@@ -140,6 +157,18 @@ describe('executable content does not', () => {
 
   it('adds noopener to a link that opens a new tab', () => {
     const out = clean('<a href="https://example.org/" target="_blank">out</a>');
-    expect(out).toContain('noopener');
+    expect(out).toContain('rel="noopener noreferrer"');
+  });
+
+  it('fails closed by escaping HTML when DOMPurify is unsupported', () => {
+    const original = DOMPurify.isSupported;
+    Object.defineProperty(DOMPurify, 'isSupported', { value: false, configurable: true });
+    try {
+      expect(clean('<img src="x" onerror="alert(1)"> & "quoted"')).toBe(
+        '&lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt; &amp; &quot;quoted&quot;',
+      );
+    } finally {
+      Object.defineProperty(DOMPurify, 'isSupported', { value: original, configurable: true });
+    }
   });
 });
