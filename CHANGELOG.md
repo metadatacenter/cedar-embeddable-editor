@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.42] - 2026-12-06
+
+Aligns with `cedar-model-typescript-library@1.0.33`.
+
+### Changed
+
+- Bundles `cedar-model-typescript-library@1.0.33`, which scans YAML and policy values in linear time.
+- Drops Material and CDK modules that CEE imported but did not use.
+
+### Fixed
+
+- Corrects an ASCII range in the template markup sanitizer's allowed-URI pattern.
+
 ## [2.0.41] - 2026-12-03
 
 Aligns with `cedar-model-typescript-library@1.0.32`.
