@@ -58,6 +58,8 @@ describe('formatting a template author composed survives', () => {
   it('keeps mailto and relative links', () => {
     expect(clean('<a href="mailto:someone@example.org">mail</a>')).toContain('mailto:');
     expect(clean('<a href="/local/page">local</a>')).toContain('href="/local/page"');
+    expect(clean('<a href="docs/page.html">docs</a>')).toContain('href="docs/page.html"');
+    expect(clean('<a href="page1/section">page1</a>')).toContain('href="page1/section"');
   });
 
   /**
@@ -91,6 +93,7 @@ describe('executable content does not', () => {
     const out = clean('<a href="javascript:window.__x=1">click</a>');
     expect(out).not.toContain('javascript:');
     expect(out).toContain('click');
+    expect(clean('<a href="a1+b:payload">custom</a>')).not.toContain('href=');
   });
 
   /**

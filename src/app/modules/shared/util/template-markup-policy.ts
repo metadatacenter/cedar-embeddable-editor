@@ -125,7 +125,7 @@ const ALLOWED_ATTR = [
  * Raster `data:` images are handled separately, by `ADD_DATA_URI_TAGS`, so that
  * they are permitted on `<img>` and nowhere else.
  */
-const ALLOWED_URI_REGEXP = /^(?:https?:|mailto:|tel:|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i;
+const ALLOWED_URI_REGEXP = /^(?:https?:|mailto:|tel:|[^a-z]|[a-z][a-z0-9+.-]*(?:[^a-z0-9+.:-]|$))/i;
 
 /**
  * The `data:` images an `<img>` may carry.
