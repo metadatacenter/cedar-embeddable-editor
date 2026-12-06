@@ -224,30 +224,34 @@ export abstract class AbstractAuthorityInputComponent
     this.lookupMessage.check(notice, this.lookupBox ? [this.lookupBox.nativeElement] : []);
   }
 
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    this.lookupMessage.clear();
+  }
+
   ngAfterViewInit(): void {
-    if (!this.readOnlyMode) {
-      this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
-        // `panelClosingActions` emits the option-selection event that closed the
-        // panel, or null when something else did. `source` is the option.
-        const selectionMode = !!event?.source;
-        const selectionWasInProgress = this.selectionInProgress;
-        // A press that closed the panel without choosing anything — dragged off
-        // the option, or a click outside — leaves the flag set otherwise, and
-        // the next blur would find it and decline to reconcile forever.
-        this.selectionInProgress = false;
-        if (selectionMode) {
-          return;
-        }
-        if (this.selectedData !== null) {
-          this.setCurrentValue(this.selectedData);
-        } else if (selectionWasInProgress) {
-          // The blur caused by the press was deliberately ignored. With no
-          // prior selection to restore, finish that deferred reconciliation now
-          // or the unstored query remains visible after the user has left.
-          this.reconcileWithSelection();
-        }
-      });
-    }
+    this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      if (this.readOnlyMode) return;
+      // `panelClosingActions` emits the option-selection event that closed the
+      // panel, or null when something else did. `source` is the option.
+      const selectionMode = !!event?.source;
+      const selectionWasInProgress = this.selectionInProgress;
+      // A press that closed the panel without choosing anything — dragged off
+      // the option, or a click outside — leaves the flag set otherwise, and
+      // the next blur would find it and decline to reconcile forever.
+      this.selectionInProgress = false;
+      if (selectionMode) {
+        return;
+      }
+      if (this.selectedData !== null) {
+        this.setCurrentValue(this.selectedData);
+      } else if (selectionWasInProgress) {
+        // The blur caused by the press was deliberately ignored. With no
+        // prior selection to restore, finish that deferred reconciliation now
+        // or the unstored query remains visible after the user has left.
+        this.reconcileWithSelection();
+      }
+    });
   }
 
   /**

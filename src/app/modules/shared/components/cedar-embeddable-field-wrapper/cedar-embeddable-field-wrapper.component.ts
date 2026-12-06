@@ -194,6 +194,9 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.runtime?.handlerContext.validation.dispose();
+    if (this.handlerContext !== this.runtime?.handlerContext) {
+      this.handlerContext.validation.dispose();
+    }
     this.activeComponentRegistry.clear();
   }
 
@@ -291,13 +294,14 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   private buildRuntime(field: CeeJsonObject): FieldRuntime | null {
     const required = this.required();
     let dataContext: DataContext;
-    let handlerContext: HandlerContext;
+    let handlerContext: HandlerContext | null = null;
     try {
       const template = templateForField(field as JsonNode, required);
       dataContext = new DataContext();
       handlerContext = new HandlerContext(dataContext, this.messageHandlerService);
       dataContext.setInputTemplate(template.source, handlerContext, null, template.parser);
     } catch (error) {
+      handlerContext?.validation.dispose();
       const detail = error instanceof Error ? error.message : String(error);
       this.messageHandlerService.error(
         `cedar-embeddable-field: "fieldObject" rejected because it is not a readable CEDAR field: ${detail}`,
@@ -308,6 +312,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     const children = dataContext.templateRepresentation?.children ?? [];
     const component = children[0];
     if (component === undefined) {
+      handlerContext.validation.dispose();
       this.messageHandlerService.error(
         'cedar-embeddable-field: "fieldObject" rejected because it yielded no field to render.',
       );
@@ -321,6 +326,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     if (decision.kind === 'static') {
       return { dataContext, handlerContext, component, valueComponent: null, required };
     }
+    handlerContext.validation.dispose();
     this.messageHandlerService.error(
       `cedar-embeddable-field: "fieldObject" rejected. ${
         decision.kind === 'unsupported' ? decision.reason : 'It is not a field.'

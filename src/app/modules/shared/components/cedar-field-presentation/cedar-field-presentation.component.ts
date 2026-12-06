@@ -82,8 +82,12 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
     const text = host?.querySelector(DESCRIPTION_TEXT);
     const widget = host?.querySelector(':scope > .child-component-content > app-cedar-field-widget');
     this.description.set(text?.id || null, widget ? [...widget.querySelectorAll(FIELD_CONTROLS)] : []);
-    this.updatePagerPlacement();
-    this.observePagerLayout(host);
+    if (
+      this.observePagerLayout(host) ||
+      (this.pagerLayoutTargets.length === 0 && host?.classList.contains('stacked-editable-pager'))
+    ) {
+      this.updatePagerPlacement();
+    }
   }
 
   /**
@@ -92,23 +96,24 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
    * is a ResizeObserver loop. The heading spans the host's width, so a width change still arrives.
    * The targets follow the rendered nodes, which a later render can replace.
    */
-  private observePagerLayout(host: HTMLElement | undefined): void {
-    if (!host || typeof ResizeObserver === 'undefined') return;
+  private observePagerLayout(host: HTMLElement | undefined): boolean {
+    if (!host || typeof ResizeObserver === 'undefined') return false;
     const targets = host.querySelector(':scope > app-cedar-multi-pager')
       ? [...host.querySelectorAll(':scope > app-cedar-component-header, :scope > app-cedar-multi-pager > div')]
       : [];
     const unchanged =
       targets.length === this.pagerLayoutTargets.length &&
       targets.every((target, index) => target === this.pagerLayoutTargets[index]);
-    if (unchanged) return;
+    if (unchanged) return false;
     this.pagerLayoutObserver?.disconnect();
     this.pagerLayoutTargets = targets;
     if (targets.length === 0) {
       this.pagerLayoutObserver = null;
-      return;
+      return true;
     }
     this.pagerLayoutObserver ??= new ResizeObserver(() => this.updatePagerPlacement());
     for (const target of targets) this.pagerLayoutObserver.observe(target);
+    return true;
   }
 
   /** Keep the ordinary shared row, but use the narrow layout when its actual contents collide. */

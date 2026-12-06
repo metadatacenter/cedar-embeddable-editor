@@ -40,14 +40,25 @@ import { sanitizeTemplateMarkup } from '../util/template-markup-policy';
   standalone: false,
 })
 export class TrustHtmlPipe implements PipeTransform {
+  private lastContent: string | undefined;
+  private lastTrusted: boolean | undefined;
+  private lastResult: SafeHtml | undefined;
+
   constructor(
     private sanitizer: DomSanitizer,
     private templateTrust: TemplateTrustService,
   ) {}
 
   transform(content: string): SafeHtml {
-    if (this.templateTrust.trustTemplateRichText) {
-      return this.sanitizer.bypassSecurityTrustHtml(content);
+    const trusted = this.templateTrust.trustTemplateRichText;
+    if (this.lastResult !== undefined && content === this.lastContent && trusted === this.lastTrusted) {
+      return this.lastResult;
+    }
+    this.lastContent = content;
+    this.lastTrusted = trusted;
+    if (trusted) {
+      this.lastResult = this.sanitizer.bypassSecurityTrustHtml(content);
+      return this.lastResult;
     }
     /*
      * Marked trusted *after* being sanitized, which reads oddly and is deliberate.
@@ -56,6 +67,7 @@ export class TrustHtmlPipe implements PipeTransform {
      * keep, so the bypass here says "already checked, by something stricter about
      * scripts and looser about formatting" rather than "unchecked".
      */
-    return this.sanitizer.bypassSecurityTrustHtml(sanitizeTemplateMarkup(content));
+    this.lastResult = this.sanitizer.bypassSecurityTrustHtml(sanitizeTemplateMarkup(content));
+    return this.lastResult;
   }
 }

@@ -25,9 +25,14 @@ import { InstanceNode, isInstanceArray, isInstanceObject } from '../models/insta
 })
 export class ActiveComponentRegistryService {
   public modelToUI: Map<CedarComponent, CedarUIDirective> = new Map<CedarComponent, CedarUIDirective>();
+  private uiToModel: Map<CedarUIDirective, CedarComponent> = new Map<CedarUIDirective, CedarComponent>();
   private modelToMultiPagerUI: Map<CedarComponent, CedarMultiPagerComponent> = new Map<
     CedarComponent,
     CedarMultiPagerComponent
+  >();
+  private multiPagerToModel: Map<CedarMultiPagerComponent, CedarComponent> = new Map<
+    CedarMultiPagerComponent,
+    CedarComponent
   >();
 
   /*
@@ -292,13 +297,19 @@ export class ActiveComponentRegistryService {
 
   registerComponent(modelComponent: CedarComponent, uiComponent: CedarUIDirective): void {
     // Angular can reuse a component instance while changing its input. Remove
-    // that UI's previous model binding before recording the new one.
-    for (const [registeredModel, registeredUI] of this.modelToUI) {
-      if (registeredUI === uiComponent && registeredModel !== modelComponent) {
-        this.modelToUI.delete(registeredModel);
+    // that UI's previous model binding in O(1) before recording the new one.
+    const previousModel = this.uiToModel.get(uiComponent);
+    if (previousModel !== undefined && previousModel !== modelComponent) {
+      if (this.modelToUI.get(previousModel) === uiComponent) {
+        this.modelToUI.delete(previousModel);
       }
     }
+    const previousUI = this.modelToUI.get(modelComponent);
+    if (previousUI !== undefined && previousUI !== uiComponent && this.uiToModel.get(previousUI) === modelComponent) {
+      this.uiToModel.delete(previousUI);
+    }
     this.modelToUI.set(modelComponent, uiComponent);
+    this.uiToModel.set(uiComponent, modelComponent);
   }
 
   unregisterComponent(modelComponent: CedarComponent, uiComponent: CedarUIDirective): void {
@@ -308,6 +319,9 @@ export class ActiveComponentRegistryService {
     if (this.modelToUI.get(modelComponent) === uiComponent) {
       this.modelToUI.delete(modelComponent);
     }
+    if (this.uiToModel.get(uiComponent) === modelComponent) {
+      this.uiToModel.delete(uiComponent);
+    }
   }
 
   /** Tell the field's widget the user has been taken to it, if it is on screen. */
@@ -316,22 +330,37 @@ export class ActiveComponentRegistryService {
   }
 
   registerMultiPagerComponent(modelComponent: CedarComponent, uiComponent: CedarMultiPagerComponent): void {
-    for (const [registeredModel, registeredUI] of this.modelToMultiPagerUI) {
-      if (registeredUI === uiComponent && registeredModel !== modelComponent) {
-        this.modelToMultiPagerUI.delete(registeredModel);
+    const previousModel = this.multiPagerToModel.get(uiComponent);
+    if (previousModel !== undefined && previousModel !== modelComponent) {
+      if (this.modelToMultiPagerUI.get(previousModel) === uiComponent) {
+        this.modelToMultiPagerUI.delete(previousModel);
       }
     }
+    const previousUI = this.modelToMultiPagerUI.get(modelComponent);
+    if (
+      previousUI !== undefined &&
+      previousUI !== uiComponent &&
+      this.multiPagerToModel.get(previousUI) === modelComponent
+    ) {
+      this.multiPagerToModel.delete(previousUI);
+    }
     this.modelToMultiPagerUI.set(modelComponent, uiComponent);
+    this.multiPagerToModel.set(uiComponent, modelComponent);
   }
 
   unregisterMultiPagerComponent(modelComponent: CedarComponent, uiComponent: CedarMultiPagerComponent): void {
     if (this.modelToMultiPagerUI.get(modelComponent) === uiComponent) {
       this.modelToMultiPagerUI.delete(modelComponent);
     }
+    if (this.multiPagerToModel.get(uiComponent) === modelComponent) {
+      this.multiPagerToModel.delete(uiComponent);
+    }
   }
 
   clear(): void {
     this.modelToUI.clear();
+    this.uiToModel.clear();
     this.modelToMultiPagerUI.clear();
+    this.multiPagerToModel.clear();
   }
 }

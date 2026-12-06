@@ -126,8 +126,12 @@ export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewCh
    * tied to its controls by the presentation that draws them.
    */
   ngAfterViewChecked(): void {
+    if (this.disclosure === null) {
+      this.describedHeading.clear();
+      return;
+    }
     const host = this.elementRef?.nativeElement;
-    const heading = this.disclosure === null ? null : host?.closest('mat-expansion-panel-header');
+    const heading = host?.closest('mat-expansion-panel-header');
     const text = host?.querySelector(`[id="${this.descriptionId}"]`);
     this.describedHeading.set(text ? this.descriptionId : null, heading ? [heading] : []);
   }

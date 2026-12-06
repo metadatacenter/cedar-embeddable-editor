@@ -20,8 +20,11 @@ describe('CedarIconDirective', () => {
     for (const name of iconNames) {
       directive.cedarIcon = name;
       expect(host.svgIcon).toBe('cedar:' + getIcon(name).name);
-      expect(register).toHaveBeenLastCalledWith('cedar', getIcon(name).name, iconSvg(name));
+      expect(register).toHaveBeenCalledWith('cedar', getIcon(name).name, iconSvg(name));
     }
+    const callsAfterFirstPass = register.mock.calls.length;
+    directive.cedarIcon = iconNames[0];
+    expect(register).toHaveBeenCalledTimes(callsAfterFirstPass);
     trust.mockClear();
     register.mockClear();
     expect(() => {

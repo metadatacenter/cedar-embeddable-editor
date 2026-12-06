@@ -86,9 +86,11 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
       this.renderDecision?.kind === 'element'
         ? (this.host?.querySelector<HTMLElement>(':scope > mat-accordion > mat-expansion-panel') ?? null)
         : null;
+    const panelChanged = this.observedPanel !== panel;
     this.observedPanel = panel;
-    this.observeElementPagerLayout(panel);
-    this.updateElementPagerPlacement();
+    if (this.observeElementPagerLayout(panel) || panelChanged) {
+      this.updateElementPagerPlacement();
+    }
   }
 
   /**
@@ -98,7 +100,7 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
    * still arrives, and the chips and actions report paging and added or removed occurrences. The
    * targets follow the rendered nodes, which a later render can replace.
    */
-  private observeElementPagerLayout(panel: HTMLElement | null): void {
+  private observeElementPagerLayout(panel: HTMLElement | null): boolean {
     const heading = panel?.querySelector(':scope > mat-expansion-panel-header');
     const pager = panel?.querySelector('.mat-expansion-panel-body')?.querySelector(':scope > app-cedar-multi-pager');
     const targets =
@@ -108,15 +110,16 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
     const unchanged =
       targets.length === this.pagerLayoutTargets.length &&
       targets.every((target, index) => target === this.pagerLayoutTargets[index]);
-    if (unchanged) return;
+    if (unchanged) return false;
     this.pagerLayoutObserver?.disconnect();
     this.pagerLayoutTargets = targets;
     if (targets.length === 0) {
       this.pagerLayoutObserver = null;
-      return;
+      return true;
     }
     this.pagerLayoutObserver ??= new ResizeObserver(() => this.updateElementPagerPlacement());
     for (const target of targets) this.pagerLayoutObserver.observe(target);
+    return true;
   }
 
   private updateElementPagerPlacement(): void {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, throwError, timer } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { map, timeout } from 'rxjs/operators';
 import { InputType } from '../models/input-type.model';
 import {
   AuthorityDetailResponse,
@@ -81,17 +81,12 @@ export class ExternalAuthorityLookupService {
       return throwError(() => new Error('bridgeBaseUrl is not configured'));
     }
     const params = new HttpParams().set('q', query);
-    const randomDelay = Math.floor(Math.random() * 500);
-
-    return timer(randomDelay).pipe(
-      switchMap(() =>
-        this.http.get<AuthoritySearchPayload>(url, { params }).pipe(
-          map((response) => ({
-            found: response?.found,
-            results: ExternalAuthorityLookupService.toItems(response),
-          })),
-        ),
-      ),
+    return this.http.get<AuthoritySearchPayload>(url, { params }).pipe(
+      timeout(30_000),
+      map((response) => ({
+        found: response?.found,
+        results: ExternalAuthorityLookupService.toItems(response),
+      })),
     );
   }
 
@@ -109,7 +104,7 @@ export class ExternalAuthorityLookupService {
     if (url === null) {
       return throwError(() => new Error('bridgeBaseUrl is not configured'));
     }
-    return this.http.get<T>(`${url}/${encodeURIComponent(id)}`, {});
+    return this.http.get<T>(`${url}/${encodeURIComponent(id)}`, {}).pipe(timeout(30_000));
   }
 
   /**

@@ -1,5 +1,7 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Subscription } from 'rxjs';
+import { timeout } from 'rxjs/operators';
 import { GlobalSettingsContextService } from './global-settings-context.service';
 import {
   ResourceDescription,
@@ -16,32 +18,55 @@ import { ControlledInfo } from '../models/info/controlled-info.model';
 export class ResourceDescriptionService {
   private readonly http = inject(HttpClient, { optional: true });
   private readonly settings = inject(GlobalSettingsContextService);
+  private readonly destroyRef = inject(DestroyRef, { optional: true });
   private readonly retryAfter = new Map<string, number>();
-  private readonly descriptions = signal(new Map<string, ResourceDescription | null>());
+  private readonly inFlight = new Map<string, Subscription>();
+  private readonly descriptions = signal(new Map<string, ResourceDescription>());
+
+  constructor() {
+    this.destroyRef?.onDestroy(() => {
+      for (const sub of this.inFlight.values()) sub.unsubscribe();
+      this.inFlight.clear();
+    });
+  }
 
   describe(ref: ConstraintReference | null): ResourceDescription | null {
     const base = this.settings.terminologyBaseUrl;
     if (!ref || !base || !this.http) return null;
     const key = base + JSON.stringify(ref);
+    const now = Date.now();
+    const retry = this.retryAfter.get(key);
+    if (retry !== undefined) {
+      if (retry > now) return null;
+      this.retryAfter.delete(key);
+    }
     const cached = this.descriptions();
-    if ((this.retryAfter.get(key) ?? 0) > Date.now()) return null;
     if (cached.has(key)) return cached.get(key) ?? null;
-    // Mark in flight without notifying the view that is currently reading this signal.
-    cached.set(key, null);
-    this.http.post<ResourceDescription>(base + 'resources/description', ref).subscribe({
-      next: (description) =>
-        this.descriptions.update((old) => {
-          const next = new Map(old);
-          if (next.size > 512) next.delete(next.keys().next().value!);
-          next.set(key, description);
-          return next;
-        }),
-      // A missing description leaves the stored name readable. Do not change the selected value.
-      error: () => {
-        this.descriptions().delete(key);
-        this.retryAfter.set(key, Date.now() + 30_000);
-      },
-    });
+    if (this.inFlight.has(key)) return null;
+    const subscription = this.http
+      .post<ResourceDescription>(base + 'resources/description', ref)
+      .pipe(timeout(30_000))
+      .subscribe({
+        next: (description) => {
+          this.inFlight.delete(key);
+          this.descriptions.update((old) => {
+            const next = new Map(old);
+            if (next.size > 512) next.delete(next.keys().next().value!);
+            next.set(key, description);
+            return next;
+          });
+        },
+        // A missing description leaves the stored name readable. Do not change the selected value.
+        error: () => {
+          this.inFlight.delete(key);
+          const cutoff = Date.now();
+          for (const [k, expiry] of this.retryAfter) {
+            if (expiry <= cutoff) this.retryAfter.delete(k);
+          }
+          this.retryAfter.set(key, cutoff + 30_000);
+        },
+      });
+    this.inFlight.set(key, subscription);
     return null;
   }
 
