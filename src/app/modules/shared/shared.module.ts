@@ -13,13 +13,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ClipboardModule } from '@angular/cdk/clipboard';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatRippleModule } from '@angular/material/core';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatGridListModule } from '@angular/material/grid-list';
-import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
 import { CedarEmbeddableMetadataEditorComponent } from './components/cedar-embeddable-metadata-editor/cedar-embeddable-metadata-editor.component';
 import { CedarComponentRendererComponent } from './components/cedar-component-renderer/cedar-component-renderer.component';
@@ -51,13 +46,8 @@ import { CedarFontRegistrarComponent } from './components/cedar-font-registrar/c
     MatExpansionModule,
     MatButtonModule,
     MatTooltipModule,
-    ClipboardModule,
-    MatToolbarModule,
-    MatRippleModule,
     MatPaginatorModule,
     MatChipsModule,
-    MatGridListModule,
-    MatListModule,
     MatSelectModule,
     InputTypesModule,
     FormsModule,

@@ -23,12 +23,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ClipboardModule } from '@angular/cdk/clipboard';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatNativeDateModule, MatRippleModule } from '@angular/material/core';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatGridListModule } from '@angular/material/grid-list';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSelectModule } from '@angular/material/select';
 import { CedarInputEmailComponent } from './components/cedar-input-email/cedar-input-email.component';
@@ -58,7 +55,6 @@ import { TimePickerComponent } from '../shared/components/time-picker/time-picke
 import { CedarJoinedNameComponent } from '../shared/components/cedar-joined-name/cedar-joined-name.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatDividerModule } from '@angular/material/divider';
 import { CedarInputPfasComponent } from './components/cedar-input-pfas/cedar-input-pfas.component';
 import { CedarInputRridComponent } from './components/cedar-input-rrid/cedar-input-rrid.component';
 import { CedarInputPmidComponent } from './components/cedar-input-pmid/cedar-input-pmid.component';
@@ -82,19 +78,14 @@ import { CedarInputDoiComponent } from './components/cedar-input-doi/cedar-input
     MatExpansionModule,
     MatButtonModule,
     MatTooltipModule,
-    ClipboardModule,
-    MatToolbarModule,
-    MatRippleModule,
     MatPaginatorModule,
     MatChipsModule,
-    MatGridListModule,
     MatDatepickerModule,
     MatNativeDateModule,
     FormsModule,
     MatSelectModule,
     TranslatePipe,
     MatProgressSpinnerModule,
-    MatDividerModule,
   ],
   declarations: [
     SpecPlaceholderPipe,
