@@ -62,9 +62,7 @@ export class WidgetConfigCoordinator {
       }
     }
 
-    this.trust.setTrustTemplateRichText(
-      configFlag(config, CEE_CONFIG_KEY.trustTemplateRichText, this.trust.trustTemplateRichText),
-    );
+    this.trust.setTrustTemplateRichText(configFlag(config, CEE_CONFIG_KEY.trustTemplateRichText, false));
 
     /*
      * The widgets read read-only from `UserPreferencesService`, and this is what puts

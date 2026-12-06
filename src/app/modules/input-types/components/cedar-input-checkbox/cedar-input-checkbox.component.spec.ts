@@ -227,6 +227,34 @@ describe('CedarInputCheckboxComponent', () => {
     expect(harness.component.isChecked('A')).toBe(true);
     expect(harness.component.isChecked('B')).toBe(false);
   });
+
+  it('keeps an explicitly cleared checkbox array empty on remount instead of re-applying defaults', () => {
+    const harness = makeComponent(['A', 'B'], ['A']);
+    harness.component.handlerContext = {
+      getDataObjectNodeByPath: () => [new InstanceDataStringAtom(null)],
+      changeListValue: (_c: FieldComponent, value: string[] | null) => harness.written.push(value),
+    } as unknown as HandlerContext;
+
+    harness.component.ngOnInit();
+
+    expect(harness.component.isChecked('A')).toBe(false);
+    expect(harness.component.isChecked('B')).toBe(false);
+    expect(harness.written).toEqual([]);
+  });
+
+  it('does not write defaults into a sparse loaded instance when the checkbox key was omitted', () => {
+    const harness = makeComponent(['A', 'B'], ['A'], null);
+    harness.component.handlerContext = {
+      instanceSupplied: true,
+      getDataObjectNodeByPath: () => null,
+      changeListValue: (_c: FieldComponent, value: string[] | null) => harness.written.push(value),
+    } as unknown as HandlerContext;
+
+    harness.component.ngOnInit();
+
+    expect(harness.component.isChecked('A')).toBe(false);
+    expect(harness.written).toEqual([]);
+  });
 });
 
 /**

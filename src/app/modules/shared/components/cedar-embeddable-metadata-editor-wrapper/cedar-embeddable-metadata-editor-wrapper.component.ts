@@ -48,6 +48,7 @@ import { CeeConfig } from '../../util/config-reader';
 import { Template } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
+import { TemplateTrustService } from '../../service/template-trust.service';
 import { ArtifactInputCoordinator } from '../../util/artifact-input-coordinator';
 import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
@@ -79,6 +80,7 @@ import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive'
     GlobalSettingsContextService,
     MessageHandlerService,
     RenderSchedulerService,
+    TemplateTrustService,
     UserPreferencesService,
     // Each editor gets its own translation service, so two on one page keep separate
     // languages and separate maps. The service is the root of an isolated subtree:

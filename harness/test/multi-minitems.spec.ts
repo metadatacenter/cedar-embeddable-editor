@@ -120,4 +120,58 @@ describe('a plain multi field is unaffected', () => {
   it('still gets its minItems slots', () => {
     expect(heldValue(slots(TEXT, 2))).toEqual([null, null]);
   });
+
+  it('adding a nested multi-element occurrence does not inflate optional children', () => {
+    const template = buildTemplate({
+      name: 'nested_optional_add',
+      elements: [
+        {
+          name: 'outer',
+          cardinality: 'multi',
+          minItems: 1,
+          maxItems: 5,
+          elements: [
+            {
+              name: 'inner',
+              cardinality: 'multi',
+              minItems: 0,
+              maxItems: 5,
+              children: [{ kind: TEXT, name: 'optField', cardinality: 'multi', minItems: 0, maxItems: 5 }],
+              elements: [
+                {
+                  name: 'leaf',
+                  cardinality: 'multi',
+                  minItems: 0,
+                  maxItems: 5,
+                  children: [{ kind: TEXT, name: 'note' }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const driver = new CeeDriver(template);
+    const inner = driver.findOrThrow(['_outer', '_inner']);
+    const optField = driver.findOrThrow(['_outer', '_inner', '_optField']);
+    const leaf = driver.findOrThrow(['_outer', '_inner', '_leaf']);
+
+    driver.handlerContext.addMultiInstance(inner);
+
+    const innerOcc = (driver.emitted._outer as Array<Record<string, unknown>>)[0]._inner as Array<
+      Record<string, unknown>
+    >;
+    expect(innerOcc).toHaveLength(1);
+    expect(innerOcc[0]._optField).toEqual([]);
+    expect(innerOcc[0]._leaf).toEqual([]);
+    expect(driver.handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(inner)?.currentCount).toBe(
+      1,
+    );
+    expect(
+      driver.handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(optField)?.currentCount,
+    ).toBe(0);
+    expect(driver.handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(leaf)?.currentCount).toBe(
+      0,
+    );
+  });
 });
