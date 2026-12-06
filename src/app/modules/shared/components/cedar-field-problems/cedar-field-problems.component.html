@@ -1,4 +1,4 @@
-@for (notice of notices; track notice.key) {
+@for (notice of notices; track noticeKey(notice)) {
   <mat-error class="mat-error align-start cee-field-problem" [class.cee-warning]="notice.severity === 'warning'">
     @if (notice.severity === 'warning') {
       {{ 'Validation.Warning' | translate }}

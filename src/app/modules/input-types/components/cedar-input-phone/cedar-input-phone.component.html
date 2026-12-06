@@ -43,8 +43,16 @@
         <mat-icon cedarIcon="close"></mat-icon>
       </button>
     }
-    @if (inputValueControl.getError('pattern') && !readOnlyMode) {
+    @if (inputValueControl.getError('phoneNumber') && !readOnlyMode) {
       <mat-error class="mat-error align-start">{{ 'Validation.Phone.Invalid' | translate | ceeWarned }}</mat-error>
+    }
+    @if (inputValueControl.hasError('regexEvaluation') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{
+        'Validation.Text.PatternUnavailable' | translate | ceeWarned
+      }}</mat-error>
+    }
+    @if (inputValueControl.hasError('regex') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{ 'Validation.Text.Pattern' | translate | ceeWarned }}</mat-error>
     }
     @if (inputValueControl.getError('required') && !readOnlyMode && !quietEmptyPreview(inputValueControl.value)) {
       <mat-error class="mat-error align-start">{{ 'Validation.Required' | translate }}</mat-error>

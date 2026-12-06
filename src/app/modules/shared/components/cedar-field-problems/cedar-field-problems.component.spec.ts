@@ -115,6 +115,31 @@ describe('field report notice visibility', () => {
     expect(setup('semanticUnavailable', 'controlled').component.notices).toEqual([]);
   });
 
+  it('shows structural type/property defects and active semantic failures inline', () => {
+    expect(setup('missingProperty', 'numeric').component.notices).toEqual([
+      expect.objectContaining({ key: 'Validation.Report.ValueShape', severity: 'error' }),
+    ]);
+    expect(setup('valueType', 'temporal').component.notices).toEqual([
+      expect.objectContaining({ key: 'Validation.Report.ValueShape', severity: 'error' }),
+    ]);
+    expect(setup('controlledTermMembership', 'controlled').component.notices).toEqual([
+      expect.objectContaining({ key: 'Validation.Report.ControlledTermMembership', severity: 'warning' }),
+    ]);
+    expect(setup('authorityIdentifier', 'ext-orcid').component.notices).toEqual([
+      expect.objectContaining({ key: 'Validation.Report.AuthorityIdentifier', severity: 'warning' }),
+    ]);
+    expect(setup('authorityMembership', 'ext-orcid').component.notices).toEqual([
+      expect.objectContaining({ key: 'Validation.Report.AuthorityMembership', severity: 'warning' }),
+    ]);
+  });
+
+  it('gives distinct tracking keys to multiple choiceMembership notices with different values', () => {
+    const { component } = setup('choiceMembership');
+    expect(component.noticeKey({ key: 'Validation.Report.ChoiceMembership', params: { value: 'A' } })).not.toBe(
+      component.noticeKey({ key: 'Validation.Report.ChoiceMembership', params: { value: 'B' } }),
+    );
+  });
+
   describe('in a repeating element', () => {
     /**
      * `answer` inside the repeating element `_rows`, whose pager is on its second entry. A

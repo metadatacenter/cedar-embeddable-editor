@@ -287,7 +287,11 @@ export class DataObjectDataValueHandler {
         // wrapper carrying a reserved attribute name, a list of occurrences, or a
         // single value wrapper destined for the current occurrence.
         if (!isAttributeWrite(valueObject) && isInstanceArray(valueObject)) {
-          this.injectArrayValue(dataObject, valueObject, fullPath);
+          if ((dataObject === null || dataObject === undefined) && isInstanceObject(parentDataObject)) {
+            parentDataObject.setValue(key, [...valueObject]);
+          } else {
+            this.injectArrayValue(dataObject, valueObject, fullPath);
+          }
         } else if (isAttributeWrite(valueObject)) {
           if (isInstanceArray(dataObject) && isInstanceObject(parentDataObject)) {
             return this.injectAttributeValue(

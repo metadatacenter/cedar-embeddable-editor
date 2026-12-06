@@ -223,7 +223,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   /** Push the accepted model to widgets after Angular renders that model. */
   private scheduleRender(input: string): void {
     void this.renderScheduler
-      .schedule(() => this.syncRenderedInstance())
+      .schedule(() => this.syncRenderedInstance(), 'render')
       .then((rendered) => {
         if (rendered) {
           this.messageHandlerService.ready();

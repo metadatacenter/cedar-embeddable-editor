@@ -294,7 +294,7 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
 
   private scheduleAfterRender(task: () => void): void {
     void this.renderScheduler
-      .schedule(task)
+      .schedule(task, `pager:${this.component.path.join('/')}`)
       .catch((error) =>
         this.messageHandlerService.error(
           `Multi-instance render failed: ${error instanceof Error ? error.message : String(error)}`,

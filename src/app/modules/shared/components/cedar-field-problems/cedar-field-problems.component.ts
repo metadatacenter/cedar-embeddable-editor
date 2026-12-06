@@ -37,6 +37,7 @@ type Notice = Translatable & { severity: string; category: string; quoted?: Quot
 
 /** Problems applying across a field's entries, located by its containing elements. */
 const LIST_CODES: ReadonlySet<string> = new Set([
+  ValidationCode.required,
   ValidationCode.minItems,
   ValidationCode.maxItems,
   ValidationCode.templateConstraint,
@@ -96,6 +97,15 @@ export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy 
       // Links already expose malformed identifiers through their URL input error.
       // Authority controls edit a search query, so their stored IRI still needs this notice.
       if (problem.code === ValidationCode.iriMalformed && problem.inputType === 'link') continue;
+      // Mounted widgets render their own `Validation.Required`; only a 0-entry repeating field lacks one.
+      if (problem.code === ValidationCode.required) {
+        const emptyPagedField =
+          this.componentToShow instanceof MultiFieldComponent &&
+          this.componentToShow.isMultiPage() &&
+          (context.multiInstanceObjectService.getMultiInstanceInfoForComponent(this.componentToShow)?.currentCount ??
+            0) === 0;
+        if (!emptyPagedField) continue;
+      }
       if (problem.code === ValidationCode.attributeName && this.componentToShow instanceof AbstractFieldComponent) {
         const draft = context.validation.draftFor(this.componentToShow);
         // Rejected names already have the widget's more specific explanation.
@@ -110,7 +120,8 @@ export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy 
       }
       const notice = REPORT_NOTICES[problem.code]!(problem, this.componentToShow);
       const quoted = this.quotedValue(problem, notice);
-      notices.set(`${notice.key}|${JSON.stringify(notice.params ?? {})}`, {
+      const id = this.noticeKey(notice);
+      notices.set(id, {
         ...notice,
         severity: problem.severity,
         category: problem.category,
@@ -118,6 +129,10 @@ export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy 
       });
     }
     return [...notices.values()];
+  }
+
+  noticeKey(notice: Translatable): string {
+    return `${notice.key}|${JSON.stringify(notice.params ?? {})}`;
   }
 
   /** CEE's words before a quoted value and after it, from the translation asked for with its slot. */

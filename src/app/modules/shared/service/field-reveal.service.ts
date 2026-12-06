@@ -68,6 +68,11 @@ export class FieldRevealService {
     }
   }
 
+  /** Forget previously revealed locations when a new template or instance is installed. */
+  clear(): void {
+    this.revealed.clear();
+  }
+
   /** Whether the user has been taken to this component, in these entries of the components above it. */
   wasRevealed(path: readonly string[], occurrences: readonly number[]): boolean {
     return this.revealed.has(RevealKey.of(path, occurrences));
@@ -130,14 +135,14 @@ export class FieldRevealService {
       for (const component of chain.slice(0, chain.indexOf(target) + 1)) {
         this.targets.get(component)?.open();
       }
-    });
+    }, 'reveal');
     if (!synced) {
       return false;
     }
     let shown = false;
     const ran = await this.renderScheduler.schedule(() => {
       shown = this.bringIntoView(handlerContext, chain, target, options);
-    });
+    }, 'reveal');
     return ran && shown;
   }
 

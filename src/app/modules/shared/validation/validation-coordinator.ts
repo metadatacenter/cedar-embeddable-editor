@@ -13,6 +13,8 @@ import { HandlerContext } from '../util/handler-context';
 import { DataQualityReportBuilderHandler } from '../handler/data-quality-report-builder.handler';
 import { ValidationCode, ValidationProblem } from './validation-problem.model';
 import { InstanceDeserializer } from '../util/instance-deserializer';
+import { componentsAlong } from '../util/component-location';
+import { MultiFieldComponent } from '../models/field/multi-field-component.model';
 
 /** An edit which cannot yet be represented as a stored value. Never part of exported metadata. */
 export interface FieldDraft {
@@ -58,7 +60,9 @@ export class ValidationCoordinator {
     if (!iri || !validAbsoluteFieldIri(iri)) return;
     const authority = authorityDescriptorFor(component.basicInfo.inputType as InputType);
     if (!authority && component.basicInfo.inputType !== InputType.controlled) return;
-    let field = this.context.dataContext.templateInput as SchemaNode | undefined;
+    const template = this.context.dataContext.templateRepresentation;
+    let field = ((template instanceof CedarTemplate ? template.stored : null) ??
+      this.context.dataContext.templateInput) as SchemaNode | undefined;
     for (const part of component.path) {
       field = field?.properties?.[part];
       if (field?.type === 'array') field = field.items;
@@ -219,11 +223,16 @@ export class ValidationCoordinator {
         (finding) => !model.some((current) => current.category === 'structural' && current.path === finding.path),
       ),
     ];
+    const problemIndex = new Map<string, number>();
+    report.problems.forEach((problem, index) => {
+      problemIndex.set(JSON.stringify([problem.path, problem.occurrences, problem.code]), index);
+    });
+    const schemaRoot = (template.stored ?? data.templateInput) as SchemaNode | null | undefined;
     for (const finding of findings) {
       if (finding.category !== 'structural') continue;
       const path: string[] = [];
       const occurrences: number[] = [];
-      let schema = data.templateInput as SchemaNode | null | undefined;
+      let schema = schemaRoot;
       for (const part of finding.path
         .slice(1)
         .split('/')
@@ -238,11 +247,18 @@ export class ValidationCoordinator {
         // Atom properties belong to the field's diagnostic, not the navigation path.
         if (schema?._ui?.inputType) break;
       }
+      const chain = componentsAlong(template, path);
+      const target = chain?.at(-1);
+      if (target instanceof MultiFieldComponent && occurrences.length > 0) {
+        // Non-paged multi-fields (checkbox/list) and list-level templateConstraint problems
+        // are located by their containing elements rather than individual list items.
+        if (!target.isMultiPage() || finding.code === ValidationCode.templateConstraint) {
+          occurrences.pop();
+        }
+      }
       const key = JSON.stringify([path, occurrences, finding.code]);
-      const existing = report.problems.findIndex(
-        (problem) => JSON.stringify([problem.path, problem.occurrences, problem.code]) === key,
-      );
-      const previous = report.problems[existing];
+      const existing = problemIndex.get(key) ?? -1;
+      const previous = existing === -1 ? undefined : report.problems[existing];
       const problem = new ValidationProblem(
         path,
         path.at(-1) ?? '',
@@ -254,8 +270,12 @@ export class ValidationCoordinator {
         undefined,
         finding.path,
       );
-      if (existing === -1) report.problems.push(problem);
-      else report.problems[existing] = problem;
+      if (existing === -1) {
+        problemIndex.set(key, report.problems.length);
+        report.problems.push(problem);
+      } else {
+        report.problems[existing] = problem;
+      }
     }
   }
 

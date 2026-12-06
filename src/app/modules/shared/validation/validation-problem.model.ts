@@ -62,6 +62,8 @@ export class ValidationProblem {
 export class ValidationCode {
   static required = 'required';
   static valueShape = 'valueShape';
+  static missingProperty = 'missingProperty';
+  static valueType = 'valueType';
   static attributeName = 'attributeName';
   static incompleteValue = 'incompleteValue';
   static templateConstraint = 'templateConstraint';

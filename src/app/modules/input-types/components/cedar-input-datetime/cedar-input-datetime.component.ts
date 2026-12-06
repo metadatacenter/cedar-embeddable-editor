@@ -161,7 +161,9 @@ export class CedarInputDatetimeComponent
       validators.push(Validators.required);
     }
     this.valueControl.setValidators(validators);
-    this.valueControl.setAsyncValidators(CedarValidators.regexForComponent(componentToRender));
+    this.valueControl.setAsyncValidators(
+      CedarValidators.regexForComponent(componentToRender, () => this.cdr.markForCheck(), this.destroyRef),
+    );
     this.activeComponentRegistry.registerComponent(this.component, this);
   }
 

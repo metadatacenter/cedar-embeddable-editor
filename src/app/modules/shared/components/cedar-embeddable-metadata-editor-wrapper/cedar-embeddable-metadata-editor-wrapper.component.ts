@@ -322,6 +322,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   private installArtifactState(): void {
     const state = this.artifacts.state;
     this.activeComponentRegistry.clear();
+    this.fieldReveal.clear?.();
     this.dataContext = state.dataContext;
     this.handlerContext = state.handlerContext;
     this.handlerContext.setMutationListener((mutation) => this.publishMutation(mutation));
@@ -339,8 +340,8 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       );
     });
     this.artifactRevision = state.revision;
-    this.lastPublishedState = this.validationStateKey();
     this.doInitialize();
+    this.lastPublishedState = this.validationStateKey();
   }
 
   private validationStateKey(): string {

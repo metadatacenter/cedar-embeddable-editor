@@ -74,11 +74,11 @@ export class MultiInstanceObjectHandler {
     this.sourceInstance = null;
     this.templateRepresentation = templateRepresentation;
     this.stateRoot = new MultiInstanceInfo();
-    this.buildRecursively(templateRepresentation, this.stateRoot);
+    this.buildRecursively(templateRepresentation, this.stateRoot, instance === null);
 
     if (instance) {
-      // The template gave us a skeleton at each component's `minItems`; the
-      // instance says what is actually there, and wins.
+      // Seed at zero occurrences for an existing instance so omitted or sparse keys
+      // do not pre-inflate `occurrences[]` ahead of what the instance actually holds.
       instanceReader.read(instance, (path, count) => this.setSingleMultiInstance(path, count, this.stateRoot));
     }
     this.sourceInstance = instance;
@@ -112,7 +112,7 @@ export class MultiInstanceObjectHandler {
         const occurrenceIndex = Number(indexMatch[1]);
         while (state.occurrences.length <= occurrenceIndex) {
           const occurrence = new MultiInstanceInfo();
-          this.buildRecursively(component, occurrence);
+          this.buildRecursively(component, occurrence, false);
           state.addOccurrence(occurrence);
         }
         container = state.occurrences[occurrenceIndex];
@@ -139,7 +139,7 @@ export class MultiInstanceObjectHandler {
       if (component instanceof MultiElementComponent) {
         while (state.occurrences.length < count) {
           const occurrence = new MultiInstanceInfo();
-          this.buildRecursively(component, occurrence);
+          this.buildRecursively(component, occurrence, false);
           state.addOccurrence(occurrence);
         }
       }
@@ -148,7 +148,11 @@ export class MultiInstanceObjectHandler {
     }
   }
 
-  private buildRecursively(cedarComponent: CedarComponent, multiInstanceObject: MultiInstanceInfo): void {
+  private buildRecursively(
+    cedarComponent: CedarComponent,
+    multiInstanceObject: MultiInstanceInfo,
+    seedMinItems = true,
+  ): void {
     if (!(
       cedarComponent instanceof MultiElementComponent ||
       cedarComponent instanceof SingleElementComponent ||
@@ -171,24 +175,24 @@ export class MultiInstanceObjectHandler {
       let count = 0;
       let currentIndex = -1;
       if (child instanceof MultiFieldComponent) {
-        count = (child as MultiComponent).multiInfo.getSafeMinItems();
+        count = seedMinItems ? (child as MultiComponent).multiInfo.getSafeMinItems() : 0;
         currentIndex = count > 0 ? 0 : -1;
       } else if (child instanceof SingleFieldComponent) {
         count = 1;
         currentIndex = -1;
       } else if (child instanceof MultiElementComponent) {
-        count = (child as MultiComponent).multiInfo.getSafeMinItems();
+        count = seedMinItems ? (child as MultiComponent).multiInfo.getSafeMinItems() : 0;
         currentIndex = count > 0 ? 0 : -1;
         for (let i = 0; i < count; i++) {
           const mc = new MultiInstanceInfo();
-          this.buildRecursively(child, mc);
+          this.buildRecursively(child, mc, seedMinItems);
           multiInfo.addOccurrence(mc);
         }
       } else if (child instanceof SingleElementComponent) {
         count = 1;
         currentIndex = -1;
         const mc = new MultiInstanceInfo();
-        this.buildRecursively(child, mc);
+        this.buildRecursively(child, mc, seedMinItems);
         multiInfo.addOccurrence(mc);
       }
       multiInfo.currentCount = count;

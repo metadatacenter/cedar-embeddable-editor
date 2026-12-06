@@ -1,4 +1,4 @@
-import { CedarReaders, JsonNode } from 'cedar-model-typescript-library';
+import { CedarReaders, CedarWriters, JsonNode } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { ModelLibraryTemplateParser } from './model-library-template-parser';
@@ -23,11 +23,21 @@ import { TemplateParser } from './template-parser';
  * corpus templates, read from JSON and from YAML, has to produce the same tree.
  */
 export class YamlTemplateParser implements TemplateParser {
-  parse(templateYaml: object, template: CedarTemplate, _handlerContext: HandlerContext): void {
+  parse(templateYaml: object, template: CedarTemplate, handlerContext: HandlerContext): void {
     const result = CedarReaders.yaml()
       .getStrict()
       .getTemplateReader()
       .readFromObject(templateYaml as JsonNode);
     ModelLibraryTemplateParser.mapParsedTemplate(result.template, template);
+    try {
+      template.stored = CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(result.template);
+    } catch {
+      template.stored = null;
+    }
+    if (!template.isBasedOn) {
+      handlerContext.messageHandlerService.error(
+        'The template has no @id; metadata entered here will not record which template it is based on.',
+      );
+    }
   }
 }

@@ -41,6 +41,23 @@ describe('Angular render coordination', () => {
     expect(seen).toEqual(['newest']);
   });
 
+  it('keeps independent render lanes from cancelling each other', async () => {
+    await TestBed.configureTestingModule({ imports: [SchedulerHostComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(SchedulerHostComponent);
+    const scheduler = fixture.debugElement.injector.get(RenderSchedulerService);
+    const seen: string[] = [];
+
+    const renderLane = scheduler.schedule(() => seen.push('render'), 'render');
+    const revealLane = scheduler.schedule(() => seen.push('reveal'), 'reveal');
+    const pagerLane = scheduler.schedule(() => seen.push('pager'), 'pager:_items');
+    fixture.detectChanges();
+
+    expect(await renderLane).toBe(true);
+    expect(await revealLane).toBe(true);
+    expect(await pagerLane).toBe(true);
+    expect(seen).toEqual(['render', 'reveal', 'pager']);
+  });
+
   it('cancels pending work when the owning component is destroyed', async () => {
     await TestBed.configureTestingModule({ imports: [SchedulerHostComponent] }).compileComponents();
     const fixture = TestBed.createComponent(SchedulerHostComponent);

@@ -61,7 +61,7 @@ export class PageBreakPaginatorService {
           for (const childComponent of this.getCurrentPage()) {
             this.activeComponentRegistry.updateViewToModel(childComponent, this.handlerContext);
           }
-        })
+        }, 'page')
         .catch((error) =>
           this.handlerContext.messageHandlerService.error(
             `Page render failed: ${error instanceof Error ? error.message : String(error)}`,

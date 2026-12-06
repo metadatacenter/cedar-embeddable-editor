@@ -326,4 +326,14 @@ describe('FieldRevealService', () => {
 
     expect(await service.reveal(handlerContext, { path: ['title'] })).toBe(true);
   });
+
+  it('clears previously revealed locations when reset for a new document', async () => {
+    const { service, handlerContext } = setup();
+    expect(await service.reveal(handlerContext, { path: ['title'] })).toBe(true);
+    expect(service.wasRevealed(['title'], [])).toBe(true);
+
+    service.clear();
+
+    expect(service.wasRevealed(['title'], [])).toBe(false);
+  });
 });

@@ -163,7 +163,12 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
     const problems = (context.dataContext.dataQualityReport?.problems ?? []).filter(
       (p) =>
         same(p.path, this.component.path) &&
-        same(p.occurrences, p.code === 'required' || p.code === 'minItems' || p.code === 'maxItems' ? above : current),
+        same(
+          p.occurrences,
+          p.code === 'required' || p.code === 'minItems' || p.code === 'maxItems' || p.code === 'templateConstraint'
+            ? above
+            : current,
+        ),
     );
     return problems.some((p) => p.severity === 'warning') && !problems.some((p) => p.severity === 'error');
   }

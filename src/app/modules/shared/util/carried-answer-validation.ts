@@ -143,8 +143,7 @@ export class CarriedAnswerValidation {
     const held = at.container.values[field.name];
     if (Array.isArray(held)) {
       if (problem.code === ValidationCode.maxItems) {
-        held.splice(field.multiInfo.maxItems ?? held.length);
-        return true;
+        return held.splice(field.multiInfo.maxItems ?? held.length).length > 0;
       }
       // Selections have no pager index in the public report. Validate each member,
       // replacing only the members responsible for this finding.
