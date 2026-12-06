@@ -2,7 +2,7 @@
   @if (isOrcid || isRor) {
     <div class="mat-form-field-wrapper mat-form-field-flex mat-form-field-outline fake-input">
       @if (inputValueControl.getRawValue()) {
-        <a href="{{ originalValue }}" target="_blank">
+        <a href="{{ originalValue }}" target="_blank" rel="noopener">
           <mat-icon
             class="identifier-icon"
             [cedarIcon]="isOrcid ? 'authority-person' : 'authority-organization'"

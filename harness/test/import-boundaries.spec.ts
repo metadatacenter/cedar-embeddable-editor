@@ -45,8 +45,12 @@ const domainFiles = DOMAIN_DIRS.flatMap((d) => walk(path.join(SHARED, d)));
 const importsOf = (file: string): string[] => {
   const source = fs.readFileSync(file, 'utf8');
   const found: string[] = [];
-  // `import ... from '<x>'` and `import '<x>'`, single or double quoted.
-  for (const match of source.matchAll(/(?:^|\n)\s*import\s+(?:[\s\S]*?\sfrom\s+)?['"]([^'"]+)['"]/g)) {
+  // Static `import ... from`, bare `import '...'`, and `export ... from`.
+  for (const match of source.matchAll(/(?:^|\n)\s*(?:import|export)\s+(?:[\s\S]*?\sfrom\s+)?['"]([^'"]+)['"]/g)) {
+    found.push(match[1]);
+  }
+  // Dynamic `import('...')` and `require('...')`.
+  for (const match of source.matchAll(/\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) {
     found.push(match[1]);
   }
   return found;

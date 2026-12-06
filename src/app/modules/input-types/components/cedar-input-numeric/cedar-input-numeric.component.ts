@@ -159,7 +159,7 @@ export class CedarInputNumericComponent extends CedarUIDirective implements OnIn
     if (decimalPlace === null || decimalPlace === undefined) {
       return 'any';
     }
-    return decimalPlace === 0 ? '1' : `0.${'0'.repeat(decimalPlace - 1)}1`;
+    return decimalPlace <= 0 ? '1' : `0.${'0'.repeat(decimalPlace - 1)}1`;
   }
 
   /**

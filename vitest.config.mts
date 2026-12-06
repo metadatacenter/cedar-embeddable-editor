@@ -91,6 +91,13 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        'src/app/modules/shared/util/template-markup-policy.ts': {
+          perFile: true,
+          statements: 90,
+          branches: 85,
+          functions: 90,
+          lines: 90,
+        },
         // Taking the user to a problem field. Only this suite reaches it: the domain harness
         // cannot construct its Angular collaborators, and the browser suites cannot tell
         // which of its refusals ran.

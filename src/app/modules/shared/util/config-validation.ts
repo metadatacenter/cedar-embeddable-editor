@@ -159,9 +159,16 @@ const dropMisshapenValues = (usable: Record<string, unknown>): string[] => {
 
   for (const key of ['bridgeBaseUrl', 'terminologyBaseUrl']) {
     const base = usable[key];
-    if (typeof base === 'string' && base !== '' && !base.endsWith('/')) {
-      problems.push(`Configuration key "${key}" must end in a slash, but was "${base}". ${IGNORED}`);
-      delete usable[key];
+    if (typeof base === 'string' && base !== '') {
+      if (!base.endsWith('/')) {
+        problems.push(`Configuration key "${key}" must end in a slash, but was "${base}". ${IGNORED}`);
+        delete usable[key];
+      } else if (!/^(?:https?:\/\/|\/|\.\.?\/)/i.test(base)) {
+        problems.push(
+          `Configuration key "${key}" must be an http(s) URL or relative path, but was "${base}". ${IGNORED}`,
+        );
+        delete usable[key];
+      }
     }
   }
 

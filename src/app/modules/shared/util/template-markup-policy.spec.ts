@@ -155,9 +155,25 @@ describe('executable content does not', () => {
     expect(clean('<style>:host { display: none }</style><p>t</p>')).not.toContain('<style');
   });
 
-  it('adds noopener to a link that opens a new tab', () => {
-    const out = clean('<a href="https://example.org/" target="_blank">out</a>');
-    expect(out).toContain('rel="noopener noreferrer"');
+  it('adds noopener to a link that opens a new tab or named browsing context', () => {
+    expect(clean('<a href="https://example.org/" target="_blank">out</a>')).toContain('rel="noopener noreferrer"');
+    expect(clean('<a href="https://example.org/" target="_BLANK">out</a>')).toContain('rel="noopener noreferrer"');
+    expect(clean('<a href="https://example.org/" target="popup">out</a>')).toContain('rel="noopener noreferrer"');
+  });
+
+  it('strips id, name, fixed/sticky positioning, and css url() beacons while keeping safe styles', () => {
+    const out = clean(
+      '<div id="cee-field-problems-0" name="clobber" style="color: red; position: fixed; background-image: url(https://evil.example/track)">hi</div>',
+    );
+    expect(out).not.toContain('id=');
+    expect(out).not.toContain('name=');
+    expect(out).not.toContain('fixed');
+    expect(out).not.toContain('url(');
+    expect(out).toContain('color: red');
+    const strippedOnly = clean('<span style="position: fixed; inset: 0">x</span>');
+    expect(strippedOnly).not.toContain('fixed');
+    const emptyStyle = clean('<span style="background: url(https://evil.example/p)">x</span>');
+    expect(emptyStyle).not.toContain('style=');
   });
 
   it('fails closed by escaping HTML when DOMPurify is unsupported', () => {

@@ -98,9 +98,7 @@ const ALLOWED_ATTR = [
   'face',
   'height',
   'href',
-  'id',
   'lang',
-  'name',
   'rel',
   'rowspan',
   'size',
@@ -175,10 +173,33 @@ const installHooks = (): void => {
         node.removeAttribute('src');
       }
     }
-    // A link that opens a new tab gets `rel="noopener noreferrer"`, so a template
-    // cannot reach back into the host page through `window.opener`.
-    if (node instanceof Element && node.tagName === 'A' && node.getAttribute('target') === '_blank') {
-      node.setAttribute('rel', 'noopener noreferrer');
+    // Strip CSS declarations that enable shadow-root UI redressing or external beacons
+    // while keeping ordinary visual formatting (color, font, spacing, alignment).
+    if (node instanceof Element && node.hasAttribute('style')) {
+      const safe = (node.getAttribute('style') ?? '')
+        .split(';')
+        .map((decl) => decl.trim())
+        .filter((decl) => {
+          if (!decl) return false;
+          const lower = decl.toLowerCase();
+          if (/(?:url\s*\(|expression\s*\(|@import|-moz-binding|behavior\s*:)/i.test(lower)) return false;
+          if (/^position\s*:\s*(?:fixed|sticky)\b/i.test(lower)) return false;
+          return true;
+        })
+        .join('; ');
+      if (safe) {
+        node.setAttribute('style', safe);
+      } else {
+        node.removeAttribute('style');
+      }
+    }
+    // A link that opens another browsing context gets `rel="noopener noreferrer"`, so a
+    // template cannot reach back into the host page through `window.opener`.
+    if (node instanceof Element && node.tagName === 'A') {
+      const target = node.getAttribute('target')?.trim().toLowerCase() ?? '';
+      if (target && target !== '_self') {
+        node.setAttribute('rel', 'noopener noreferrer');
+      }
     }
   });
 };
