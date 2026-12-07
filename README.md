@@ -199,10 +199,13 @@ the technical diagnostic for logs or a separate details disclosure. Older compon
 bundles may omit `displayMessage`.
 
 Each problem also carries a shared `category` and `blocksSave` decision. Structural defects
-(including malformed typed values and unnamed attributes) block instance saves. Well-formed
+(including malformed typed values, unnamed attributes, and unsaved templates without an `@id`,
+reported as `missingTemplateIdentifier`) block instance saves. Well-formed
 values outside declared constraints and incomplete answers are quality warnings and remain
 saveable. Use `canSave` for the instance save gate and `isValid` for overall quality;
-`structurallyValid` reports the representation separately. A required
+`structurallyValid` reports the representation separately. For a loaded, settled instance,
+every `false` state on `structurallyValid`, `canSave`, or `isValid` is explained by at least
+one entry in `problems`. A required
 field must be answered in every existing containing element. A repeating field
 needs at least one answer within each such element.
 

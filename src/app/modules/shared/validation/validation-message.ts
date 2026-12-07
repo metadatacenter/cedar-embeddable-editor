@@ -66,6 +66,7 @@ export function describeValidationProblem(problem: ValidationProblem, component?
     phoneNumber: 'Validation.Phone.Invalid',
     incompleteValue: 'Validation.Report.IncompleteValue',
     templateMismatch: 'Validation.Report.TemplateMismatch',
+    missingTemplateIdentifier: 'Validation.Report.MissingTemplateIdentifier',
     temporalGranularity: 'Validation.Temporal.Granularity',
     timezone: 'Validation.Temporal.UnexpectedTimezone',
     timezoneOffset: 'Validation.Temporal.InvalidTimezoneOffset',

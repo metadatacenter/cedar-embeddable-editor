@@ -303,16 +303,26 @@ export class ValidationCoordinator {
           actual,
         ),
       );
+    } else if (template !== null && data.instanceFullData !== null && !actual) {
+      // An instance of an unsaved template names no template, so neither writer can write
+      // it and no server can accept it. Report a blocking structural problem so every
+      // false save/validity flag is explained by `problems`.
+      report.problems.push(
+        new ValidationProblem(
+          [],
+          '',
+          null,
+          ValidationCode.missingTemplateIdentifier,
+          'The template has no @id, so the instance cannot record schema:isBasedOn and cannot be saved.',
+          null,
+        ),
+      );
     }
     report.computeValidity();
     // Before a document exists, an empty report must not advertise a valid instance.
     if (template === null || data.instanceFullData === null) {
       report.isValid = false;
       report.structurallyValid = false;
-      report.canSave = false;
-    } else if (!actual) {
-      // An instance of an unsaved template names no template, so neither writer can write
-      // it, and a host reading `currentMetadata` receives the empty object and has nothing to save.
       report.canSave = false;
     }
     data.dataQualityReport = report;

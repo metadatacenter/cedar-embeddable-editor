@@ -229,7 +229,8 @@
       "MaxItems": "At most {{max}} entries are allowed.",
       "MaxItemsOne": "At most {{max}} entry is allowed.",
       "IncompleteValue": "Complete or clear the unfinished value.",
-      "TemplateMismatch": "This metadata belongs to a different template. Open it with its original template."
+      "TemplateMismatch": "This metadata belongs to a different template. Open it with its original template.",
+      "MissingTemplateIdentifier": "This template has no identifier, so metadata entered here cannot be saved."
     },
     "Warning": "Warning:"
   },

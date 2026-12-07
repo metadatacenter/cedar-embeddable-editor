@@ -65,4 +65,27 @@ describe('an instance of another template', () => {
       'templateMismatch',
     );
   });
+
+  it('reports missingTemplateIdentifier and marks the instance unsaveable and invalid when no schema:isBasedOn is present', () => {
+    const template = buildTemplate({ name: 'vc_unsaved_no_instance', children: [{ kind: TEXT, name: 'f' }] }) as Record<
+      string,
+      unknown
+    >;
+    delete template['@id'];
+    const driver = new CeeDriver(template);
+    expect(driver.representation.isBasedOn).toBeNull();
+    expect(driver.instance.schema_isBasedOn.getValue()).toBeNull();
+    expect(driver.qualityReport.structurallyValid).toBe(false);
+    expect(driver.qualityReport.canSave).toBe(false);
+    expect(driver.qualityReport.isValid).toBe(false);
+    expect(driver.qualityReport.problems).toContainEqual(
+      expect.objectContaining({
+        code: 'missingTemplateIdentifier',
+        path: [],
+        category: 'structural',
+        blocksSave: true,
+        severity: 'error',
+      }),
+    );
+  });
 });

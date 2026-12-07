@@ -68,6 +68,7 @@ export class ValidationCode {
   static incompleteValue = 'incompleteValue';
   static templateConstraint = 'templateConstraint';
   static templateMismatch = 'templateMismatch';
+  static missingTemplateIdentifier = 'missingTemplateIdentifier';
   static minLength = 'minLength';
   static maxLength = 'maxLength';
   static regex = 'regex';

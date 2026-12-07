@@ -229,7 +229,8 @@
       "MaxItems": "Legfeljebb {{max}} bejegyzés megengedett.",
       "MaxItemsOne": "Legfeljebb {{max}} bejegyzés megengedett.",
       "IncompleteValue": "Fejezze be vagy törölje a hiányos értéket.",
-      "TemplateMismatch": "Ezek a metaadatok másik sablonhoz tartoznak. Nyissa meg őket az eredeti sablonjukkal."
+      "TemplateMismatch": "Ezek a metaadatok másik sablonhoz tartoznak. Nyissa meg őket az eredeti sablonjukkal.",
+      "MissingTemplateIdentifier": "Ennek a sablonnak nincs azonosítója, ezért az itt megadott metaadatok nem menthetők."
     },
     "Warning": "Figyelmeztetés:"
   },

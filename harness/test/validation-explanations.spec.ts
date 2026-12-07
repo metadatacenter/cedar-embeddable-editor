@@ -18,6 +18,7 @@ for (const code of [
   'phoneNumber',
   'incompleteValue',
   'templateMismatch',
+  'missingTemplateIdentifier',
   'temporalGranularity',
   'timezone',
   'timezoneOffset',
@@ -77,5 +78,8 @@ it('distinguishes malformed elements and choices and tolerates unavailable compo
   expect(describeValidationProblem(problem('valueShape', 'element'), field).key).toBe('Validation.Report.ElementShape');
   expect(describeValidationProblem(problem('choiceMembership', 'list'), field).params).toEqual({ value: '' });
   expect(describeValidationProblem(problem('templateMismatch')).key).toBe('Validation.Report.TemplateMismatch');
+  expect(describeValidationProblem(problem('missingTemplateIdentifier')).key).toBe(
+    'Validation.Report.MissingTemplateIdentifier',
+  );
   expect(describeValidationProblem(problem('unknown')).key).toBe('Validation.Invalid');
 });
