@@ -70,6 +70,7 @@
     "@types/node": "^24.9.2",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.8.0",
+    "chokidar": "^6.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
