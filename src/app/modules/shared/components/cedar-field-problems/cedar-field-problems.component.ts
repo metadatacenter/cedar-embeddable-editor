@@ -187,7 +187,10 @@ export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy 
    */
   private describedControls(): Element[] {
     const host = this.host?.nativeElement;
-    const widget = host?.parentElement?.querySelector(':scope > app-cedar-field-widget');
+    // A field's presentation draws the widget inside its content and these problems after it.
+    const widget = host?.parentElement?.querySelector(
+      ':scope > app-cedar-field-widget, :scope > .child-component-content > app-cedar-field-widget',
+    );
     if (widget) {
       return [...widget.querySelectorAll(FIELD_CONTROLS)];
     }
