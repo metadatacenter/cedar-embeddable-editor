@@ -329,12 +329,12 @@ jobs:
   performance:
     name: Standalone performance
     needs: prepare
-    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@d8cb951aa33c57a09f6a88b0355ccb980e4a0059
+    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@8c694f5788595247cd49bfaf1734ffd89a99c48b
     with:
       component: cee
       baseline-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
       candidate-artifact: cee-npm-package
-      harness-ref: 43de591e2d07acbba2ee0445addb900759d180b3
+      harness-ref: 8c694f5788595247cd49bfaf1734ffd89a99c48b
 
   # Every merge to develop reaches the Nexus dev channel. Until this existed CEE was
   # published only by a release train, so between releases its dev channel stood
