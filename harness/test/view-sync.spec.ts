@@ -637,3 +637,167 @@ describe('paged attribute-value fields', () => {
     expect(widget.pushed).toEqual([]);
   });
 });
+
+/*
+ * Angular can reuse a widget for another field, and can give a field a new widget,
+ * so the registry keeps each binding in both directions. These cases rebind and
+ * unbind in every order a stale binding could survive, and check through
+ * `updateViewToModel` which widget each field still drives.
+ */
+describe('registration', () => {
+  const twoFields = (cardinality?: 'multi') =>
+    buildTemplate({
+      name: `vs_registration_${cardinality ?? 'single'}`,
+      children: [
+        {
+          kind: TEXT,
+          name: 'a',
+          cardinality,
+          minItems: cardinality ? 1 : undefined,
+          maxItems: cardinality ? 9 : undefined,
+        },
+        {
+          kind: TEXT,
+          name: 'b',
+          cardinality,
+          minItems: cardinality ? 1 : undefined,
+          maxItems: cardinality ? 9 : undefined,
+        },
+      ],
+    });
+
+  const fieldRig = () => {
+    const driver = new CeeDriver(twoFields());
+    const registry = new ActiveComponentRegistryService();
+    const a = driver.findOrThrow(['_a']);
+    const b = driver.findOrThrow(['_b']);
+    driver.setValue(['_a'], TEXT, 'value of a');
+    driver.setValue(['_b'], TEXT, 'value of b');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const register = (field: unknown, widget: FakeWidget) => registry.registerComponent(field as any, widget as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const unregister = (field: unknown, widget: FakeWidget) =>
+      registry.unregisterComponent(field as any, widget as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sync = (field: unknown) => registry.updateViewToModel(field as any, driver.handlerContext);
+    return { registry, a, b, register, unregister, sync };
+  };
+
+  it('moves a reused widget to its new field and releases the old one', () => {
+    const r = fieldRig();
+    const widget = new FakeWidget();
+    r.register(r.a, widget);
+    r.register(r.b, widget);
+
+    r.sync(r.a);
+    expect(widget.pushed, 'the old field no longer drives the widget').toEqual([]);
+    r.sync(r.b);
+    expect(widget.last).toBe('value of b');
+  });
+
+  it('keeps registering the same pair idempotent', () => {
+    const r = fieldRig();
+    const widget = new FakeWidget();
+    r.register(r.a, widget);
+    r.register(r.a, widget);
+
+    r.sync(r.a);
+    expect(widget.last).toBe('value of a');
+  });
+
+  it('gives a field its new widget and ignores the stale widget afterwards', () => {
+    const r = fieldRig();
+    const first = new FakeWidget();
+    const second = new FakeWidget();
+    r.register(r.a, first);
+    r.register(r.a, second);
+    r.unregister(r.a, first);
+
+    r.sync(r.a);
+    expect(first.pushed).toEqual([]);
+    expect(second.last, 'a stale unregister leaves the current binding').toBe('value of a');
+
+    // The released widget can serve another field without taking the first one's binding.
+    r.register(r.b, first);
+    r.sync(r.a);
+    r.sync(r.b);
+    expect(second.pushed).toEqual(['value of a', 'value of a']);
+    expect(first.last).toBe('value of b');
+  });
+
+  it('unbinds only the pair it is given, and clear() unbinds everything', () => {
+    const r = fieldRig();
+    const widget = new FakeWidget();
+    const other = new FakeWidget();
+    r.register(r.a, widget);
+    r.unregister(r.a, other);
+    r.unregister(r.b, widget);
+    r.sync(r.a);
+    expect(widget.last).toBe('value of a');
+
+    r.unregister(r.a, widget);
+    r.sync(r.a);
+    expect(widget.pushed).toHaveLength(1);
+
+    r.register(r.b, widget);
+    r.registry.clear();
+    r.sync(r.b);
+    expect(widget.pushed).toHaveLength(1);
+  });
+
+  const pagerRig = () => {
+    const driver = new CeeDriver(twoFields('multi'));
+    const registry = new ActiveComponentRegistryService();
+    const a = driver.findOrThrow(['_a']);
+    const b = driver.findOrThrow(['_b']);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const register = (field: unknown, pager: FakePager) =>
+      registry.registerMultiPagerComponent(field as any, pager as any);
+    const unregister = (field: unknown, pager: FakePager) =>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      registry.unregisterMultiPagerComponent(field as any, pager as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sync = (field: unknown) => registry.updateViewToModel(field as any, driver.handlerContext);
+    return { registry, a, b, register, unregister, sync };
+  };
+
+  it('moves a reused pager to its new field and releases the old one', () => {
+    const r = pagerRig();
+    const pager = new FakePager();
+    r.register(r.a, pager);
+    r.register(r.b, pager);
+
+    r.sync(r.a);
+    expect(pager.updates, 'the old field no longer redraws the pager').toBe(0);
+    r.sync(r.b);
+    expect(pager.updates).toBe(1);
+  });
+
+  it('gives a field its new pager and ignores the stale pager afterwards', () => {
+    const r = pagerRig();
+    const first = new FakePager();
+    const second = new FakePager();
+    r.register(r.a, first);
+    r.register(r.a, first);
+    r.register(r.a, second);
+    r.unregister(r.a, first);
+    r.sync(r.a);
+    expect(first.updates).toBe(0);
+    expect(second.updates).toBe(1);
+
+    r.register(r.b, first);
+    r.sync(r.a);
+    r.sync(r.b);
+    expect(second.updates, 'reusing the released pager leaves the current binding').toBe(2);
+    expect(first.updates).toBe(1);
+
+    r.unregister(r.a, second);
+    r.unregister(r.b, second);
+    r.sync(r.a);
+    expect(second.updates).toBe(2);
+
+    r.registry.clear();
+    r.sync(r.b);
+    expect(first.updates).toBe(1);
+  });
+});

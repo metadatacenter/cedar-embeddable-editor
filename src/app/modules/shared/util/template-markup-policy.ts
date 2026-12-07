@@ -160,23 +160,14 @@ const installHooks = (): void => {
     // that adding one to `ALLOWED_ATTR` later cannot let them back in by accident.
     if (/^(?:ng-|data-ng-|x-ng-|on)/i.test(data.attrName)) {
       data.keepAttr = false;
-    }
-  });
-
-  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-    // A raster data image, or no data URL at all. `ADD_DATA_URI_TAGS` opens
-    // `<img src>` to every `data:` type including `image/svg+xml`, which can carry
-    // script, so the type is checked here rather than assumed.
-    if (node instanceof Element && node.tagName === 'IMG') {
-      const src = node.getAttribute('src') ?? '';
-      if (src.toLowerCase().startsWith('data:') && !DATA_IMAGE.test(src)) {
-        node.removeAttribute('src');
-      }
+      return;
     }
     // Strip CSS declarations that enable shadow-root UI redressing or external beacons
     // while keeping ordinary visual formatting (color, font, spacing, alignment).
-    if (node instanceof Element && node.hasAttribute('style')) {
-      const safe = (node.getAttribute('style') ?? '')
+    // DOMPurify writes the filtered value itself, and drops the attribute when nothing
+    // in it is safe.
+    if (data.attrName.toLowerCase() === 'style') {
+      const safe = data.attrValue
         .split(';')
         .map((decl) => decl.trim())
         .filter((decl) => {
@@ -188,9 +179,21 @@ const installHooks = (): void => {
         })
         .join('; ');
       if (safe) {
-        node.setAttribute('style', safe);
+        data.attrValue = safe;
       } else {
-        node.removeAttribute('style');
+        data.keepAttr = false;
+      }
+    }
+  });
+
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    // A raster data image, or no data URL at all. `ADD_DATA_URI_TAGS` opens
+    // `<img src>` to every `data:` type including `image/svg+xml`, which can carry
+    // script, so the type is checked here rather than assumed.
+    if (node instanceof Element && node.tagName === 'IMG') {
+      const src = node.getAttribute('src') ?? '';
+      if (src.toLowerCase().startsWith('data:') && !DATA_IMAGE.test(src)) {
+        node.removeAttribute('src');
       }
     }
     // A link that opens another browsing context gets `rel="noopener noreferrer"`, so a
