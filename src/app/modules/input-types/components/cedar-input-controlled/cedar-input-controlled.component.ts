@@ -45,7 +45,6 @@ import { CedarValidators } from '../../../shared/validation/cedar-validators';
 import { narrowByQuery } from '../../../shared/util/authority-narrowing';
 import { ResourceDescriptionService } from '../../../shared/service/resource-description.service';
 import { landingLink } from '../../../shared/models/terminology-resource';
-import { SpecTermSource, specTermSourcesOf } from '../../../shared/util/field-spec';
 import { holdsConstraintError } from '../../edited-field-error-state-matcher';
 export class TextFieldErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, _form: FormGroupDirective | NgForm | null): boolean {
@@ -376,24 +375,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   private editableTermDisplay(term: AuthorityTerm | null): string | null {
     return term?.label?.trim() || term?.iri?.trim() || null;
   }
-  /**
-   * The authorities this field draws on, for the box to state when it holds no value.
-   *
-   * Rendered as links, so the box showing them cannot be an `input`: placeholder text is not
-   * clickable. It is a bordered element instead, the way the read-only clock already is — and it
-   * appears only while the field is empty and unreadable-into, so none of what the note at the top of
-   * this template warns about applies. There is no Clear action to lose, no button inside an anchor,
-   * and the value's own suffix link is untouched.
-   */
-  get specSources(): ReadonlyArray<SpecTermSource> {
-    return specTermSourcesOf(this.component);
-  }
-
-  /** Where an authority can be read about, or null when no public destination is known. */
-  specSourceLink(source: SpecTermSource): string | null {
-    return this.resources?.sourceLink(source) ?? null;
-  }
-
   /**
    * How a selected term reads in the box: "Label - https://iri".
    *

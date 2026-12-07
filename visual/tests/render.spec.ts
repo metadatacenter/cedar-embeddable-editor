@@ -2118,15 +2118,26 @@ test.describe('declared non-enumerated defaults', { tag: WIDTH_INDEPENDENT }, ()
     await expect(term).toHaveAttribute('href', /\/ontologies\/NCBITAXON\?p=classes&conceptid=/);
   });
 
-  test('read-only supplied instance states the specification for explicitly blank fields', async ({ page }) => {
+  // An instance page shows what was recorded. The specification in a blank field's box read as a
+  // recorded value: a controlled-term field listed each class its constraint permits, where a chosen
+  // term would appear. A blank field is an empty box, as it is in an editable instance.
+  test('read-only supplied instance shows explicitly blank fields as empty boxes', async ({ page }) => {
     await open(page, '23-declared-defaults', 'readonly', '23-declared-defaults-blank-instance');
 
-    const measurement = page.locator('.non-iterable-component').filter({ hasText: 'measurement' });
-    const collectedOn = page.locator('.non-iterable-component').filter({ hasText: 'collected_on' });
-    await expect(measurement.locator('.cee-spec-box')).toContainText('default 42.5');
-    await expect(collectedOn.locator('.cee-spec-box')).toContainText('default 2026-08-20');
-    await expect(measurement.locator('input')).toHaveCount(0);
-    await expect(collectedOn.locator('input')).toHaveCount(0);
+    await expect(page.locator('.cee-spec-box')).toHaveCount(0);
+    // Read-only, a text value is drawn in a box that grows, so that a long value wraps.
+    await expect(fieldBox(page, 'title', 'textarea')).toHaveValue('');
+    await expect(fieldBox(page, 'measurement')).toHaveValue('');
+    await expect(page.locator('app-cedar-input-datetime input')).toHaveValue('');
+    await expect(fieldBox(page, 'organism')).toHaveValue('');
+    await expect(fieldBox(page, 'organism')).toBeVisible();
+    const organism = page.locator('.non-iterable-component').filter({ hasText: 'organism' });
+    await expect(organism).not.toContainText('Homo sapiens');
+    await expect(organism).not.toContainText('NCBITAXON');
+    // Nor does the template's declared default stand in for the value the instance left blank.
+    for (const declared of ['Draft record', '42.5', '2026-08-20']) {
+      await expect(page.locator('cedar-embeddable-editor')).not.toContainText(declared);
+    }
   });
 });
 

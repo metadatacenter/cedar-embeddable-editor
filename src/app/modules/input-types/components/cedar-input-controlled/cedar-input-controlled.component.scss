@@ -13,52 +13,9 @@
  */
 
 /*
- * The box a controlled field shows while read-only and empty: the same rectangle a form field draws,
- * holding the authorities it draws on rather than a value. Sized from the read-only density so it
- * lines up with every other control on the page.
- */
-.cee-controlled-spec {
-  @include patterns.specification-box($padding-block: ui-tokens.$space-1);
-  /* Spacing comes from the dot separators, so the box does not add its own between items. */
-  gap: 0;
-  color: var(--cedar-specification-text, #{ui-tokens.$text-muted});
-}
-
-.cee-controlled-spec-facts {
-  /* Set apart from the authorities beside it the way the facts elsewhere are: a dot, not a break. */
-  &::after {
-    content: '·';
-    @include patterns.specification-separator;
-  }
-}
-
-/* One authority after another reads as a list, so it takes the same dot the facts do. */
-.cee-controlled-spec-source + .cee-controlled-spec-source::before {
-  content: '·';
-  @include patterns.specification-separator;
-}
-
-.cee-controlled-spec-source {
-  color: inherit;
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-}
-
-.cee-controlled-spec-kind {
-  margin-right: ui-tokens.$space-1;
-  color: var(--cedar-specification-keyword-color, #{ui-tokens.$text-muted});
-  font-style: italic;
-  font-weight: var(--cedar-font-weight-regular, #{ui-tokens.$font-weight-regular});
-}
-
-/*
  * BioPortal's compact mark, restored from the earlier read-only term rendering. It is the link to
  * BioPortal's record for the selected term, positioned before the label/IRI pair as the mark was in
- * the original CEE view. Empty fields show constraints instead and never render this link.
+ * the original CEE view. An empty field has no term to link to and never renders this link.
  */
 .cee-authority-icon-link {
   // Keep a wrapped identifier's overflowing line box from intercepting the badge edge.
