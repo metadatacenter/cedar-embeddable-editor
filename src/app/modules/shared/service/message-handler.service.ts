@@ -39,10 +39,10 @@ export class MessageHandlerService {
    * page whose diagnostics stopped arriving can see that something took the slot,
    * which is the only symptom a silent replacement leaves.
    */
-  injectEventHandler(value: CeeEventHandler): void {
+  injectEventHandler(value: CeeEventHandler | null): void {
     const replaced = this.eventHandler !== null;
     this.eventHandler = value;
-    if (replaced) {
+    if (replaced && value !== null) {
       this.trace('CEDAR Embeddable Editor: "eventHandler" replaced; this handler receives from now on.');
     }
   }

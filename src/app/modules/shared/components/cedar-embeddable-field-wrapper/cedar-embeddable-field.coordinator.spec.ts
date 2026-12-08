@@ -21,6 +21,7 @@ import {
   BiboStatus,
   CedarBuilders,
   CedarWriters,
+  JsonSourcePolicy,
   SchemaVersion,
   TemplateField,
   TemporalGranularity,
@@ -589,5 +590,39 @@ describe('runtime host value validation', () => {
     await mounted.fixture.whenStable();
     expect(mounted.element.currentValue).toEqual({ kind: 'literal', value: 'Accepted' });
     expect(mounted.changes).toEqual([]);
+  });
+
+  it('preserves exact decimal bounds across late required config rebuild', async () => {
+    const built = CedarBuilders.numericFieldBuilder()
+      .withTitle('Precise')
+      .withDescription('Precise field')
+      .withSchemaName('Precise')
+      .withSchemaVersion(SchemaVersion.CURRENT)
+      .withStatus(BiboStatus.DRAFT)
+      .withMinValue(1)
+      .build();
+    const raw = JSON.stringify(CedarWriters.json().getStrict().getFieldWriterForField(built).getAsJsonNode(built));
+    const field = JsonSourcePolicy.parse(
+      raw.replace('"minValue":1', '"minValue":9007199254740993'),
+    ) as unknown as CeeJsonObject;
+
+    await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [provideHttpClient(), provideTranslateService()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    const errors = vi.fn();
+    fixture.componentInstance.eventHandler = { error: errors };
+    fixture.componentInstance.fieldObject = field;
+    fixture.detectChanges();
+    fixture.componentInstance.config = { required: true };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(errors).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.currentValueValid).toBe(false);
+    fixture.componentInstance.value = { kind: 'number', value: '9007199254740993' };
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentValueValid).toBe(true);
   });
 });

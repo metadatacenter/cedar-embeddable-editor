@@ -51,9 +51,23 @@ describe('published CEE channel identity', () => {
   });
 });
 
-it('ships both font variants while retaining the standalone default', () => {
+it('ships both font variants while retaining the standalone default and aligned exports', () => {
   const metadata = packageMetadata(source('2.0.16'));
   assert.equal(metadata.main, 'cedar-embeddable-editor.js');
+  assert.deepEqual(metadata.sideEffects, [
+    './cedar-embeddable-editor.js',
+    './cedar-embeddable-editor.host-fonts.js',
+  ]);
+  assert.deepEqual(metadata.exports['.'], {
+    types: './cedar-embeddable-editor.d.ts',
+    default: './cedar-embeddable-editor.js',
+  });
+  assert.equal(metadata.exports['./cedar-embeddable-editor.js'], './cedar-embeddable-editor.js');
+  assert.equal(metadata.exports['./host-fonts'], './cedar-embeddable-editor.host-fonts.js');
+  assert.equal(metadata.exports['./cedar-embeddable-editor.host-fonts.js'], './cedar-embeddable-editor.host-fonts.js');
+  assert.equal(metadata.exports['./integration'], './integration.mjs');
+  assert.equal(metadata.exports['./integration.mjs'], './integration.mjs');
+  assert.equal(metadata.exports['./package.json'], './package.json');
   assert.ok(metadata.files.includes('cedar-embeddable-editor.host-fonts.js'));
   assert.ok(metadata.files.includes('bundle-manifest.host-fonts.json'));
 });

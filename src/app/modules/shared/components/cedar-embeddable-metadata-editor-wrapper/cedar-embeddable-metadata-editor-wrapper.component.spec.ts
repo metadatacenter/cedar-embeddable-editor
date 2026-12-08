@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { type Mock, vi } from 'vitest';
-import { CedarEmbeddableMetadataEditorWrapperComponent } from './cedar-embeddable-metadata-editor-wrapper.component';
+import {
+  CedarEmbeddableMetadataEditorWrapperComponent,
+  emptyDataQualityReport,
+} from './cedar-embeddable-metadata-editor-wrapper.component';
 import { ElementRef, Injector } from '@angular/core';
 import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../../service/controlled-field-data.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
@@ -671,7 +674,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
     expect(component.editorDataReady(), 'a rejected instance was replaced by a blank form').toBe(false);
     expect(component.currentMetadata, 'a rejected instance exposed a replacement skeleton').toEqual({});
     expect(component.currentMetadataYaml).toBe('');
-    expect(component.dataQualityReport).toEqual({});
+    expect(component.dataQualityReport).toEqual(emptyDataQualityReport());
     expect(reported(errors)).toContain('"instanceObject" rejected because it is not a readable CEDAR instance');
 
     component.instanceObject = corrected;
@@ -954,12 +957,17 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent invalid configuration va
     expect(integratedSearchUrls, 'CEE built an endpoint from "7"').not.toHaveBeenCalled();
   });
 
-  it('installs no terminology endpoint from a base URL missing its slash', () => {
-    const { component, integratedSearchUrls } = wire();
+  it('normalizes a missing trailing slash on terminologyBaseUrl and refuses unsafe URLs', () => {
+    const normalized = wire();
+    normalized.component.config = { terminologyBaseUrl: 'https://terminology.example.org/x' } as unknown as CeeConfig;
+    expect(normalized.integratedSearchUrls).toHaveBeenCalledWith(
+      'https://terminology.example.org/x/' + INTEGRATED_SEARCH_PATH,
+    );
 
-    component.config = { terminologyBaseUrl: 'https://terminology.example.org/x' } as unknown as CeeConfig;
-
-    expect(integratedSearchUrls).not.toHaveBeenCalled();
+    const rejected = wire();
+    rejected.component.config = { terminologyBaseUrl: 'javascript:alert(1)' } as unknown as CeeConfig;
+    expect(rejected.integratedSearchUrls).not.toHaveBeenCalled();
+    expect(rejected.reported.join(' ')).toContain('http(s) URL or relative path');
   });
 
   /**

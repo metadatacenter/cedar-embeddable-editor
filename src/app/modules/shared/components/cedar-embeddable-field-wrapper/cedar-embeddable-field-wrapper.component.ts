@@ -12,15 +12,15 @@ import { Overlay, OverlayContainer, OverlayPositionBuilder } from '@angular/cdk/
 import { AriaDescriber, LIVE_ANNOUNCER_ELEMENT_TOKEN, LiveAnnouncer } from '@angular/cdk/a11y';
 import { HttpClient } from '@angular/common/http';
 import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
-import type { JsonNode } from 'cedar-model-typescript-library';
+import { JsonSourcePolicy, type JsonNode } from 'cedar-model-typescript-library';
 
 import * as fallbackMapEN from '../../../../../assets/i18n-cee/en.json';
 import * as fallbackMapHU from '../../../../../assets/i18n-cee/hu.json';
 import type {
   CedarEmbeddableFieldChangeDetail,
   CedarEmbeddableFieldConfig,
+  CedarEmbeddableFieldEventHandler,
   CedarEmbeddableFieldValue,
-  CeeEventHandler,
   CeeJsonObject,
 } from '../../../../cee-public-api';
 import { CedarComponent } from '../../models/component/cedar-component.model';
@@ -41,6 +41,7 @@ import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader'
 import { DataContext } from '../../util/data-context';
 import { FallbackTranslateLoaderFactory } from '../../util/fallback-translate-loader-factory';
 import { HandlerContext } from '../../util/handler-context';
+import { CEF_CONFIG_SCHEMA } from '../../util/config-validation';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
 import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator';
 import { uiLanguageOf } from '../../a11y/language-tag';
@@ -174,6 +175,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       this.translateService,
       this.translateLoader,
       this.globalSettingsContextService,
+      CEF_CONFIG_SCHEMA,
     );
     this.widgetConfig = new WidgetConfigCoordinator(
       this.externalAuthorityLookupService,
@@ -218,7 +220,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     }
     const runtime = this.buildRuntime(field);
     if (runtime !== null) {
-      this.fieldSource = structuredClone(field);
+      this.fieldSource = JsonSourcePolicy.clone(field);
       this.install(runtime);
     }
   }
@@ -265,12 +267,12 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     this.applyConfiguration();
   }
 
-  @Input() set eventHandler(value: CeeEventHandler) {
+  @Input() set eventHandler(value: CedarEmbeddableFieldEventHandler | null) {
     this.messageHandlerService.injectEventHandler(value);
   }
 
   /** What the field holds. */
-  @Input() get currentValue(): CedarEmbeddableFieldValue {
+  get currentValue(): CedarEmbeddableFieldValue {
     const runtime = this.runtime;
     return runtime === null || runtime.valueComponent === null
       ? { kind: 'none' }
@@ -278,7 +280,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   }
 
   /** Whether what it holds satisfies the field's own constraints. */
-  @Input() get currentValueValid(): boolean {
+  get currentValueValid(): boolean {
     this.runtime?.handlerContext.validation.refreshSemantic();
     return this.runtime?.dataContext.dataQualityReport?.isValid === true;
   }
@@ -482,8 +484,10 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       ...(this.runtime?.dataContext.dataQualityReport?.semanticChecks.length
         ? {
             structurallyValid: this.runtime.dataContext.dataQualityReport.structurallyValid,
-            semanticChecks: structuredClone(this.runtime.dataContext.dataQualityReport.semanticChecks),
-            problems: structuredClone(this.runtime.dataContext.dataQualityReport.problems),
+            semanticChecks: JsonSourcePolicy.clone(this.runtime.dataContext.dataQualityReport.semanticChecks),
+            problems: JsonSourcePolicy.clone(
+              this.runtime.dataContext.dataQualityReport.problems.map((problem) => ({ ...problem })),
+            ),
           }
         : {}),
       ...(this.runtime?.dataContext.dataQualityReport?.pendingValidation ? { pendingValidation: true } : {}),
@@ -500,12 +504,14 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       detail.valid === this.lastPublished.valid &&
       detail.pendingValidation === this.lastPublished.pendingValidation &&
       detail.structurallyValid === this.lastPublished.structurallyValid &&
-      JSON.stringify(detail.semanticChecks) === JSON.stringify(this.lastPublished.semanticChecks) &&
-      JSON.stringify(detail.problems) === JSON.stringify(this.lastPublished.problems)
+      JsonSourcePolicy.stringify(detail.semanticChecks ?? null) ===
+        JsonSourcePolicy.stringify(this.lastPublished.semanticChecks ?? null) &&
+      JsonSourcePolicy.stringify(detail.problems ?? null) ===
+        JsonSourcePolicy.stringify(this.lastPublished.problems ?? null)
     ) {
       return;
     }
-    this.lastPublished = structuredClone(detail);
+    this.lastPublished = JsonSourcePolicy.clone(detail);
     this.host.nativeElement.dispatchEvent(
       new CustomEvent<CedarEmbeddableFieldChangeDetail>('valueChange', { detail, bubbles: true, composed: true }),
     );

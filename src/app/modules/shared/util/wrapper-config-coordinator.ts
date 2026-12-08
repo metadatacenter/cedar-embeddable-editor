@@ -1,6 +1,6 @@
 import { TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { CEE_CONFIG_KEY, CeeConfig, baseUrl, configFlag, configText } from './config-reader';
-import { checkCeeConfig } from './config-validation';
+import { CEE_CONFIG_SCHEMA, checkCeeConfig, ExpectedConfigType } from './config-validation';
 import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../service/controlled-field-data.service';
 import { GlobalSettingsContextService } from '../service/global-settings-context.service';
 import { MessageHandlerService } from '../service/message-handler.service';
@@ -19,6 +19,7 @@ export class WrapperConfigCoordinator {
     private readonly translate: TranslateService,
     private readonly loader: TranslateLoader,
     private readonly globals: GlobalSettingsContextService,
+    private readonly schema: Readonly<Record<string, ExpectedConfigType>> = CEE_CONFIG_SCHEMA,
   ) {}
 
   get config(): CeeConfig | null {
@@ -38,7 +39,7 @@ export class WrapperConfigCoordinator {
       return false;
     }
     this.messages.trace('CEDAR Embeddable Editor config set to:' + JSON.stringify(value));
-    const { problems, usable } = checkCeeConfig(value);
+    const { problems, usable } = checkCeeConfig(value, this.schema);
     problems.forEach((problem) => this.messages.error(problem));
     if (usable === null) {
       return false;
@@ -60,7 +61,7 @@ export class WrapperConfigCoordinator {
       this.controlledFields.setIntegratedSearchUrl(terminologyBaseUrl + INTEGRATED_SEARCH_PATH);
     }
     if (Object.hasOwn(config, CEE_CONFIG_KEY.languageMapPathPrefix)) {
-      this.globals.languageMapPathPrefix = configText(config, CEE_CONFIG_KEY.languageMapPathPrefix, '');
+      this.globals.languageMapPathPrefix = baseUrl(config, CEE_CONFIG_KEY.languageMapPathPrefix);
     }
     if (Object.hasOwn(config, CEE_CONFIG_KEY.fallbackLanguage)) {
       this.fallbackLanguage = configText(config, CEE_CONFIG_KEY.fallbackLanguage, this.fallbackLanguage);

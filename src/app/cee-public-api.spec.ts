@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { CONFIG_SCHEMA } from './modules/shared/util/config-validation';
+import { CEE_CONFIG_SCHEMA, CEF_CONFIG_SCHEMA, CONFIG_SCHEMA } from './modules/shared/util/config-validation';
 import { CEE_CONFIG_KEY } from './modules/shared/util/config-reader';
 import { DataQualityReport } from './modules/shared/models/data-quality-report.model';
 import { ValidationProblem } from './modules/shared/validation/validation-problem.model';
@@ -33,70 +33,76 @@ const ARTIFACT_COORDINATOR = path.resolve(__dirname, 'modules/shared/util/artifa
 const CONFIG_COORDINATOR = path.resolve(__dirname, 'modules/shared/util/wrapper-config-coordinator.ts');
 const WIDGET_CONFIG_COORDINATOR = path.resolve(__dirname, 'modules/shared/util/widget-config-coordinator.ts');
 
-/**
- * The keys the runtime config consumers actually read, the editor's and the field
- * element's, resolved through the shared key map rather than repeated string literals.
- */
-const componentKeys = (): string[] => {
-  const source = [COMPONENT, FIELD_WRAPPER, CONFIG_COORDINATOR, WIDGET_CONFIG_COORDINATOR]
-    .map((file) => fs.readFileSync(file, 'utf8'))
-    .join('\n');
+/** Runtime config keys referenced in a given set of source files. */
+const keysInFiles = (files: string[]): string[] => {
+  const source = files.map((file) => fs.readFileSync(file, 'utf8')).join('\n');
   const names = [...source.matchAll(/CEE_CONFIG_KEY\.([a-zA-Z][a-zA-Z0-9]*)/g)].map(([, name]) => name);
   return [...new Set(names)].map((name) => CEE_CONFIG_KEY[name as keyof typeof CEE_CONFIG_KEY]).sort();
 };
 
-/** The optional property names declared on `CeeConfig`, ignoring its index signature. */
-const declaredKeys = (): string[] => {
+/** Optional property names declared directly on an interface in `cee-public-api.ts`. */
+const declaredInterfaceKeys = (name: string): string[] => {
   const source = fs.readFileSync(PUBLIC_API, 'utf8');
-  const body = source.slice(source.indexOf('export interface CeeConfig {'));
+  const match = new RegExp(`export interface ${name}(?: extends [^{]+)? \\{`).exec(source);
+  if (!match) return [];
+  const body = source.slice(match.index);
   return [...body.slice(0, body.indexOf('\n}')).matchAll(/^ {2}([a-zA-Z][a-zA-Z0-9]*)\?:/gm)]
-    .map(([, name]) => name)
+    .map(([, prop]) => prop)
     .sort();
 };
 
-describe('the published config keys and the ones the editor reads', () => {
-  it('are the same set', () => {
-    const declared = declaredKeys();
-    const implemented = componentKeys();
+const declaredEditorKeys = (): string[] =>
+  [...new Set([...declaredInterfaceKeys('CeeCommonConfig'), ...declaredInterfaceKeys('CeeConfig')])].sort();
 
-    /*
-     * Both sides are read by regex, so the comparison below would pass vacuously
-     * if either parse returned nothing. Named keys rather than a count: a count is
-     * a second thing to maintain, and it has already had to move three times as
-     * the surface shrank — each time saying nothing about whether the parse worked.
-     * These two are the last keys that would ever be removed.
-     */
-    expect(declared, 'the CeeConfig properties were not parsed').toContain('readOnlyMode');
-    expect(implemented, 'the runtime config reads were not parsed').toContain('readOnlyMode');
+const declaredFieldKeys = (): string[] =>
+  [
+    ...new Set([...declaredInterfaceKeys('CeeCommonConfig'), ...declaredInterfaceKeys('CedarEmbeddableFieldConfig')]),
+  ].sort();
+
+const editorImplementedKeys = (): string[] => keysInFiles([COMPONENT, CONFIG_COORDINATOR, WIDGET_CONFIG_COORDINATOR]);
+
+const fieldImplementedKeys = (): string[] =>
+  keysInFiles([FIELD_WRAPPER, CONFIG_COORDINATOR, WIDGET_CONFIG_COORDINATOR]);
+
+describe('the published config keys and the ones the editor reads', () => {
+  it('match per element for both CEE and CEF', () => {
+    const ceeDeclared = declaredEditorKeys();
+    const ceeImplemented = editorImplementedKeys();
+    const cefDeclared = declaredFieldKeys();
+    const cefImplemented = fieldImplementedKeys();
+
+    expect(ceeDeclared, 'the CeeConfig properties were not parsed').toContain('readOnlyMode');
+    expect(ceeImplemented, 'the CEE runtime config reads were not parsed').toContain('readOnlyMode');
+    expect(cefDeclared, 'the CedarEmbeddableFieldConfig properties were not parsed').toContain('required');
+    expect(cefImplemented, 'the CEF runtime config reads were not parsed').toContain('required');
+
     expect(
-      implemented.filter((key) => !declared.includes(key)),
+      ceeImplemented.filter((key) => !ceeDeclared.includes(key)),
       'the editor reads a key that CeeConfig does not declare',
     ).toEqual([]);
     expect(
-      declared.filter((key) => !implemented.includes(key)),
+      ceeDeclared.filter((key) => !ceeImplemented.includes(key)),
       'CeeConfig declares a key the editor never reads',
+    ).toEqual([]);
+    expect(
+      cefImplemented.filter((key) => !cefDeclared.includes(key)),
+      'the field element reads a key that CedarEmbeddableFieldConfig does not declare',
+    ).toEqual([]);
+    expect(
+      cefDeclared.filter((key) => !cefImplemented.includes(key)),
+      'CedarEmbeddableFieldConfig declares a key the field element never reads',
     ).toEqual([]);
   });
 
   /**
-   * A third list, and the only one that exists at runtime.
-   *
-   * `CONFIG_SCHEMA` is what the boundary validator checks a host's configuration
-   * against, so a key missing from it is reported to that host as unknown — the
-   * loudest possible way for these to disagree.
+   * The runtime schemas checked by `checkCeeConfig` for each element.
    */
-  it('match the schema the runtime validator uses', () => {
-    const scheme = Object.keys(CONFIG_SCHEMA).sort();
-    const implemented = componentKeys();
-
-    expect(
-      implemented.filter((key) => !scheme.includes(key)),
-      'the editor reads a key the validator would report as unknown',
-    ).toEqual([]);
-    expect(
-      scheme.filter((key) => !implemented.includes(key)),
-      'the validator accepts a key the editor never reads',
-    ).toEqual([]);
+  it('match the schemas the runtime validator uses', () => {
+    expect(Object.keys(CEE_CONFIG_SCHEMA).sort()).toEqual(editorImplementedKeys());
+    expect(Object.keys(CEF_CONFIG_SCHEMA).sort()).toEqual(fieldImplementedKeys());
+    expect(Object.keys(CONFIG_SCHEMA).sort()).toEqual(
+      [...new Set([...editorImplementedKeys(), ...fieldImplementedKeys()])].sort(),
+    );
   });
 });
 

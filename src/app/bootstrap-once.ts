@@ -10,6 +10,25 @@ export interface CedarEditorBootstrapState {
 }
 
 /**
+ * Resolve the page's CSP nonce for `<style>` tags installed by standalone bundles.
+ *
+ * Matches CED and CETP: checks `ngCspNonce` on `<body>` or any descendant, then
+ * `<meta name="csp-nonce">`, then the `<script>` element that loaded the bundle.
+ */
+export function resolveCspNonce(
+  doc: Document | undefined = typeof document === 'undefined' ? undefined : document,
+  scriptNonce: string | null = null,
+): string | null {
+  if (!doc) return null;
+  const nonce =
+    doc.body?.getAttribute('ngCspNonce') ||
+    doc.body?.querySelector('[ngCspNonce]')?.getAttribute('ngCspNonce') ||
+    doc.querySelector('meta[name="csp-nonce"]')?.getAttribute('content') ||
+    scriptNonce;
+  return nonce ? nonce.trim() || null : null;
+}
+
+/**
  * Claim the page-wide CEE bootstrap slot before Angular starts asynchronously.
  *
  * A custom-element lookup alone is not enough here: two copies of the bundle can
@@ -19,8 +38,9 @@ export function bootstrapCedarEditorOnce(
   state: CedarEditorBootstrapState,
   bootstrap: () => Promise<unknown>,
   reportError: (error: unknown) => void,
+  alreadyDefined: () => boolean = () => false,
 ): void {
-  if (state.cedarEmbeddableEditorBootstrap) {
+  if (state.cedarEmbeddableEditorBootstrap || alreadyDefined()) {
     return;
   }
 

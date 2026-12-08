@@ -40,42 +40,20 @@
 export type CeeConfigKey = keyof CeeConfig;
 
 /**
- * The configuration CEE accepts.
+ * Shared configuration keys accepted by both `<cedar-embeddable-editor>` and `<cedar-embeddable-field>`.
  *
  * Every key is optional and an omitted key takes its default, because
  * configuration is applied once and never merged with a previous assignment.
  */
-export interface CeeConfig {
-  showTemplateDescription?: boolean;
-
+export interface CeeCommonConfig {
   /** Embedding with a host-provided heading, in either read-only or editable mode. Hides CEE's identity header or CEF's field header; keeps descriptions and controls. */
   previewMode?: boolean;
-
-  /** Wrap complete field names with their required markers in editable or read-only mode. Defaults to false; retains the identity header. */
-  wrapFieldNames?: boolean;
-
-  /**
-   * For a read-only CEF preview whose host heading does not name the field's type. The hidden header
-   * carried the icon that names it, so CEF states the type above the description instead, with that
-   * icon. A host whose own heading already shows the type leaves this unset.
-   */
-  showFieldType?: boolean;
 
   /** Keep empty trial fields quiet without changing validity or nonempty-value errors. */
   suppressEmptyFieldErrors?: boolean;
 
   /**
-   * For CEF: whether the field is required where the host places it.
-   *
-   * A field written on its own is not required, because only a template or an element requires the
-   * field it places. A host placing the field in a form of its own says so here. CEF then marks the
-   * field as CEE marks a required one, and reports an empty value as missing unless
-   * `suppressEmptyFieldErrors` is set. CEE reads its fields' requirements from the template.
-   */
-  required?: boolean;
-
-  /**
-   * Renders the form without editing controls.
+   * Renders the form or field without editing controls.
    *
    * The only way in or out of read-only mode. CEE offered the user a toggle of its
    * own, which wrote to the same state the widgets read, so a form embedded as a
@@ -91,6 +69,52 @@ export interface CeeConfig {
    * section.
    */
   trustTemplateRichText?: boolean;
+
+  /**
+   * Base for controlled-term search. Must be an `http(s)` URL or root/dot-relative path
+   * without credentials, a query, or a fragment; a missing trailing slash is normalized.
+   *
+   * Identifies the CEDAR terminology server, and nothing below it: the search
+   * path hangs off this and is CEE's own. Unset or empty, controlled fields offer no
+   * terms, and CEE says so once.
+   */
+  terminologyBaseUrl?: string;
+
+  /**
+   * Base for every external authority lookup. Must be an `http(s)` URL or root/dot-relative path
+   * without credentials, a query, or a fragment; a missing trailing slash is normalized.
+   *
+   * Identifies the CEDAR bridge server, and nothing below it: the fourteen
+   * endpoints behind the seven authority fields hang off this and are CEE's own,
+   * so a deployment moves all of them by moving this, or none of them.
+   *
+   * Unset or empty, authority fields offer no terms and resolve no identifiers, and CEE
+   * says so once.
+   */
+  bridgeBaseUrl?: string;
+
+  defaultLanguage?: string;
+  fallbackLanguage?: string;
+
+  /**
+   * Base path or URL for external interface language maps (`<prefix><lang>.json`).
+   * Must be an `http(s)` URL or root/dot-relative path without credentials, a query, or a
+   * fragment; a missing trailing slash is normalized. Unset or empty, CEE uses bundled maps.
+   */
+  languageMapPathPrefix?: string;
+}
+
+/**
+ * The configuration `<cedar-embeddable-editor>` accepts.
+ *
+ * Every key is optional and an omitted key takes its default, because
+ * configuration is applied once and never merged with a previous assignment.
+ */
+export interface CeeConfig extends CeeCommonConfig {
+  showTemplateDescription?: boolean;
+
+  /** Wrap complete field names with their required markers in editable or read-only mode. Defaults to false; retains the identity header. */
+  wrapFieldNames?: boolean;
 
   /**
    * Offers a menu that saves CEE's views of the artifact as files — the instance
@@ -115,43 +139,10 @@ export interface CeeConfig {
    * still opens and closes on its own header.
    */
   showExpandCollapseAll?: boolean;
-
-  /**
-   * Base for controlled-term search. Must end in a slash.
-   *
-   * Identifies the CEDAR terminology server, and nothing below it: the search
-   * path hangs off this and is CEE's own. Unset, controlled fields offer no
-   * terms, and CEE says so once.
-   *
-   * This was `terminologyIntegratedSearchUrl` and took the endpoint whole, so
-   * every host spelled out `bioportal/integrated-search` — a route belonging to
-   * the terminology server, restated in four deployment configs that would all
-   * have to change together if it ever moved.
-   */
-  terminologyBaseUrl?: string;
-
-  /**
-   * Base for every external authority lookup. Must end in a slash.
-   *
-   * Identifies the CEDAR bridge server, and nothing below it: the fourteen
-   * endpoints behind the seven authority fields hang off this and are CEE's own,
-   * so a deployment moves all of them by moving this, or none of them. Fourteen
-   * keys used to offer the paths one at a time, and every host that set one
-   * restated the default.
-   *
-   * Unset, authority fields offer no terms and resolve no identifiers, and CEE
-   * says so once. There was a default — the production bridge — which a host
-   * embedding CEE anywhere else reached without asking and without knowing.
-   *
-   * This was `extAuthBaseUrl` and took the bridge server's `ext-auth/` resource
-   * root, the one path segment a host was still left spelling.
-   */
-  bridgeBaseUrl?: string;
-
-  defaultLanguage?: string;
-  fallbackLanguage?: string;
-  languageMapPathPrefix?: string;
 }
+
+/** Supported values of the host `density` HTML attribute on CEE and CEF. */
+export type CeeDensity = 'compact' | 'authoring' | 'comfortable';
 
 /** A JSON-serialisable value, as it appears in a CEDAR artifact. */
 /** Exact numeric atoms returned by the model library's raw-source readers. Use its JSON writer for serialization. */
@@ -278,6 +269,16 @@ export interface CeeRevealOptions {
   focus?: boolean;
 }
 
+/** One semantic membership or existence check outcome in a validation report. */
+export interface CeeSemanticCheck {
+  path: string[];
+  occurrences: number[];
+  iri: string;
+  status: 'passed' | 'failed' | 'notChecked' | 'unavailable';
+  code: string;
+  message: string;
+}
+
 /**
  * What CEE thinks of the instance currently in the form.
  *
@@ -288,14 +289,7 @@ export interface CeeDataQualityReport {
   /** Separate structural/save facts from overall answer quality. */
   structurallyValid?: boolean;
   canSave?: boolean;
-  semanticChecks?: Array<{
-    path: string[];
-    occurrences: number[];
-    iri: string;
-    status: 'passed' | 'failed' | 'notChecked' | 'unavailable';
-    code: string;
-    message: string;
-  }>;
+  semanticChecks?: CeeSemanticCheck[];
   /** Worker validation is unresolved; isValid remains false until it settles. */
   pendingValidation?: boolean;
   /**
@@ -378,8 +372,10 @@ export interface CeeEventHandler {
   message?: (message: string) => void;
   /** Called once, after this element's first successful form render. */
   ready?: () => void;
-  [event: string]: unknown;
 }
+
+/** Host callbacks accepted by `<cedar-embeddable-field>` (`valueChange` DOM event replaces `valueChanged`). */
+export type CedarEmbeddableFieldEventHandler = Pick<CeeEventHandler, 'trace' | 'error' | 'ready'>;
 
 /**
  * The custom element, as a host sees it.
@@ -443,11 +439,12 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
     options?: boolean | EventListenerOptions,
   ): void;
 
-  /** Configuration. Assign once, before or after the artifact. */
-  config: CeeConfig;
+  /** Configuration. Assign once, before or after the artifact. Write-only once connected; `null` is ignored. */
+  get config(): CeeConfig;
+  set config(value: CeeConfig | null);
 
   /**
-   * The template to render, as a parsed CEDAR artifact.
+   * The template to render, as a parsed CEDAR artifact. Write-only once connected; `null` is ignored.
    *
    * An artifact, not a model, for the reason given at `cedar-embeddable-field`'s
    * `fieldObject`: the element and its host hold separate copies of the model library,
@@ -462,22 +459,25 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
    * template is fixed, and a further assignment is reported and ignored — the answers in
    * front of a person were recorded against the template that would be taken away.
    */
-  templateObject: CeeJsonObject;
+  get templateObject(): CeeJsonObject;
+  set templateObject(value: CeeJsonObject | null);
 
   /**
-   * An existing instance to load into the form.
+   * An existing instance to load into the form. Write-only once connected; `null` is ignored.
    *
    * Independent of `templateObject`, and either may be assigned first: the form is
    * not built until a template is present, so an instance supplied ahead of one
    * waits rather than loading against nothing.
    */
-  instanceObject: CeeJsonObject;
+  get instanceObject(): CeeJsonObject;
+  set instanceObject(value: CeeJsonObject | null);
 
-  /** Both at once, as `{ templateObject, instanceObject }`. */
-  templateAndInstanceObject: CeeTemplateAndInstance;
+  /** Both at once, as `{ templateObject, instanceObject }`. Write-only once connected; `null` is ignored. */
+  get templateAndInstanceObject(): CeeTemplateAndInstance;
+  set templateAndInstanceObject(value: CeeTemplateAndInstance | null);
 
   /**
-   * Host callbacks, which may be replaced: the last one assigned receives.
+   * Host callbacks, which may be replaced or cleared with `null`: the last one assigned receives.
    *
    * Set-once protects the inputs that decide what the editor *is*, because the same
    * assignments in a different order used to give a different editor. A handler
@@ -491,7 +491,8 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
    * reported on a configuration by the time a handler assigned later is installed.
    * Replacing one is traced, so a page whose messages stop arriving can see why.
    */
-  eventHandler: CeeEventHandler;
+  get eventHandler(): CeeEventHandler | null;
+  set eventHandler(value: CeeEventHandler | null);
 
   /**
    * The instance as CEDAR JSON. Read-only.
@@ -520,7 +521,7 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
    * form is loaded, and while the instance names no template, since no metadata can be written for it.
    */
   readonly captureDraft: () => CeeRecoveryDraft | null;
-  /** Restore into a fresh element; rejects incompatible or malformed data atomically. */
+  /** Restore into a fresh, connected element; rejects incompatible or malformed data atomically. */
   readonly restoreDraft: (draft: CeeRecoveryDraft) => boolean;
 
   /**
@@ -593,28 +594,34 @@ export interface CedarEmbeddableFieldChangeDetail {
   valid: boolean;
 }
 
+/** A configuration key for `<cedar-embeddable-field>`, as a type. */
+export type CedarEmbeddableFieldConfigKey = keyof CedarEmbeddableFieldConfig;
+
 /**
- * The configuration `cedar-embeddable-field` accepts.
+ * The configuration `<cedar-embeddable-field>` accepts.
  *
- * The subset of `CeeConfig` that describes a field rather than the form around one.
- * The keys left out — the download menu, the expand controls, the template
- * description — settle what an editor draws around a whole form. Field labels and
- * descriptions belong to this element in read-only mode.
+ * Shared deployment and widget settings plus the two field-specific presentation/placement
+ * keys (`showFieldType` and `required`). Form-level editor keys (`showTemplateDescription`,
+ * `wrapFieldNames`, `showDownloadMenu`, `showExpandCollapseAll`) belong only to `CeeConfig`.
  */
-export type CedarEmbeddableFieldConfig = Pick<
-  CeeConfig,
-  | 'readOnlyMode'
-  | 'previewMode'
-  | 'showFieldType'
-  | 'suppressEmptyFieldErrors'
-  | 'required'
-  | 'trustTemplateRichText'
-  | 'terminologyBaseUrl'
-  | 'bridgeBaseUrl'
-  | 'defaultLanguage'
-  | 'fallbackLanguage'
-  | 'languageMapPathPrefix'
->;
+export interface CedarEmbeddableFieldConfig extends CeeCommonConfig {
+  /**
+   * For a read-only CEF preview whose host heading does not name the field's type. The hidden header
+   * carried the icon that names it, so CEF states the type above the description instead, with that
+   * icon. A host whose own heading already shows the type leaves this unset.
+   */
+  showFieldType?: boolean;
+
+  /**
+   * Whether the field is required where the host places it.
+   *
+   * A field written on its own is not required, because only a template or an element requires the
+   * field it places. A host placing the field in a form of its own says so here. CEF then marks the
+   * field as CEE marks a required one, and reports an empty value as missing unless
+   * `suppressEmptyFieldErrors` is set.
+   */
+  required?: boolean;
+}
 
 /**
  * One field's control, as a host sees it.
@@ -671,16 +678,17 @@ export interface CedarEmbeddableFieldElement extends HTMLElement {
   ): void;
 
   /**
-   * Configuration. Takes one assignment, as the editor's does.
+   * Configuration. Takes one assignment, as the editor's does. Write-only once connected; `null` is ignored.
    *
    * The endpoints and the languages are facts about the deployment rather than about
    * the field, and read-only is what this element *is* rather than a state it moves
    * through: a host wanting the other mode creates the other element.
    */
-  config: CedarEmbeddableFieldConfig;
+  get config(): CedarEmbeddableFieldConfig;
+  set config(value: CedarEmbeddableFieldConfig | null);
 
   /**
-   * The field to render, as a parsed CEDAR field artifact.
+   * The field to render, as a parsed CEDAR field artifact. Write-only once connected; `null` is ignored.
    *
    * An artifact, not a model. A host holding a `TemplateField` from the CEDAR Model
    * TypeScript Library — a designer building one is the likely case — writes it out and
@@ -703,10 +711,11 @@ export interface CedarEmbeddableFieldElement extends HTMLElement {
    * A field declaring its own default value starts out holding it, so a host can hand
    * back what it read and see what it wrote.
    */
-  fieldObject: CeeJsonObject;
+  get fieldObject(): CeeJsonObject;
+  set fieldObject(value: CeeJsonObject | null);
 
   /**
-   * What the field should hold, replacing whatever it holds now.
+   * What the field should hold, replacing whatever it holds now. Write-only once connected; `null` is ignored.
    *
    * A value whose kind the field cannot take is reported through the event handler and
    * ignored, rather than being coerced into the nearest thing that would fit. An
@@ -715,10 +724,12 @@ export interface CedarEmbeddableFieldElement extends HTMLElement {
    * Accepted assignments survive compatible field replacements; incompatible ones
    * are discarded and cannot reappear after a later replacement.
    */
-  value: CedarEmbeddableFieldValue;
+  get value(): CedarEmbeddableFieldValue;
+  set value(value: CedarEmbeddableFieldValue | null);
 
-  /** Host callbacks, which may be replaced: the last one assigned receives. */
-  eventHandler: CeeEventHandler;
+  /** Host callbacks, which may be replaced or cleared with `null`: the last one assigned receives. */
+  get eventHandler(): CedarEmbeddableFieldEventHandler | null;
+  set eventHandler(value: CedarEmbeddableFieldEventHandler | null);
 
   /** What the field holds. Read-only. */
   readonly currentValue: CedarEmbeddableFieldValue;
@@ -728,6 +739,13 @@ export interface CedarEmbeddableFieldElement extends HTMLElement {
 }
 
 declare global {
+  interface Window {
+    /** Promise for the page-wide CEE Angular bootstrap that claimed registration. */
+    cedarEmbeddableEditorBootstrap?: Promise<unknown>;
+    /** Version of the CEE bundle that won the page-wide bootstrap slot. */
+    cedarEmbeddableEditorVersion?: string;
+  }
+
   interface HTMLElementTagNameMap {
     'cedar-embeddable-editor': CedarEmbeddableEditorElement;
     'cedar-embeddable-field': CedarEmbeddableFieldElement;
