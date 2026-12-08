@@ -45,16 +45,16 @@ export class ControlledFieldDataService {
    */
   getData(val: string, component: FieldComponent): Observable<AuthorityTerm[]> {
     const postData = new IntegratedSearchRequest();
-    postData.parameterObject.inputText = val;
-    postData.parameterObject.valueConstraints.branches = component.controlledInfo.branches;
-    postData.parameterObject.valueConstraints.classes = component.controlledInfo.classes;
-    postData.parameterObject.valueConstraints.ontologies = component.controlledInfo.ontologies;
-    postData.parameterObject.valueConstraints.valueSets = component.controlledInfo.valueSets;
+    postData.inputText = val;
+    postData.valueConstraints.branches = component.controlledInfo.branches;
+    postData.valueConstraints.classes = component.controlledInfo.classes;
+    postData.valueConstraints.ontologies = component.controlledInfo.ontologies;
+    postData.valueConstraints.valueSets = component.controlledInfo.valueSets;
     // The arrangements too. Without them the endpoint has no way to know which values
     // the author excluded, so every deleted term stayed selectable and a custom order
     // was lost — the field's own specification, dropped between the template and the
     // search that is supposed to honour it.
-    postData.parameterObject.valueConstraints.actions = component.controlledInfo.actions;
+    postData.valueConstraints.actions = component.controlledInfo.actions;
     // Widgets already debounce keystrokes; send directly with a bounded timeout.
     const searchUrl = this.integratedSearchUrl;
     if (searchUrl === null) {

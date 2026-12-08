@@ -43,12 +43,12 @@ test('registers the production custom element and renders inside Shadow DOM', as
   await expect(fieldBox(page, 'text')).toBeVisible();
 });
 
-test('publishes edits through a composed change event and currentMetadata', async ({ page }) => {
+test('publishes edits through a non-bubbling metadataChange event and currentMetadata', async ({ page }) => {
   await open(page, '01-input-types');
   await page.evaluate(() => {
     window.__ceeSmokeChanges = 0;
-    document.querySelector('cedar-embeddable-editor')!.addEventListener('change', (event) => {
-      if (event.composed) {
+    document.querySelector('cedar-embeddable-editor')!.addEventListener('metadataChange', (event) => {
+      if (!event.bubbles && !event.composed) {
         window.__ceeSmokeChanges += 1;
       }
     });

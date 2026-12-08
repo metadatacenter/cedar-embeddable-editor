@@ -1,7 +1,8 @@
-import { IntegratedSearchRequestParameterObject } from './integrated-search-request-parameter-object';
+import { IntegratedSearchRequestValueConstraints } from './integrated-search-request-value-constraints';
 
 export class IntegratedSearchRequest {
-  parameterObject: IntegratedSearchRequestParameterObject = new IntegratedSearchRequestParameterObject();
+  valueConstraints: IntegratedSearchRequestValueConstraints = new IntegratedSearchRequestValueConstraints();
+  inputText: string | null = null;
   offset = 0;
   limit = 50;
 }

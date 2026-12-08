@@ -2820,7 +2820,7 @@ test.describe('controlled terminology selection', () => {
       { id: 'http://purl.obolibrary.org/obo/NCBITaxon_63221', label: 'Homo neanderthalensis' },
     ];
     await page.route('http://127.0.0.1:47888/unused/bioportal/integrated-search', async (route) => {
-      const asked = route.request().postDataJSON()?.parameterObject?.inputText;
+      const asked = route.request().postDataJSON()?.inputText;
       if (asked === terms[0].label) {
         // The lookup for the chosen label. Unanswered, so the list is not replaced.
         return;
