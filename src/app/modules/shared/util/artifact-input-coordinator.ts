@@ -6,6 +6,7 @@ import { HandlerContext } from './handler-context';
 import { InstanceDeserializer } from './instance-deserializer';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { CedarTemplate } from '../models/template/cedar-template.model';
+import type { CapturedFieldDraft } from '../validation/validation-coordinator';
 import { carryAnswers } from './carried-answers';
 
 type ArtifactClaim = 'template' | 'instance';
@@ -48,37 +49,58 @@ export class ArtifactInputCoordinator {
     return this._instanceInputRejected;
   }
 
-  acceptRecovery(value: CeeRecoveryDraft): boolean {
-    if (!this.claimAvailable('restoreDraft', ['template', 'instance'])) return false;
+  acceptRecovery(value: CeeRecoveryDraft): void {
+    if (!this.claimAvailable('restoreDraft', ['template', 'instance'])) {
+      throw new Error('CEDAR Embeddable Editor: recovery draft cannot replace an already loaded form.');
+    }
     let candidate: ArtifactEditorState | null = null;
     try {
-      const draft = JsonSourcePolicy.clone(value);
       if (
-        draft?.format !== 'cedar-cee-draft' ||
-        draft.version !== 1 ||
-        !ArtifactInputCoordinator.isJsonObject(draft.template) ||
-        !ArtifactInputCoordinator.isJsonObject(draft.metadata)
-      )
-        return false;
-      const instance = this.readInstance('restoreDraft', draft.metadata);
-      if (!instance) return false;
-      candidate = this.buildCandidate('restoreDraft', draft.template, instance, true);
-      if (!candidate) return false;
-      candidate.handlerContext.validation.restoreDrafts(instance.dataContainer, draft.drafts);
+        !value ||
+        typeof value !== 'object' ||
+        value.format !== 'cedar-cee-draft' ||
+        value.version !== 2 ||
+        typeof value.state !== 'string'
+      ) {
+        throw new Error('Expected a version 2 cedar-cee-draft with an opaque state string.');
+      }
+      const payload = JsonSourcePolicy.parse(value.state) as {
+        template?: unknown;
+        metadata?: unknown;
+        drafts?: unknown;
+      };
+      if (
+        !payload ||
+        typeof payload !== 'object' ||
+        !ArtifactInputCoordinator.isJsonObject(payload.template) ||
+        !ArtifactInputCoordinator.isJsonObject(payload.metadata)
+      ) {
+        throw new Error('Recovery draft state is missing a readable template or metadata artifact.');
+      }
+      const instance = this.readInstance('restoreDraft', payload.metadata);
+      if (!instance) {
+        throw new Error('Recovery draft metadata could not be parsed.');
+      }
+      candidate = this.buildCandidate('restoreDraft', payload.template, instance, true);
+      if (!candidate) {
+        throw new Error('Recovery draft template could not be parsed.');
+      }
+      candidate.handlerContext.validation.restoreDrafts(instance.dataContainer, payload.drafts as CapturedFieldDraft[]);
       candidate.handlerContext.buildQualityReport();
       this.commit(['template', 'instance']);
-      this.acceptedTemplate = draft.template;
-      this.acceptedInstanceJson = draft.metadata;
+      this.acceptedTemplate = payload.template;
+      this.acceptedInstanceJson = payload.metadata;
       this._instanceInputRejected = false;
       this._state = this.publish(candidate, null, null, {
-        templateObject: draft.template,
-        instanceObject: draft.metadata,
+        templateObject: payload.template,
+        instanceObject: payload.metadata,
       });
-      return true;
-    } catch {
+    } catch (error) {
       candidate?.handlerContext.validation.dispose();
-      this.messages.error('CEDAR Embeddable Editor: recovery draft could not be restored.');
-      return false;
+      const detail = error instanceof Error ? error.message : String(error);
+      const message = `CEDAR Embeddable Editor: recovery draft could not be restored: ${detail}`;
+      this.messages.error(message);
+      throw new Error(message, { cause: error });
     }
   }
 

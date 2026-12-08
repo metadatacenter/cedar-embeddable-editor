@@ -39,6 +39,9 @@ describe('terminology alias matches reach the controlled-term picker', () => {
     const body = post.mock.calls[0][1] as Record<string, unknown>;
     expect(body['offset']).toBe(0);
     expect(body['limit']).toBe(50);
+    expect(body['inputText']).toBe('melanoma');
+    expect(body['valueConstraints']).toBeDefined();
+    expect(body).not.toHaveProperty('parameterObject');
     expect(body).not.toHaveProperty('page');
     expect(body).not.toHaveProperty('pageSize');
   });

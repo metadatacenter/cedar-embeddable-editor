@@ -132,6 +132,15 @@ describe('trusting a template author', () => {
 
     expect(stood.trusted()).toBe(true);
   });
+
+  it('defaults back to off when omitted rather than inheriting prior service state', () => {
+    const stood = stand();
+
+    stood.coordinator.apply({ trustTemplateRichText: true }, false);
+    stood.coordinator.apply({}, false);
+
+    expect(stood.trusted()).toBe(false);
+  });
 });
 
 it('opts both widgets into quiet empty fields without changing required validation or ordinary defaults', () => {

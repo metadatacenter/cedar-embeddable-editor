@@ -78,7 +78,7 @@ Instead, `cross-browser-smoke.spec.ts` runs seven semantic checks in Chromium,
 Firefox and WebKit against the same production bundle:
 
 - custom-element registration and Shadow DOM rendering;
-- edits reaching a composed `change` event and `currentMetadata`;
+- edits reaching a non-bubbling `metadataChange` event and `currentMetadata`;
 - Angular Material overlays remaining inside the custom element;
 - the custom time picker updating temporal data;
 - multi-instance add and delete operations;

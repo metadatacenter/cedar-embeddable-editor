@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { type Mock, vi } from 'vitest';
-import { CedarEmbeddableMetadataEditorWrapperComponent } from './cedar-embeddable-metadata-editor-wrapper.component';
+import {
+  CedarEmbeddableMetadataEditorWrapperComponent,
+  emptyDataQualityReport,
+} from './cedar-embeddable-metadata-editor-wrapper.component';
 import { ElementRef, Injector } from '@angular/core';
 import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../../service/controlled-field-data.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
@@ -277,38 +280,76 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
       state: { text: 'partial' },
     });
     const captured = component.captureDraft()!;
+    expect(captured.format).toBe('cedar-cee-draft');
+    expect(captured.version).toBe(2);
+    expect(typeof captured.state).toBe('string');
+    expect(captured.hasUnfinishedDrafts).toBe(true);
     const wire = JSON.parse(JSON.stringify(captured));
     const { component: restored } = make();
     restored.config = { readOnlyMode: true };
     restored.ngOnInit();
-    expect(restored.restoreDraft(wire)).toBe(true);
+    expect(() => restored.restoreDraft(wire)).not.toThrow();
     expect(restored.currentMetadata).toEqual(component.currentMetadata);
     expect(restored.captureDraft()).toEqual(captured);
     expect(restored.dataQualityReport).toMatchObject({
+      valid: false,
       isValid: false,
       problems: expect.arrayContaining([expect.objectContaining({ code: 'unfinished', value: 'partial' })]),
     });
     expect(restored.handlerContext.readOnlyMode).toBe(true);
-    wire.drafts[0].draft.state.text = 'changed by host';
-    expect(restored.captureDraft()).toEqual(captured);
-    expect(restored.restoreDraft(captured), 'must not replace a claimed form').toBe(false);
+    expect(() => restored.restoreDraft(captured), 'must not replace a claimed form').toThrow(
+      /cannot replace an already loaded form/,
+    );
   });
 
   it('rejects a corrupt recovery draft without consuming claims or changing the form', () => {
     const source = make().component;
     source.templateObject = validTemplate;
     const draft = source.captureDraft()!;
+    const parsed = JSON.parse(draft.state);
     const target = make().component;
     for (const bad of [
-      { ...draft, version: 2 },
-      { ...draft, drafts: [{ path: ['missing'], draft: { code: 'x', message: 'x' } }] },
-      { ...draft, drafts: null },
-      { ...draft, metadata: { '@id': {} } },
+      { ...draft, version: 1 },
+      {
+        ...draft,
+        state: JSON.stringify({ ...parsed, drafts: [{ path: ['missing'], draft: { code: 'x', message: 'x' } }] }),
+      },
+      { ...draft, state: JSON.stringify({ ...parsed, drafts: null }) },
+      { ...draft, state: JSON.stringify({ ...parsed, metadata: { '@id': {} } }) },
+      { ...draft, state: '{bad json' },
     ]) {
-      expect(target.restoreDraft(bad as typeof draft)).toBe(false);
+      expect(() => target.restoreDraft(bad as typeof draft)).toThrow(/recovery draft could not be restored/);
       expect(target.captureDraft()).toBeNull();
     }
-    expect(target.restoreDraft(draft)).toBe(true);
+    expect(() => target.restoreDraft(draft)).not.toThrow();
+  });
+
+  it('publishes non-bubbling metadataChange and deprecated change events and suppresses no-op writes', () => {
+    const { component, mocks } = make();
+    const metadataEvents: CustomEvent<CeeChangeDetail>[] = [];
+    const changes: CustomEvent<CeeChangeDetail>[] = [];
+    mocks.host.addEventListener('metadataChange', (event) =>
+      metadataEvents.push(event as CustomEvent<CeeChangeDetail>),
+    );
+    mocks.host.addEventListener('change', (event) => changes.push(event as CustomEvent<CeeChangeDetail>));
+
+    component.ngOnInit();
+    component.templateObject = validTemplate;
+    expect(metadataEvents, 'building the canonical instance was reported as a user mutation').toEqual([]);
+    expect(changes, 'building the canonical instance was reported as a user mutation').toEqual([]);
+    const field = component.dataContext.templateRepresentation?.children.find(
+      (child): child is FieldComponent => 'basicInfo' in child,
+    ) as FieldComponent;
+
+    component.handlerContext.changeValue(field, 'edited');
+    expect(metadataEvents).toHaveLength(1);
+    expect(metadataEvents[0].bubbles).toBe(false);
+    expect(metadataEvents[0].composed).toBe(false);
+    expect(changes).toHaveLength(1);
+    expect(changes[0].bubbles).toBe(false);
+    expect(changes[0].composed).toBe(false);
+    expect(metadataEvents[0].detail.value).toBe('edited');
+    expect(changes[0].detail.value).toBe('edited');
   });
 
   it('publishes actual model mutations once and suppresses no-op writes', () => {
@@ -654,7 +695,9 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
     const saved = make();
     saved.component.ngOnInit();
     saved.component.templateObject = validTemplate;
-    expect(saved.component.captureDraft()?.metadata['schema:isBasedOn']).toBe(validTemplate['@id']);
+    const savedDraft = saved.component.captureDraft();
+    expect(savedDraft).toMatchObject({ format: 'cedar-cee-draft', version: 2, hasUnfinishedDrafts: false });
+    expect(JSON.parse(savedDraft!.state).metadata['schema:isBasedOn']).toBe(validTemplate['@id']);
     expect(saved.component.captureSave()?.metadata['schema:isBasedOn']).toBe(validTemplate['@id']);
   });
 
@@ -671,7 +714,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
     expect(component.editorDataReady(), 'a rejected instance was replaced by a blank form').toBe(false);
     expect(component.currentMetadata, 'a rejected instance exposed a replacement skeleton').toEqual({});
     expect(component.currentMetadataYaml).toBe('');
-    expect(component.dataQualityReport).toEqual({});
+    expect(component.dataQualityReport).toEqual(emptyDataQualityReport());
     expect(reported(errors)).toContain('"instanceObject" rejected because it is not a readable CEDAR instance');
 
     component.instanceObject = corrected;
@@ -954,12 +997,17 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent invalid configuration va
     expect(integratedSearchUrls, 'CEE built an endpoint from "7"').not.toHaveBeenCalled();
   });
 
-  it('installs no terminology endpoint from a base URL missing its slash', () => {
-    const { component, integratedSearchUrls } = wire();
+  it('normalizes a missing trailing slash on terminologyBaseUrl and refuses unsafe URLs', () => {
+    const normalized = wire();
+    normalized.component.config = { terminologyBaseUrl: 'https://terminology.example.org/x' } as unknown as CeeConfig;
+    expect(normalized.integratedSearchUrls).toHaveBeenCalledWith(
+      'https://terminology.example.org/x/' + INTEGRATED_SEARCH_PATH,
+    );
 
-    component.config = { terminologyBaseUrl: 'https://terminology.example.org/x' } as unknown as CeeConfig;
-
-    expect(integratedSearchUrls).not.toHaveBeenCalled();
+    const rejected = wire();
+    rejected.component.config = { terminologyBaseUrl: 'javascript:alert(1)' } as unknown as CeeConfig;
+    expect(rejected.integratedSearchUrls).not.toHaveBeenCalled();
+    expect(rejected.reported.join(' ')).toContain('http(s) URL or relative path');
   });
 
   /**

@@ -16,18 +16,21 @@ interface PendingRender {
 @Injectable()
 export class RenderSchedulerService implements OnDestroy {
   private generation = 0;
-  private pending: PendingRender | null = null;
+  private readonly pending = new Map<string, PendingRender>();
   private destroyed = false;
 
   constructor(private readonly injector: Injector) {}
 
-  /** Run `task` after Angular's next completed render; resolve false if superseded. */
-  schedule(task: () => void): Promise<boolean> {
+  /**
+   * Run `task` after Angular's next completed render; resolve false if superseded
+   * by a newer task in the same `lane` or cancelled wholesale.
+   */
+  schedule(task: () => void, lane = 'default'): Promise<boolean> {
     if (this.destroyed) {
       return Promise.resolve(false);
     }
 
-    this.cancelPending();
+    this.cancelLane(lane);
     const generation = ++this.generation;
 
     return new Promise<boolean>((resolve, reject) => {
@@ -35,11 +38,11 @@ export class RenderSchedulerService implements OnDestroy {
         generation,
         ref: afterNextRender(
           () => {
-            if (this.destroyed || this.pending !== pending || generation !== this.generation) {
+            if (this.destroyed || this.pending.get(lane) !== pending) {
               resolve(false);
               return;
             }
-            this.pending = null;
+            this.pending.delete(lane);
             try {
               task();
               resolve(true);
@@ -51,14 +54,16 @@ export class RenderSchedulerService implements OnDestroy {
         ),
         resolve,
       };
-      this.pending = pending;
+      this.pending.set(lane, pending);
     });
   }
 
   /** Invalidate work queued against an older component tree. */
   cancel(): void {
     ++this.generation;
-    this.cancelPending();
+    for (const lane of [...this.pending.keys()]) {
+      this.cancelLane(lane);
+    }
   }
 
   ngOnDestroy(): void {
@@ -66,12 +71,12 @@ export class RenderSchedulerService implements OnDestroy {
     this.cancel();
   }
 
-  private cancelPending(): void {
-    const pending = this.pending;
-    if (pending === null) {
+  private cancelLane(lane: string): void {
+    const pending = this.pending.get(lane);
+    if (pending === undefined) {
       return;
     }
-    this.pending = null;
+    this.pending.delete(lane);
     pending.ref.destroy();
     pending.resolve(false);
   }

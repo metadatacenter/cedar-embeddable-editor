@@ -13,6 +13,7 @@ import { CedarEmbeddableMetadataEditorWrapperComponent } from './cedar-embeddabl
 import { MessageHandlerService } from '../service/message-handler.service';
 import { RenderSchedulerService } from '../service/render-scheduler.service';
 import { ActiveComponentRegistryService } from '../service/active-component-registry.service';
+import { TemplateTrustService } from '../service/template-trust.service';
 
 @Component({
   selector: 'app-scheduler-host',
@@ -38,6 +39,23 @@ describe('Angular render coordination', () => {
     expect(await stale).toBe(false);
     expect(await newest).toBe(true);
     expect(seen).toEqual(['newest']);
+  });
+
+  it('keeps independent render lanes from cancelling each other', async () => {
+    await TestBed.configureTestingModule({ imports: [SchedulerHostComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(SchedulerHostComponent);
+    const scheduler = fixture.debugElement.injector.get(RenderSchedulerService);
+    const seen: string[] = [];
+
+    const renderLane = scheduler.schedule(() => seen.push('render'), 'render');
+    const revealLane = scheduler.schedule(() => seen.push('reveal'), 'reveal');
+    const pagerLane = scheduler.schedule(() => seen.push('pager'), 'pager:_items');
+    fixture.detectChanges();
+
+    expect(await renderLane).toBe(true);
+    expect(await revealLane).toBe(true);
+    expect(await pagerLane).toBe(true);
+    expect(seen).toEqual(['render', 'reveal', 'pager']);
   });
 
   it('cancels pending work when the owning component is destroyed', async () => {
@@ -98,5 +116,33 @@ describe('Angular render coordination', () => {
       fixture.destroy();
       expect(registry.modelToUI.size, `cycle ${cycle} retained destroyed widgets`).toBe(0);
     }
+  });
+
+  it('isolates TemplateTrustService between simultaneous editor wrappers', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [provideHttpClient(), provideTranslateService()],
+    }).compileComponents();
+
+    const trusted = TestBed.createComponent(CedarEmbeddableMetadataEditorWrapperComponent);
+    trusted.componentInstance.config = { trustTemplateRichText: true };
+    trusted.componentInstance.templateObject = inputTypesTemplate as unknown as CeeJsonObject;
+    trusted.detectChanges();
+    await trusted.whenStable();
+
+    const untrusted = TestBed.createComponent(CedarEmbeddableMetadataEditorWrapperComponent);
+    untrusted.componentInstance.config = {};
+    untrusted.componentInstance.templateObject = inputTypesTemplate as unknown as CeeJsonObject;
+    untrusted.detectChanges();
+    await untrusted.whenStable();
+
+    const trustedSvc = trusted.debugElement.injector.get(TemplateTrustService);
+    const untrustedSvc = untrusted.debugElement.injector.get(TemplateTrustService);
+    expect(trustedSvc).not.toBe(untrustedSvc);
+    expect(trustedSvc.trustTemplateRichText).toBe(true);
+    expect(untrustedSvc.trustTemplateRichText).toBe(false);
+
+    trusted.destroy();
+    untrusted.destroy();
   });
 });

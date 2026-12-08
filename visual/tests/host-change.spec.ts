@@ -20,9 +20,22 @@ test.describe('host change notifications', () => {
     );
   });
 
-  test('a field edit bubbles a change event and updates currentMetadata', async ({ page }) => {
+  test('a field edit dispatches non-bubbling metadataChange (and change alias) and updates currentMetadata', async ({
+    page,
+  }) => {
     await open(page, '01-input-types');
     await recordChanges(page);
+    await page.evaluate(() => {
+      const seen: Array<{ type: string; bubbles: boolean; composed: boolean }> = [];
+      let bubbled = 0;
+      Object.assign(window, { __phaseBEvents: seen, __phaseBBubbled: () => bubbled });
+      const editor = document.querySelector('cedar-embeddable-editor')!;
+      document.body.addEventListener('metadataChange', () => (bubbled += 1));
+      document.body.addEventListener('change', () => (bubbled += 1));
+      for (const type of ['metadataChange', 'change']) {
+        editor.addEventListener(type, (event) => seen.push({ type, bubbles: event.bubbles, composed: event.composed }));
+      }
+    });
     const field = fieldBox(page, 'text');
     await field.fill('host-visible edit');
 
@@ -37,10 +50,17 @@ test.describe('host change notifications', () => {
       path: expect.arrayContaining(['_text']),
       value: 'host-visible edit',
       validity: expect.any(Boolean),
-      dataQualityReport: expect.objectContaining({ isValid: expect.any(Boolean) }),
+      dataQualityReport: expect.objectContaining({ valid: expect.any(Boolean), isValid: expect.any(Boolean) }),
       title: expect.any(String),
       description: expect.any(String),
     });
+    const propagation = await page.evaluate(() => ({
+      seen: (window as unknown as { __phaseBEvents: unknown[] }).__phaseBEvents,
+      bubbled: (window as unknown as { __phaseBBubbled: () => number }).__phaseBBubbled(),
+    }));
+    expect(propagation.bubbled).toBe(0);
+    expect(propagation.seen).toContainEqual({ type: 'metadataChange', bubbles: false, composed: false });
+    expect(propagation.seen).toContainEqual({ type: 'change', bubbles: false, composed: false });
   });
 
   test('an edit and its revert both notify the host before blur', async ({ page }) => {

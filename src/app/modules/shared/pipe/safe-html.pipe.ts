@@ -25,7 +25,7 @@ import { DomSanitizer } from '@angular/platform-browser';
  */
 @Pipe({
   name: 'safeHtml',
-  pure: false,
+  pure: true,
   standalone: false,
 })
 export class SafeHtmlPipe implements PipeTransform {

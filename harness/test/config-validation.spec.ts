@@ -11,7 +11,7 @@
  * rather than by an exclusion.
  */
 import { describe, expect, it } from 'vitest';
-import { checkCeeConfig } from '@cee/util/config-validation';
+import { CEE_CONFIG_SCHEMA, CEF_CONFIG_SCHEMA, checkCeeConfig } from '@cee/util/config-validation';
 
 const problemsFor = (config: unknown): string[] => checkCeeConfig(config).problems;
 /** What CEE will read, which for a refused key has to be nothing. */
@@ -135,39 +135,63 @@ describe('a configuration that is not an object at all', () => {
   });
 });
 
-describe('settings that are each valid and wrong together', () => {
-  /**
-   * How CEE already behaves, discoverable only by setting something and watching
-   * nothing happen.
-   */
-  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl']])('reports %s with no trailing slash', (key) => {
-    expect(oneProblem({ [key]: 'https://bridge.metadatacenter.org/ext-auth' })).toContain('must end in a slash');
-  });
+describe('endpoint and language-map URL normalization', () => {
+  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl'], ['languageMapPathPrefix']])(
+    'normalizes %s to end in a single slash',
+    (key) => {
+      expect(problemsFor({ [key]: 'https://bridge.metadatacenter.org/ext-auth' })).toEqual([]);
+      expect(usableFor({ [key]: 'https://bridge.metadatacenter.org/ext-auth' })).toEqual({
+        [key]: 'https://bridge.metadatacenter.org/ext-auth/',
+      });
+      expect(usableFor({ [key]: ' /assets/i18n-cee/// ' })).toEqual({ [key]: '/assets/i18n-cee/' });
+      expect(usableFor({ [key]: './maps' })).toEqual({ [key]: './maps/' });
+      expect(usableFor({ [key]: '../maps' })).toEqual({ [key]: '../maps/' });
+    },
+  );
 
-  /**
-   * And drops it, rather than letting CEE append its own path to it. The endpoint
-   * that used to come out of this — `…/ext-authorcid/search` — 404s on every
-   * request, which reads as a broken server rather than as a missing character.
-   */
-  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl']])('keeps a slashless %s out of what CEE reads', (key) => {
-    expect(usableFor({ [key]: 'https://bridge.metadatacenter.org/ext-auth' })).toEqual({});
-  });
+  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl'], ['languageMapPathPrefix']])(
+    'rejects unsafe schemes, credentials, queries, and fragments on %s',
+    (key) => {
+      for (const bad of [
+        'javascript:alert(1)',
+        'data:text/html,hi',
+        '//evil.example/api/',
+        'file:///etc/passwd/',
+        'https://user:secret@terminology.example.org/',
+        'https://terminology.example.org/?apikey=1',
+        'https://terminology.example.org/#top',
+      ]) {
+        expect(oneProblem({ [key]: bad }), `${key}=${bad}`).toContain('http(s) URL or relative path');
+        expect(usableFor({ [key]: bad }), `${key}=${bad}`).toEqual({});
+      }
+    },
+  );
 
-  it('does not invent the missing slash', () => {
-    const usable = usableFor({ terminologyBaseUrl: 'https://terminology.example.org' });
-    expect(usable).not.toHaveProperty('terminologyBaseUrl');
-  });
+  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl'], ['languageMapPathPrefix']])(
+    'accepts an empty or blank %s as unset',
+    (key) => {
+      expect(problemsFor({ [key]: '' })).toEqual([]);
+      expect(usableFor({ [key]: '' })).toEqual({ [key]: '' });
+      expect(problemsFor({ [key]: '   ' })).toEqual([]);
+      expect(usableFor({ [key]: '   ' })).toEqual({ [key]: '' });
+    },
+  );
 
-  /**
-   * Empty means the host named no server, which turns that lookup off.
-   *
-   * Not a problem to report here: the service that would have used it says so
-   * once, when a field actually asks, and names the key. This used to mean "use
-   * the default", back when there was one to fall back to.
-   */
-  it.each([['bridgeBaseUrl'], ['terminologyBaseUrl']])('accepts an empty %s', (key) => {
-    expect(problemsFor({ [key]: '' })).toEqual([]);
-    expect(usableFor({ [key]: '' })).toEqual({ [key]: '' });
+  it('rejects element-specific keys supplied to the sibling element', () => {
+    const editorResult = checkCeeConfig({ required: true, showFieldType: true }, CEE_CONFIG_SCHEMA);
+    expect(editorResult.problems).toEqual([
+      'Configuration key "required" applies only to <cedar-embeddable-field>. It has no effect here.',
+      'Configuration key "showFieldType" applies only to <cedar-embeddable-field>. It has no effect here.',
+    ]);
+    expect(editorResult.usable).toEqual({});
+
+    const fieldResult = checkCeeConfig(
+      { showDownloadMenu: true, showTemplateDescription: true, wrapFieldNames: true, showExpandCollapseAll: false },
+      CEF_CONFIG_SCHEMA,
+    );
+    expect(fieldResult.problems).toHaveLength(4);
+    expect(fieldResult.problems.every((p) => p.includes('<cedar-embeddable-editor>'))).toBe(true);
+    expect(fieldResult.usable).toEqual({});
   });
 });
 

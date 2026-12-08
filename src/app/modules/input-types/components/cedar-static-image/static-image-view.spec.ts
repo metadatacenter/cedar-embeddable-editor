@@ -101,5 +101,12 @@ describe('resolveStaticImageView', () => {
     it('prefers the content complaint over the load failure, since the load was never worth trying', () => {
       expect(read(resolveStaticImageView('javascript:alert(1)', true).error)).toContain('cannot address an image');
     });
+
+    it('summarizes a failed data URL image without quoting its payload', () => {
+      const view = resolveStaticImageView(`data:image/png;base64,${'A'.repeat(500)}`, true);
+      expect(view.src).toBeNull();
+      expect(read(view.error)).toContain('data:image/png;base64,');
+      expect(read(view.error)).not.toContain('AAAA');
+    });
   });
 });

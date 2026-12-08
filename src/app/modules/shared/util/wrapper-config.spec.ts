@@ -134,4 +134,17 @@ describe('WrapperConfigCoordinator', () => {
     expect(r.getTranslation).not.toHaveBeenCalled();
     expect(r.setTranslation).not.toHaveBeenCalled();
   });
+
+  it('folds blank languageMapPathPrefix to null and normalizes trailing slashes', () => {
+    const blank = make();
+    expect(blank.coordinator.accept({ languageMapPathPrefix: '   ' })).toBe(true);
+    blank.coordinator.apply(blank.context());
+    expect(blank.globals.languageMapPathPrefix).toBeNull();
+
+    const normalized = make();
+    expect(normalized.coordinator.accept({ terminologyBaseUrl: '/terms', languageMapPathPrefix: '/maps' })).toBe(true);
+    normalized.coordinator.apply(normalized.context());
+    expect(normalized.setIntegratedSearchUrl).toHaveBeenCalledWith('/terms/' + INTEGRATED_SEARCH_PATH);
+    expect(normalized.globals.languageMapPathPrefix).toBe('/maps/');
+  });
 });

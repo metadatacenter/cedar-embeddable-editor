@@ -57,11 +57,12 @@ Shared prose sizes use the package's px scale so a host's root font size cannot
 change them. Explicit icon sizes and component-specific geometry stay local.
 The token package's README describes the policy across CEE, CED and CETP.
 
-**`ViewEncapsulation.None` is how the component styles itself.** CEE is a web
-component whose styles have to reach its own light-DOM content and the CDK
-overlays it opens outside its tree. Any migration step that reintroduces
-encapsulation, or that moves `.cdk-overlay-container` styling, breaks theming
-wholesale rather than subtly.
+**`ViewEncapsulation.ShadowDom` isolates the component and its overlays.** Both
+`<cedar-embeddable-editor>` and `<cedar-embeddable-field>` render inside Shadow DOM,
+injecting their compiled stylesheet via `ShadowRootStyles` and hosting CDK overlays
+inside their own shadow root through `CedarOverlayContainer`. Any change that breaks
+shadow-root style injection or moves overlays back to `document.body` breaks theming
+and host style isolation wholesale.
 
 **The single-file bundle stays loadable by a plain `<script>` tag.** Embedders
 are not obliged to use `type="module"`. See `visual/README.md` for how packaging

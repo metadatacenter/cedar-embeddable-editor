@@ -45,7 +45,6 @@ import { CedarValidators } from '../../../shared/validation/cedar-validators';
 import { narrowByQuery } from '../../../shared/util/authority-narrowing';
 import { ResourceDescriptionService } from '../../../shared/service/resource-description.service';
 import { landingLink } from '../../../shared/models/terminology-resource';
-import { SpecTermSource, specTermSourcesOf } from '../../../shared/util/field-spec';
 import { holdsConstraintError } from '../../edited-field-error-state-matcher';
 export class TextFieldErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, _form: FormGroupDirective | NgForm | null): boolean {
@@ -201,28 +200,32 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     this.lookupMessage.check(notice, this.lookupBox ? [this.lookupBox.nativeElement] : []);
   }
 
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    this.lookupMessage.clear();
+  }
+
   ngAfterViewInit(): void {
-    if (!this.readOnlyMode) {
-      this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
-        const selectionWasInProgress = this.selectionInProgress;
-        // `mousedown` set this before the blur. Selection clears it through
-        // `onSelectionChange`; an aborted press has no selection event, so the
-        // panel close is the one place that can release it. Without this, every
-        // later blur declines to reconcile for the lifetime of the widget.
-        this.selectionInProgress = false;
-        if (event?.source) {
-          return;
-        }
-        if (this.selectedData !== null) {
-          this.setCurrentValue(this.selectedData);
-        } else if (selectionWasInProgress) {
-          // The press suppressed its blur, and there is no selected term to put
-          // back. Complete that reconciliation here so an unstored query does
-          // not remain in an empty field after the user has left it.
-          this.onInputBlur();
-        }
-      });
-    }
+    this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      if (this.readOnlyMode) return;
+      const selectionWasInProgress = this.selectionInProgress;
+      // `mousedown` set this before the blur. Selection clears it through
+      // `onSelectionChange`; an aborted press has no selection event, so the
+      // panel close is the one place that can release it. Without this, every
+      // later blur declines to reconcile for the lifetime of the widget.
+      this.selectionInProgress = false;
+      if (event?.source) {
+        return;
+      }
+      if (this.selectedData !== null) {
+        this.setCurrentValue(this.selectedData);
+      } else if (selectionWasInProgress) {
+        // The press suppressed its blur, and there is no selected term to put
+        // back. Complete that reconciliation here so an unstored query does
+        // not remain in an empty field after the user has left it.
+        this.onInputBlur();
+      }
+    });
   }
   /**
    * The offered terms, narrowed to those whose label matches what was typed.
@@ -372,24 +375,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   private editableTermDisplay(term: AuthorityTerm | null): string | null {
     return term?.label?.trim() || term?.iri?.trim() || null;
   }
-  /**
-   * The authorities this field draws on, for the box to state when it holds no value.
-   *
-   * Rendered as links, so the box showing them cannot be an `input`: placeholder text is not
-   * clickable. It is a bordered element instead, the way the read-only clock already is — and it
-   * appears only while the field is empty and unreadable-into, so none of what the note at the top of
-   * this template warns about applies. There is no Clear action to lose, no button inside an anchor,
-   * and the value's own suffix link is untouched.
-   */
-  get specSources(): ReadonlyArray<SpecTermSource> {
-    return specTermSourcesOf(this.component);
-  }
-
-  /** Where an authority can be read about, or null when no public destination is known. */
-  specSourceLink(source: SpecTermSource): string | null {
-    return this.resources?.sourceLink(source) ?? null;
-  }
-
   /**
    * How a selected term reads in the box: "Label - https://iri".
    *

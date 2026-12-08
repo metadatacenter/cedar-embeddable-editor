@@ -47,6 +47,19 @@ export const packageMetadata = (rootPackage = readJson(resolve(ROOT, 'package.js
     // and it carries the `HTMLElementTagNameMap` entry that makes
     // `document.querySelector('cedar-embeddable-editor')` typed on its own.
     types: 'cedar-embeddable-editor.d.ts',
+    sideEffects: ['./cedar-embeddable-editor.js', './cedar-embeddable-editor.host-fonts.js'],
+    exports: {
+      '.': {
+        types: './cedar-embeddable-editor.d.ts',
+        default: './cedar-embeddable-editor.js',
+      },
+      './cedar-embeddable-editor.js': './cedar-embeddable-editor.js',
+      './host-fonts': './cedar-embeddable-editor.host-fonts.js',
+      './cedar-embeddable-editor.host-fonts.js': './cedar-embeddable-editor.host-fonts.js',
+      './integration': './integration.mjs',
+      './integration.mjs': './integration.mjs',
+      './package.json': './package.json',
+    },
     files: [
       'integration.mjs',
       'integration-manifest.json',
@@ -100,23 +113,6 @@ export const packageMetadata = (rootPackage = readJson(resolve(ROOT, 'package.js
   };
 };
 
-export const packageLock = () => {
-  const metadata = packageMetadata();
-  return {
-    name: metadata.name,
-    version: metadata.version,
-    lockfileVersion: 2,
-    requires: true,
-    packages: {
-      '': {
-        name: metadata.name,
-        version: metadata.version,
-        license: metadata.license,
-      },
-    },
-  };
-};
-
 export const assertSourceBundle = () => {
   if (!existsSync(SOURCE_BUNDLE) || !existsSync(SOURCE_MANIFEST)) {
     throw new Error('browser-tested bundle is missing. Run: npm run test:visual:prebuilt');
@@ -157,7 +153,6 @@ export const expectedFiles = () => ({
   'CHANGELOG.md': readFileSync(resolve(ROOT, 'CHANGELOG.md')),
   'license.txt': readFileSync(resolve(ROOT, 'license.txt')),
   'package.json': Buffer.from(`${JSON.stringify(packageMetadata(), null, 2)}\n`),
-  'package-lock.json': Buffer.from(`${JSON.stringify(packageLock(), null, 2)}\n`),
 });
 
 export const assertStagedPackage = () => {

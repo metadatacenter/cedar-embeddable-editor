@@ -31,22 +31,40 @@
       </button>
     }
     <!-- Resolve type/precision errors first; avoid repeating their range as a second error. -->
-    @if (inputValueControl.getError('min') && !inputValueControl.getError('pattern') && !readOnlyMode) {
+    @if (
+      inputValueControl.getError('min') &&
+      !inputValueControl.getError('numberType') &&
+      !inputValueControl.getError('decimalPlace') &&
+      !readOnlyMode
+    ) {
       <mat-error class="mat-error align-start">{{
         'Validation.Numeric.MinValue' | translate: { constraintMinValue } | ceeWarned
       }}</mat-error>
     }
-    @if (inputValueControl.getError('max') && !inputValueControl.getError('pattern') && !readOnlyMode) {
+    @if (
+      inputValueControl.getError('max') &&
+      !inputValueControl.getError('numberType') &&
+      !inputValueControl.getError('decimalPlace') &&
+      !readOnlyMode
+    ) {
       <mat-error class="mat-error align-start">{{
         'Validation.Numeric.MaxValue' | translate: { constraintMaxValue } | ceeWarned
       }}</mat-error>
     }
-    @if (inputValueControl.getError('pattern') && !readOnlyMode) {
+    @if ((inputValueControl.getError('numberType') || inputValueControl.getError('decimalPlace')) && !readOnlyMode) {
       <mat-error class="mat-error align-start">{{
         patternErrorMessage === null
           ? ''
           : (patternErrorMessage.key | translate: patternErrorMessage.params | ceeWarned)
       }}</mat-error>
+    }
+    @if (inputValueControl.hasError('regexEvaluation') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{
+        'Validation.Text.PatternUnavailable' | translate | ceeWarned
+      }}</mat-error>
+    }
+    @if (inputValueControl.hasError('regex') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{ 'Validation.Text.Pattern' | translate | ceeWarned }}</mat-error>
     }
     @if (inputValueControl.getError('required') && !readOnlyMode && !quietEmptyPreview(inputValueControl.value)) {
       <mat-error class="mat-error align-start">{{ 'Validation.Required' | translate }}</mat-error>

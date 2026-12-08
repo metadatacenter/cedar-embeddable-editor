@@ -29,7 +29,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   standalone: false,
 })
 export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
-  private static INNER_VERSION = '2026-12-06 05:13';
+  private static INNER_VERSION = '2026-12-08 09:48';
 
   dataContext: DataContext | null = null;
   handlerContext: HandlerContext | null = null;
@@ -223,7 +223,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   /** Push the accepted model to widgets after Angular renders that model. */
   private scheduleRender(input: string): void {
     void this.renderScheduler
-      .schedule(() => this.syncRenderedInstance())
+      .schedule(() => this.syncRenderedInstance(), 'render')
       .then((rendered) => {
         if (rendered) {
           this.messageHandlerService.ready();

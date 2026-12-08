@@ -98,9 +98,7 @@ const ALLOWED_ATTR = [
   'face',
   'height',
   'href',
-  'id',
   'lang',
-  'name',
   'rel',
   'rowspan',
   'size',
@@ -162,6 +160,29 @@ const installHooks = (): void => {
     // that adding one to `ALLOWED_ATTR` later cannot let them back in by accident.
     if (/^(?:ng-|data-ng-|x-ng-|on)/i.test(data.attrName)) {
       data.keepAttr = false;
+      return;
+    }
+    // Strip CSS declarations that enable shadow-root UI redressing or external beacons
+    // while keeping ordinary visual formatting (color, font, spacing, alignment).
+    // DOMPurify writes the filtered value itself, and drops the attribute when nothing
+    // in it is safe.
+    if (data.attrName.toLowerCase() === 'style') {
+      const safe = data.attrValue
+        .split(';')
+        .map((decl) => decl.trim())
+        .filter((decl) => {
+          if (!decl) return false;
+          const lower = decl.toLowerCase();
+          if (/(?:url\s*\(|expression\s*\(|@import|-moz-binding|behavior\s*:)/i.test(lower)) return false;
+          if (/^position\s*:\s*(?:fixed|sticky)\b/i.test(lower)) return false;
+          return true;
+        })
+        .join('; ');
+      if (safe) {
+        data.attrValue = safe;
+      } else {
+        data.keepAttr = false;
+      }
     }
   });
 
@@ -175,10 +196,13 @@ const installHooks = (): void => {
         node.removeAttribute('src');
       }
     }
-    // A link that opens a new tab gets `rel="noopener noreferrer"`, so a template
-    // cannot reach back into the host page through `window.opener`.
-    if (node instanceof Element && node.tagName === 'A' && node.getAttribute('target') === '_blank') {
-      node.setAttribute('rel', 'noopener noreferrer');
+    // A link that opens another browsing context gets `rel="noopener noreferrer"`, so a
+    // template cannot reach back into the host page through `window.opener`.
+    if (node instanceof Element && node.tagName === 'A') {
+      const target = node.getAttribute('target')?.trim().toLowerCase() ?? '';
+      if (target && target !== '_self') {
+        node.setAttribute('rel', 'noopener noreferrer');
+      }
     }
   });
 };

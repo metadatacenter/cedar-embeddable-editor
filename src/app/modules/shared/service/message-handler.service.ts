@@ -39,10 +39,10 @@ export class MessageHandlerService {
    * page whose diagnostics stopped arriving can see that something took the slot,
    * which is the only symptom a silent replacement leaves.
    */
-  injectEventHandler(value: CeeEventHandler): void {
+  injectEventHandler(value: CeeEventHandler | null): void {
     const replaced = this.eventHandler !== null;
     this.eventHandler = value;
-    if (replaced) {
+    if (replaced && value !== null) {
       this.trace('CEDAR Embeddable Editor: "eventHandler" replaced; this handler receives from now on.');
     }
   }
@@ -73,18 +73,14 @@ export class MessageHandlerService {
   }
 
   trace(label: string): void {
-    console.log('CEE TRACE: ' + label);
     this.emit('trace', label);
   }
 
   traceGroup(group: string, label: string): void {
-    console.log('CEE TRACE: ' + group + ' : ' + label);
     this.emit('trace', group + ' : ' + label);
   }
 
   traceObject(label: string, value: object): void {
-    console.log('CEE TRACE: ' + label);
-    console.log(value);
     this.emit('trace', label, value);
   }
 

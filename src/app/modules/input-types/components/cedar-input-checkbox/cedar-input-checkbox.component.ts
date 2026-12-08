@@ -175,24 +175,27 @@ export class CedarInputCheckboxComponent extends CedarUIDirective implements OnI
   }
 
   private populateValuesOnLoad(): void {
-    // If the instance already holds values for this field, populate the checkboxes from
-    // them rather than writing defaults. Writing defaults here would call changeListValue()
-    // with an empty list, overwriting the loaded instance data with [{'@value': null}]
-    // before the deferred updateViewToModel() has a chance to apply the real values.
+    // When the instance already holds an array at this field's path (whether populated,
+    // cleared to [{'@value': null}], or empty []), reflect it without writing defaults
+    // back over the user's cleared selection or emitting a synthetic change on remount.
     const dataObject = this.handlerContext.getDataObjectNodeByPath(this.component.path);
     if (Array.isArray(dataObject)) {
       const loadedValues = dataObject
         .map((d) => InstanceValueNode.literal(d))
         .filter((v) => v !== null && v !== undefined);
-      if (loadedValues.length > 0) {
-        this.setCurrentValue(loadedValues);
-        return;
-      }
+      this.setCurrentValue(loadedValues);
+      return;
+    }
+    if (this.handlerContext.instanceSupplied) {
+      this.setCurrentValue([]);
+      return;
     }
     for (const choice of this.component.choiceInfo.choices) {
       this.showInView(choice.selectedByDefault, choice.label);
     }
-    this.publishSelection();
+    if (!this.readOnlyMode) {
+      this.publishSelection();
+    }
   }
 
   /** One option ticked or unticked by the user: show it, then record the result. */

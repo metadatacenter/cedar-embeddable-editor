@@ -5,7 +5,6 @@ import { EditedFieldErrorStateMatcher } from './edited-field-error-state-matcher
 import { CedarIconDirective } from '../shared/directives/cedar-icon.directive';
 import { CedarTooltipLanguageDirective } from '../shared/directives/tooltip-language.directive';
 import { ControlDensityDirective } from '../shared/directives/control-density.directive';
-import { SpecPlaceholderPipe } from '../shared/pipe/spec-placeholder.pipe';
 import { CedarTermLinkComponent } from '../shared/components/cedar-term-link/cedar-term-link.component';
 import { NgModule } from '@angular/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS, MatFormFieldModule } from '@angular/material/form-field';
@@ -88,7 +87,6 @@ import { CedarInputDoiComponent } from './components/cedar-input-doi/cedar-input
     MatProgressSpinnerModule,
   ],
   declarations: [
-    SpecPlaceholderPipe,
     CountKeyPipe,
     WarnedPipe,
     CedarTermLinkComponent,
@@ -147,8 +145,6 @@ import { CedarInputDoiComponent } from './components/cedar-input-doi/cedar-input
     },
   ],
   exports: [
-    // Exported for the shared module, whose field-spec block shows what no control can.
-    SpecPlaceholderPipe,
     CedarTermLinkComponent,
     CedarInputTextComponent,
     CedarInputPhoneComponent,

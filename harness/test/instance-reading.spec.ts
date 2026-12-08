@@ -632,9 +632,20 @@ describe('an instance that leaves a multi field out', () => {
     _t: literalNode('kept'),
   });
 
-  it('names the field it could not write', () => {
+  it('materializes the list when a partial instance omits a multi choice field', () => {
     const template = templateWithCheckbox();
     const driver = new CeeDriver(template, { instance: partialInstance(template) });
+
+    driver.setValue(['_f'], CHECKBOX, 'Option A');
+
+    driver.expectNoErrors('materializing an omitted checkbox field');
+    expect(driver.emitted._f).toEqual([{ '@value': 'Option A' }]);
+  });
+
+  it('names the field it could not write when a non-list occupies the slot', () => {
+    const template = templateWithCheckbox();
+    const malformed = { ...partialInstance(template), _f: literalNode('not a list') };
+    const driver = new CeeDriver(template, { instance: malformed });
 
     driver.setValue(['_f'], CHECKBOX, 'Option A');
 

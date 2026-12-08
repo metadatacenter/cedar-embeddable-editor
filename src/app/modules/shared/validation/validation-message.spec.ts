@@ -19,6 +19,7 @@ describe('user-facing validation explanations', () => {
       'phoneNumber',
       'incompleteValue',
       'templateMismatch',
+      'missingTemplateIdentifier',
       'temporalGranularity',
       'timezone',
       'timezoneOffset',
@@ -63,6 +64,9 @@ describe('user-facing validation explanations', () => {
     expect(describeValidationProblem(problem('regex'), field)).toEqual({ key: 'Validation.Text.Pattern' });
     expect(describeValidationProblem(problem('templateMismatch'))).toEqual({
       key: 'Validation.Report.TemplateMismatch',
+    });
+    expect(describeValidationProblem(problem('missingTemplateIdentifier'))).toEqual({
+      key: 'Validation.Report.MissingTemplateIdentifier',
     });
   });
 });

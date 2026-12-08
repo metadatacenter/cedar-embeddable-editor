@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Observable, throwError, timer } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { IntegratedSearchResponse } from '../models/rest/integrated-search/integrated-search-response';
 import { IntegratedSearchRequest } from '../models/rest/integrated-search/integrated-search-request';
 import { FieldComponent } from '../models/component/field-component.model';
 import { AuthorityTerm } from '../models/authority/authority-search-response.model';
 import { HttpClient } from '@angular/common/http';
 import { MessageHandlerService } from './message-handler.service';
-import { map, switchMap } from 'rxjs/operators';
+import { map, timeout } from 'rxjs/operators';
 
 /**
  * The terminology server's search route, under whatever base a host names.
@@ -45,26 +45,25 @@ export class ControlledFieldDataService {
    */
   getData(val: string, component: FieldComponent): Observable<AuthorityTerm[]> {
     const postData = new IntegratedSearchRequest();
-    postData.parameterObject.inputText = val;
-    postData.parameterObject.valueConstraints.branches = component.controlledInfo.branches;
-    postData.parameterObject.valueConstraints.classes = component.controlledInfo.classes;
-    postData.parameterObject.valueConstraints.ontologies = component.controlledInfo.ontologies;
-    postData.parameterObject.valueConstraints.valueSets = component.controlledInfo.valueSets;
+    postData.inputText = val;
+    postData.valueConstraints.branches = component.controlledInfo.branches;
+    postData.valueConstraints.classes = component.controlledInfo.classes;
+    postData.valueConstraints.ontologies = component.controlledInfo.ontologies;
+    postData.valueConstraints.valueSets = component.controlledInfo.valueSets;
     // The arrangements too. Without them the endpoint has no way to know which values
     // the author excluded, so every deleted term stayed selectable and a custom order
     // was lost — the field's own specification, dropped between the template and the
     // search that is supposed to honour it.
-    postData.parameterObject.valueConstraints.actions = component.controlledInfo.actions;
-    // Random delay to prevent throttling
+    postData.valueConstraints.actions = component.controlledInfo.actions;
+    // Widgets already debounce keystrokes; send directly with a bounded timeout.
     const searchUrl = this.integratedSearchUrl;
     if (searchUrl === null) {
       // Report the missing host setting and let the widget show its lookup-failure row.
       this.reportUnconfigured();
       return throwError(() => new Error('terminologyBaseUrl is not configured'));
     }
-    const randomDelay = Math.floor(Math.random() * 2000);
-    return timer(randomDelay).pipe(
-      switchMap(() => this.http.post<IntegratedSearchResponse>(searchUrl, postData)),
+    return this.http.post<IntegratedSearchResponse>(searchUrl, postData).pipe(
+      timeout(30_000),
       map((response) => this.toTerms(response, val)),
     );
   }

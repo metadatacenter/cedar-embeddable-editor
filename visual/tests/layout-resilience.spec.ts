@@ -683,10 +683,20 @@ const OPEN_OVERLAYS: readonly {
     show: async (page) => {
       await answerLookups(page);
       await open(page, '04-controlled-terms');
+      // Opening the field looks up every term, and that answer can already show these options while
+      // the lookup for the typed text is still searching. The panel stays translucent until that
+      // lookup answers, so the check would measure a transient state rather than the suggestions.
+      const typed = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/integrated-search') &&
+          (response.request().postData() ?? '').includes('"inputText":"Homo"'),
+      );
       await page
         .locator('cedar-embeddable-editor')
         .getByRole('combobox', { name: 'organism', exact: true })
         .pressSequentially('Homo', { delay: 20 });
+      await typed;
+      await expect(page.getByRole('option', { name: /^Searching/ })).toHaveCount(0);
       await expect(page.getByRole('option', { name: /^Homo neanderthalensis/ }).first()).toBeVisible({ timeout: 5000 });
     },
     shown: (page) => page.getByRole('option', { name: /^Homo neanderthalensis/ }).first(),

@@ -4,6 +4,7 @@ import { describeValidationProblem } from '../../validation/validation-message';
 import {
   Component,
   ChangeDetectorRef,
+  NgZone,
   Optional,
   ElementRef,
   Input,
@@ -48,11 +49,46 @@ import { CeeConfig } from '../../util/config-reader';
 import { Template } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
+import { TemplateTrustService } from '../../service/template-trust.service';
 import { ArtifactInputCoordinator } from '../../util/artifact-input-coordinator';
+import { CEE_CONFIG_SCHEMA } from '../../util/config-validation';
 import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
 import { uiLanguageOf } from '../../a11y/language-tag';
 import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive';
+
+/** Valid empty report returned before a form is loaded or after a rejected instance. */
+export function emptyDataQualityReport(): CeeDataQualityReport {
+  return {
+    requiredFieldValueCount: 0,
+    nonNullRequiredFieldValueCount: 0,
+    problems: [],
+    semanticChecks: [],
+    valid: false,
+    isValid: false,
+    structurallyValid: false,
+    canSave: false,
+  };
+}
+
+/** Snapshot and localize a DataContext's quality report for host consumption. */
+export function formatQualityReport(context: DataContext, translateService: TranslateService): CeeDataQualityReport {
+  const report = context.dataQualityReport;
+  if (!report) return emptyDataQualityReport();
+  const valid = report.isValid === true;
+  return JsonSourcePolicy.parse(
+    JsonSourcePolicy.stringify({
+      ...report,
+      valid,
+      isValid: valid,
+      problems: report.problems.map((problem) => {
+        const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
+        const description = describeValidationProblem(problem, component);
+        return { ...problem, displayMessage: translateService.instant(description.key, description.params) };
+      }),
+    }),
+  ) as unknown as CeeDataQualityReport;
+}
 
 @Component({
   selector: 'app-cedar-embeddable-metadata-editor-wrapper',
@@ -79,6 +115,7 @@ import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive'
     GlobalSettingsContextService,
     MessageHandlerService,
     RenderSchedulerService,
+    TemplateTrustService,
     UserPreferencesService,
     // Each editor gets its own translation service, so two on one page keep separate
     // languages and separate maps. The service is the root of an isolated subtree:
@@ -127,6 +164,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     private globalSettingsContextService: GlobalSettingsContextService,
     private fieldReveal: FieldRevealService,
     @Optional() private readonly validationView: ChangeDetectorRef | null = null,
+    @Optional() private readonly zone: NgZone | null = null,
   ) {
     this.artifacts = new ArtifactInputCoordinator(this.messageHandlerService);
     this.configuration = new WrapperConfigCoordinator(
@@ -135,6 +173,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       this.translateService,
       this.translateLoader,
       this.globalSettingsContextService,
+      CEE_CONFIG_SCHEMA,
     );
     this.dataContext = this.artifacts.state.dataContext;
     this.handlerContext = this.artifacts.state.handlerContext;
@@ -174,10 +213,9 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   /**
    * Take the user to a field or element, and resolve whether it could be shown.
    *
-   * A getter returning the function, because an Angular element publishes inputs and
-   * nothing else. It is the same function on every read.
+   * Exposed as a read-only prototype method on `<cedar-embeddable-editor>` in `custom-element.ts`.
    */
-  @Input() get reveal(): (location: CeeLocation, options?: CeeRevealOptions) => Promise<boolean> {
+  get reveal(): (location: CeeLocation, options?: CeeRevealOptions) => Promise<boolean> {
     return this.revealLocation;
   }
 
@@ -201,7 +239,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    * for that, so the getter answers the empty object it answers for a rejected
    * instance.
    */
-  @Input() get currentMetadata(): object {
+  get currentMetadata(): object {
     if (this.artifacts.instanceInputRejected) return {};
     return InstanceSerializer.toHostJson(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
   }
@@ -217,7 +255,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     return InstanceSerializer.toComparableJson(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
   }
 
-  @Input() get captureSave(): () => CeeSaveSnapshot | null {
+  get captureSave(): () => CeeSaveSnapshot | null {
     return this.captureSaveSnapshot;
   }
 
@@ -225,25 +263,36 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    * Null while no readable form is loaded, and while the instance names no
    * template, since no metadata can be written for one.
    */
-  @Input() readonly captureDraft = (): CeeRecoveryDraft | null => {
+  readonly captureDraft = (): CeeRecoveryDraft | null => {
     if (!this.editorDataReady()) return null;
     const template = this.artifacts.state.templateJson ?? this.artifacts.state.templateAndInstanceJson?.templateObject;
     const instance = this.dataContext.instanceFullData;
     const root = instance?.dataContainer;
     if (!template || !root || !InstanceSerializer.namesTemplate(instance)) return null;
-    return JsonSourcePolicy.clone({
+    const drafts = this.handlerContext.validation.captureDrafts(root);
+    return {
       format: 'cedar-cee-draft',
-      version: 1,
-      template,
-      metadata: this.currentMetadata as CeeJsonObject,
-      drafts: this.handlerContext.validation.captureDrafts(root),
-    });
+      version: 2,
+      state: JsonSourcePolicy.stringify({
+        template,
+        metadata: this.currentMetadata as CeeJsonObject,
+        drafts,
+      }),
+      hasUnfinishedDrafts: drafts.length > 0,
+    };
   };
 
-  @Input() readonly restoreDraft = (draft: CeeRecoveryDraft): boolean => {
-    if (!this.artifacts.acceptRecovery(draft)) return false;
-    this.installArtifactState();
-    return true;
+  readonly restoreDraft = (draft: CeeRecoveryDraft): void => {
+    const restore = (): void => {
+      this.artifacts.acceptRecovery(draft);
+      this.installArtifactState();
+      this.validationView?.markForCheck();
+    };
+    if (this.zone) {
+      this.zone.run(restore);
+    } else {
+      restore();
+    }
   };
 
   /**
@@ -272,7 +321,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    * Free, once the instance is a model rather than a pile of JSON: a different
    * writer, not a different code path.
    */
-  @Input() get currentMetadataYaml(): string {
+  get currentMetadataYaml(): string {
     if (this.artifacts.instanceInputRejected) return '';
     return InstanceSerializer.toHostYaml(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
   }
@@ -320,6 +369,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   private installArtifactState(): void {
     const state = this.artifacts.state;
     this.activeComponentRegistry.clear();
+    this.fieldReveal.clear?.();
     this.dataContext = state.dataContext;
     this.handlerContext = state.handlerContext;
     this.handlerContext.setMutationListener((mutation) => this.publishMutation(mutation));
@@ -330,15 +380,15 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       this.validationView?.markForCheck();
       this.wrapper.nativeElement.dispatchEvent(
         new CustomEvent<CeeDataQualityReport>('validationChange', {
-          detail: this.dataQualityReport as CeeDataQualityReport,
-          bubbles: true,
-          composed: true,
+          detail: this.dataQualityReport,
+          bubbles: false,
+          composed: false,
         }),
       );
     });
     this.artifactRevision = state.revision;
-    this.lastPublishedState = this.validationStateKey();
     this.doInitialize();
+    this.lastPublishedState = this.validationStateKey();
   }
 
   private validationStateKey(): string {
@@ -370,8 +420,16 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     if (mutation.operation === 'valueChanged') {
       this.messageHandlerService.valueChanged(detail.path, detail.value);
     }
+    const compatDetail: CeeChangeDetail = {
+      ...detail,
+      path: [...detail.path],
+      dataQualityReport: JsonSourcePolicy.clone(detail.dataQualityReport),
+    };
     this.wrapper.nativeElement.dispatchEvent(
-      new CustomEvent<CeeChangeDetail>('change', { detail, bubbles: true, composed: true }),
+      new CustomEvent<CeeChangeDetail>('metadataChange', { detail, bubbles: false, composed: false }),
+    );
+    this.wrapper.nativeElement.dispatchEvent(
+      new CustomEvent<CeeChangeDetail>('change', { detail: compatDetail, bubbles: false, composed: false }),
     );
   }
 
@@ -385,24 +443,12 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    * template against 0.3 ms to compute the report it was copying. The report is
    * four members now and the copy is what it always looked like.
    */
-  @Input() get dataQualityReport(): object {
+  get dataQualityReport(): CeeDataQualityReport {
     if (!this.artifacts.instanceInputRejected) {
       this.handlerContext.validation.refreshSemantic();
-      const context = this.handlerContext.dataContext;
-      const report = context.dataQualityReport;
-      if (!report) return {};
-      return JsonSourcePolicy.parse(
-        JsonSourcePolicy.stringify({
-          ...report,
-          problems: report.problems.map((problem) => {
-            const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
-            const description = describeValidationProblem(problem, component);
-            return { ...problem, displayMessage: this.translateService.instant(description.key, description.params) };
-          }),
-        }),
-      );
+      return formatQualityReport(this.handlerContext.dataContext, this.translateService);
     }
-    return {};
+    return emptyDataQualityReport();
   }
 
   ngOnDestroy(): void {
@@ -426,7 +472,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     this.doInitialize();
   }
 
-  @Input() set eventHandler(value: CeeEventHandler) {
+  @Input() set eventHandler(value: CeeEventHandler | null) {
     this.messageHandlerService.injectEventHandler(value);
   }
 

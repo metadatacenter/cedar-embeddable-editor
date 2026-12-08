@@ -92,7 +92,10 @@ export const resolveStaticImageView = (
   if (loadFailed) {
     return {
       src: null,
-      error: { key: 'StaticContent.ImageLoadFailed', params: { url: candidate } },
+      error: {
+        key: 'StaticContent.ImageLoadFailed',
+        params: { url: candidate.toLowerCase().startsWith('data:') ? nameDataUrl(candidate) : candidate },
+      },
     };
   }
 

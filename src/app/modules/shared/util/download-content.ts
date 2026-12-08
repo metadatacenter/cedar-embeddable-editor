@@ -57,7 +57,11 @@ export const downloadContentFor = async (id: DownloadItemId, dataContext: DataCo
         template ? CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template) : undefined,
       );
     case 'templateSource':
-      return asJson(dataContext.templateInput);
+      return asJson(
+        template && !(dataContext.templateInput && 'properties' in dataContext.templateInput)
+          ? CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template)
+          : dataContext.templateInput,
+      );
     case 'templateYaml':
       return template === null ? '' : CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template);
     case 'templateYamlCompact':

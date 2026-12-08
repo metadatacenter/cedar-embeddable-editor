@@ -35,7 +35,7 @@ for (const departure of ['navigate', 'stay', 'restore']) {
           response.end('{}');
           return;
         }
-        const query = JSON.parse(body).parameterObject.inputText;
+        const query = JSON.parse(body).inputText;
         if (query === 'pending' && !resumed) {
           pending++;
           response.on('close', () => cancelled++);

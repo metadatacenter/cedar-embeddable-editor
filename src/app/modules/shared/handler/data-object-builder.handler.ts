@@ -11,7 +11,7 @@ import { InstanceDataContainer, TemplateInstance, TemplateInstanceBuilder } from
 import { deepClone } from '../util/deep-value';
 import { DataObjectUtil } from '../util/data-object-util';
 import { AbstractElementComponent } from '../models/element/abstract-element-component.model';
-import { InstanceArray, InstanceNode, InstanceObject, isInstanceArray } from '../models/instance-node.model';
+import { InstanceArray, InstanceNode, InstanceObject } from '../models/instance-node.model';
 import { MultiComponent } from '../models/component/multi-component.model';
 
 /**
@@ -98,16 +98,18 @@ export class DataObjectBuilderHandler {
   /**
    * The occurrence the add button gives a multi field or element.
    *
-   * Built on a copy whose minimum is at least one, so that there is an occurrence to
-   * take, with the property IRIs it needs travelling on the component.
+   * Built directly for `component` alone so nested optional children keep their own
+   * `minItems` instead of being inflated along `component.path`.
    */
   public buildAddedOccurrence(component: MultiComponent): InstanceNode | null {
-    const holder = new InstanceDataContainer();
-    const clone = deepClone(component);
-    DataObjectBuilderHandler.setCurrentCountToMinRecursively(clone, component.path);
-    this.buildRecursively(clone, holder);
-    const built = holder.values[component.name] ?? null;
-    return isInstanceArray(built) ? (built[0] ?? null) : null;
+    if (component instanceof MultiElementComponent) {
+      return this.buildOccurrence(component);
+    }
+    if (component instanceof MultiFieldComponent) {
+      const defaults = DataObjectUtil.getDefaultValueWrappers(component);
+      return defaults[0] ?? DataObjectUtil.getEmptyValueWrapper(component);
+    }
+    return null;
   }
 
   /** What a new instance holds for this child, in any container that holds it. */
@@ -115,35 +117,6 @@ export class DataObjectBuilderHandler {
     const holder = new InstanceDataContainer();
     this.buildRecursively(component, holder);
     return holder.values[component.name] ?? null;
-  }
-
-  public static setCurrentCountToMinRecursively(component: CedarComponent, path: string[]): void {
-    if (path.length === 0) {
-      return;
-    }
-    // const firstPath = path[0];
-    const remainingPath = path.slice(1);
-    if (component instanceof SingleElementComponent) {
-      const singleElement: SingleElementComponent = component as SingleElementComponent;
-      for (const childComponent of singleElement.children) {
-        DataObjectBuilderHandler.setCurrentCountToMinRecursively(childComponent, remainingPath);
-      }
-    } else if (component instanceof MultiElementComponent) {
-      const multiElement: MultiElementComponent = component as MultiElementComponent;
-      const min = multiElement.multiInfo.getSafeMinItems();
-      if (min === 0) {
-        multiElement.multiInfo.minItems = 1;
-      }
-      for (const childComponent of multiElement.children) {
-        DataObjectBuilderHandler.setCurrentCountToMinRecursively(childComponent, remainingPath);
-      }
-    } else if (component instanceof MultiFieldComponent) {
-      const multiField: MultiFieldComponent = component as MultiFieldComponent;
-      const min = multiField.multiInfo.getSafeMinItems();
-      if (min === 0) {
-        multiField.multiInfo.minItems = 1;
-      }
-    }
   }
 
   /**

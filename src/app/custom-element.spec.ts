@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { CEDAR_CUSTOM_ELEMENT_NAME, defineCustomElementOnce } from './custom-element';
+import type { NgElementConstructor } from '@angular/elements';
+import { CEDAR_CUSTOM_ELEMENT_NAME, defineCustomElementOnce, withPublicMembers } from './custom-element';
 
 describe('defineCustomElementOnce', () => {
   it('does not create or redefine an element that is already registered', () => {
@@ -42,5 +43,46 @@ describe('defineCustomElementOnce', () => {
 
     expect(definedName).toBe(CEDAR_CUSTOM_ELEMENT_NAME);
     expect(definedElement).toBe(cedarElement);
+  });
+});
+
+describe('withPublicMembers', () => {
+  it('provides safe pre-connect fallbacks, delegates when connected, and prevents overwriting', () => {
+    let connected = false;
+    class FakeNgElement extends HTMLElement {
+      ngElementStrategy = {
+        getInputValue: (prop: string) => {
+          if (!connected) return undefined;
+          if (prop === 'data') return { ok: true };
+          if (prop === 'action') return (arg: string) => `ran:${arg}`;
+          return undefined;
+        },
+      };
+    }
+
+    const Extended = withPublicMembers(
+      FakeNgElement as unknown as NgElementConstructor<unknown>,
+      { data: () => ({ ok: false }) },
+      { action: () => 'pre-connect' },
+    );
+    customElements.define('cee-test-extended', Extended);
+    const el = document.createElement('cee-test-extended') as HTMLElement & {
+      data: { ok: boolean };
+      action: (arg: string) => string;
+    };
+
+    expect(el.data).toEqual({ ok: false });
+    expect(el.action('x')).toBe('pre-connect');
+
+    connected = true;
+    expect(el.data).toEqual({ ok: true });
+    expect(el.action('x')).toBe('ran:x');
+
+    expect(() => {
+      (el as unknown as Record<string, unknown>)['data'] = {};
+    }).toThrow();
+    expect(() => {
+      (el as unknown as Record<string, unknown>)['action'] = () => 'hack';
+    }).toThrow();
   });
 });

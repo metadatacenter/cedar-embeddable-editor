@@ -61,6 +61,14 @@
         </div>
       }
     </mat-radio-group>
+    @if (selectedChoiceInputControl.hasError('regexEvaluation') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{
+        'Validation.Text.PatternUnavailable' | translate | ceeWarned
+      }}</mat-error>
+    }
+    @if (selectedChoiceInputControl.hasError('regex') && !readOnlyMode) {
+      <mat-error class="mat-error align-start">{{ 'Validation.Text.Pattern' | translate | ceeWarned }}</mat-error>
+    }
     @if (
       selectedChoiceInputControl.getError('required') &&
       !readOnlyMode &&
