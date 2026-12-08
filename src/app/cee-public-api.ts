@@ -157,16 +157,14 @@ export interface CeeJsonObject {
   [key: string]: CeeJsonValue;
 }
 
-/** Recovery data, not a server-saveable artifact. Hosts own storage and access checks. */
+/** Opaque JSON recovery state, including unfinished controls; never submit it as an artifact. */
 export interface CeeRecoveryDraft {
   format: 'cedar-cee-draft';
-  version: 1;
-  template: CeeJsonObject;
-  metadata: CeeJsonObject;
-  drafts: Array<{
-    path: Array<string | number>;
-    draft: { code: string; message: string; value: unknown; state: unknown };
-  }>;
+  version: 2;
+  /** Opaque exact-JSON payload serialized via JsonSourcePolicy; safe for JSON.stringify and Web Storage. */
+  state: string;
+  /** Whether the draft holds unfinished or invalid field input beyond `currentMetadata`. */
+  hasUnfinishedDrafts: boolean;
 }
 
 /** A submitted form and an occurrence-safe acknowledgement of its repository identities. */
@@ -315,6 +313,8 @@ export interface CeeDataQualityReport {
    */
   problems: CeeValidationProblem[];
   /** True when required answers, local constraints and applicable semantic checks all pass. */
+  valid: boolean;
+  /** Compatibility alias of `valid`. */
   isValid: boolean;
 }
 
@@ -322,7 +322,7 @@ export interface CeeDataQualityReport {
 export type CeeChangeOperation = 'valueChanged' | 'multiInstanceAdded' | 'multiInstanceCopied' | 'multiInstanceDeleted';
 
 /**
- * Detail carried by CEE's composed `change` event.
+ * Detail carried by CEE's `metadataChange` event (and its deprecated `change` alias).
  *
  * This describes a change to the serialized instance, not traffic from a DOM
  * control. Paging, focus, blur and a write which leaves the instance identical
@@ -405,7 +405,16 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
     options?: boolean | EventListenerOptions,
   ): void;
 
-  /** Typed host mutation event; the inherited overloads still handle every other DOM event. */
+  /** Typed host mutation event (non-bubbling, non-composed). */
+  addEventListener(
+    type: 'metadataChange',
+    listener: ((this: CedarEmbeddableEditorElement, event: CustomEvent<CeeChangeDetail>) => unknown) | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  /**
+   * @deprecated Listen for `metadataChange` instead; `change` collides with native form events.
+   * Dispatched non-bubbling and non-composed alongside `metadataChange` for compatibility.
+   */
   addEventListener(
     type: 'change',
     listener: ((this: CedarEmbeddableEditorElement, event: CustomEvent<CeeChangeDetail>) => unknown) | null,
@@ -422,7 +431,13 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
     options?: boolean | AddEventListenerOptions,
   ): void;
 
-  /** Typed counterpart to the specialized `change` listener overload. */
+  /** Typed counterpart to the specialized `metadataChange` listener overload. */
+  removeEventListener(
+    type: 'metadataChange',
+    listener: ((this: CedarEmbeddableEditorElement, event: CustomEvent<CeeChangeDetail>) => unknown) | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  /** @deprecated Counterpart to the deprecated `change` listener overload. */
   removeEventListener(
     type: 'change',
     listener: ((this: CedarEmbeddableEditorElement, event: CustomEvent<CeeChangeDetail>) => unknown) | null,
@@ -521,8 +536,8 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
    * form is loaded, and while the instance names no template, since no metadata can be written for it.
    */
   readonly captureDraft: () => CeeRecoveryDraft | null;
-  /** Restore into a fresh, connected element; rejects incompatible or malformed data atomically. */
-  readonly restoreDraft: (draft: CeeRecoveryDraft) => boolean;
+  /** Restore into a fresh, connected element; throws without changing the form if incompatible or malformed. */
+  readonly restoreDraft: (draft: CeeRecoveryDraft) => void;
 
   /**
    * The instance as CEDAR YAML. Read-only. The empty string when no YAML can be written: while the
@@ -581,13 +596,14 @@ export type CedarEmbeddableFieldValue =
 
 /** Detail carried by the `cedar-embeddable-field` element's `valueChange` event. */
 export interface CedarEmbeddableFieldChangeDetail {
-  /** Local structure and semantic coverage, separate from default-value validity. */
-  structurallyValid?: boolean;
-  semanticChecks?: CeeDataQualityReport['semanticChecks'];
-  /** Validation facts accompanying a semantic check, for default-value consumers. */
-  problems?: CeeValidationProblem[];
-  /** Present while bounded pattern checks are unresolved; valid stays false. */
-  pendingValidation?: boolean;
+  /** Local structure and saveability, separate from overall constraint validity. */
+  structurallyValid: boolean;
+  /** Applicable semantic membership/existence check outcomes (empty when none apply). */
+  semanticChecks: CeeSemanticCheck[];
+  /** Validation problems with localized `displayMessage` (empty when valid). */
+  problems: CeeValidationProblem[];
+  /** True while bounded pattern checks are unresolved; `valid` stays false until settled. */
+  pendingValidation: boolean;
   /** What the field now holds. */
   value: CedarEmbeddableFieldValue;
   /** Whether it satisfies the constraints the field declares. */
@@ -642,7 +658,19 @@ export interface CedarEmbeddableFieldConfig extends CeeCommonConfig {
  * recommendation itself is refused, as both CEDAR model libraries refuse one.
  */
 export interface CedarEmbeddableFieldElement extends HTMLElement {
-  /** Typed value event; the inherited overloads still handle every other DOM event. */
+  /** Validity changed after asynchronous checks; the value itself may not have changed. */
+  addEventListener(
+    type: 'validationChange',
+    listener: ((this: CedarEmbeddableFieldElement, event: CustomEvent<CeeDataQualityReport>) => unknown) | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: 'validationChange',
+    listener: ((this: CedarEmbeddableFieldElement, event: CustomEvent<CeeDataQualityReport>) => unknown) | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+
+  /** Typed value event (non-bubbling, non-composed); inherited overloads handle every other DOM event. */
   addEventListener(
     type: 'valueChange',
     listener:
@@ -736,6 +764,12 @@ export interface CedarEmbeddableFieldElement extends HTMLElement {
 
   /** Whether what it holds satisfies the field's constraints. Read-only. */
   readonly currentValueValid: boolean;
+
+  /** Full validation report for the field, matching `<cedar-embeddable-editor>`. Read-only. */
+  readonly dataQualityReport: CeeDataQualityReport;
+
+  /** True while asynchronous validation checks are unresolved. Read-only. */
+  readonly pendingValidation: boolean;
 }
 
 declare global {

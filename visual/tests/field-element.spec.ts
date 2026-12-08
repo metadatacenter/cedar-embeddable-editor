@@ -80,8 +80,21 @@ test.describe('acquiring a value', () => {
     expect((await changes(page)).at(-1)).toEqual({
       value: { kind: 'literal', value: 'a typed answer' },
       valid: true,
+      structurallyValid: true,
+      pendingValidation: false,
+      semanticChecks: [],
+      problems: [],
     });
     expect(await currentValue(page)).toEqual({ kind: 'literal', value: 'a typed answer' });
+    const report = await page.evaluate(() => {
+      const field = document.querySelector('cedar-embeddable-field')!;
+      return {
+        valid: field.dataQualityReport.valid,
+        problems: field.dataQualityReport.problems,
+        pendingValidation: field.pendingValidation,
+      };
+    });
+    expect(report).toEqual({ valid: true, problems: [], pendingValidation: false });
   });
 
   test('reports a number as a number', async ({ page }) => {

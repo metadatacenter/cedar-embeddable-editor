@@ -706,32 +706,39 @@ it('cancels a candidate with pending pattern checks when its recovery addresses 
   const r = new Reader();
   const before = r.coordinator.state;
   const template = templateJson([text('f', { regex: '(a+)+' })]);
-  const recovered = r.coordinator.acceptRecovery({
-    format: 'cedar-cee-draft',
-    version: 1,
-    template,
-    metadata: { '@context': {}, f: { '@value': 'a'.repeat(80) + '!' } },
-    drafts: [{ path: ['absent'], draft: { code: 'incompleteValue', message: 'Incomplete', value: null, state: null } }],
-  });
-  expect(recovered).toBe(false);
+  expect(() =>
+    r.coordinator.acceptRecovery({
+      format: 'cedar-cee-draft',
+      version: 2,
+      state: JSON.stringify({
+        template,
+        metadata: { '@context': {}, f: { '@value': 'a'.repeat(80) + '!' } },
+        drafts: [
+          { path: ['absent'], draft: { code: 'incompleteValue', message: 'Incomplete', value: null, state: null } },
+        ],
+      }),
+      hasUnfinishedDrafts: true,
+    }),
+  ).toThrow(/recovery draft could not be restored/);
   expect(r.coordinator.state).toBe(before);
   r.open(templateJson([text('safe')])).type(['safe'], 'retained');
   expect(r.value(['safe'])).toBe('retained');
-  expect(r.error).toHaveBeenCalledWith('CEDAR Embeddable Editor: recovery draft could not be restored.');
+  expect(r.error).toHaveBeenCalledWith(
+    expect.stringContaining('CEDAR Embeddable Editor: recovery draft could not be restored'),
+  );
 });
 
-it('rejects a non-finite recovery source before spending its input claims', () => {
+it('rejects a corrupt recovery state before spending its input claims', () => {
   const r = new Reader();
   const state = r.coordinator.state;
-  expect(
+  expect(() =>
     r.coordinator.acceptRecovery({
       format: 'cedar-cee-draft',
-      version: 1,
-      template: templateJson([text('f')]),
-      metadata: { invalid: Number.NaN },
-      drafts: [],
+      version: 2,
+      state: '{not valid json',
+      hasUnfinishedDrafts: false,
     }),
-  ).toBe(false);
+  ).toThrow(/recovery draft could not be restored/);
   expect(r.coordinator.state).toBe(state);
   r.open(templateJson([text('f')])).type(['f'], 'still editable');
   expect(r.value(['f'])).toBe('still editable');

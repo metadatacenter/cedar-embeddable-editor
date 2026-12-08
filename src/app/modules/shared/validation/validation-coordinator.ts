@@ -7,7 +7,10 @@ import { validAbsoluteFieldIri } from './absolute-iri';
 import { InstanceValidator, RegexChecks } from 'cedar-model-typescript-library';
 import { FieldComponent } from '../models/component/field-component.model';
 import { InstanceNode, isInstanceObject, childOf } from '../models/instance-node.model';
-import type { CeeRecoveryDraft } from '../../../cee-public-api';
+export interface CapturedFieldDraft {
+  path: Array<string | number>;
+  draft: FieldDraft;
+}
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { DataQualityReportBuilderHandler } from '../handler/data-quality-report-builder.handler';
@@ -125,8 +128,8 @@ export class ValidationCoordinator {
     this.drafts.set(node, structuredClone(draft));
   }
 
-  captureDrafts(root: InstanceNode): CeeRecoveryDraft['drafts'] {
-    const result: CeeRecoveryDraft['drafts'] = [];
+  captureDrafts(root: InstanceNode): CapturedFieldDraft[] {
+    const result: CapturedFieldDraft[] = [];
     const visit = (node: InstanceNode, path: Array<string | number>) => {
       const draft = this.draftAt(node);
       if (draft) result.push({ path, draft: structuredClone(draft) });
@@ -139,7 +142,7 @@ export class ValidationCoordinator {
   }
 
   /** Validate every address before attaching any unfinished input. */
-  restoreDrafts(root: InstanceNode, drafts: CeeRecoveryDraft['drafts']): void {
+  restoreDrafts(root: InstanceNode, drafts: CapturedFieldDraft[]): void {
     if (!Array.isArray(drafts)) throw new Error('Invalid recovery drafts');
     const seen = new Set<string>();
     const entries = drafts.map((entry) => {

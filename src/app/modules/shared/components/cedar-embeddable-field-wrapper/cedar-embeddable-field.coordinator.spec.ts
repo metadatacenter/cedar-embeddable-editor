@@ -142,8 +142,19 @@ describe('acquiring a value', () => {
 
     await type(mounted, 'a typed answer');
 
-    expect(mounted.changes).toEqual([{ value: { kind: 'literal', value: 'a typed answer' }, valid: true }]);
+    expect(mounted.changes).toEqual([
+      {
+        value: { kind: 'literal', value: 'a typed answer' },
+        valid: true,
+        structurallyValid: true,
+        pendingValidation: false,
+        semanticChecks: [],
+        problems: [],
+      },
+    ]);
     expect(mounted.element.currentValue).toEqual({ kind: 'literal', value: 'a typed answer' });
+    expect(mounted.element.dataQualityReport).toMatchObject({ valid: true, isValid: true, problems: [] });
+    expect(mounted.element.pendingValidation).toBe(false);
   });
 
   it('reports an emptied field as holding nothing', async () => {
@@ -152,7 +163,12 @@ describe('acquiring a value', () => {
     await type(mounted, 'something');
     await type(mounted, '');
 
-    expect(mounted.changes.at(-1)).toEqual({ value: { kind: 'none' }, valid: true });
+    expect(mounted.changes.at(-1)).toMatchObject({
+      value: { kind: 'none' },
+      valid: true,
+      problems: [],
+      pendingValidation: false,
+    });
   });
 
   /** A value the host put there is not news to the host. */
@@ -250,7 +266,12 @@ describe('a field the host places as required', () => {
     await type(mounted, 'something');
     await type(mounted, '');
 
-    expect(mounted.changes.at(-1)).toEqual({ value: { kind: 'none' }, valid: false });
+    expect(mounted.changes.at(-1)).toMatchObject({
+      value: { kind: 'none' },
+      valid: false,
+      pendingValidation: false,
+      problems: [expect.objectContaining({ code: 'required', displayMessage: expect.any(String) })],
+    });
   });
 
   it('is rebuilt as required by a configuration that arrives after it, keeping the assigned value', async () => {
@@ -375,10 +396,14 @@ describe('replacing a field and tracking validity', () => {
     expect(mounted.element.currentValueValid).toBe(true);
     await type(mounted, '1.50');
     expect(mounted.element.currentValueValid).toBe(false);
-    expect(mounted.changes.at(-1)).toEqual({ value: { kind: 'number', value: 1.5 }, valid: false });
+    expect(mounted.changes.at(-1)).toMatchObject({
+      value: { kind: 'number', value: 1.5 },
+      valid: false,
+      problems: [expect.objectContaining({ displayMessage: expect.any(String) })],
+    });
     await type(mounted, '1.5');
     expect(mounted.element.currentValueValid).toBe(true);
-    expect(mounted.changes).toEqual([
+    expect(mounted.changes.map(({ value, valid }) => ({ value, valid }))).toEqual([
       { value: { kind: 'number', value: 1.5 }, valid: true },
       { value: { kind: 'number', value: 1.5 }, valid: false },
       { value: { kind: 'number', value: 1.5 }, valid: true },
@@ -516,16 +541,28 @@ it('publishes pending and completed pattern rejection separately, then recovers 
   await mounted.element.handlerContext.validation.settled();
   mounted.changes.length = 0;
   await type(mounted, 'bad');
-  expect(mounted.changes).toContainEqual({
+  expect(mounted.changes).toContainEqual(
+    expect.objectContaining({
+      value: { kind: 'literal', value: 'bad' },
+      valid: false,
+      pendingValidation: true,
+    }),
+  );
+  await mounted.element.handlerContext.validation.settled();
+  expect(mounted.changes.at(-1)).toMatchObject({
     value: { kind: 'literal', value: 'bad' },
     valid: false,
-    pendingValidation: true,
+    pendingValidation: false,
+    problems: [expect.objectContaining({ code: 'regex', displayMessage: expect.any(String) })],
   });
-  await mounted.element.handlerContext.validation.settled();
-  expect(mounted.changes.at(-1)).toEqual({ value: { kind: 'literal', value: 'bad' }, valid: false });
   await type(mounted, 'GOOD');
   await mounted.element.handlerContext.validation.settled();
-  expect(mounted.changes.at(-1)).toEqual({ value: { kind: 'literal', value: 'GOOD' }, valid: true });
+  expect(mounted.changes.at(-1)).toMatchObject({
+    value: { kind: 'literal', value: 'GOOD' },
+    valid: true,
+    pendingValidation: false,
+    problems: [],
+  });
 });
 
 describe('host ownership of CEF snapshots', () => {

@@ -32,6 +32,7 @@ const MEMBERS = [
   'requiredFieldValueCount',
   'semanticChecks',
   'structurallyValid',
+  'valid',
 ];
 
 const paired = ceeSuiteCases().filter((c) => c.template !== null && c.instance !== null);

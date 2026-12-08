@@ -21,8 +21,13 @@ import type {
   CedarEmbeddableFieldConfig,
   CedarEmbeddableFieldEventHandler,
   CedarEmbeddableFieldValue,
+  CeeDataQualityReport,
   CeeJsonObject,
 } from '../../../../cee-public-api';
+import {
+  emptyDataQualityReport,
+  formatQualityReport,
+} from '../cedar-embeddable-metadata-editor-wrapper/cedar-embeddable-metadata-editor-wrapper.component';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { CedarAriaDescriber } from '../../service/cedar-aria-describer.service';
@@ -150,7 +155,14 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
    * has to survive the field being replaced.
    */
   private assignedValue: CedarEmbeddableFieldValue | null = null;
-  private lastPublished: CedarEmbeddableFieldChangeDetail = { value: { kind: 'none' }, valid: false };
+  private lastPublished: CedarEmbeddableFieldChangeDetail = {
+    value: { kind: 'none' },
+    valid: false,
+    structurallyValid: false,
+    pendingValidation: false,
+    semanticChecks: [],
+    problems: [],
+  };
   /** Raised while a host's own assignment is being written, so it is not echoed back. */
   private applyingAssignedValue = false;
 
@@ -285,6 +297,20 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     return this.runtime?.dataContext.dataQualityReport?.isValid === true;
   }
 
+  /** Full validation report for the field, matching `<cedar-embeddable-editor>`. */
+  get dataQualityReport(): CeeDataQualityReport {
+    if (this.runtime === null) {
+      return emptyDataQualityReport();
+    }
+    this.runtime.handlerContext.validation.refreshSemantic();
+    return formatQualityReport(this.runtime.dataContext, this.translateService);
+  }
+
+  /** True while asynchronous validation checks are unresolved. */
+  get pendingValidation(): boolean {
+    return this.runtime?.dataContext.dataQualityReport?.pendingValidation === true;
+  }
+
   /**
    * Parse a field into everything needed to render it, or report why it cannot be.
    *
@@ -357,6 +383,13 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       if (this.handlerContext !== current) return;
       this.redraw();
       this.publishValue();
+      this.host.nativeElement.dispatchEvent(
+        new CustomEvent<CeeDataQualityReport>('validationChange', {
+          detail: this.dataQualityReport,
+          bubbles: false,
+          composed: false,
+        }),
+      );
     });
     /*
      * The baseline is what the field starts out holding, which for a field declaring
@@ -478,19 +511,14 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
    * replaces a character with itself.
    */
   private valueState(): CedarEmbeddableFieldChangeDetail {
+    const report = this.dataQualityReport;
     return {
       value: this.currentValue,
-      valid: this.currentValueValid,
-      ...(this.runtime?.dataContext.dataQualityReport?.semanticChecks.length
-        ? {
-            structurallyValid: this.runtime.dataContext.dataQualityReport.structurallyValid,
-            semanticChecks: JsonSourcePolicy.clone(this.runtime.dataContext.dataQualityReport.semanticChecks),
-            problems: JsonSourcePolicy.clone(
-              this.runtime.dataContext.dataQualityReport.problems.map((problem) => ({ ...problem })),
-            ),
-          }
-        : {}),
-      ...(this.runtime?.dataContext.dataQualityReport?.pendingValidation ? { pendingValidation: true } : {}),
+      valid: report.valid,
+      structurallyValid: report.structurallyValid === true,
+      pendingValidation: report.pendingValidation === true,
+      semanticChecks: report.semanticChecks ?? [],
+      problems: report.problems,
     };
   }
 
@@ -504,16 +532,15 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       detail.valid === this.lastPublished.valid &&
       detail.pendingValidation === this.lastPublished.pendingValidation &&
       detail.structurallyValid === this.lastPublished.structurallyValid &&
-      JsonSourcePolicy.stringify(detail.semanticChecks ?? null) ===
-        JsonSourcePolicy.stringify(this.lastPublished.semanticChecks ?? null) &&
-      JsonSourcePolicy.stringify(detail.problems ?? null) ===
-        JsonSourcePolicy.stringify(this.lastPublished.problems ?? null)
+      JsonSourcePolicy.stringify(detail.semanticChecks) ===
+        JsonSourcePolicy.stringify(this.lastPublished.semanticChecks) &&
+      JsonSourcePolicy.stringify(detail.problems) === JsonSourcePolicy.stringify(this.lastPublished.problems)
     ) {
       return;
     }
     this.lastPublished = JsonSourcePolicy.clone(detail);
     this.host.nativeElement.dispatchEvent(
-      new CustomEvent<CedarEmbeddableFieldChangeDetail>('valueChange', { detail, bubbles: true, composed: true }),
+      new CustomEvent<CedarEmbeddableFieldChangeDetail>('valueChange', { detail, bubbles: false, composed: false }),
     );
   }
 }

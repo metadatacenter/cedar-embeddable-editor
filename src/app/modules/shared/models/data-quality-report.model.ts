@@ -24,6 +24,7 @@ export class DataQualityReport extends Object {
    * required field declaration and constraint violations on present values.
    */
   problems: ValidationProblem[] = [];
+  valid = false;
   isValid = false;
   /** Whether the instance representation has any structural defect. */
   structurallyValid = false;
@@ -52,6 +53,7 @@ export class DataQualityReport extends Object {
       nothingMissing &&
       this.problems.length === 0 &&
       this.semanticChecks.every((check) => check.status === 'passed');
+    this.valid = this.isValid;
   }
 }
 

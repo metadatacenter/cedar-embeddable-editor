@@ -64,10 +64,30 @@ export function emptyDataQualityReport(): CeeDataQualityReport {
     nonNullRequiredFieldValueCount: 0,
     problems: [],
     semanticChecks: [],
+    valid: false,
     isValid: false,
     structurallyValid: false,
     canSave: false,
   };
+}
+
+/** Snapshot and localize a DataContext's quality report for host consumption. */
+export function formatQualityReport(context: DataContext, translateService: TranslateService): CeeDataQualityReport {
+  const report = context.dataQualityReport;
+  if (!report) return emptyDataQualityReport();
+  const valid = report.isValid === true;
+  return JsonSourcePolicy.parse(
+    JsonSourcePolicy.stringify({
+      ...report,
+      valid,
+      isValid: valid,
+      problems: report.problems.map((problem) => {
+        const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
+        const description = describeValidationProblem(problem, component);
+        return { ...problem, displayMessage: translateService.instant(description.key, description.params) };
+      }),
+    }),
+  ) as unknown as CeeDataQualityReport;
 }
 
 @Component({
@@ -249,23 +269,30 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     const instance = this.dataContext.instanceFullData;
     const root = instance?.dataContainer;
     if (!template || !root || !InstanceSerializer.namesTemplate(instance)) return null;
-    return JsonSourcePolicy.clone({
+    const drafts = this.handlerContext.validation.captureDrafts(root);
+    return {
       format: 'cedar-cee-draft',
-      version: 1,
-      template,
-      metadata: this.currentMetadata as CeeJsonObject,
-      drafts: this.handlerContext.validation.captureDrafts(root),
-    });
+      version: 2,
+      state: JsonSourcePolicy.stringify({
+        template,
+        metadata: this.currentMetadata as CeeJsonObject,
+        drafts,
+      }),
+      hasUnfinishedDrafts: drafts.length > 0,
+    };
   };
 
-  readonly restoreDraft = (draft: CeeRecoveryDraft): boolean => {
-    const restore = (): boolean => {
-      if (!this.artifacts.acceptRecovery(draft)) return false;
+  readonly restoreDraft = (draft: CeeRecoveryDraft): void => {
+    const restore = (): void => {
+      this.artifacts.acceptRecovery(draft);
       this.installArtifactState();
       this.validationView?.markForCheck();
-      return true;
     };
-    return this.zone ? this.zone.run(restore) : restore();
+    if (this.zone) {
+      this.zone.run(restore);
+    } else {
+      restore();
+    }
   };
 
   /**
@@ -353,9 +380,9 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       this.validationView?.markForCheck();
       this.wrapper.nativeElement.dispatchEvent(
         new CustomEvent<CeeDataQualityReport>('validationChange', {
-          detail: this.dataQualityReport as CeeDataQualityReport,
-          bubbles: true,
-          composed: true,
+          detail: this.dataQualityReport,
+          bubbles: false,
+          composed: false,
         }),
       );
     });
@@ -393,8 +420,16 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     if (mutation.operation === 'valueChanged') {
       this.messageHandlerService.valueChanged(detail.path, detail.value);
     }
+    const compatDetail: CeeChangeDetail = {
+      ...detail,
+      path: [...detail.path],
+      dataQualityReport: JsonSourcePolicy.clone(detail.dataQualityReport),
+    };
     this.wrapper.nativeElement.dispatchEvent(
-      new CustomEvent<CeeChangeDetail>('change', { detail, bubbles: true, composed: true }),
+      new CustomEvent<CeeChangeDetail>('metadataChange', { detail, bubbles: false, composed: false }),
+    );
+    this.wrapper.nativeElement.dispatchEvent(
+      new CustomEvent<CeeChangeDetail>('change', { detail: compatDetail, bubbles: false, composed: false }),
     );
   }
 
@@ -411,19 +446,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   get dataQualityReport(): CeeDataQualityReport {
     if (!this.artifacts.instanceInputRejected) {
       this.handlerContext.validation.refreshSemantic();
-      const context = this.handlerContext.dataContext;
-      const report = context.dataQualityReport;
-      if (!report) return emptyDataQualityReport();
-      return JsonSourcePolicy.parse(
-        JsonSourcePolicy.stringify({
-          ...report,
-          problems: report.problems.map((problem) => {
-            const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
-            const description = describeValidationProblem(problem, component);
-            return { ...problem, displayMessage: this.translateService.instant(description.key, description.params) };
-          }),
-        }),
-      ) as unknown as CeeDataQualityReport;
+      return formatQualityReport(this.handlerContext.dataContext, this.translateService);
     }
     return emptyDataQualityReport();
   }

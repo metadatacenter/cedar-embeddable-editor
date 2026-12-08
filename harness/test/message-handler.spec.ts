@@ -187,16 +187,19 @@ describe('the injected event handler', () => {
     expect(console.error).toHaveBeenCalledWith('CEE ERROR: the injected eventHandler threw from ready()');
   });
 
-  it('still logs to the console when a handler is attached', () => {
+  it('routes traces only to eventHandler without spamming console.log, while errors still log to console.error', () => {
     silence();
+    const trace = vi.fn();
+    const error = vi.fn();
     const service = new MessageHandlerService();
-    service.injectEventHandler({ trace: () => undefined, error: () => undefined });
+    service.injectEventHandler({ trace, error });
 
     service.trace('a trace');
     service.error('an error');
 
-    // Attaching a handler must not silence the console: existing debugging keeps working.
-    expect(console.log).toHaveBeenCalledWith('CEE TRACE: a trace');
+    expect(trace).toHaveBeenCalledWith('a trace', null);
+    expect(error).toHaveBeenCalledWith('an error', null);
+    expect(console.log).not.toHaveBeenCalled();
     expect(console.error).toHaveBeenCalledWith('CEE ERROR: an error');
   });
 });

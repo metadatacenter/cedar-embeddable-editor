@@ -73,18 +73,14 @@ export class MessageHandlerService {
   }
 
   trace(label: string): void {
-    console.log('CEE TRACE: ' + label);
     this.emit('trace', label);
   }
 
   traceGroup(group: string, label: string): void {
-    console.log('CEE TRACE: ' + group + ' : ' + label);
     this.emit('trace', group + ' : ' + label);
   }
 
   traceObject(label: string, value: object): void {
-    console.log('CEE TRACE: ' + label);
-    console.log(value);
     this.emit('trace', label, value);
   }
 

@@ -79,6 +79,8 @@ export class AppModuleProd implements DoBootstrap {
         {
           currentValue: () => ({ kind: 'none' }),
           currentValueValid: () => false,
+          dataQualityReport: emptyDataQualityReport,
+          pendingValidation: () => false,
         },
         {},
       ),
