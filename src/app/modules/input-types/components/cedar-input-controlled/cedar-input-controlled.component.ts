@@ -204,6 +204,11 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   }
 
   ngAfterViewInit(): void {
+    if (this.trigger && this.lookupBox) {
+      AuthoritySearchControl.panelPressesOffSuggestions(this.trigger, this.lookupBox.nativeElement)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((press) => press.preventDefault());
+    }
     this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (this.readOnlyMode) return;
       const selectionWasInProgress = this.selectionInProgress;

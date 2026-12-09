@@ -203,6 +203,11 @@ export abstract class AbstractAuthorityInputComponent
   }
 
   ngAfterViewInit(): void {
+    if (this.trigger && this.lookupBox) {
+      AuthoritySearchControl.panelPressesOffSuggestions(this.trigger, this.lookupBox.nativeElement)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((press) => press.preventDefault());
+    }
     this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (this.readOnlyMode) return;
       // `panelClosingActions` emits the option-selection event that closed the

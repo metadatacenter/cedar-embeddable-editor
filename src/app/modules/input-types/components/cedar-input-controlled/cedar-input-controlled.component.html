@@ -122,12 +122,17 @@ different destinations worth having.
         }
       </mat-autocomplete>
       @if (authorityPageLink) {
+        <!--
+          A press keeps focus in the box, as the authority fields' link does. Leaving the box puts
+          back the term being edited. Keyboard focus and activation follow the native link.
+        -->
         <a
           matSuffix
           mat-icon-button
           [href]="authorityPageLink"
           target="_blank"
           rel="noopener"
+          (mousedown)="$event.preventDefault()"
           attr.aria-label="{{ 'Generic.OpenAuthorityPage' | translate: { authority: authorityPageName } }}"
           matTooltip="{{ 'Generic.OpenAuthorityPage' | translate: { authority: authorityPageName } }}"
         >
@@ -135,6 +140,11 @@ different destinations worth having.
         </a>
       }
       @if (inputValueControl.value && !readOnlyMode) {
+        <!--
+          A press keeps focus in the box. Leaving the box discards a query that names no term, and
+          this button is drawn only while the box holds text, so it vanished before its click
+          arrived, and focus was left on the page. Keyboard activation is unchanged.
+        -->
         <button
           type="button"
           tabindex="0"
@@ -142,6 +152,7 @@ different destinations worth having.
           mat-icon-button
           attr.aria-label="{{ 'Generic.Clear' | translate }}"
           matTooltip="{{ 'Generic.Clear' | translate }}"
+          (mousedown)="$event.preventDefault()"
           (click)="clearValue(); lookupInput.focus()"
         >
           <mat-icon cedarIcon="close"></mat-icon>

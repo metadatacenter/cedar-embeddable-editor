@@ -140,6 +140,11 @@ Authority-specific labels, placeholders, error keys, and link metadata come from
         </a>
       }
       @if (inputValueControl.value && !readOnlyMode) {
+        <!--
+          A press keeps focus in the box. Leaving the box discards a query that names no term, and
+          this button is drawn only while the box holds text, so it vanished before its click
+          arrived, and focus was left on the page. Keyboard activation is unchanged.
+        -->
         <button
           type="button"
           tabindex="0"
@@ -147,6 +152,7 @@ Authority-specific labels, placeholders, error keys, and link metadata come from
           mat-icon-button
           attr.aria-label="{{ 'Generic.Clear' | translate }}"
           matTooltip="{{ 'Generic.Clear' | translate }}"
+          (mousedown)="$event.preventDefault()"
           (click)="clearValue(); lookupInput.focus()"
         >
           <mat-icon cedarIcon="close"></mat-icon>

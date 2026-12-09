@@ -121,6 +121,68 @@ test.describe('a clear button hands focus to the control it cleared', () => {
   });
 });
 
+/**
+ * A press inside a lookup field that is not on a suggestion keeps focus in its box.
+ *
+ * Leaving a lookup box discards a query that names no term. A press on the Clear button or on a
+ * panel's notice moved focus out of the box before its click arrived. Clear then vanished with the
+ * text and its click never came, so the box showed the discarded-value warning and focus was left
+ * on the page. A notice press threw the query away and searched again on nothing.
+ */
+test.describe('a press beside a lookup query keeps focus in its box', () => {
+  const lookups = [
+    {
+      name: 'a controlled term',
+      // The search fails, so the query names no term and the panel shows a notice.
+      route: (page: Page) => page.route('http://127.0.0.1:47888/**', (route) => route.abort()),
+      open: (page: Page) => open(page, '04-controlled-terms'),
+      field: (page: Page) => page.locator('app-cedar-input-controlled').first(),
+      box: (page: Page) => page.getByRole('combobox', { name: 'organism', exact: true }),
+      query: 'Homo',
+      notice: /^Search failed/,
+    },
+    {
+      name: 'an authority term',
+      route: (page: Page) =>
+        page.route('http://127.0.0.1:47888/**', (route) => route.fulfill({ json: { found: false, results: {} } })),
+      open: (page: Page) =>
+        open(page, '08-authority', undefined, undefined, undefined, '&host=field&p=_contributor_orcid'),
+      field: (page: Page) => page.locator('cedar-embeddable-field'),
+      box: (page: Page) => page.locator('cedar-embeddable-field').locator('input').first(),
+      query: 'Unmatched example',
+      notice: 'No results found',
+    },
+  ];
+
+  for (const lookup of lookups) {
+    test(`a pointer on Clear empties ${lookup.name}'s box without a warning`, async ({ page }) => {
+      await lookup.route(page);
+      await lookup.open(page);
+      const box = lookup.box(page);
+      await box.fill(lookup.query);
+      await expect(page.getByRole('option', { name: lookup.notice })).toBeVisible();
+      await lookup.field(page).getByRole('button', { name: 'Clear', exact: true }).click();
+      await expect(box).toHaveValue('');
+      await expect(box).toBeFocused();
+      await expect(lookup.field(page).locator('.input-warning')).toHaveCount(0);
+    });
+
+    test(`a pointer on ${lookup.name}'s notice keeps the query and the panel`, async ({ page }) => {
+      await lookup.route(page);
+      await lookup.open(page);
+      const box = lookup.box(page);
+      await box.fill(lookup.query);
+      const notice = page.getByRole('option', { name: lookup.notice });
+      // A notice is a disabled option, which Playwright otherwise waits on to become enabled.
+      await notice.click({ force: true });
+      await expect(box).toHaveValue(lookup.query);
+      await expect(box).toBeFocused();
+      await expect(notice).toBeVisible();
+      await expect(lookup.field(page).locator('.input-warning')).toHaveCount(0);
+    });
+  }
+});
+
 test.describe('a required-value message is not a Tab stop', () => {
   /** Leave the control, and say where Tab goes from it once its message is showing. */
   async function tabFrom(control: Locator, page: Page) {
