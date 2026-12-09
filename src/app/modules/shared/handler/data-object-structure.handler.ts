@@ -363,9 +363,6 @@ export class DataObjectStructureHandler {
     if (!(component instanceof SingleElementComponent || component instanceof MultiElementComponent)) {
       return;
     }
-    // The hand-rolled shape test this replaces — `typeof item !== 'object' ||
-    // Array.isArray(item)` — is exactly what the guard means, and the guard tells
-    // the compiler as well as the reader.
     if (!isInstanceObject(item)) {
       return;
     }

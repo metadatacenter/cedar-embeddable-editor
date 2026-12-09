@@ -9,12 +9,11 @@ import { textLanguageOf } from '../../a11y/language-tag';
 /**
  * A field's specification, for a reader rather than for someone filling the form in.
  *
- * Read-only rendering has so far been the editor with its inputs disabled, which answers the wrong
- * question when there is no instance behind it: an empty box says where a value would go and nothing
- * about what an acceptable one is. This states the field instead — what it requires, how many
- * what an acceptable value looks like, which values are permitted, and the description, in full and
- * as text rather than inside a hover tooltip. Occurrence bounds live beside every repeating
- * component's name, fields and elements alike.
+ * Read-only rendering states the field when there is no instance behind it — what it
+ * requires, how many values it takes, what an acceptable value looks like, which values
+ * are permitted, and the description, in full and as text rather than inside a hover
+ * tooltip. Occurrence bounds live beside every repeating component's name, fields and
+ * elements alike.
  *
  * It renders nothing at all when the field states nothing, so a plain text field with no constraints
  * and no description does not gain an empty panel.
@@ -39,7 +38,7 @@ export class CedarFieldSpecComponent implements OnInit {
    * own line beneath. One component with two placements rather than two components, because the
    * derivation and the read-only rule are the same for both.
    *
-   * Neither states that a value is required. The header already marks that with a red asterisk on
+   * Neither states that a value is required. The header already marks that with an asterisk on
    * the label, and a specification beside it saying "Required" is the same fact twice.
    */
   @Input({ required: true }) variant!: 'facts' | 'description';

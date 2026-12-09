@@ -220,12 +220,6 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(component.handlerContext.readOnlyMode).toBe(false);
   });
 
-  /**
-   * Rendering no longer waits for configuration, so for the first time the two can
-   * arrive in either order around the render. Config assigned second must still
-   * apply — the settings it carries reach already-built widgets through services
-   * they subscribe to, rather than by being read once at construction.
-   */
   it('adopts saved element IDs into the live form without a change event or remount', () => {
     const { component, mocks } = make();
     expect(component.captureSave()).toBeNull();
@@ -252,6 +246,12 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(component.captureSave()!.needsElementIds).toBe(false);
   });
 
+  /**
+   * Rendering does not wait for configuration, so the two can arrive in either
+   * order around the render. Config assigned second must still apply — the
+   * settings it carries reach already-built widgets through services they
+   * subscribe to, rather than by being read once at construction.
+   */
   it('applies configuration assigned after the template', () => {
     const { component, mocks } = make();
 

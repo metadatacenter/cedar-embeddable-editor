@@ -17,9 +17,8 @@
  *     `instance-output.spec.ts` injects such an instance but asserts only
  *     `schema:isBasedOn`; the surviving `@id` is pinned here.
  *
- * Asserted through `InstanceSerializer.toJson(...)`, the exact call behind the
- * getter. (`CeeDriver.metadata` is a raw clone of the working tree and does not
- * pass through the writer, so it is deliberately not used here.)
+ * Asserted directly through `InstanceSerializer.toJson(...)` so the contract
+ * targets the writer explicitly.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';

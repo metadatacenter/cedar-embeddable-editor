@@ -96,7 +96,6 @@ export class CeeDriver {
     this.handlerContext = new HandlerContext(this.dataContext, this.messages);
 
     if (opts.readOnlyMode) this.handlerContext.enableReadOnlyMode();
-    // Mirrors the wrapper: empty-field hiding is only honoured in read-only mode.
 
     // The paginator only touches these collaborators during page navigation.
     // The headless startup path calls reset(), so neither has work to perform.
@@ -105,9 +104,8 @@ export class CeeDriver {
     } as unknown as RenderSchedulerService);
 
     if (opts.instance) {
-      // Exactly what CedarEmbeddableMetadataEditorComponent
-      // The wrapper's artifact boundary does: read once through the model library
-      // into the one tree CEE keeps.
+      // Mirrors the wrapper's artifact boundary: read once through the model
+      // library into the tree CEE keeps.
       const { full } = InstanceDeserializer.read(opts.instance, (m) => this.messages.error(m));
       this.dataContext.instanceFullData = full;
       this.dataContext.invalidateDerivedViews();
@@ -131,14 +129,10 @@ export class CeeDriver {
   /**
    * The instance CEE is editing, asserted present.
    *
-   * `DataContext.instanceFullData` is `InstanceObject | null` — null until a
-   * template or an instance has been set. Every spec here has set one before it
-   * looks, so this states that once instead of at each of the forty-odd reads,
-   * and fails with a sentence rather than a null dereference if it is ever
-   * wrong. The tree itself, not a copy: writing through it edits what CEE holds,
-   * which is what the malformed-node specs are for.
-   *
-   * The model rather than its data container, which is what `fullData` below returns.
+   * `DataContext.instanceFullData` is `TemplateInstance | null` — null until a
+   * template or an instance has been set. Returns the live model itself (not a
+   * copy) so specs can inspect or mutate what CEE holds; see `fullData` for its
+   * `InstanceObject` data container.
    */
   get instance(): TemplateInstance {
     const instance = this.dataContext.instanceFullData;
@@ -160,8 +154,7 @@ export class CeeDriver {
    * The live extract view, asserted present.
    *
    * Derived from `fullData` and recomputed after every mutation — the same
-   * object the source panel reads. `extract` below is a deep copy of it, for
-   * specs that want a value frozen at a moment rather than a view that moves.
+   * object the source panel reads.
    */
   get extractData(): InstanceObject {
     return present(this.dataContext.instanceExtractData, 'instanceExtractData');
@@ -215,12 +208,10 @@ export class CeeDriver {
   }
 
   /**
-   * The instance without its envelope — which is the instance's own container.
+   * The live data container of the instance without its envelope.
    *
-   * It answered a JSON document, produced by a writer method that existed for
-   * this accessor and nothing else. A test wanting to know what a field holds
-   * should read the model; a test wanting to know what a host receives should
-   * read `emitted`, which is the whole artifact. There was no third thing.
+   * Use this to inspect what a field holds in the model; use `emitted` to
+   * assert the full artifact returned to a host.
    */
   get extract(): InstanceObject {
     const instance = this.dataContext.instanceFullData;

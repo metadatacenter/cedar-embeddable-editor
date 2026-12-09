@@ -109,16 +109,9 @@ export class CedarInputAttributeValueComponent extends CedarUIDirective {
     }
     const typed = $event ? ($event.target as HTMLTextAreaElement).value : this.valueInputControl.value;
 
-    // An emptied box says so as null, which is how the other nine widgets say it
-    // and what this widget's own Clear action has always passed. The guard that
-    // meant to do this read `value && value.length === 0` and could not run,
-    // since `''` is falsy — so an emptied box reached the model as `''` and was
-    // recorded as `{"@value": ""}`.
-    //
-    // `changeAttributeValue` folds the empty string in as well. That is the model
-    // boundary refusing a shape it cannot mean; this is the widget reporting what
-    // happened in the vocabulary its siblings use. Neither makes the other
-    // redundant.
+    // Report an emptied box as null, matching the other widgets and this widget's
+    // Clear action. `changeAttributeValue` also folds '' to null at the model boundary;
+    // keeping both avoids recording {"@value": ""} from either path.
     const value = typed === '' ? null : typed;
     const name = this.nameInputControl.value;
     this.attributeNameError = this.handlerContext.changeAttributeValue(this.component, name, value);

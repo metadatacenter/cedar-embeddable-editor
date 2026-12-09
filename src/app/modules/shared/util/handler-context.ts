@@ -18,7 +18,6 @@ import { PreviewEditState } from './preview-edit-state';
 import { InstanceValueNode } from './instance-value-node';
 import type { CeeChangeOperation } from '../../../cee-public-api';
 import { Translatable } from '../models/ui/translatable.model';
-// import { RdfBuilderService } from '../service/rdf-builder.service';
 
 /** User edits are guarded; host writes and model normalization are explicit. */
 export type ValueMutationOrigin = 'user' | 'host' | 'normalization';
@@ -44,7 +43,6 @@ export class HandlerContext {
   readonly validation: ValidationCoordinator;
   readonly dataContext: DataContext;
   readonly messageHandlerService: MessageHandlerService;
-  // readonly rdfService: RdfBuilderService = null;
 
   readOnlyMode: boolean = false;
 
@@ -93,7 +91,6 @@ export class HandlerContext {
     // not a number to be maintained beside it. This is what lets
     // `MultiInstanceObjectInfo.currentCount` read the document — see that class.
     this.multiInstanceObjectService.setInstanceResolver((path) => this.getDataObjectNodeByPath(path));
-    // this.rdfService = new RdfBuilderService();
   }
 
   setValidationListener(listener: () => void): void {
@@ -387,7 +384,6 @@ export class HandlerContext {
     this.previewEdits.write(previous, this.getCurrentValueNode(component), draft !== null, origin === 'normalization');
     this.buildQualityReport();
     this.reportMutation('valueChanged', component, value);
-    // this.rdfService.toRdf(this.dataContext.instanceFullData);
   }
 
   changeListValue(component: FieldComponent, value: string[] | null, origin: ValueMutationOrigin = 'user'): void {
@@ -481,11 +477,6 @@ export class HandlerContext {
 
   buildQualityReport() {
     this.validation.validate();
-    // this.rdfService.toRdf(this.dataContext.instanceFullData).then((rdf) => {
-    //   console.log('RDF', rdf);
-    //   console.log('Instance extract data', this.dataContext.instanceFullData);
-    //   this.dataContext.rdf = rdf;
-    // });
   }
   enableReadOnlyMode() {
     this.readOnlyMode = true;

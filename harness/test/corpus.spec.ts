@@ -11,12 +11,10 @@
  * not think to emit: the very first run of this suite found CEE crashing on
  * `template-003`, whose `_ui.order` names a child `properties` does not define.
  *
- * The larger value is prospective. If CEE ever parses templates *with* the
- * model library, the generated suites will have that library on both sides of
- * every comparison and will agree with themselves whether or not either side
- * matches the spec. These fixtures are the only input here independent of it,
- * so they are what keeps that refactor honest. The snapshots below exist to be
- * diffed across exactly that change.
+ * Because CEE parses templates with the model library, the generated suites
+ * have that library on both sides of every comparison and could agree with
+ * themselves even if both diverged from the spec. These fixtures are the only
+ * input here independent of the library.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';
@@ -228,8 +226,7 @@ describe('templates the generator would not produce', () => {
  * The numbered corpus above is a set of small, deliberate test fixtures. These
  * are 57 templates people actually authored and used — deep element nesting,
  * controlled terms throughout, and the long tail of `_ui` metadata a generator
- * never thinks to emit. If CEE is going to hand its parsing to the model
- * library, these are the input that will say whether anything moved.
+ * never thinks to emit.
  */
 const hubmap = hubmapTemplates();
 

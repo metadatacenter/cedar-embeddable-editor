@@ -36,9 +36,7 @@
 }
 
 /*
- * `Page:` beside the numbered chips, which are `$cee-font-size`. Weight
- * distinguishes it, not size — 16px here was the one place CEE's own chrome
- * stated a size of its own.
+ * `Page:` beside the numbered chips: weight distinguishes it rather than a larger font size.
  */
 .page-break-label {
   font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});

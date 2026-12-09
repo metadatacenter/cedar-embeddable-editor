@@ -177,15 +177,6 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
   }
 
   chipClicked(chipIdx: number): void {
-    // this call was causing the entire dateTimeParsed object to reset
-    // after the timezone input was set
-    // see cedar-input-datetime.component.ts:
-    // this.timezone = {
-    //   id: this.datetimeParsed.timezoneOffset,
-    //   label: this.datetimeParsed.timezoneName
-    // };
-    // this.activeComponentRegistry.updateViewToModel(this.component, this.handlerContext);
-    // nothing has changed, the same page number is clicked
     if (chipIdx === (this.currentMultiInfo?.currentIndex ?? 0)) {
       return;
     }

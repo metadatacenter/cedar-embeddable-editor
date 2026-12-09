@@ -28,20 +28,9 @@
     <script src="./standalone-field.js"></script>
     <script>
       /**
-       * Load the bundle at a URL that changes when the bundle does.
-       *
-       * `python3 -m http.server` sends no `Cache-Control`, and HTTP then permits
-       * a browser to reuse a cached response *heuristically* — without
-       * revalidating — for a fraction of its age. Right after a re-bundle that
-       * means a run can render the previous build: exactly one or two screenshots
-       * differ, and they pass on the next run once the cache has aged out. Which
-       * is what the intermittent failures looked like, and why they only appeared
-       * immediately after a fresh bundle.
-       *
-       * `?b=` comes from the test helper, which reads the bundle's mtime — stable
-       * for every test in a run, different once the file is rebuilt. Not
-       * `Date.now()`: the suite freezes the clock before navigating, so that
-       * would produce the same URL every time and bust nothing.
+       * Load the bundle at a URL keyed to its mtime (`?b=`, supplied by the test
+       * helper) so a rebuild always fetches a distinct URL, rather than `Date.now()`
+       * (which is frozen by `page.clock.setFixedTime` before navigation).
        */
       (function () {
         var params = new URLSearchParams(location.search);
@@ -250,16 +239,8 @@
         }
 
         /**
-         * Turn individual boolean config flags on, with ?f=one,two.
-         *
-         * `base` deliberately turns most of CEE's config keys off so a diff reflects the
-         * form. That left much of the config surface rendered in no test at all — and a
-         * config key that is silently ignored looks exactly like one that works. Not
-         * hypothetical: `eventHandler` was stored and never read, so a host page passing
-         * one got silence, which is what prompted this sweep.
-         *
-         * This exists so a test can ask the only question that catches that: does
-         * turning this flag on change anything?
+         * Turn individual boolean config flags on with ?f=one,two so tests can
+         * verify that each flag changes what renders when toggled.
          */
         const flags = (params.get('f') || '').split(',').filter(Boolean);
         const overrides = {};

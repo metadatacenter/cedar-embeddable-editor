@@ -423,8 +423,8 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   /**
    * Apply the host's configuration, once there is something for it to reach.
    *
-   * Two coordinators, because configuration lands in two places: the widgets read
-   * three settings from their own services, and the rest — the terminology endpoint,
+   * Two coordinators, because configuration lands in two places: the widget settings
+   * go to the services widgets read from, and the rest — the terminology endpoint,
    * the languages, read-only on the handler context — is what the editor's wrapper
    * applies and is applied the same way here.
    */
@@ -503,13 +503,6 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Announce a change to the value or whether it satisfies the field constraints.
-   *
-   * A host's own assignment is not announced back to it, and neither is a mutation
-   * that leaves both value and validity where they were — focus, a paged occurrence, a keystroke that
-   * replaces a character with itself.
-   */
   private valueState(): CedarEmbeddableFieldChangeDetail {
     const report = this.dataQualityReport;
     return {
@@ -522,6 +515,13 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     };
   }
 
+  /**
+   * Announce a change to the value or whether it satisfies the field constraints.
+   *
+   * A host's own assignment is not announced back to it, and neither is a mutation
+   * that leaves both value and validity where they were — focus, a paged occurrence, a keystroke that
+   * replaces a character with itself.
+   */
   private publishValue(): void {
     if (this.applyingAssignedValue) {
       return;

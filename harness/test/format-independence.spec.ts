@@ -34,17 +34,8 @@ const paired = json
   .map((j) => ({ id: j.id, json: j.json, yaml: yaml.find((y) => y.id === j.id)?.json }))
   .filter((p): p is { id: string; json: object; yaml: object } => p.yaml !== undefined);
 
-/*
- * Nothing normalises identifiers here any more, and the comparisons below are
- * exact because of it.
- *
- * A `stable` walker used to rewrite every `@id` and `_id` to `<minted>` before any
- * comparison, because CEE stamped a fresh GUID onto each element occurrence it built
- * and two readings of one template therefore never matched literally. CEE mints
- * nothing now, so the walker had become an identity transform — verified by
- * disabling the substitution and watching all 233 tests in the two format suites
- * pass — and every identifier is compared like any other value.
- */
+// Comparisons below are exact with no identifier normalization, because CEE
+// mints no random GUIDs on element occurrences.
 
 /**
  * The one thing YAML cannot say, so the one thing the two readings may differ on.

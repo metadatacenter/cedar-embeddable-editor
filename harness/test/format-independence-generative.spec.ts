@@ -2,12 +2,9 @@
  * The same generated template, written as JSON or as YAML, behaves identically —
  * across every field kind, and after the field is filled.
  *
- * `format-independence.spec.ts` already makes this claim, but only over the 37
- * corpus templates, only for the empty skeleton, and only when the corpus is
- * present (it is skipped otherwise). That leaves the claim unproven exactly
- * where the generative harness is strongest: every field kind in isolation, and
- * the *populated* instance — the edit path, which is where a serialization that
- * silently lost a construct would actually bite.
+ * `format-independence.spec.ts` covers the 37 corpus templates for their empty
+ * skeletons. This suite exercises every field kind in isolation, including
+ * populated instances across the edit path.
  *
  * This closes both. For each field kind it builds one template, writes it down
  * both ways through the model library's own writers, reads each back through the
@@ -39,18 +36,8 @@ const fromJson = (spec: TemplateSpec) =>
 const fromYaml = (spec: TemplateSpec) =>
   new CeeDriver(buildTemplateYaml(spec), { templateParser: new YamlTemplateParser() });
 
-/*
- * Compared exactly, with nothing normalised out.
- *
- * A `stripAttrIds` walker used to rewrite any
- * `https://schema.metadatacenter.org/properties/<guid>` to `<attr>`, because naming
- * an attribute minted a property IRI from a GUID and the two drivers therefore never
- * matched literally. Neither identity is invented now — an attribute keeps the IRI it
- * arrived with, and an element occurrence gets none at all — so the walker had become
- * an identity transform, verified by disabling the substitution and watching all 233
- * tests in the two format suites pass. Two builds of one template are the same
- * document, whichever serialisation it was written in.
- */
+// Compared directly with no identifier normalization: neither attributes nor
+// element occurrences invent random IDs, so both serializations emit identical JSON.
 const emitted = (driver: CeeDriver) => InstanceSerializer.toJson(driver.instance);
 
 const TEXT = FIELD_KINDS.find((k) => k.key === 'text')!;

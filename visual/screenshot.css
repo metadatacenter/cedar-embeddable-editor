@@ -10,16 +10,11 @@
 /*
  * The version stamp in the header.
  *
- * It is deliberately different on every build — during the Angular march it names
- * the framework version, so it changes at each hop by design. Left visible, every
- * page that shows the header would go red at every hop for a reason no diff image
- * could distinguish from a real one, which is exactly the noise that teaches people
- * to reach for --update-snapshots.
- *
- * `visibility: hidden` rather than `display: none` so the element keeps its box and
- * the header still lays out as users see it. What is dropped is the text, which is
- * the only part that varies. No test asserts it; `window.cedarEmbeddableEditorVersion`
- * is where a test should read the version, not a screenshot.
+ * Changes on every release/dev version bump, so leaving its text visible would
+ * fail every header screenshot on version bumps alone. `visibility: hidden`
+ * keeps its layout box intact while hiding the variable text. The version
+ * string itself is verified via `window.cedarEmbeddableEditorVersion` and DOM
+ * assertions in `render.spec.ts`.
  */
 .cee-version {
   visibility: hidden;

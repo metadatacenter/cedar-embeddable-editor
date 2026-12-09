@@ -5,8 +5,4 @@
  * so nothing here states a box. Its label lives in a tooltip and on `aria-label`,
  * as theirs do, so the control still names itself to anyone not looking at the
  * icon.
- *
- * `file_download` rather than `download`, which is not in the subsetted icon
- * font this build ships — a missing ligature renders as the literal word, so the
- * button appeared empty while measuring 192px of invisible text.
  */

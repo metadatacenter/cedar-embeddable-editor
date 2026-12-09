@@ -1,22 +1,14 @@
 /**
- * How a host's configuration values reach CEE's fields.
+ * How a host's configuration values reach CEE's fields via `config-reader.ts`.
  *
- * `config-reader.ts` is three lines of logic guarding every setting CEE has, and
- * it had no tests at all — 10 of `shared/util`'s 28 uncovered branches sat in
- * this one file, which is what took that floor to within three branches of
- * failing. It is plain TypeScript touching no framework and no DOM, so it
- * belongs here rather than beside the source.
+ * Two behaviours are pinned here. Absence is not the same as falsehood, which
+ * is why these read with `Object.hasOwn` instead of a truthiness test — a host
+ * that sends `showFooter: false` means it. And the fallback is the *current*
+ * value rather than a default, implementing the patch semantics where omitting
+ * a key does not reset it.
  *
- * Two behaviours are worth pinning rather than merely covering. Absence is not
- * the same as falsehood, which is why these read with `Object.hasOwn` instead of
- * a truthiness test — a host that sends `showFooter: false` means it. And the
- * fallback is the *current* value rather than a default, which is the mechanism
- * behind the patch-versus-replace behaviour the published host contract warns
- * about: omitting a key does not reset it.
- *
- * The coercion cases are here because the file's own comment says these
- * functions preserve what the call sites already did with an untyped value, and
- * `Boolean('false')` is where that promise gets uncomfortable.
+ * The coercion cases document what `configFlag` and `configText` do directly
+ * when handed untyped values (such as `Boolean('false')`).
  */
 import { describe, expect, it } from 'vitest';
 import { configFlag, configText } from '@cee/util/config-reader';

@@ -46,7 +46,6 @@ export class CedarInputCheckboxComponent extends CedarUIDirective implements OnI
   ) {
     super();
     this.options = fb.group({
-      // initialize checked box value holder
       [CedarInputCheckboxComponent.SELECTION]: new FormArray([]),
     });
   }
@@ -99,7 +98,6 @@ export class CedarInputCheckboxComponent extends CedarUIDirective implements OnI
 
   inputChanged(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
-    // If readOnly -> revert the change
     if (this.readOnlyMode) {
       const control = this.controlForLabel(checkbox.value);
       control?.setValue(control.value ? null : 'checked');
@@ -209,9 +207,7 @@ export class CedarInputCheckboxComponent extends CedarUIDirective implements OnI
     const formArray: FormArray = requireFormArray(this.options, CedarInputCheckboxComponent.SELECTION);
     const control = this.controlForLabel(val);
 
-    /* Selected */
     if (isChecked) {
-      // Add a new control in the arrayForm
       if (formArray.value.indexOf(val) < 0) {
         formArray.push(new FormControl(val));
       }

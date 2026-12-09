@@ -6,8 +6,7 @@
  * that CEE put the value in the right slot, which is CEE's to get right, and
  * that a controlled term is written as those two keys, which is the model
  * library's. Only the first is this suite's business, and pinning the second
- * means every spec has to move when the serialization does — which is exactly
- * what the instance tree is being moved off.
+ * couples every spec to serialization details.
  *
  * So these ask the library what a node holds. `readValueNode` is the same
  * classifier the library uses when it parses an instance, and the atom it
@@ -141,13 +140,10 @@ export const emptyNode = (): JsonNode =>
   JsonTemplateInstanceWriter.writeValueNode(new InstanceDataEmptyAtom()) as JsonNode;
 
 /**
- * A whole instance holding one named value, as a host would hand it over.
+ * A whole instance holding named values, as a host would hand it over.
  *
- * The envelope was the last thing specs assembled by hand — `@context`, `@id`
- * and `schema:isBasedOn` written out because an injected instance needs them.
- * `TemplateInstanceBuilder` and the JSON writer produce the same document from
- * the two facts a spec actually has: which template it is based on, and what is
- * in the field.
+ * `TemplateInstanceBuilder` and the JSON writer produce the envelope
+ * (`@context`, `@id`, `schema:isBasedOn`) from the template IRI and field values.
  */
 export const instanceWith = (
   basedOn: string,
@@ -178,17 +174,10 @@ export const termValue = (iri: string, label: string): InstanceDataAtomType =>
   new InstanceDataControlledAtom(iri, label);
 
 /**
- * An element occurrence, and a list of them.
+ * An element occurrence (`InstanceDataContainer`) populated with child atoms.
  *
- * The instance fixtures that were left after the single-value sweep were the
- * nested ones: an element carrying children, a multi element carrying several
- * occurrences of one. `InstanceDataContainer` is what the library calls that,
- * and `setValue` on it is how a child goes in — so a spec can describe the shape
- * it wants without writing a nested document.
- *
- * `id` is the element instance's own IRI, which a loaded instance carries and CEE
- * does not invent — so a spec passing one is describing a document that came from
- * somewhere, and most leave it off.
+ * `id` is the element instance's own IRI, which a loaded instance carries and
+ * CEE does not invent; omit it when simulating a newly created occurrence.
  */
 export const containerValue = (
   children: Record<string, InstanceDataAtomType>,
@@ -210,11 +199,10 @@ export const listValue = (...occurrences: InstanceDataAtomType[]): InstanceDataA
  * What a node holds, as plain data, whichever side of the boundary it came from.
  *
  * A spec that wants to say "the emitted document carries what the field held"
- * has a model node on one side and a document node on the other. They are not
- * comparable objects and should not be: that they *were* comparable is what the
- * instance path is being moved off. Both reduce to the same plain value here —
- * the literal, or the IRI and label — so the claim is about the value surviving
- * rather than about two representations being identical.
+ * has a model node on one side and a document node on the other. Both reduce to
+ * the same plain value here — the literal, or the IRI and label — so the claim
+ * is about the value surviving rather than about two representations being
+ * identical.
  */
 export const heldValue = (node: unknown): unknown => {
   if (Array.isArray(node)) {
@@ -262,13 +250,12 @@ export const attributeValue = (container: InstanceObject, field: string, name: s
 };
 
 /**
- * An element occurrence's identity, however the writer spells its absence.
+ * An element occurrence's identity, normalizing omitted `@id` and `"@id": null`
+ * to `null`.
  *
- * CEE mints none, so what the writer does with a container that has no `id` is
- * the library's business: the version CEE consumes omits the key, and the one it
- * is moving to writes `"@id": null`. Both are an absent identity, and both
- * validate — a template's element sub-schema names `@id` in `required`, but the
- * validator does not enforce a value for it.
+ * CEE mints no element `@id`; depending on library version, an occurrence
+ * without an `id` either omits `@id` or serializes `"@id": null`. Both
+ * represent an absent identity and validate.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const identityOf = (occurrence: any): string | null => occurrence?.['@id'] ?? null;

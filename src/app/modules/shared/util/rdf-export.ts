@@ -341,6 +341,10 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
   return { document: walk(expanded), restore: (iri) => reverse.get(iri) ?? iri };
 };
 
+/** One member of a value of unknown shape, or `undefined` when it has none. */
+const member = (value: unknown, key: string): unknown =>
+  typeof value === 'object' && value !== null ? (Reflect.get(value, key) as unknown) : undefined;
+
 /**
  * The processor's refusal, restated where CEDAR explains it.
  *
@@ -348,10 +352,6 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
  * IRI of its own, and the server assigns one when the instance is saved. RDF cannot state a value
  * without a predicate, so the download waits for the save rather than dropping the value.
  */
-/** One member of a value of unknown shape, or `undefined` when it has none. */
-const member = (value: unknown, key: string): unknown =>
-  typeof value === 'object' && value !== null ? (Reflect.get(value, key) as unknown) : undefined;
-
 const explained = (error: unknown): unknown => {
   // jsonld reports a refused context as a URL it could not dereference and suggests CORS. CEE's
   // reason is the cause it wraps, so the cause is what the reader is told.

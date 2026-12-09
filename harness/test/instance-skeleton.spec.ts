@@ -61,10 +61,6 @@ describe('the shape of an element', () => {
    * A single element is one object; a multi element is a list of `minItems` of
    * them. Neither carries an `@id`: CEE mints no identities, so a freshly built
    * occurrence has none until a loaded instance gives it one.
-   *
-   * The snapshots below recorded a minted `@id` for months — a fresh GUID per
-   * run, normalised to `<minted>` before comparison so that a value meaning
-   * nothing could be recorded as though it meant something.
    */
   it('a single element', () => {
     const template = buildTemplate({
@@ -111,10 +107,9 @@ describe('the XSD type a numeric or temporal slot declares', () => {
    * every instance the form produced. That is not a type, and it is not valid
    * JSON-LD.
    *
-   * The parsed component answers instead. It has the declared type where there
-   * is one, the model's default of `xsd:decimal` for a numeric field without
-   * one, and nothing for a temporal field without one — so the key is simply
-   * absent rather than present and null.
+   * The parsed component supplies the declared type when one is present, or the
+   * model's default (`xsd:decimal` for numeric, `xsd:dateTime` for temporal)
+   * rather than ever writing `"@type": null`.
    */
   const numeric = (numberType?: string) => {
     const kind = {
@@ -184,10 +179,8 @@ describe('the XSD type a numeric or temporal slot declares', () => {
 
 describe('the @context the full copy carries', () => {
   /**
-   * Copied from the template's own `properties/@context/properties`, entry by
-   * entry: the standard prefixes as strings, the typed entries as
-   * `{'@type': …}`, and one IRI per child. Copied rather than regenerated, so a
-   * template declaring something unusual keeps it.
+   * Emits the standard JSON-LD prefixes (`rdfs`, `xsd`, typed metadata entries)
+   * together with one property IRI entry per child container property.
    */
   it('carries the standard prefixes and one IRI per child', () => {
     const template = buildTemplate({

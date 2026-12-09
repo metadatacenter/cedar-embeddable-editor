@@ -127,11 +127,7 @@ export class TimePickerComponent implements ControlValueAccessor, OnInit {
     });
   }
 
-  // --- ControlValueAccessor -------------------------------------------------
-  //
-  // Implemented so `[(ngModel)]` keeps working: the widget above binds a `Date`
-  // and listens for `ngModelChange`, exactly as it did with the dependency, so
-  // swapping this in changed one element and no logic.
+  // Implemented so `[(ngModel)]` binds a `Date` and listens for `ngModelChange`.
 
   writeValue(value: Date | null): void {
     const incoming = value ? new Date(value.getTime()) : null;
@@ -177,8 +173,6 @@ export class TimePickerComponent implements ControlValueAccessor, OnInit {
   setDisabledState(isDisabled: boolean): void {
     this.controlDisabled = isDisabled;
   }
-
-  // --- editing --------------------------------------------------------------
 
   /** Accept a typed hour only when it is valid on the face being shown. */
   hourChanged(raw: unknown): void {

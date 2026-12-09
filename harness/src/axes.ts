@@ -8,9 +8,7 @@
  * handlers, cited inline.
  *
  * When CEE grows a new input type, `test/coverage.spec.ts` fails until this
- * list and the library's builder facade both catch up. That failure is the
- * feature: it is what surfaced the five input types CEE could render but the
- * model library could not build, all since added upstream.
+ * list and the library's builder facade both catch up.
  */
 import {
   CedarBuilders,
@@ -136,18 +134,9 @@ export const FIELD_KINDS: FieldKind[] = [
 /**
  * CEE input types with no builder in the model library's facade.
  *
- * Empty — coverage is complete. Every one of CEE's 24 input types can now be
- * generated, so the sweep is exhaustive over the type axis rather than
- * exhaustive-over-what-happened-to-be-buildable.
- *
- * It started at five: `ext-pfas`, whose eight files existed and were already
- * registered everywhere except the `CedarBuilders` facade, and `ext-pubmed`,
- * `ext-rrid`, `ext-nih-grant-id` and `ext-doi`, which had no presence in the
- * model library at all. All five were added upstream.
- *
- * Keep the list and its assertions. Their job now is to fail the moment CEE
- * grows a 25th input type without a matching builder — which is exactly how
- * the original five were found.
+ * Empty because all 24 CEE input types can be generated. Keep this list and
+ * its assertions in `test/coverage.spec.ts` so adding a new input type without
+ * a matching builder fails immediately.
  */
 export const UNCOVERED_INPUT_TYPES: readonly string[] = [] as const;
 

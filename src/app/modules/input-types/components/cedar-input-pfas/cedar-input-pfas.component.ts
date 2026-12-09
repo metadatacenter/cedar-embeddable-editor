@@ -10,15 +10,7 @@ import {
 } from '../../../shared/models/authority/authority-descriptor.model';
 import { InputType } from '../../../shared/models/input-type.model';
 
-/**
- * The PFAS field.
- *
- * All of the behaviour is in `AbstractAuthorityInputComponent` and all of the
- * markup is in `authority-input.component.html`; what is left here is which
- * authority this is. This file was 200-plus lines of the same
- * search-select-resolve flow every other authority field also had its own copy
- * of.
- */
+/** The PFAS field; behaviour lives in `AbstractAuthorityInputComponent` and `authority-input.component.html`. */
 @Component({
   selector: 'app-cedar-input-pfas',
   templateUrl: '../authority/authority-input.component.html',

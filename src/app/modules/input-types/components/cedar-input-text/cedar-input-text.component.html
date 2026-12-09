@@ -15,7 +15,6 @@
   }
   @if (!isOrcid && !isRor && !isRichText) {
     <mat-form-field class="full-width">
-      <!--    <mat-label>{{cds.getRenderingLabelForComponent(component)}}</mat-label>-->
       @if (component.basicInfo.inputType === inputText && !readOnlyMode) {
         <input
           #valueBox

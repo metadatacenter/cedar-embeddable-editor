@@ -16,14 +16,7 @@ import { MultiComponent } from '../models/component/multi-component.model';
 
 /**
  * Builds a new instance from a template, including every declared default the
- * parsed component model exposes.
- *
- * Stateless. It held five fields, and four of them were never read: `dataObject`
- * was assigned nowhere, `templateJsonObj` and `multiInstanceObjectService` were
- * assigned and read nowhere — the second through an `injectMultiInstanceService`
- * call that therefore did nothing — and `dataObjectFull` was a local that a
- * single method wrote and returned. Only the template was genuinely threaded, and
- * it is now a parameter, which is what threading a value through two calls means.
+ * parsed component model exposes. Stateless.
  */
 export class DataObjectBuilderHandler {
   /*
@@ -40,7 +33,6 @@ export class DataObjectBuilderHandler {
       const targetName = iterableComponent.name;
 
       if (component instanceof MultiElementComponent) {
-        // MultiElement
         const multiElement: MultiElementComponent = component as MultiElementComponent;
         const occurrences: InstanceArray = [];
         dataObject.setValue(targetName, occurrences);
@@ -51,7 +43,6 @@ export class DataObjectBuilderHandler {
           }
         }
       } else {
-        // Single Element || Template
         dataObject.setValue(targetName, this.buildOccurrence(component));
       }
     }
@@ -59,7 +50,6 @@ export class DataObjectBuilderHandler {
       const nonIterableComponent = component as FieldComponent;
       const targetName = nonIterableComponent.name;
       if (component instanceof MultiFieldComponent) {
-        // MultiFieldComponent
         const multiField: MultiFieldComponent = component as MultiFieldComponent;
         const occurrences = DataObjectUtil.getDefaultValueWrappers(nonIterableComponent);
         dataObject.setValue(targetName, occurrences);
@@ -70,7 +60,6 @@ export class DataObjectBuilderHandler {
           occurrences.push(DataObjectUtil.getEmptyValueWrapper(nonIterableComponent));
         }
       } else {
-        // SingleFieldComponent
         const defaults = DataObjectUtil.getDefaultValueWrappers(nonIterableComponent);
         // Preserve the historical rule for malformed single-choice declarations:
         // if several choices say they are selected, the last one wins.
@@ -140,10 +129,8 @@ export class DataObjectBuilderHandler {
   /**
    * A new instance of this template, holding nothing.
    *
-   * The envelope is not written here any more. `schema:isBasedOn`, the name, the
-   * description and the four provenance fields are properties of a
-   * `TemplateInstance`, and the writer emits them — `addEnvelope` filled them in
-   * by hand, and had to know all nine keys to do it.
+   * Envelope metadata (`schema:isBasedOn`, name, description, provenance) lives on
+   * `TemplateInstance` and is emitted by the model library's writers.
    */
   buildNewFullDataObject(templateRepresentation: TemplateComponent): TemplateInstance {
     const template = templateRepresentation as CedarTemplate;

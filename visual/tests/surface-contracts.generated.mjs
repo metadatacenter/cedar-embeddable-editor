@@ -263,16 +263,16 @@ export async function checkSurface(page, surface, state, expect, testInfo) {
   }
 }
 
-// Everything a surface draws comes from the shared vocabulary: its two families, four sizes and two
+// Everything a surface draws comes from the shared vocabulary: its one family, four sizes and two
 // weights with Roboto's own spacing, its text colours, its paint (backgrounds, borders, outlines and
 // shadows take only the vocabulary's colours, and a focused element never shows the browser's own
-// ring), and the one corner, the pill and a circle. Generated
-// text in `::before` and `::after`, placeholders and SVG labels are text like any other. The family a
-// surface asks for must also have a loaded face, or the browser draws a fallback while every computed
-// style still names the family. A framework default or a utility class that reintroduces any other
-// value fails here, whatever the source scan saw. The allowed values resolve in the surface's own
-// context, so a host theme override is honoured. Opt-in recipes are checked only at their
-// registered selectors. Literal debt must still be exercised by this scenario.
+// ring), and the one corner, the pill and a circle. Generated text in `::before` and `::after`,
+// placeholders and SVG labels are text like any other. The family a surface asks for must also have
+// a loaded face, or the browser draws a fallback while every computed style still names the family.
+// A framework default or a utility class that reintroduces any other value fails here, whatever the
+// source scan saw. The allowed values resolve in the surface's own context, so a host theme override
+// is honoured. Opt-in recipes are checked only at their registered selectors. Literal debt must still
+// be exercised by this scenario.
 async function checkScale(target, surface, expect, testInfo) {
   const result = await target.evaluate(
     async (root, { scale, defaults, roles, assignments }) => {
@@ -311,7 +311,7 @@ async function checkScale(target, surface, expect, testInfo) {
       probe.remove();
       allowed['border-radius'].add('0px').add('50%');
       allowed.paint.add('rgba(0, 0, 0, 0)');
-      // A shadow is the overlay or dialog shadow, or one drawn only in the vocabulary's colours.
+      // A shadow is the overlay shadow, or one drawn only in the vocabulary's colours.
       const shadowColors = new Set([...allowed.shadow].flatMap((shadow) => shadow.match(/rgba?\([^)]*\)/g) ?? []));
       const found = new Map();
       const roleValues = new WeakMap();

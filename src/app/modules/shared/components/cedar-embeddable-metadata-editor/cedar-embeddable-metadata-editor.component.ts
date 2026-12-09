@@ -202,9 +202,8 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
       );
 
       /*
-       * The three settings the widgets themselves read, applied by the coordinator the
-       * `cedar-embeddable-field` element applies too. A setting handled here alone would work in a
-       * form and not in a lone field.
+       * Apply the widget-level settings through the coordinator shared with
+       * `cedar-embeddable-field` so a form and a lone field stay in sync.
        */
       const widgets = this.widgetConfig.apply(value, this.readOnlyMode);
       this.bridgeBaseUrl = widgets.bridgeBaseUrl;

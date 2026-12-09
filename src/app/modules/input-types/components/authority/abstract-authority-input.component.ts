@@ -41,26 +41,8 @@ export class AuthorityErrorStateMatcher implements ErrorStateMatcher {
 /**
  * The search-select-resolve flow every external authority field performs.
  *
- * ORCID, ROR, PFAS, PubMed, RRID, NIH Grant and DOI had this seven times over —
- * roughly 1,860 lines of components, produced from one another by name
- * substitution. Diffing the five simplest against each other, the only
- * behavioural difference between any two was the pattern deciding whether typed
- * text is an identifier or a name; the rest was class names and dead
- * commented-out code.
- *
- * The cost of that was not tidiness. The blur handling that discards unusable
- * free text existed in one of the seven, was written but never wired up in a
- * second, and was missing from the other five — so six widgets left text in the
- * box over an instance holding nothing. A validator aimed at the wrong object
- * put an error under all seven on the first keystroke. And the PubMed widget
- * still carries PFAS's identifier pattern, because that line was never changed
- * when the file was copied.
- *
- * A subclass supplies a `descriptor` and nothing else. What it must *not* supply
- * is a second copy of anything below.
- *
- * All seven authority widgets extend this class. ORCID and ROR add their own
- * detail panels, but the search and lifecycle rules still live here once.
+ * All seven authority widgets (ORCID, ROR, PFAS, PubMed, RRID, NIH Grant, and DOI)
+ * extend this class and supply only their `descriptor`.
  */
 @Directive()
 export abstract class AbstractAuthorityInputComponent
@@ -68,10 +50,8 @@ export abstract class AbstractAuthorityInputComponent
   implements OnInit, AfterViewInit, AfterViewChecked
 {
   /**
-   * Undefined until the view exists, and for good in read-only mode — the
-   * autocomplete input the trigger reads sits behind an `@if` on it. ORCID and
-   * ROR already tested for that; the other two reached through it inside a
-   * `!readOnlyMode` guard, which is the same fact stated less directly.
+   * Undefined until the view exists, and permanently in read-only mode — the
+   * autocomplete input the trigger reads sits behind an `@if` on it.
    */
   @ViewChild('autoCompleteInput', { static: false, read: MatAutocompleteTrigger }) trigger?: MatAutocompleteTrigger;
   /**
@@ -110,11 +90,6 @@ export abstract class AbstractAuthorityInputComponent
   /**
    * A press has begun on a suggestion, so the blur it causes is not the user
    * leaving the field.
-   *
-   * The same name and the same rule ORCID and ROR already carry. Those two do
-   * not extend this class, they had the guard, and the five widgets folded in
-   * here did not — the identical shape of omission the header describes for the
-   * blur handling itself, found the same way.
    */
   private selectionInProgress = false;
   loadingOptions = false;
@@ -171,10 +146,8 @@ export abstract class AbstractAuthorityInputComponent
           ? of<AuthorityTerm[]>([])
           : this.inputValueControl.valueChanges.pipe(
               startWith(this.inputValueControl.value ?? ''),
-              // The control holds text, never a term: every `mat-option` in the three
-              // templates that drive this binds `[value]` to a compound string. The
-              // read this replaces also handled an option object, which is what the
-              // seven services it came from did before that was true.
+              // The control holds text, never a term: every `mat-option` in
+              // `authority-input.component.html` binds `[value]` to a compound string.
               map((v: string | null) => v ?? ''),
               map((v: string) => v.trim()),
               // Equal text on a new occurrence must still retire the old lookup.
@@ -464,11 +437,8 @@ export abstract class AbstractAuthorityInputComponent
      * clicking a filled field produced a one-item list mirroring what was already in
      * the box, on all seven authorities.
      *
-     * `of([])` is what the two hand-written widgets did before they moved onto this
-     * base — ROR's filter opened with the same comparison and returned nothing — so
-     * this restores their behaviour rather than inventing one. An empty list means
-     * Material shows no panel at all, which is the right answer to "what else could
-     * this be?" when the answer is nothing.
+     * An empty list means Material shows no panel at all, which is the right answer
+     * to "what else could this be?" when the answer is nothing.
      */
     if (this.showsSelectedTerm && query === this.inputValueControl.value) {
       return of([]);
@@ -480,9 +450,7 @@ export abstract class AbstractAuthorityInputComponent
           if (!response || response.found === false) {
             return [];
           }
-          // The resolved record itself is not carried on the term. It was, as
-          // `details`, and nothing on this path ever read it — the two widgets
-          // that show a record fetch it themselves into their own typed field.
+          // The resolved detail record is intentionally omitted; only `iri` and `label` are used.
           return [{ iri: response.id, label: response.name }];
         }),
       );
@@ -506,9 +474,6 @@ export abstract class AbstractAuthorityInputComponent
    * Show the "edit discarded, previous value restored" hint until the author next types, picks a
    * term or clears the box, or the widget shows another occurrence, however long reading it takes
    * (WCAG 2.2.1).
-   *
-   * ORCID and ROR had this; the other five had the message in their templates
-   * with nothing to trigger it.
    */
   protected showRevertHint(): void {
     this.justReverted = true;

@@ -20,11 +20,9 @@ const firefoxLaunch =
 /**
  * Visual baseline for the built web component.
  *
- * Points at `public/`, which holds the concatenated bundle exactly as an
- * embedder would consume it — not the dev server. That distinction matters:
- * the thing shipped to hosts is the concat of runtime + polyfills + main, and
- * an upgrade that breaks the bundle while leaving `ng serve` working is
- * precisely the failure this is here to catch.
+ * Points at `public/`, which holds the single-file packaged bundle produced by
+ * `make-bundle.mjs` exactly as an embedder consumes it — not the dev server —
+ * so packaging regressions are caught even when `ng serve` works.
  */
 export default defineConfig({
   testDir: './tests',
@@ -32,31 +30,10 @@ export default defineConfig({
   workers: process.env.CEDAR_TEST_WORKERS ? Number(process.env.CEDAR_TEST_WORKERS) : undefined,
   forbidOnly: !!process.env.CI,
   /**
-   * No retry locally: a flake here is a failure, and should look like one.
-   *
-   * There was one. Two runs out of roughly a dozen failed a single screenshot
-   * immediately after a fresh bundle and passed on every re-run, so a retry was
-   * added to tell that apart from a real regression while the cause was unknown.
-   *
-   * The cause was very likely this: the dev server sends no `Cache-Control`, and
-   * HTTP then lets a browser reuse a cached response *heuristically*, without
-   * revalidating — so a run straight after a re-bundle could render the previous
-   * build. `host.html` now loads the bundle at a URL keyed to its mtime, and a
-   * test asserts the versioned URL is what actually gets fetched.
-   *
-   * The evidence for dropping the retry, rather than a feeling that it is fixed:
-   *
-   * - 40 consecutive runs at `--retries=0` on one bundle — clean.
-   * - 15 consecutive runs at `--retries=0`, each preceded by a fresh
-   *   `npm run bundle`, which is the condition the failures actually appeared
-   *   under — clean.
-   *
-   * At the observed rate of roughly two in twelve, 55 clean runs has a
-   * probability around 2e-5. `npm run flake-hunt` (RUNS=n) repeats the suite if
-   * this needs re-establishing.
-   *
-   * CI follows the same zero-retry policy. Its shard-union gate also refuses
-   * any retried execution, even if a caller overrides this setting.
+   * Zero retries locally and in CI: a flake is treated as a failure, and CI's
+   * shard-union gate also refuses any retried execution. `host.html` cache-busts
+   * the bundle by mtime and `serve-public.mjs` sends `Cache-Control: no-store`.
+   * Use `npm run flake-hunt` (`RUNS=n`) to stress-test stability.
    */
   retries: 0,
   // Stop a known-red CI/reactor run after its first failed test.
@@ -84,40 +61,14 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       /*
-       * No budget at all, because there is nothing left for one to absorb.
+       * Zero-pixel diff budget and strict 0.02 per-pixel threshold.
        *
-       * A budget existed to swallow rasterisation variance, and the variance
-       * existed because the baselines were compared across machines: recorded on
-       * a developer's macOS laptop, checked on a macOS CI runner that rasterises
-       * text slightly differently. Measured on 2026-08-16, that boundary moved 7
-       * of 106 baselines by 124 to 393 pixels — every failure marginal, none of
-       * them a rendering change, and none distinguishable from a real one.
-       *
-       * `visual/run-in-container.sh` removes the boundary: both sides run the
-       * same Playwright image, so the only thing a diff can now report is a
-       * change in what CEE draws. Two consecutive runs agree to the pixel.
-       *
-       * What the budget used to hide is the argument for zero. `maxDiffPixelRatio`
-       * let a whole footer rebrand through at 0.708% of the desktop page. Its
-       * replacement, an absolute 120, still absorbed four changes in one day
-       * against a stale baseline — a decimal separator's colour and size, a
-       * placeholder from `000` to `sss`, `AM` losing 100 of font weight, and an
-       * occurrence chip shrinking 32px to 26px. The last two sat in `17-real-flat`
-       * for two commits while both the app and the baseline reported agreement.
-       * A baseline that passes while depicting the previous rendering is worse
-       * than no baseline, because the next real diff arrives carrying it.
-       *
-       * A failure here is therefore a rendering change, and the only correct
-       * responses are to fix it or to re-record deliberately. Moving the image
-       * pin in `run-in-container.sh` is the one thing that will move every
-       * baseline at once, exactly as an OS upgrade used to.
-       *
-       * The per-pixel threshold is lowered for the same reason. Playwright's
-       * default of 0.2 counts a pixel as unchanged while its colour stays close,
-       * and pale greys on white stay close. Measured on 2026-10-01, an image card
-       * that lost 30px of height and two widgets whose text changed colour passed
-       * against stale baselines, at differences of 0.10 to 0.15. Rasterisation
-       * noise between two runs of the same code stayed below 0.005.
+       * `visual/run-in-container.sh` runs both local and CI comparisons in the
+       * same pinned Playwright Linux image, eliminating cross-OS rasterisation
+       * variance so consecutive runs agree to the pixel. A tighter threshold
+       * (0.02 vs Playwright's 0.2 default) prevents subtle light-grey/white text
+       * or border regressions from slipping past unchanged. Moving the image pin
+       * in `run-in-container.sh` requires deliberately re-recording baselines.
        */
       maxDiffPixels: 0,
       threshold: 0.02,
@@ -191,11 +142,8 @@ export default defineConfig({
   ],
 
   webServer: {
-    // Was `python3 -m http.server`, on the reasoning that python3 ships with macOS.
-    // GitHub's macos-15 image has no python3 on PATH, and the failure was invisible:
-    // the process produced no output and Playwright reported only its generic
-    // webServer timeout. serve-public.mjs depends on Node, which this suite already
-    // requires, and adds no npm dependency.
+    // Node-based static server (`serve-public.mjs`) avoids external runtime or npm
+    // dependencies and sends `Cache-Control: no-store`.
     command: 'node serve-public.mjs 4455',
     url: 'http://127.0.0.1:4455/host.html',
     reuseExistingServer: !process.env.CI,

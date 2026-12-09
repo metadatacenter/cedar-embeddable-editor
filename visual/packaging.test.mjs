@@ -1,14 +1,10 @@
 /**
- * Tests for the packaging layer — the part of the harness that turns a build into
- * the single file an embedder downloads.
+ * Tests for the packaging layer that turns Angular build output into the single
+ * classic script an embedder downloads.
  *
- * This exists because the packaging step is about to be the thing that breaks.
- * The Angular upgrade replaces the webpack builder with esbuild, which changes
- * the output directory, the filenames, and — the part that actually matters —
- * whether the emitted files can be concatenated at all. Those are exactly the
- * conditions no current build can reproduce, so they are synthesized here: each
- * test writes a fake `dist` in the shape a given builder produces and asserts
- * that packaging still yields one self-contained classic script.
+ * Synthesizes `dist` trees in both legacy webpack and esbuild `application`
+ * shapes (chunked and self-contained ES modules) and asserts that packaging
+ * always yields one self-contained classic script without global scope collisions.
  *
  * Run: npm --prefix visual run test:packaging
  */

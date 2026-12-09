@@ -32,12 +32,8 @@ export const Inject = noopDecoratorFactory;
 export const Optional = noopDecoratorFactory;
 
 /**
- * The lifecycle interfaces the shared code implements.
- *
- * Type-only, so they cost nothing at runtime — but without them the harness
- * could not type-check at all, and for a long time nobody noticed: a deprecated
- * `baseUrl` in `tsconfig.json` made tsc report a configuration error *instead of*
- * checking the program.
+ * Type-only declarations for the Angular lifecycle interfaces implemented by
+ * shared code, so the harness type-checks without Angular installed.
  */
 export interface OnInit {
   ngOnInit(): void;
@@ -105,18 +101,9 @@ export enum ViewEncapsulation {
 }
 
 /**
- * Values copied from Angular, not invented.
- *
- * Only the decorator metadata reads these and the decorators here are no-ops, so
- * the harness never acts on the value — but a wrong one would still be a lie
- * sitting in a file the next person reads to learn what CEE does.
- *
- * `Eager` is Angular 22's name for what was `Default`; both are 1, and `Default`
- * is deprecated rather than gone. The rename matters more than it looks: from 22
- * a component that specifies no strategy gets OnPush, so `ng update` stamped
- * `Eager` onto all 46 of CEE's components to hold the old behaviour. CEE leans on
- * `DoCheck` and mutates model objects in place, so that migration is doing real
- * work, not tidying.
+ * Enum values matching `@angular/core` (`Eager` and deprecated `Default` are both `1`).
+ * CEE uses `Eager` because its components drive rendering from `DoCheck` and mutate
+ * model objects in place.
  */
 export enum ChangeDetectionStrategy {
   OnPush = 0,

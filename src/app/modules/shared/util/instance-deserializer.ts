@@ -39,12 +39,8 @@ import { InstanceObject, InstanceNode, childOf, isInstanceObject } from '../mode
  * edits those names as occurrences. `makeAttributeValuesEditable` unpacks that
  * typed node into typed name slots and sibling atoms; it does not inspect JSON.
  *
- * There was. The model was written straight back out to two JSON trees: `full`,
- * the whole artifact, and `extract`, the same thing with the envelope left off.
- * Four private methods walked the model rebuilding it as plain objects, because
- * plain objects were what CEE's handlers knew how to edit. They edit the model
- * now, so the walk is gone: `full` is the instance and `extract` is its data
- * container, which *is* the instance without its envelope.
+ * `full` is the parsed `TemplateInstance` and `extract` is its `dataContainer`
+ * (the instance without its envelope).
  */
 export class InstanceDeserializer {
   private static readonly readErrors = new WeakMap<object, Array<{ finding: ValidationFinding; suffix: string[] }>>();

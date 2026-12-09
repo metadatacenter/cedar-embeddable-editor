@@ -1,12 +1,10 @@
 <div class="cee-offset-picker" [formGroup]="form">
   <mat-form-field>
     <!--
-      A placeholder, not a `mat-label`. The date field beside it comments its
-      own label out and names itself through `aria-label`, and the clock uses
-      HH/MM — so the offset was the one control in the temporal row with a
-      floating label, and a floating label rests where Material's own 56px
-      field puts it. Against the 48px CEE renders, its text sat seven pixels
-      below the date's, which is the whole of "UTC aligned strangely". A
+      A placeholder, not a `mat-label`. The date field beside it omits a label
+      and names itself through `aria-labelledby`, and the clock uses HH/MM — so
+      a floating label here would sit at Material's 56px resting offset instead
+      of aligning with the value slot of the 48px controls beside it. A
       placeholder occupies the value slot, so it sits where the value it
       stands in for will sit.
     -->

@@ -474,7 +474,6 @@ export class CedarInputDatetimeComponent
     }
 
     if (this.datetimeParsed.timeIsSet) {
-      // reset timepicker UI
       this.timePickerTime = ClockTime.withTime(
         null,
         +this.datetimeParsed.hours,
@@ -482,7 +481,6 @@ export class CedarInputDatetimeComponent
         +this.datetimeParsed.seconds,
       );
 
-      // reset decimal seconds
       this.decimalSeconds = this.datetimeParsed.decimalSeconds.length > 0 ? this.datetimeParsed.decimalSeconds : null;
     } else {
       this.timePickerTime = null;
@@ -521,7 +519,6 @@ export class DatetimeRepresentation {
   timezoneOffset: string;
 
   constructor() {
-    // set default values
     const DEF_ZERO = '00';
     const DEF_ONE = '01';
 

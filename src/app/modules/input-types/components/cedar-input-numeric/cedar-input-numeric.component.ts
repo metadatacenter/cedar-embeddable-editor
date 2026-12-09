@@ -30,12 +30,7 @@ export class CedarInputNumericComponent extends CedarUIDirective implements OnIn
    * `AbstractAuthorityInputComponent` already uses.
    */
   options!: FormGroup;
-  /*
-   * Replaced in `ngOnInit` with one carrying the field's validators. It held a
-   * `Validators.min(10)` that belonged to no field and could never fire, which
-   * was invisible for as long as the group went on holding this control instead
-   * of the real one.
-   */
+  /** Replaced in `ngOnInit` with one carrying the field's validators. */
   inputValueControl = new FormControl<string | null>(null);
   unitOfMeasure: string | null = null;
   constraintMinValue: string | number | null = null;

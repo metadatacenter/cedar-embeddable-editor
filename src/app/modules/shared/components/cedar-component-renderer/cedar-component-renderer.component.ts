@@ -54,7 +54,6 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
   }
   @Input({ required: true }) handlerContext!: HandlerContext;
   @Input({ required: true }) pageBreakPaginatorService!: PageBreakPaginatorService;
-  // tslint:disable-next-line:variable-name
   private _allExpanded = false;
   @Input()
   get allExpanded(): boolean {

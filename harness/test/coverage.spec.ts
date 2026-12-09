@@ -2,9 +2,9 @@
  * Coverage / drift detection.
  *
  * These tests do not exercise behaviour — they assert that the generator keeps
- * up with CEE. When someone adds an input type to `InputType` (as `develop`
- * just did, five times over), this suite fails until either a builder exists
- * for it or it is explicitly acknowledged in UNCOVERED_INPUT_TYPES.
+ * up with CEE. When someone adds an input type to `InputType`, this suite fails
+ * until either a builder exists for it or it is explicitly acknowledged in
+ * `UNCOVERED_INPUT_TYPES`.
  *
  * That is the difference between "we have tests" and "we know what our tests
  * cover".
@@ -48,9 +48,8 @@ describe('input type coverage', () => {
   it('reports the current coverage ratio', () => {
     const total = allInputTypes().length;
     const covered = new Set(FIELD_KINDS.map((k) => k.inputType)).size;
-    // Pinned at complete. Started at 19/24; the five missing builders were
-    // added upstream. This may only ever be 1 — a drop means CEE gained an
-    // input type the model library cannot build.
+    // Pinned at complete (1): a drop means CEE gained an input type the model
+    // library cannot build.
     expect(covered).toBe(total);
     expect(covered / total).toBe(1);
   });

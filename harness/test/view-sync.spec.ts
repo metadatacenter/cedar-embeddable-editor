@@ -1,22 +1,13 @@
 /**
  * Pushing model values back into the widgets.
  *
- * `ActiveComponentRegistryService.updateViewToModel` is what runs after any
- * change that could move a value the user is looking at — a page turn, an
- * instance added or deleted, an instance loaded. It reads the node the model
- * holds and calls `setCurrentValue` on the Angular component showing it.
+ * `ActiveComponentRegistryService.updateViewToModel` runs after any change
+ * that can move a value the user is looking at — a page turn, an instance
+ * added or deleted, or an instance loaded. It reads the node the model holds
+ * and calls `setCurrentValue` on the registered widget.
  *
- * It had **no tests at all**: 245 lines, 28 raw CEDAR key lookups, 0% covered.
- * The harness deliberately avoids Angular, and this looked like an Angular
- * service — but the two Angular types it names are used only as types, so
- * nothing Angular survives compilation. A plain object with `setCurrentValue`
- * is all a widget has to be from here.
- *
- * That matters now because this is the largest remaining stretch of hand-rolled
- * CEDAR JSON reading in CEE, and the shape of it — a ladder of `@value`, then
- * `@id` plus a list of input types, then `rdfs:label` — is exactly what the
- * model library's typed atoms replace. None of that can move until it is
- * pinned.
+ * The Angular types the service references are type-only, so the harness can
+ * exercise it headlessly with plain widget stubs implementing `setCurrentValue`.
  */
 import { describe, expect, it } from 'vitest';
 import {

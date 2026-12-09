@@ -12,7 +12,7 @@ if (!Number.isInteger(budget) || budget < 1 || budget > 16) {
 }
 const mode = process.argv[2] ?? 'full';
 if (!['full', 'prebuilt', 'nonvisual'].includes(mode)) throw new Error(`Unknown gate: ${mode}`);
-// Reserve capacity for build/lint/types while giving the two large Vitest tiers
+// Reserve capacity for build/lint/types while giving the Vitest tiers
 // more than one worker on larger machines. Never exceed the gate's total budget.
 const suiteWorkers = Math.max(1, Math.min(2, Math.floor(budget / 3)));
 const stages = [

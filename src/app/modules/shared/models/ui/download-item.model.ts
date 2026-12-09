@@ -1,19 +1,7 @@
 /**
- * What CEE can hand a developer as a file, as data.
- *
- * These were eight panels once, each printing a dump under the form, and each
- * costing two configuration keys — one to show it and one to expand it. Sixteen
- * keys for a developer's convenience, two of them on by default, so an embedder
- * who configured nothing got a JSON Schema dump and a JSON-LD dump beneath every
- * form.
- *
- * They are downloads now, behind one menu and one key. An embedded component
- * handing you a file is a better answer than one painting JSON under someone
- * else's interface, and the content was already the right shape for it: every
- * panel resolved to exactly one string, which is what a download needs.
- *
- * The descriptor is what keeps that a list rather than seven near-identical
- * blocks. An eighth download costs an entry here and a case in `downloadContentFor`.
+ * Descriptor for a single downloadable artifact view exposed in the download menu.
+ * Adding a new download requires an entry in `DOWNLOAD_ITEMS`, its menu order in
+ * `DOWNLOAD_MENU_ORDER`, and a case in `downloadContentFor`.
  */
 export interface DownloadItemDescriptor {
   /** Stable across renames of the label: the menu's key, and what a test names. */

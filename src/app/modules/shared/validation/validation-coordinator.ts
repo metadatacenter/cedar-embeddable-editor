@@ -210,7 +210,7 @@ export class ValidationCoordinator {
       : [];
   }
 
-  /** Judge the current model before the export writer completes missing slots. */
+  /** Judge the current model as it will be written out for export. */
   private collectStructural(report: DataQualityReport): void {
     const data = this.context.dataContext;
     const template = data.templateRepresentation;

@@ -152,37 +152,13 @@ type ControlledConstraintEntry =
   | ControlledAction;
 
 /**
- * Builds CEE's component tree from the CEDAR Model TypeScript Library's parsed
- * model, instead of walking the template's JSON by hand.
+ * Builds CEE's component tree from the CEDAR Model TypeScript Library's parsed model.
  *
  * The library owns the CEDAR vocabulary and the rules for reading it — which
  * `_ui.inputType` values exist, where each type keeps its constraints, that a
  * field with ontologies is a controlled term, that `_ui.order` decides the
- * children and their sequence. `JsonWalkTemplateParser` re-implements all of
- * that against CEE's own copy of the key constants, which is how CEE came to
- * know four numeric types where the model has seven.
- *
- * Behaviourally this is required to match the walk. Where the two differ, the
- * difference is deliberate and listed below.
- *
- * **`multipleChoice` on a list field.** The walk copies
- * `_valueConstraints.multipleChoice` verbatim. The library normalises it
- * against the property's cardinality — a list whose answer selects several
- * options serialises as an array, so the schema is the half that governs the
- * instance — and both the Java artifact library and this one write it back
- * normalised. Six list fields across the shared corpora declare the two
- * inconsistently, and for those the widget changes: the array now decides. The
- * walk's answer disagrees with what either library would write for the same
- * template.
- *
- * **`_ui.temporalGranularity` on a non-temporal field.** The walk reads it for
- * any field; the library models it only on temporal ones, where it means
- * something. No template in the shared corpora carries it elsewhere.
- *
- * **Absent versus false.** The walk leaves `undefined` wherever a key is
- * missing; the library returns the type's zero — `false`, `null`, an empty
- * array. Nothing downstream distinguishes them, and this parser does not try
- * to reproduce the difference.
+ * children and their sequence, and how list `multipleChoice` is normalised
+ * against property cardinality.
  */
 export class ModelLibraryTemplateParser implements TemplateParser {
   /** The Template Designer's placeholder for a description nobody wrote. */
@@ -502,7 +478,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
       fc.numberInfo.unitOfMeasure = field.valueConstraints.unitOfMeasure ?? null;
       fc.numberInfo.minValue = field.valueConstraints.minValue ?? null;
       fc.numberInfo.maxValue = field.valueConstraints.maxValue ?? null;
-      // The model spells it `decimalPlaces`; CEE's ValueInfo spells it
+      // The model spells it `decimalPlaces`; CEE's NumberInfo spells it
       // `decimalPlace`, matching the JSON key.
       fc.numberInfo.decimalPlace = field.valueConstraints.decimalPlaces ?? null;
     }

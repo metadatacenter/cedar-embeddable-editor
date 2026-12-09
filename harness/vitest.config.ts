@@ -21,14 +21,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const TRANSFORM = [/cedar-embeddable-editor[\\/]src[\\/]/, /cedar-embeddable-editor[\\/]harness[\\/](src|stubs)[\\/]/];
 
 /**
- * Redirect two modules to local stubs.
- *
- * This is a `resolveId` plugin rather than a `resolve.alias` entry because the
- * import we need to intercept is *relative*
- * (`../components/.../cedar-embeddable-metadata-editor.component`, from
- * data-object-util.ts). Vite resolves relative specifiers against the importer's
- * directory before alias regexes get a look in, so an alias silently never
- * fires. A `pre`-enforced resolveId hook runs first and sees the raw specifier.
+ * Redirects Angular and harness-local packages before Vite resolves from the repo root.
  */
 const ceeStubs = (): Plugin => ({
   name: 'cee-stubs',
@@ -68,15 +61,9 @@ export default defineConfig({
       /**
        * One copy of the model library, shared with the app.
        *
-       * The harness has its own `node_modules`, so without this it loads a
-       * second copy — and a second copy means a second `InstanceDataContainer`
-       * class. CEE's tree is built from the app's copy and read through
-       * `instanceof`, so every container the harness looked at came back as
-       * "not a container" and every path resolved to nothing. It cost 220 tests
-       * and looked like a broken walk.
-       *
-       * Two copies used to be merely wasteful: the trees were plain objects and
-       * nothing asked which class they came from. Identity is load-bearing now.
+       * The harness has its own `node_modules`, so without this alias Vite loads a
+       * second copy of `InstanceDataContainer` and `instanceof` checks against
+       * CEE's tree fail.
        */
       {
         find: /^cedar-model-typescript-library$/,
@@ -84,27 +71,12 @@ export default defineConfig({
       },
     ],
   },
-  // Without this, vite-node externalizes CEE's `.ts` files and hands them to
-  // node's vm untransformed — which fails on the first `import` with a bare
-  // "Invalid or unexpected token". Forcing them through Vite's transform is the
-  // whole trick to running Angular-era TypeScript headlessly.
-  //
-  // Keep the pattern narrow. Inlining everything (`/.*/`) also inlines `vitest`,
-  // which gives the spec files a second copy of `describe`/`it` that the runner
-  // never sees — the suite then "passes" by collecting zero tests.
-  // CEE's domain services carry `@Injectable()`. esbuild only lowers decorators
-  // when `experimentalDecorators` is on, and it discovers that from the nearest
-  // tsconfig — which for files under `src/` is the repo's `tsconfig.json`, where
-  // the flag is absent (it lives in `tsconfig.base.json`). Without this, the
-  // decorator survives transform and node dies on `@__vite_ssr_import_0__...`.
-  //
-  // Written as `oxc` because Vite 8 transforms with oxc and ignores an `esbuild`
-  // block outright. `decorator.legacy` is `experimentalDecorators`; the pair
-  // `assumptions.setPublicClassFields` and
-  // `typescript.removeClassFieldsWithoutInitializer` is `useDefineForClassFields:
-  // false`, which oxc only honours when both are set. That keeps static class
-  // fields (InputType, CedarModel, …) plain assignments, matching how CEE
-  // actually compiles.
+  // CEE's domain services carry `@Injectable()`, while `experimentalDecorators`
+  // lives in `tsconfig.base.json` rather than the repo's `tsconfig.json`.
+  // Configure Vite 8's oxc transform directly: `decorator.legacy` lowers legacy
+  // decorators, and `setPublicClassFields` + `removeClassFieldsWithoutInitializer`
+  // together preserve `useDefineForClassFields: false` so static class fields
+  // (InputType, CedarModel, …) remain plain assignments matching Angular's build.
   oxc: {
     target: 'es2022',
     decorator: { legacy: true },
@@ -135,54 +107,26 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reportsDirectory: path.resolve(here, 'coverage'),
-      // `.ts` explicitly. Without the extension Vitest 4 hands the component
-      // `.html` templates to the coverage remapper, which parses them as
-      // JavaScript and prints six "Unexpected JSX expression" stacks before
-      // dropping them anyway.
+      // Keep `.ts` explicit so Vitest's coverage remapper does not try to parse
+      // Angular `.html` component templates as JavaScript.
       include: ['src/app/modules/shared/**/*.ts'],
       /**
-       * Files this harness cannot load, so counting them measures nothing.
+       * Files excluded from domain coverage floors.
        *
-       * The harness imports no Angular on purpose — that is what lets it survive a
-       * framework upgrade untouched — so anything that reaches for Angular is
-       * unreachable here by construction, not merely untested. Both translate
-       * loaders import `@ngx-translate/core` and `@angular/common/http`. They sat at
-       * 0% and pulled the `shared/util` floor to 89.71%, which failed `test:ci` for
-       * a coverage gap that no test could ever close.
-       *
-       * They are covered where they can be: the browser suite serves an external
-       * language map from `visual/generate-fixtures.mjs` and asserts both the
-       * fetched map and the built-in fallback.
-       *
-       * `FRONTEND-RUNBOOK.md#cee` already makes this argument for the rest of `shared/` —
-       * "the headline number for all of `shared/` is meaningless" — and this floor
-       * had quietly acquired the same problem. Keep the list short: an entry here
-       * must be unreachable to the harness, not just inconvenient to test.
+       * Entries here must be either non-source test files or code unreachable in
+       * this Angular-free, DOM-free harness (and covered in the unit or visual
+       * suites instead) — never merely untested domain code.
        */
       exclude: [
-        /*
-         * CEE's own Angular specs, which are not source and are measured by the
-         * unit suite that runs them. Stated rather than assumed: Vitest excluded
-         * `*.spec.ts` by default until 4, where the `include` glob above started
-         * pulling all five in at 0% — `template-markup-policy.spec.ts` by itself
-         * took the `shared/util` floor from 90% to 78.72%.
-         *
-         * This entry is not an instance of the rule below. It removes test code
-         * from a measurement of source, rather than excusing source the harness
-         * cannot reach.
-         */
+        // Test files under `src/` are measured by the unit suite, not counted as source.
         'src/app/modules/shared/**/*.spec.ts',
+        // Import `@ngx-translate/core` and `@angular/common/http`; covered by visual language tests.
         'src/app/modules/shared/util/fallback-translate-loader.ts',
         'src/app/modules/shared/util/fallback-translate-loader-factory.ts',
-        // Same rule, different dependency: the template rich-text policy needs a
-        // DOM, and DOMPurify without one does not degrade — `sanitize` is not a
-        // function. The harness can reach exactly one branch of that file, the
-        // fail-closed guard, and `template-markup-policy-fallback.spec.ts` asserts
-        // it. The allowlist itself is asserted under jsdom and in the browser.
+        // DOMPurify requires a DOM; the harness only exercises the fail-closed guard
+        // (`template-markup-policy-fallback.spec.ts`), while the allowlist is covered under jsdom and in the browser.
         'src/app/modules/shared/util/template-markup-policy.ts',
-        // These are host/Angular boundary coordinators. Their direct root-unit
-        // suites cover them at focused thresholds; counting them here at 0%
-        // would mix suite ownership and dilute the domain util floor.
+        // Host/Angular boundary coordinators covered by dedicated root unit suites.
         'src/app/modules/shared/util/artifact-input-coordinator.ts',
         'src/app/modules/shared/util/wrapper-config-coordinator.ts',
       ],
@@ -192,20 +136,9 @@ export default defineConfig({
        * gates. Angular components and REST/view models remain in the report for
        * visibility but do not dilute or satisfy these floors.
        *
-       * Branches sit at 85 rather than 90 because Vitest has counted them
-       * differently since version 4, not because the suite got worse. Vitest 4
-       * dropped the old V8 mapping for AST-aware remapping and offers no way
-       * back, and the same source that cleared 90 everywhere under Vitest 1
-       * measured 90.62 (factory), 87.7 (handler), 86.6 (util) and 91.51
-       * (validation) under 4. No test was removed and no branch stopped being
-       * exercised — branches that the old mapping never counted are now in the
-       * denominator. Under Vitest 5 on 2026-10-28 they measure 97.03, 88.73,
-       * 85.54 and 90.71.
-       *
-       * Uniform at 85 rather than tuned per directory, because a floor a
-       * fraction under today's number is a tripwire for noise rather than for
-       * regression. Statements stay at 90. The lowest, util's, is 90.69, so that
-       * floor still bites.
+       * Branches use a uniform 85% floor (statements stay at 90%) under Vitest's
+       * AST-aware V8 remapping, which counts additional implicit branches in the
+       * denominator.
        */
       thresholds: {
         'src/app/modules/shared/factory/**': { statements: 90, branches: 85 },

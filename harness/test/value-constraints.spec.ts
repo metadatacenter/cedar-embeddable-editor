@@ -414,16 +414,12 @@ describe('choice literals', () => {
    * seeds a multi field's value wrappers from `selectedByDefault`, so the
    * instance is non-empty before any user interaction.
    *
-   * Reaching it needs `minItems > 0` (data-object-builder.handler.ts:96), and
-   * for a checkbox that means marking the field required. Checkbox and
+   * Reaching it needs `minItems > 0` in `DataObjectBuilderHandler.buildRecursively`,
+   * and for a checkbox that means marking the field required. Checkbox and
    * multiple-choice-list fields are multiple by nature, so their deployment
    * builder has no `withMinItems`; what a template carries for them is derived
    * from `requiredValue` — one when required, zero otherwise — and both this
-   * library and the Java one write it that way. Injecting `minItems` into the
-   * JSON by hand reaches the same code, but only under CEE's own JSON walk:
-   * the model library ignores a declared bound on an always-multiple child in
-   * favour of the derivation. Required is the realistic route and it works
-   * whichever parser is underneath.
+   * library and the Java one write it that way.
    */
   it('pre-seeds the instance from a default-selected literal on a multi field', () => {
     const kind = kindOf(

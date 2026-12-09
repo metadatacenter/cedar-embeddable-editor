@@ -177,10 +177,6 @@ export class FieldValueValidator {
     // a controlled term the same way everything else in CEE does. A node the
     // model does not read as an id/label pair is not a controlled value to it,
     // and is left alone here too — which is what the two reads below answer.
-    //
-    // There was a container guard here, from when every node was a plain object
-    // and a value was one too. A value is an atom, so the guard rejected every
-    // node this validator exists to look at.
     const id = InstanceValueNode.iri(node);
     const label = InstanceValueNode.label(node);
     const hasId = typeof id === 'string' && id !== '';

@@ -91,13 +91,8 @@ export class ExternalAuthorityLookupService {
   }
 
   /**
-   * Resolve a single identifier to its term.
-   *
-   * Generic in the document returned. Five authorities answer with
-   * `AuthorityDetailResponse` — `{found, name, id}` and nothing more, which is
-   * the default. ORCID answers with a researcher record and ROR with an
-   * organisation record, and each of those two renders a panel from it, so they
-   * name their own type here rather than casting at the call site.
+   * Resolve a single identifier to its term (defaulting to `AuthorityDetailResponse`,
+   * `{found, name, id}`).
    */
   resolve<T = AuthorityDetailResponse>(inputType: InputType, id: string): Observable<T> {
     const url = this.detailsUrlFor(inputType);

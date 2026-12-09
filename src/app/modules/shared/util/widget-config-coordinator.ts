@@ -14,12 +14,12 @@ export interface WidgetConfigResult {
  * The configuration the field widgets themselves read, applied to the services they
  * read it from.
  *
- * Three settings reach a widget rather than the form around it: where the external
- * authorities are, whether a template author's rich text is trusted, and whether the
- * form is being read rather than filled in. They are applied here because two things
- * now render widgets — the editor, and the `cedar-embeddable-field` element — and a
- * setting applied by only one of them is a setting that works in a form and not in a
- * field.
+ * Four settings reach a widget rather than the form around it: where the external
+ * authorities are (`bridgeBaseUrl`), whether a template author's rich text is
+ * trusted (`trustTemplateRichText`), whether the form is read-only (`readOnlyMode`),
+ * and whether empty trial fields stay quiet (`suppressEmptyFieldErrors`). They are
+ * applied here because both `<cedar-embeddable-editor>` and `<cedar-embeddable-field>`
+ * render widgets and must stay in sync.
  *
  * Everything else a host configures describes the surroundings: the download menu, the
  * expand controls, the template description. Those stay with the editor, which is the
@@ -38,19 +38,9 @@ export class WidgetConfigCoordinator {
   apply(config: CeeConfig, currentReadOnly: boolean): WidgetConfigResult {
     const bridgeBaseUrl = baseUrl(config, CEE_CONFIG_KEY.bridgeBaseUrl);
 
-    // Every external authority's two endpoints, in one loop.
-    //
-    // This was fourteen near-identical blocks — read a config key, fall back to
-    // a default path, prepend the base URL, hand the result to that authority's
-    // own service. An eighth authority cost two more blocks, a new service, and
-    // a new injected dependency. Both paths come from the descriptor, so a host
-    // moves all fourteen endpoints together by moving `bridgeBaseUrl`, or none
-    // of them — and the resource root they hang off is CEE's too, so what the
-    // host names is the server and nothing below it.
-    //
-    // Nothing is registered when the host names no bridge server, which is what
-    // makes an unconfigured lookup answer with no terms rather than with a
-    // request to whichever deployment the default happened to name.
+    // Register every authority's search and details endpoints under `bridgeBaseUrl`.
+    // Nothing is registered when no bridge server is configured, so unconfigured
+    // lookups fail cleanly instead of issuing relative requests to the host origin.
     if (bridgeBaseUrl !== null) {
       const authorityRoot = bridgeBaseUrl + EXTERNAL_AUTHORITY_PATH;
       for (const descriptor of AUTHORITY_DESCRIPTORS) {

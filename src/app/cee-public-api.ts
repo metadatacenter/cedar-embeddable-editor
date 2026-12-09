@@ -28,15 +28,7 @@
  * contract cannot drift from the code by being edited in only one place.
  */
 
-/**
- * A configuration key, as a type.
- *
- * Every key of `CeeConfig`, now that the interface is closed. It was
- * `Exclude<keyof CeeConfig, number | symbol>`, which is what an index signature
- * costs: `keyof` on an open interface is `string | number | symbol`, so the type
- * of a key had to be narrowed back down by hand and named nothing more precise
- * than "a string".
- */
+/** A configuration key for `<cedar-embeddable-editor>`, as a type. */
 export type CeeConfigKey = keyof CeeConfig;
 
 /**
@@ -118,8 +110,8 @@ export interface CeeConfig extends CeeCommonConfig {
 
   /**
    * Offers a menu that saves CEE's views of the artifact as files — the instance
-   * as JSON-LD plus standard and compact YAML, the template as JSON Schema plus
-   * standard and compact YAML, and the data quality report.
+   * as JSON-LD, standard and compact YAML, and RDF (Turtle and N-Quads), the
+   * template as JSON Schema plus standard and compact YAML, and the data quality report.
    *
    * Off by default, so an embedded form offers nothing of the sort unless a host
    * asks. Nothing is rendered under the form either way.
@@ -144,13 +136,14 @@ export interface CeeConfig extends CeeCommonConfig {
 /** Supported values of the host `density` HTML attribute on CEE and CEF. */
 export type CeeDensity = 'compact' | 'authoring' | 'comfortable';
 
-/** A JSON-serialisable value, as it appears in a CEDAR artifact. */
 /** Exact numeric atoms returned by the model library's raw-source readers. Use its JSON writer for serialization. */
 export interface CeeExactNumber {
   readonly cedarExactDecimal: true;
   toString(): string;
   toJSON(): unknown;
 }
+
+/** A JSON-serialisable value, as it appears in a CEDAR artifact. */
 export type CeeJsonValue = string | number | CeeExactNumber | boolean | null | CeeJsonObject | CeeJsonValue[];
 
 export interface CeeJsonObject {
@@ -181,31 +174,13 @@ export interface CeeSaveSnapshot {
   readonly acknowledge: (stored: CeeJsonObject) => CeeJsonObject;
 }
 
-/**
- * A template and an instance of it, supplied together.
- *
- * The members are `templateObject` and `instanceObject`, the same names the two
- * separate inputs carry. They were published here as `template` and `instance`,
- * which read better and are not what the editor destructures — a host following
- * the declaration got "Template Object is missing." at runtime. Nothing checked
- * the two against each other, so the names could differ without either side
- * looking wrong on its own.
- */
+/** A template and an instance of it, supplied together. */
 export interface CeeTemplateAndInstance {
   templateObject: CeeJsonObject;
   instanceObject: CeeJsonObject;
 }
 
-/**
- * One thing wrong with the instance, as the data quality report sees it.
- *
- * Every member the runtime object carries, unlike `CeeDataQualityReport`, which
- * declares a subset because the report also holds CEE's internal working views. A
- * problem has no internals — it exists to be read by a host — so anything missing
- * here is missing by mistake, which `field` and `inputType` were: documented in the
- * validation guide, present at runtime, and absent from this interface, so a
- * TypeScript host could not read either without a cast.
- */
+/** One thing wrong with the instance, as the data quality report sees it. */
 export interface CeeValidationProblem {
   /** Shared rule category and instance save decision. Optional for older producers. */
   category?: 'structural' | 'constraint' | 'completeness' | 'verification';
@@ -356,7 +331,7 @@ export interface CeeChangeDetail {
  *
  * `trace`, `error`, `valueChanged`, and `ready` are emitted by
  * `MessageHandlerService`. `message` remains declared for compatibility but is
- * not emitted; structured instance changes use the DOM `change` event above.
+ * not emitted; structured instance changes use the DOM `metadataChange` event above.
  */
 export interface CeeEventHandler {
   /** A diagnostic. `value` is the object it concerns, where there is one. */
@@ -366,7 +341,7 @@ export interface CeeEventHandler {
   /** Called after a field mutation actually changes the serialized instance. */
   valueChanged?: (path: string[], value: unknown) => void;
   /**
-   * @deprecated Never emitted. Listen for the structured DOM `change` event;
+   * @deprecated Never emitted. Listen for the structured DOM `metadataChange` event;
    * this compatibility member will be removed in the next major release.
    */
   message?: (message: string) => void;
@@ -388,9 +363,7 @@ export type CedarEmbeddableFieldEventHandler = Pick<CeeEventHandler, 'trace' | '
  * template and optionally an instance, so `templateAndInstanceObject` supplies
  * between them what the two separate inputs do and cannot be combined with either.
  *
- * `eventHandler` is the exception, and deliberately: it may be replaced. The
- * sentence above used to be written of every member, which was false for the
- * handler and meaningless for the three read-only getters below.
+ * `eventHandler` is the exception, and deliberately: it may be replaced.
  */
 export interface CedarEmbeddableEditorElement extends HTMLElement {
   /** Validity changed after asynchronous checks; the instance itself did not change. */

@@ -150,14 +150,6 @@ $identity-text: 72px;
   white-space: nowrap;
 }
 
-/*
- * Draft or published is the word itself, at the same weight and colour as the version above it.
- *
- * It was a bordered pill, then a heavier weight, then a green for published — three attempts to
- * decorate a fact that reads perfectly well undecorated. The word says which state the template is
- * in; nothing else has to.
- */
-
 .template-actions {
   grid-area: actions;
   display: flex;

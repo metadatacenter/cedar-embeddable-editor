@@ -233,17 +233,8 @@ export class ActiveComponentRegistryService {
                   ActiveComponentRegistryService.iriValueForWidget(pageNode, component, handlerContext.readOnlyMode),
                 );
               }
-              /*
-               * A page holding nothing falls through to the clear below, which is
-               * where it always went. There was a branch here for it, testing
-               * `Object.keys(pageNode).length === 0` — and a node is one of the
-               * model library's classes, whose own enumerable properties are never
-               * none, while an unfilled IRI-valued slot is an atom rather than a
-               * container. So the test could not hold either way, and the widget
-               * was cleared with `undefined` instead of `null` by a line that
-               * never ran.
-               */
             } else if (uiComponent) {
+              // Empty occurrence: clear the reused widget.
               uiComponent.setCurrentValue(null);
             }
           }

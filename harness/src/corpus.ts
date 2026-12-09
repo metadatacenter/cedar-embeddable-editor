@@ -16,10 +16,10 @@ import { DocumentKey } from './document-keys';
  * were authored by people and by the CEDAR Template Editor, so they are the
  * only input here that is independent of that library.
  *
- * That independence is the point, and it becomes load-bearing if CEE ever
- * parses templates *with* the library: the generated tests would then have the
- * library on both sides of the comparison, and would agree with themselves
- * regardless of whether either matched the spec. These would still fail.
+ * That independence is load-bearing because CEE parses templates with the
+ * model library: generated tests have the library on both sides of the
+ * comparison and could agree with themselves even when diverging from the spec.
+ * These fixtures fail independently.
  *
  * The fixtures live in this repository so every checkout must run the
  * independent corpus. Missing or incomplete fixtures are a hard error: these

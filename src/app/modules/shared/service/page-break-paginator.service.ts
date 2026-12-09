@@ -71,40 +71,4 @@ export class PageBreakPaginatorService {
     }
     return null;
   }
-
-  // hasPreviousPage(): boolean {
-  //   return (this.currentPageBreakIndex > 0);
-  // }
-
-  // goToAndGetPreviousPage(): CedarComponent[] {
-  //   if (this.hasPreviousPage()) {
-  //     this.currentPageBreakIndex--;
-  //     return this.getCurrentPage();
-  //   }
-  //   return null;
-  // }
-
-  // decrementPage(): void {
-  //   if (this.currentPageBreakIndex > 0) {
-  //     this.currentPageBreakIndex--;
-  //   }
-  // }
-
-  // hasNextPage(): boolean {
-  //   return (this.currentPageBreakIndex < this.pageBreakChildren.length - 1);
-  // }
-
-  // goToAndGetNextPage(): CedarComponent[] {
-  //   if (this.hasNextPage()) {
-  //     this.currentPageBreakIndex++;
-  //     return this.getCurrentPage();
-  //   }
-  //   return null;
-  // }
-  //
-  // incrementPage(): void {
-  //   if (this.currentPageBreakIndex < this.pageBreakChildren.length - 1) {
-  //     this.currentPageBreakIndex++;
-  //   }
-  // }
 }
