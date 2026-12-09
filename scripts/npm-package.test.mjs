@@ -1,8 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { packageMetadata } from './npm-package.mjs';
+import { assertNoEmbeddedPackageMetadata, packageMetadata } from './npm-package.mjs';
 
 it('the integration build preserves every hosted style replacement while deferring RDF', () => {
   const angular = JSON.parse(readFileSync(new URL('../angular.json', import.meta.url), 'utf8'));
@@ -70,4 +72,43 @@ it('ships both font variants while retaining the standalone default and aligned 
   assert.equal(metadata.exports['./package.json'], './package.json');
   assert.ok(metadata.files.includes('cedar-embeddable-editor.host-fonts.js'));
   assert.ok(metadata.files.includes('bundle-manifest.host-fonts.json'));
+});
+
+it('rejects embedded package.json metadata in compiled CEE bundles', () => {
+  assert.doesNotThrow(() =>
+    assertNoEmbeddedPackageMetadata(Buffer.from('var v="2.0.43";console.log(v);'), 'standalone'),
+  );
+  assert.throws(
+    () =>
+      assertNoEmbeddedPackageMetadata(Buffer.from('var p={devDependencies:{"@angular/cli":"22"}};'), 'standalone'),
+    /embeds package\.json metadata/,
+  );
+  assert.throws(
+    () =>
+      assertNoEmbeddedPackageMetadata(
+        Buffer.from('var r="https://nexus.bmir.stanford.edu/repository/npm-cedar/";'),
+        'host-fonts',
+      ),
+    /embeds package\.json metadata/,
+  );
+});
+
+it('source files import only named version from package.json', () => {
+  const srcRoot = resolve(fileURLToPath(new URL('..', import.meta.url)), 'src');
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((entry) => {
+      const full = join(dir, entry);
+      return statSync(full).isDirectory() ? walk(full) : [full];
+    });
+  const violations = [];
+  const pattern = /^\s*import\s+(.+?)\s+from\s+['"]([^'"]*package\.json)['"]/gm;
+  for (const file of walk(srcRoot).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'))) {
+    const text = readFileSync(file, 'utf8');
+    for (const match of text.matchAll(pattern)) {
+      if (!/^\{\s*version(?:\s+as\s+[A-Za-z_$][\w$]*)?\s*\}$/.test(match[1].trim())) {
+        violations.push(relative(srcRoot, file));
+      }
+    }
+  }
+  assert.deepEqual(violations, []);
 });

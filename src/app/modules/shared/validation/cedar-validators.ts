@@ -68,9 +68,23 @@ export class CedarValidators {
   /** Every declared constraint for this field, as a single Angular validator. */
   static forComponent(component: FieldComponent): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
+      const configProblems = FieldValueValidator.validateConfiguration(component);
+      const valueProblems = FieldValueValidator.validate(component, control.value, component.path ?? []);
+      // If value evaluation already reached a definite match/mismatch verdict on the pattern, suppress
+      // a transient `regexEvaluation` from the separate configuration syntax probe so both
+      // PatternUnavailable and Pattern messages cannot appear on the same field simultaneously.
+      const valueHasDefiniteRegexVerdict =
+        Boolean(component.valueInfo.regex) &&
+        typeof control.value === 'string' &&
+        control.value.length > 0 &&
+        !valueProblems.some(
+          (problem) => problem.code === ValidationCode.regexPending || problem.code === ValidationCode.regexEvaluation,
+        );
       const problems = [
-        ...FieldValueValidator.validateConfiguration(component),
-        ...FieldValueValidator.validate(component, control.value, component.path ?? []),
+        ...(valueHasDefiniteRegexVerdict
+          ? configProblems.filter((problem) => problem.code !== ValidationCode.regexEvaluation)
+          : configProblems),
+        ...valueProblems,
       ].filter((problem) => problem.code !== ValidationCode.regexPending);
       if (problems.length === 0) {
         return null;

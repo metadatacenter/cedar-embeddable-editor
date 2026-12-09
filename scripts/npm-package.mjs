@@ -113,6 +113,28 @@ export const packageMetadata = (rootPackage = readJson(resolve(ROOT, 'package.js
   };
 };
 
+const FORBIDDEN_PACKAGE_METADATA_MARKERS = [
+  '"devDependencies"',
+  'devDependencies:',
+  '"publishConfig"',
+  'publishConfig:',
+  '"allowScripts"',
+  'allowScripts:',
+  '"test:ci"',
+  'nexus.bmir.stanford.edu',
+  '@org.metadatacenter/cedar-design-tokens',
+];
+
+export const assertNoEmbeddedPackageMetadata = (bundle, label) => {
+  for (const marker of FORBIDDEN_PACKAGE_METADATA_MARKERS) {
+    if (bundle.includes(Buffer.from(marker))) {
+      throw new Error(
+        `the ${label} bundle embeds package.json metadata (${marker}). Import only \`{ version }\` from package.json.`,
+      );
+    }
+  }
+};
+
 export const assertSourceBundle = () => {
   if (!existsSync(SOURCE_BUNDLE) || !existsSync(SOURCE_MANIFEST)) {
     throw new Error('browser-tested bundle is missing. Run: npm run test:visual:prebuilt');
@@ -132,6 +154,8 @@ export const assertSourceBundle = () => {
     // Text fonts use this data URL; the separately encoded Material icon face must remain.
     throw new Error('host-font bundle did not remove embedded text font data');
   }
+  assertNoEmbeddedPackageMetadata(bundle, 'standalone');
+  assertNoEmbeddedPackageMetadata(hosted, 'host-fonts');
   return { bundle, manifest };
 };
 
@@ -142,18 +166,24 @@ const readTypes = () => {
   return readFileSync(SOURCE_TYPES);
 };
 
-export const expectedFiles = () => ({
-  ...integrationFiles(),
-  'cedar-embeddable-editor.js': readFileSync(SOURCE_BUNDLE),
-  'cedar-embeddable-editor.host-fonts.js': readFileSync(SOURCE_BUNDLE.replace('.js', '.host-fonts.js')),
-  'bundle-manifest.host-fonts.json': readFileSync(SOURCE_MANIFEST.replace('.json', '.host-fonts.json')),
-  'cedar-embeddable-editor.d.ts': readTypes(),
-  'bundle-manifest.json': readFileSync(SOURCE_MANIFEST),
-  'README.md': readFileSync(resolve(ROOT, 'README.md')),
-  'CHANGELOG.md': readFileSync(resolve(ROOT, 'CHANGELOG.md')),
-  'license.txt': readFileSync(resolve(ROOT, 'license.txt')),
-  'package.json': Buffer.from(`${JSON.stringify(packageMetadata(), null, 2)}\n`),
-});
+export const expectedFiles = () => {
+  const integration = integrationFiles();
+  if (integration['integration.mjs']) {
+    assertNoEmbeddedPackageMetadata(integration['integration.mjs'], 'integration');
+  }
+  return {
+    ...integration,
+    'cedar-embeddable-editor.js': readFileSync(SOURCE_BUNDLE),
+    'cedar-embeddable-editor.host-fonts.js': readFileSync(SOURCE_BUNDLE.replace('.js', '.host-fonts.js')),
+    'bundle-manifest.host-fonts.json': readFileSync(SOURCE_MANIFEST.replace('.json', '.host-fonts.json')),
+    'cedar-embeddable-editor.d.ts': readTypes(),
+    'bundle-manifest.json': readFileSync(SOURCE_MANIFEST),
+    'README.md': readFileSync(resolve(ROOT, 'README.md')),
+    'CHANGELOG.md': readFileSync(resolve(ROOT, 'CHANGELOG.md')),
+    'license.txt': readFileSync(resolve(ROOT, 'license.txt')),
+    'package.json': Buffer.from(`${JSON.stringify(packageMetadata(), null, 2)}\n`),
+  };
+};
 
 export const assertStagedPackage = () => {
   const { manifest } = assertSourceBundle();
