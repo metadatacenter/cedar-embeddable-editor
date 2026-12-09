@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { open } from './support/host';

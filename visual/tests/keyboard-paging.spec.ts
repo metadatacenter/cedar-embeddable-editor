@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { currentMetadata, open } from './support/host';
 
 test('repeated-value chips navigate and activate inside the component shadow root', async ({ page }) => {

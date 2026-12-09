@@ -6,7 +6,7 @@ import { expectPixelBaseline, PIXEL_ONLY, pixelBaselinesEnabled } from './browse
  * excludes: shadow-DOM styling, Material layout, interactive states, and
  * pixel-exact baselines.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { readFileSync } from 'node:fs';
 import { elementIrisOf, literalNode, literalOf, termOf, valueOf } from './values';
 import { NARROW_ONLY, WIDTH_INDEPENDENT } from './width-tags';

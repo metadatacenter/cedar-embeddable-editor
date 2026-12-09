@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/test';
 import { open } from './support/host';
 
 for (const fonts of ['bundled', 'host']) {

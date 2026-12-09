@@ -10,7 +10,7 @@
  * whose markup the sanitizer would change, which between them give every setting something to
  * act on. The field element renders the text field and the rich-text block on their own.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './support/test';
 import { BUNDLE_VERSION, open } from './support/host';
 
 /** All 2^n assignments of the named boolean settings. */

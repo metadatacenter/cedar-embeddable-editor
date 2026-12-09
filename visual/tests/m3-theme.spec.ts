@@ -1,6 +1,6 @@
 import { expectPixelBaseline } from './browser-policy';
 import { canonicalStyleValue } from './surface-contracts.generated.mjs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { BUNDLE_VERSION, open } from './support/host';
 import { fieldBox } from './support/field-box';
 

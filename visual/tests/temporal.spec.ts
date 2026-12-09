@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { valueOf } from './values';
 import { BUNDLE_VERSION, open } from './support/host';
 

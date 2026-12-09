@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import type { CeeLocation, CeeRevealOptions } from '../../src/app/cee-public-api';
 import { open } from './support/host';
 import { fieldBox } from './support/field-box';

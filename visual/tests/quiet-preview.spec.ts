@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './support/test';
 import { open } from './support/host';
 
 async function requireFields(page: Page, fixture: string) {

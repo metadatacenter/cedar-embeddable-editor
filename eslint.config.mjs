@@ -59,6 +59,26 @@ export default tseslint.config(
     },
   },
   {
+    // A spec takes `test` from the suite's own fixture, whose page gives WebKit on Linux the
+    // pointer focus Safari has on macOS. One that took Playwright's directly would pass in the
+    // Linux container and could still fail in Safari.
+    files: ['visual/tests/**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              allowTypeImports: true,
+              message: "Import from './support/test', whose page gives WebKit on Linux Safari's pointer focus.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     // The accessibility rules catch what a template can state wrongly on its own: an image with no
     // text alternative, a click with no key, a handler on something focus cannot reach. CED uses the

@@ -12,7 +12,7 @@ import { expectPixelBaseline } from './browser-policy';
  * The fields come out of the editor's own fixtures, so nothing here can pass against
  * an artifact written to make it pass.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import type { CedarEmbeddableFieldChangeDetail } from '../../src/app/cee-public-api';
 import { BUNDLE_VERSION } from './support/host';
 

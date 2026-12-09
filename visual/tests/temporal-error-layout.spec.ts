@@ -1,5 +1,5 @@
 import { expectPixelBaseline } from './browser-policy';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/test';
 import { open } from './support/host';
 
 for (const host of ['editor', 'field']) {

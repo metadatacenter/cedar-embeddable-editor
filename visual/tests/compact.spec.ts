@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/test';
 import { BUNDLE_VERSION, open } from './support/host';
 
 test('compact CEF matches read-only height and stays compact after typing and clearing', async ({ page }) => {

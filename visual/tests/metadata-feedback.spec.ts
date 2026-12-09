@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { open } from './support/host';
 
 test('numeric range warnings appear while typing and clear before leaving the field', async ({ page }, testInfo) => {

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/test';
 import { addAttributeRow, open } from './support/host';
 import type { CedarEmbeddableEditorElement } from '../../src/app/cee-public-api';
 

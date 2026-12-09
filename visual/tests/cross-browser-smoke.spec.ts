@@ -7,7 +7,7 @@
  * DOM, Angular Material overlays, form events and host-facing properties —
  * without pixels.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { open } from './support/host';
 import { valueOf } from './values';
 import { fieldBox } from './support/field-box';

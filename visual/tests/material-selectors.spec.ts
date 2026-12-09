@@ -12,7 +12,7 @@
  * adds a check, and a Material rename fails this suite with the selector named
  * instead of leaving 60 screenshots to interpret.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
