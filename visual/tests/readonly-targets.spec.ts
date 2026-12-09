@@ -13,7 +13,10 @@ for (const fixture of ['01-input-types', '04-controlled-terms', '08-authority'])
       const links = page.locator('.cee-term-link-action, .cee-authority-icon-link');
       expect(await links.count()).toBeGreaterThan(0);
       for (const link of await links.all()) {
-        await link.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+        // Scrolled only when it is not already in view. On macOS a scroll shows an overlay scroll bar
+        // for a moment, and it takes a click at the viewport's right edge, where a narrow layout puts
+        // a link.
+        await link.scrollIntoViewIfNeeded();
         const geometry = await link.evaluate((element) => {
           const target = element.getBoundingClientRect();
           const art = element.querySelector('mat-icon, img')!.getBoundingClientRect();

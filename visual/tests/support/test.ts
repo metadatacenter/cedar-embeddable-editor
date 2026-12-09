@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 
 export * from '@playwright/test';
 
@@ -89,10 +89,41 @@ function safariPointerFocus() {
   window.addEventListener('mouseup', settle, { capture: true });
 }
 
-/** Every spec's `test`: Playwright's own, whose page gives WebKit on Linux Safari's pointer focus. */
+/**
+ * Sends a key as Safari on macOS expects it, under the system's default keyboard settings.
+ *
+ * Tab there moves only between text fields, and Option-Tab through every control, as Tab does in
+ * the other engines and in WebKit elsewhere. Home and End in a text field scroll the page rather
+ * than move the caret, which Command-Left and Command-Right move to the start and end of the line.
+ * A key a spec presses through `page.keyboard` is sent as its macOS equivalent, so the spec says
+ * once what a user does.
+ */
+async function macKey(page: Page, key: string): Promise<string> {
+  if (/^(Shift\+)?Tab$/.test(key)) return `Alt+${key}`;
+  const caret = /^(Shift\+)?(Home|End)$/.exec(key);
+  if (!caret) return key;
+  const editing = await page.evaluate(() => {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    if (active instanceof HTMLTextAreaElement) return true;
+    if (active instanceof HTMLInputElement)
+      return ['text', 'search', 'url', 'tel', 'email', 'password', 'number'].includes(active.type);
+    return active instanceof HTMLElement && active.isContentEditable;
+  });
+  return editing ? `${caret[1] ?? ''}Meta+${caret[2] === 'Home' ? 'ArrowLeft' : 'ArrowRight'}` : key;
+}
+
+/**
+ * Every spec's `test`: Playwright's own, whose page gives WebKit on Linux Safari's pointer focus and
+ * sends the keys a test presses in WebKit on macOS as Safari expects them there.
+ */
 export const test = base.extend({
   page: async ({ page, browserName }, use) => {
-    if (process.platform !== 'darwin' && browserName === 'webkit') await page.addInitScript(safariPointerFocus);
+    if (browserName === 'webkit' && process.platform !== 'darwin') await page.addInitScript(safariPointerFocus);
+    if (browserName === 'webkit' && process.platform === 'darwin') {
+      const press = page.keyboard.press.bind(page.keyboard);
+      page.keyboard.press = async (key, options) => press(await macKey(page, key), options);
+    }
     await use(page);
   },
 });
