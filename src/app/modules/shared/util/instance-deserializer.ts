@@ -1,3 +1,4 @@
+import { ModelDrafts, ModelCopies } from 'cedar-model-typescript-library';
 import { TextPolicy } from 'cedar-model-typescript-library';
 import {
   CedarReaders,
@@ -76,7 +77,7 @@ export class InstanceDeserializer {
       .getFebruary2024()
       .getTemplateInstanceReader()
       .readFromObject(compatibleInstance as JsonNode);
-    const instance = read.instance;
+    const instance = ModelDrafts.copyOf(read.instance);
 
     InstanceDeserializer.makeAttributeValuesEditable(instance.dataContainer);
     for (const finding of read.parsingResult
@@ -118,12 +119,11 @@ export class InstanceDeserializer {
           ? parent.values[String(key)]
           : null;
       if (node instanceof InstanceDataLinkAtom || node instanceof InstanceDataControlledAtom) {
-        const restored =
+        const parsed =
           node instanceof InstanceDataControlledAtom
             ? InstanceDataControlledAtom.fromParsedNode(rejected.iri, node.label, node.type)
             : InstanceDataLinkAtom.fromParsedNode(rejected.iri, node.type);
-        restored.language = node.language;
-        restored.notation = node.notation;
+        const restored = ModelCopies.withChanges(parsed, { language: node.language, notation: node.notation });
         if (Array.isArray(parent)) parent[Number(key)] = restored;
         else if (parent instanceof InstanceDataContainer) parent.setValue(String(key), restored);
       }

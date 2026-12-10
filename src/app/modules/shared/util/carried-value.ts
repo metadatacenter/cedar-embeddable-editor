@@ -1,3 +1,4 @@
+import { ModelCopies } from 'cedar-model-typescript-library';
 import { ValidationCode } from '../validation/validation-problem.model';
 import { deepClone, deepEqual } from './deep-value';
 import {
@@ -133,7 +134,7 @@ function restate(before: FieldComponent, after: FieldComponent, answer: Instance
   const restated = InstanceValueNode.literalValue(text, datatype);
   // A language tag belongs to text; a typed literal cannot carry one.
   if (restated instanceof InstanceDataStringAtom && answer instanceof InstanceDataStringAtom) {
-    restated.language = answer.language;
+    return ModelCopies.withChanges(restated, { language: answer.language });
   }
   return restated;
 }

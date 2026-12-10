@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { CedarInputTemplate } from '../models/cedar-input-template.model';
 import { TemplateComponent } from '../models/template/template-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
@@ -110,7 +111,7 @@ export class DataContext {
         // template in hand says what this document is an instance of. Filling
         // that exact IRI is a deterministic repair and turns the common legacy
         // six-warning envelope into a saveable five-warning pre-save envelope.
-        this.instanceFullData.schema_isBasedOn = CedarArtifactId.forValue(templateId);
+        ModelDrafts.assign(this.instanceFullData, { schema_isBasedOn: CedarArtifactId.forValue(templateId) });
       } else if (templateId !== null && instanceTemplateId !== null && instanceTemplateId !== templateId) {
         // Unlike an absent link, a different link is not safe to rewrite. The
         // host paired an instance and template that disagree, so surface it

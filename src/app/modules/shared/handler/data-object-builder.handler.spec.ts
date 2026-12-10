@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * What an empty instance records for a field nobody has answered yet.
  *
@@ -19,7 +20,7 @@ import { InstanceValueNode } from '../util/instance-value-node';
 import { childOf } from '../models/instance-node.model';
 
 const built = (field: FieldComponent): InstanceDataContainer => {
-  const container = new InstanceDataContainer();
+  const container = ModelDrafts.create(() => new InstanceDataContainer());
   new DataObjectBuilderHandler().buildRecursively(field, container);
   return container;
 };

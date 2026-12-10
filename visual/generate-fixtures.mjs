@@ -20,6 +20,7 @@ import cedar from 'cedar-model-typescript-library';
 
 const {
   CedarBuilders,
+  ModelDrafts,
   CedarWriters,
   ControlledTermDefaultValueBuilder,
   ControlledTermOntologyBuilder,
@@ -160,7 +161,7 @@ const controlled = (iri, label) => new InstanceDataControlledAtom(iri, label);
 
 /** One occurrence of an element, holding its children. */
 const occurrence = (children) => {
-  const container = new InstanceDataContainer();
+  const container = ModelDrafts.create(() => new InstanceDataContainer());
   for (const [key, value] of Object.entries(children)) {
     container.setValue(key, value);
   }

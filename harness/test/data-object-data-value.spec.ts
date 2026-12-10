@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * Where `DataObjectDataValueHandler` puts a value, and what it does where there is no place.
  *
@@ -74,7 +75,7 @@ const written = (node: InstanceNode | undefined): unknown =>
 describe('an emptied value', () => {
   it('leaves an IRI-valued field an empty IRI slot rather than a literal', () => {
     const link = field(new SingleFieldComponent(), ['homepage'], InputType.link);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('homepage', InstanceValueNode.iriValue('https://example.org/'));
     const { handler, dataContext, multi } = rig(templateOf(link), root);
 
@@ -86,7 +87,7 @@ describe('an emptied value', () => {
 
   it('leaves a controlled term an empty IRI slot once its term is removed', () => {
     const term = field(new SingleFieldComponent(), ['disease'], InputType.controlled);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('disease', InstanceValueNode.iriValue('https://example.org/t/1', 'Term'));
     const { handler, dataContext, multi } = rig(templateOf(term), root);
 
@@ -97,7 +98,7 @@ describe('an emptied value', () => {
 
   it('records an attribute value emptied by deleting its text as no value', () => {
     const extras = field(new MultiFieldComponent(), ['extras'], InputType.attributeValue);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('extras', [new InstanceDataAttributeValueFieldName('colour')]);
     root.setValue('colour', InstanceValueNode.literalValue('blue'));
     const { handler, dataContext, multi } = rig(templateOf(extras), root);
@@ -111,7 +112,7 @@ describe('an emptied value', () => {
 describe('a place the form never offers', () => {
   it('reports a value for a list with no entries rather than adding one', () => {
     const tags = field(new MultiFieldComponent(), ['tags'], InputType.text);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('tags', []);
     const { handler, dataContext, multi, error } = rig(templateOf(tags), root);
 
@@ -124,7 +125,7 @@ describe('a place the form never offers', () => {
   it('reports a value for an element with no occurrence rather than failing', () => {
     const name = field(new SingleFieldComponent(), ['people', 'name'], InputType.text);
     const people = element(new MultiElementComponent(), ['people'], [name]);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('people', []);
     const { handler, dataContext, multi, error } = rig(templateOf(people), root);
 
@@ -136,7 +137,7 @@ describe('a place the form never offers', () => {
 
   it('names nothing for an attribute field that holds no list of names', () => {
     const extras = field(new MultiFieldComponent(), ['extras'], InputType.attributeValue);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('extras', InstanceValueNode.literalValue('stray'));
     const { handler, dataContext, multi } = rig(templateOf(extras), root);
 
@@ -149,7 +150,7 @@ describe('a place the form never offers', () => {
 describe('an attribute name two slots share', () => {
   const shared = () => {
     const extras = field(new MultiFieldComponent(), ['extras'], InputType.attributeValue);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('extras', [
       new InstanceDataAttributeValueFieldName('colour'),
       new InstanceDataAttributeValueFieldName('colour'),
@@ -185,9 +186,9 @@ describe('the names an attribute may not take', () => {
     heading.path = ['person', 'heading'];
     const person = element(new SingleElementComponent(), ['person'], [name, heading, extras]);
     const title = field(new SingleFieldComponent(), ['title'], InputType.text);
-    const occurrence = new InstanceDataContainer();
+    const occurrence = ModelDrafts.create(() => new InstanceDataContainer());
     occurrence.setValue('extras', [new InstanceDataAttributeValueFieldName('')]);
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue('person', occurrence);
     return { extras, occurrence, ...rig(templateOf(person, title), root) };
   };

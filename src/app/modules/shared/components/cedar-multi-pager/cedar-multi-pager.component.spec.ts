@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DestroyRef } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
@@ -50,7 +51,7 @@ describe('CedarMultiPagerComponent', () => {
     const template = new CedarTemplate();
     template.children = [field];
 
-    const root = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
     root.setValue(
       'author',
       Array.from({ length: occurrences }, (_, i) => ({ value: `author ${i}` }) as never),

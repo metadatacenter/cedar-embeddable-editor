@@ -398,7 +398,7 @@ export class HandlerContext {
     this.dataObjectDataValueHandler.changeValue(this.dataContext, component, this.multiInstanceObjectService, value);
     this.validation.setDraft(component, draft);
     this.previewEdits.write(previous, this.getCurrentValueNode(component), draft !== null, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
   }
@@ -414,7 +414,7 @@ export class HandlerContext {
       value,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
   }
@@ -446,7 +446,7 @@ export class HandlerContext {
       this.getCurrentValueNode(component),
       this.validation.draftFor(component) !== null,
     );
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value });
     return validationError;
@@ -463,7 +463,7 @@ export class HandlerContext {
       key,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false);
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value: null });
   }
@@ -485,7 +485,7 @@ export class HandlerContext {
       prefLabel,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, { iri: atId, label: prefLabel });
   }
@@ -507,18 +507,11 @@ export class HandlerContext {
     }
   }
 
-  private buildQualityReportAndCollectChangedPaths(
-    skipSelfPath: readonly string[] | null,
-  ): readonly (readonly string[])[] {
-    const changed = this.validation.validate();
-    if (!skipSelfPath || changed.length === 0) return changed;
-    const skipKey = skipSelfPath.join('\u0000');
-    return changed.filter((p) => p.join('\u0000') !== skipKey);
-  }
-
   private emitChangedPaths(primary: readonly string[] | null, extra: readonly (readonly string[])[]): void {
     if (primary) this.emitScopeChange(primary);
+    const primaryKey = primary?.join('\u0000');
     for (const p of extra) {
+      if (primaryKey !== undefined && p.join('\u0000') === primaryKey) continue;
       this.emitScopeChange(p);
     }
   }

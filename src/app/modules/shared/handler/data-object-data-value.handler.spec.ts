@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * What an *edited* field records once it is emptied again.
  *
@@ -39,7 +40,7 @@ const attributeValueFixture = (): Fixture => {
   const template = new CedarTemplate();
   template.children = [field];
 
-  const root = new InstanceDataContainer();
+  const root = ModelDrafts.create(() => new InstanceDataContainer());
   root.setValue('extras', [new InstanceDataAttributeValueFieldName('colour')]);
   root.setValue('colour', InstanceValueNode.literalValue('blue'));
 

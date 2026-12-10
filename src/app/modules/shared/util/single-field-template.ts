@@ -56,13 +56,15 @@ function withStandInName(fieldJson: JsonNode): JsonNode {
 }
 
 /** Put back on the model the empty name, or the absence of one, that `withStandInName` read past. */
-function restoreStatedName(field: TemplateField, fieldJson: JsonNode): void {
+function restoreStatedName(field: TemplateField, fieldJson: JsonNode): TemplateField {
   const definition = definitionOf(fieldJson);
-  if (!statesNoName(definition)) return;
+  if (!statesNoName(definition)) return field;
   const stated = definition['schema:name'] === '' ? '' : null;
   // The title restates the name, so it restates the one the field gave.
-  field.title = stated === null || field.title === null ? null : stated + field.title.slice(STAND_IN_NAME.length);
-  field.schema_name = stated;
+  return field.withChanges({
+    title: stated === null || field.title === null ? null : stated + field.title.slice(STAND_IN_NAME.length),
+    schema_name: stated,
+  });
 }
 
 /** What the synthetic template calls itself, which nothing renders. */
@@ -99,12 +101,12 @@ const SINGLE_FIELD_TEMPLATE_ID = 'urn:cedar:cee:single-field-template';
  * requirement, such as an attribute-value field or a static one, takes none.
  */
 export function templateForField(fieldJson: JsonNode, required = false): { source: JsonNode; parser: TemplateParser } {
-  const field: TemplateField = CedarReaders.json()
+  let field: TemplateField = CedarReaders.json()
     .getStrict()
     .getTemplateFieldReader()
     .readFromObject(withStandInName(fieldJson)).field;
-  restoreStatedName(field, fieldJson);
-  const template = CedarBuilders.templateBuilder()
+  field = restoreStatedName(field, fieldJson);
+  let template = CedarBuilders.templateBuilder()
     .withAtId(SINGLE_FIELD_TEMPLATE_ID)
     .withSchemaName(SINGLE_FIELD_TEMPLATE_NAME)
     .withSchemaVersion(SchemaVersion.CURRENT)
@@ -121,7 +123,7 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
    * one a section break or an image builds. The container's method takes the base
    * both extend, and a static field is a field this element renders.
    */
-  template.addChild(field, deployment.build());
+  template = template.withChild(field, deployment.build());
 
   const source = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(template);
   return {

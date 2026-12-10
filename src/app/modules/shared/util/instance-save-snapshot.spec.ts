@@ -1,13 +1,14 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { InstanceDataContainer, InstanceDataLinkAtom } from 'cedar-model-typescript-library';
 import { captureInstanceSave } from './instance-save-snapshot';
 import { CeeJsonObject } from '../../../cee-public-api';
 
 describe('repository identity acknowledgement', () => {
   function fixture() {
-    const root = new InstanceDataContainer();
-    const first = new InstanceDataContainer();
-    const second = new InstanceDataContainer();
-    const nested = new InstanceDataContainer();
+    const root = ModelDrafts.create(() => new InstanceDataContainer());
+    const first = ModelDrafts.create(() => new InstanceDataContainer());
+    const second = ModelDrafts.create(() => new InstanceDataContainer());
+    const nested = ModelDrafts.create(() => new InstanceDataContainer());
     first.setValue('Nested', nested);
     const link = InstanceDataLinkAtom.fromParsedNode('https://example.org/link', null);
     first.setValue('Link', link);
@@ -53,7 +54,7 @@ describe('repository identity acknowledgement', () => {
       stored,
       snapshot,
       replaceRoot: () => {
-        current = new InstanceDataContainer();
+        current = ModelDrafts.create(() => new InstanceDataContainer());
       },
       invalidated: () => invalidated,
     };
@@ -61,9 +62,12 @@ describe('repository identity acknowledgement', () => {
 
   it('acknowledges submitted objects after reordering, without giving new entries old IDs', () => {
     const f = fixture();
-    const added = new InstanceDataContainer();
+    const added = ModelDrafts.create(() => new InstanceDataContainer());
     f.root.setValue('Entries', [f.second, added, f.first]);
-    f.first.setValue('Later', new InstanceDataContainer());
+    f.first.setValue(
+      'Later',
+      ModelDrafts.create(() => new InstanceDataContainer()),
+    );
     const baseline = f.snapshot.acknowledge(f.stored);
     expect(f.snapshot.needsElementIds).toBe(true);
     expect([f.first.id, f.second.id, f.nested.id, added.id]).toEqual(['urn:first', 'urn:second', 'urn:nested', null]);
