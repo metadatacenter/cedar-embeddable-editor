@@ -5,11 +5,10 @@ import {
   DestroyRef,
   Injectable,
   Input,
-  OnInit,
   Optional,
   ViewEncapsulation,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { DataContext } from '../../../shared/util/data-context';
@@ -36,9 +35,23 @@ export class CustomMatPaginatorIntl extends MatPaginatorIntl {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class CedarStaticPageBreakComponent implements OnInit {
+export class CedarStaticPageBreakComponent {
   @Input({ required: true }) dataContext!: DataContext;
-  @Input({ required: true }) pageBreakPaginatorService!: PageBreakPaginatorService;
+  private _pageBreakPaginatorService!: PageBreakPaginatorService;
+  private pageSub: Subscription | null = null;
+  @Input({ required: true })
+  get pageBreakPaginatorService(): PageBreakPaginatorService {
+    return this._pageBreakPaginatorService;
+  }
+  set pageBreakPaginatorService(service: PageBreakPaginatorService) {
+    if (this._pageBreakPaginatorService === service) {
+      return;
+    }
+    this._pageBreakPaginatorService = service;
+    this.pageSub?.unsubscribe();
+    this.pageSub =
+      service?.pageChanged$ && this.cdr ? service.pageChanged$.subscribe(() => this.cdr?.markForCheck()) : null;
+  }
   /** The paginator's labels and tooltips are Material's English. */
   readonly materialLanguage = MATERIAL_TEXT_LANGUAGE;
   readonly moveChipFocus = moveChipFocus;
@@ -50,14 +63,11 @@ export class CedarStaticPageBreakComponent implements OnInit {
     @Optional() private readonly announcer: LiveAnnouncer | null = null,
     @Optional() private readonly cdr: ChangeDetectorRef | null = null,
     @Optional() private readonly destroyRef: DestroyRef | null = null,
-  ) {}
-
-  ngOnInit(): void {
-    if (this.pageBreakPaginatorService?.pageChanged$ && this.cdr && this.destroyRef) {
-      this.pageBreakPaginatorService.pageChanged$
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => this.cdr?.markForCheck());
-    }
+  ) {
+    this.destroyRef?.onDestroy(() => {
+      this.pageSub?.unsubscribe();
+      this.pageSub = null;
+    });
   }
 
   /**

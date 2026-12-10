@@ -184,7 +184,10 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
                     this.lookupFailed = true;
                     this.messageHandlerService.errorObject(`terminology lookup failed for "${val}"`, error as object);
                   }),
-                  finalize(() => (this.loading = false)),
+                  finalize(() => {
+                    this.loading = false;
+                    this.cdr.markForCheck();
+                  }),
                 );
                 return clear ? lookup.pipe(startWith<AuthorityTerm[]>([])) : lookup;
               }),
@@ -222,11 +225,13 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
       }
       if (this.selectedData !== null) {
         this.setCurrentValue(this.selectedData);
+        this.cdr.markForCheck();
       } else if (selectionWasInProgress) {
         // The press suppressed its blur, and there is no selected term to put
         // back. Complete that reconciliation here so an unstored query does
         // not remain in an empty field after the user has left it.
         this.onInputBlur();
+        this.cdr.markForCheck();
       }
     });
   }

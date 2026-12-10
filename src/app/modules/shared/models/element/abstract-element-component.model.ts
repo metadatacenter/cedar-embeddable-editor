@@ -30,10 +30,34 @@ export abstract class AbstractElementComponent implements ElementComponent {
    * emit; these go on the container as `setIri`.
    */
   contextEntries: Record<string, string> = {};
+  private childIndex: Map<string, CedarComponent> | null = null;
+  private childIndexSource: CedarComponent[] | null = null;
+  private childIndexLength = -1;
 
   getChildByName(childName: string): CedarComponent | null {
+    if (
+      this.childIndex === null ||
+      this.childIndexSource !== this.children ||
+      this.childIndexLength !== this.children.length
+    ) {
+      const index = new Map<string, CedarComponent>();
+      for (const child of this.children) {
+        if (!index.has(child.name)) {
+          index.set(child.name, child);
+        }
+      }
+      this.childIndex = index;
+      this.childIndexSource = this.children;
+      this.childIndexLength = this.children.length;
+    }
+    const found = this.childIndex.get(childName);
+    if (found && found.name === childName) {
+      return found;
+    }
+    // Fallback if a caller mutated a child's name or replaced an entry in-place without changing length.
     for (const child of this.children) {
       if (child.name === childName) {
+        this.childIndex.set(childName, child);
         return child;
       }
     }

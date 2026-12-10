@@ -12,32 +12,6 @@ function getScratchRange(doc: Document): Range {
   return scratchRange;
 }
 
-/** Find a direct element child matching `upperTagName` without invoking CSS selector matching. */
-export function findDirectChildByTag(parent: Element | null | undefined, upperTagName: string): HTMLElement | null {
-  if (!parent) return null;
-  const children = parent.children;
-  for (let i = 0; i < children.length; i++) {
-    const child = children[i];
-    if (child.tagName === upperTagName) {
-      return child as HTMLElement;
-    }
-  }
-  return null;
-}
-
-/** Find a direct element child having `className` without invoking CSS selector matching. */
-export function findDirectChildByClass(parent: Element | null | undefined, className: string): HTMLElement | null {
-  if (!parent) return null;
-  const children = parent.children;
-  for (let i = 0; i < children.length; i++) {
-    const child = children[i];
-    if (child.classList.contains(className)) {
-      return child as HTMLElement;
-    }
-  }
-  return null;
-}
-
 export interface StackedPagerOptions {
   className?: string;
   textSelector?: string;
@@ -79,16 +53,22 @@ export function createStackedPagerTask(
       const doc = heading.ownerDocument;
       const range = getScratchRange(doc);
       const labels = heading.querySelectorAll(textSelector);
-      for (let i = 0; i < labels.length; i++) {
-        range.selectNodeContents(labels[i]);
-        const rects = range.getClientRects();
-        for (let j = 0; j < rects.length; j++) {
-          if (rects[j].right + 8 > firstControl) {
-            return true;
+      try {
+        for (let i = 0; i < labels.length; i++) {
+          range.selectNodeContents(labels[i]);
+          const rects = range.getClientRects();
+          for (let j = 0; j < rects.length; j++) {
+            if (rects[j].right + 8 > firstControl) {
+              return true;
+            }
           }
         }
+        return false;
+      } finally {
+        // Release references to measured DOM nodes so detached trees are not retained.
+        range.setStart(doc, 0);
+        range.collapse(true);
       }
-      return false;
     },
     write(stacked: boolean): void {
       if (targetClassHost.classList.contains(className) !== stacked) {

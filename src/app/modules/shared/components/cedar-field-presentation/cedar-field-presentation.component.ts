@@ -11,7 +11,6 @@ import {
   OnInit,
   Optional,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { HandlerContext } from '../../util/handler-context';
 import { decideFieldWidget, FieldWidgetDecision } from '../cedar-component-renderer/component-render-decision';
@@ -22,7 +21,7 @@ import { StaticFieldComponent } from '../../models/static/static-field-component
 import { FieldSeverity } from '../../a11y/field-severity';
 import { LayoutMeasurementBatcher } from '../../service/layout-measurement-batcher';
 import { createStackedPagerTask } from '../../util/pager-layout';
-import { isScopeAncestorOrSelf, problemsForPath } from '../../util/problem-index';
+import { problemsForPath } from '../../util/problem-index';
 
 const DESCRIPTION_TEXT =
   ':scope > app-cedar-component-header .cee-description, ' +
@@ -43,11 +42,14 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
   private descriptionLinked = false;
   private cachedDescEl: Element | null = null;
   private cachedWidgetEl: Element | null = null;
+  private cachedControls: Element[] = [];
   private cachedDescDrawn: boolean | null = null;
   private cachedReadOnly: boolean | null = null;
   private cachedMultiPagerEl: Element | null = null;
+  private cachedPagerContainer: Element | null = null;
   private pagerLayoutTargets: Element[] = [];
   private pagerObserved = false;
+  private scopeUnsubscribe: (() => void) | null = null;
   @Input({ required: true }) handlerContext!: HandlerContext;
   @Input() showContent = true;
   @Input() showHeader = true;
@@ -64,12 +66,18 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
   ) {}
 
   ngOnInit(): void {
-    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
-      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
-          this.cdr?.markForCheck();
-        }
-      });
+    this.resubscribeScope();
+    this.destroyRef?.onDestroy(() => {
+      this.scopeUnsubscribe?.();
+      this.scopeUnsubscribe = null;
+    });
+  }
+
+  private resubscribeScope(): void {
+    this.scopeUnsubscribe?.();
+    this.scopeUnsubscribe = null;
+    if (this.handlerContext?.subscribeScope && this.cdr && this.component) {
+      this.scopeUnsubscribe = this.handlerContext.subscribeScope(this.component.path, () => this.cdr?.markForCheck());
     }
   }
 
@@ -78,8 +86,11 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
     this.decision = decideFieldWidget(component);
     this.cachedDescEl = null;
     this.cachedWidgetEl = null;
+    this.cachedControls = [];
     this.cachedMultiPagerEl = null;
+    this.cachedPagerContainer = null;
     this.cachedDescDrawn = null;
+    this.resubscribeScope();
   }
 
   /** The component, where it can state its description as a paragraph below its header, or null. */
@@ -121,16 +132,24 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
         this.descriptionLinked = false;
       }
       this.cachedDescEl = null;
+      this.cachedControls = [];
       return;
     }
     const readOnly = this.handlerContext?.readOnlyMode ?? false;
     const descDrawn = this.descriptionDrawn;
+    const widget =
+      this.cachedWidgetEl && this.cachedWidgetEl.isConnected
+        ? this.cachedWidgetEl
+        : host.querySelector(':scope > .child-component-content > app-cedar-field-widget');
+    this.cachedWidgetEl = widget;
+    const controls = widget ? [...widget.querySelectorAll(FIELD_CONTROLS)] : [];
     if (
       this.descriptionLinked &&
       this.cachedDescDrawn === descDrawn &&
       this.cachedReadOnly === readOnly &&
       this.cachedDescEl?.isConnected &&
-      this.cachedWidgetEl?.isConnected
+      controls.length === this.cachedControls.length &&
+      controls.every((el, idx) => el === this.cachedControls[idx])
     ) {
       return;
     }
@@ -145,14 +164,11 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
         this.description.clear();
         this.descriptionLinked = false;
       }
+      this.cachedControls = [];
       return;
     }
-    const widget =
-      this.cachedWidgetEl && this.cachedWidgetEl.isConnected
-        ? this.cachedWidgetEl
-        : host.querySelector(':scope > .child-component-content > app-cedar-field-widget');
-    this.cachedWidgetEl = widget;
-    this.description.set(textId, widget ? [...widget.querySelectorAll(FIELD_CONTROLS)] : []);
+    this.cachedControls = controls;
+    this.description.set(textId, controls);
     this.descriptionLinked = true;
   }
 
@@ -163,13 +179,21 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
    * The targets follow the rendered nodes, which a later render can replace.
    */
   private observePagerLayout(host: HTMLElement | undefined): boolean {
-    if (!host || typeof ResizeObserver === 'undefined') {
+    if (!host || typeof ResizeObserver === 'undefined' || this.handlerContext?.readOnlyMode) {
+      if (this.pagerObserved) {
+        LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+        this.pagerObserved = false;
+      }
+      this.pagerLayoutTargets = [];
+      this.cachedPagerContainer = null;
       return false;
     }
     if (
       this.pagerObserved &&
       this.pagerLayoutTargets.length > 0 &&
-      this.pagerLayoutTargets.every((el) => el.isConnected)
+      this.pagerLayoutTargets.every((el) => el.isConnected) &&
+      this.cachedPagerContainer?.isConnected &&
+      this.cachedPagerContainer.classList.contains('pager-container')
     ) {
       return true;
     }
@@ -181,31 +205,27 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
     const targets = pagerHost
       ? [...host.querySelectorAll(':scope > app-cedar-component-header, :scope > app-cedar-multi-pager > div')]
       : [];
-    if (
-      this.pagerObserved &&
-      targets.length === this.pagerLayoutTargets.length &&
-      targets.every((t, i) => t === this.pagerLayoutTargets[i])
-    ) {
-      return targets.length > 0;
-    }
-    this.pagerLayoutTargets = targets;
-    if (targets.length === 0) {
-      if (this.pagerObserved) {
-        LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
-        this.pagerObserved = false;
-      }
-      return false;
-    }
     const heading = host.querySelector(':scope > app-cedar-component-header');
     const pagerContainer = pagerHost?.querySelector('.pager-container') ?? null;
-    if (!heading || !pagerContainer) {
+    if (targets.length === 0 || !heading || !pagerContainer) {
       if (this.pagerObserved) {
         LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
         this.pagerObserved = false;
       }
       this.pagerLayoutTargets = [];
+      this.cachedPagerContainer = null;
       return false;
     }
+    if (
+      this.pagerObserved &&
+      pagerContainer === this.cachedPagerContainer &&
+      targets.length === this.pagerLayoutTargets.length &&
+      targets.every((t, i) => t === this.pagerLayoutTargets[i])
+    ) {
+      return true;
+    }
+    this.pagerLayoutTargets = targets;
+    this.cachedPagerContainer = pagerContainer;
     this.pagerObserved = true;
     LayoutMeasurementBatcher.resolve(this.layoutBatcher).observe(
       this,

@@ -19,12 +19,7 @@ export class DataContext {
   /** The instance CEE is editing. A model, not the document it will be written as. */
   instanceFullData: TemplateInstance | null = null;
   dataQualityReport: DataQualityReport | null = null;
-  revision = 0;
   instanceRevision = 0;
-
-  bumpRevision(): number {
-    return ++this.revision;
-  }
   /** Null until a template is saved, and reset to null when one is replaced. */
   savedTemplateID: string | null = null;
 
@@ -62,7 +57,6 @@ export class DataContext {
   invalidateDerivedViews(): void {
     this.derivedExtract = null;
     this.instanceRevision++;
-    this.revision++;
   }
 
   setInputTemplate(

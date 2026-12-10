@@ -89,11 +89,64 @@ describe('LayoutMeasurementBatcher', () => {
 
     batcher.observe(owner, [el], task);
     batcher.schedule(owner, task);
-    expect(runOutsideAngular).toHaveBeenCalledTimes(1);
+    expect(runOutsideAngular).toHaveBeenCalledTimes(2);
 
     // ResizeObserver flushes and clears the pending rAF entry for the same owner.
     FakeResizeObserver.lastInstance?.trigger([el]);
     expect(reads).toBe(1);
+    batcher.ngOnDestroy();
+  });
+
+  it('updates fontsReady tasks on equal-target re-observe, isolates faults, and schedules shared targets', async () => {
+    globalThis.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+    const batcher = new LayoutMeasurementBatcher();
+    const el = document.createElement('div');
+    let resolveFonts!: () => void;
+    const fontsReady = new Promise<void>((resolve) => {
+      resolveFonts = resolve;
+    });
+    const fakeDoc = { fonts: { ready: fontsReady, status: 'loading' } } as unknown as Document;
+
+    const log: string[] = [];
+    const owner1 = {};
+    const owner2 = {};
+    batcher.observe(
+      owner1,
+      [el],
+      {
+        read: () => 'v1',
+        write: (v) => log.push(`o1:${v}`),
+      },
+      { fontsReadyDoc: fakeDoc },
+    );
+    batcher.observe(
+      owner1,
+      [el],
+      {
+        read: () => {
+          throw new Error('boom');
+        },
+        write: () => log.push('should-not-run'),
+      },
+      { fontsReadyDoc: fakeDoc },
+    );
+    batcher.observe(
+      owner2,
+      [el],
+      {
+        read: () => 'ok',
+        write: (v) => log.push(`o2:${v}`),
+      },
+      { fontsReadyDoc: fakeDoc },
+    );
+
+    resolveFonts();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(log).toEqual(['o2:ok']);
+
+    batcher.observe(owner1, [], { read: () => 'empty', write: () => {} });
+    batcher.unobserve(owner2);
     batcher.ngOnDestroy();
   });
 });

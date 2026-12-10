@@ -62,6 +62,7 @@ interface CachedQualityReport {
   translationVersion: number;
   templateRepresentation: unknown;
   formatted: CeeDataQualityReport;
+  serialized: string;
 }
 
 interface SerializedMetadataCache {
@@ -118,10 +119,12 @@ export function emptyDataQualityReport(): CeeDataQualityReport {
   };
 }
 
-/** Snapshot and localize a DataContext's quality report for host consumption. */
-export function formatQualityReport(context: DataContext, translateService: TranslateService): CeeDataQualityReport {
+function getFormattedQualityReportEntry(
+  context: DataContext,
+  translateService: TranslateService,
+): CachedQualityReport | null {
   const report = context.dataQualityReport;
-  if (!report) return emptyDataQualityReport();
+  if (!report) return null;
 
   let reportCache = formattedQualityReportCache.get(translateService);
   if (!reportCache) {
@@ -136,29 +139,36 @@ export function formatQualityReport(context: DataContext, translateService: Tran
     cached.translationVersion === translationVersion &&
     cached.templateRepresentation === context.templateRepresentation
   ) {
-    return cloneFormattedQualityReport(cached.formatted);
+    return cached;
   }
 
   const valid = report.isValid === true;
-  const formatted = JsonSourcePolicy.parse(
-    JsonSourcePolicy.stringify({
-      ...report,
-      valid,
-      isValid: valid,
-      problems: report.problems.map((problem) => {
-        const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
-        const description = describeValidationProblem(problem, component);
-        return { ...problem, displayMessage: translateService.instant(description.key, description.params) };
-      }),
+  const serialized = JsonSourcePolicy.stringify({
+    ...report,
+    valid,
+    isValid: valid,
+    problems: report.problems.map((problem) => {
+      const component = componentsAlong(context.templateRepresentation, problem.path)?.at(-1);
+      const description = describeValidationProblem(problem, component);
+      return { ...problem, displayMessage: translateService.instant(description.key, description.params) };
     }),
-  ) as unknown as CeeDataQualityReport;
+  });
+  const formatted = JsonSourcePolicy.parse(serialized) as unknown as CeeDataQualityReport;
 
-  reportCache.set(report, {
+  const entry: CachedQualityReport = {
     translationVersion,
     templateRepresentation: context.templateRepresentation,
     formatted,
-  });
-  return cloneFormattedQualityReport(formatted);
+    serialized,
+  };
+  reportCache.set(report, entry);
+  return entry;
+}
+
+/** Snapshot and localize a DataContext's quality report for host consumption. */
+export function formatQualityReport(context: DataContext, translateService: TranslateService): CeeDataQualityReport {
+  const entry = getFormattedQualityReportEntry(context, translateService);
+  return entry ? cloneFormattedQualityReport(entry.formatted) : emptyDataQualityReport();
 }
 
 @Component({
@@ -489,7 +499,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     current.setValidationListener(() => {
       if (this.handlerContext !== current) return;
       const report = this.dataQualityReport;
-      this.lastPublishedState = this.validationStateKey(report);
+      this.lastPublishedState = this.validationStateKey();
       this.validationView?.markForCheck();
       this.wrapper.nativeElement.dispatchEvent(
         new CustomEvent<CeeDataQualityReport>('validationChange', {
@@ -504,18 +514,33 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     this.lastPublishedState = this.validationStateKey();
   }
 
-  private validationStateKey(report: CeeDataQualityReport = this.dataQualityReport): string {
-    return `[${this.getComparableJsonString()},${JsonSourcePolicy.stringify(report)}]`;
+  private validationStateKey(serializedReport?: string): string {
+    const reportJson = serializedReport ?? this.serializedQualityReport();
+    return `[${this.getComparableJsonString()},${reportJson}]`;
+  }
+
+  private serializedQualityReport(): string {
+    if (!this.artifacts.instanceInputRejected) {
+      this.handlerContext.validation.refreshSemantic();
+    }
+    const entry = getFormattedQualityReportEntry(this.handlerContext.dataContext, this.translateService);
+    return entry ? entry.serialized : JsonSourcePolicy.stringify(emptyDataQualityReport());
   }
 
   /** Publish changes to either serialized metadata or its quality report, including unfinished edits. */
   private publishMutation(mutation: InstanceMutation): void {
-    const report = this.dataQualityReport;
-    const key = this.validationStateKey(report);
+    if (!this.artifacts.instanceInputRejected) {
+      this.handlerContext.validation.refreshSemantic();
+    }
+    const entry = getFormattedQualityReportEntry(this.handlerContext.dataContext, this.translateService);
+    const key = this.validationStateKey(
+      entry ? entry.serialized : JsonSourcePolicy.stringify(emptyDataQualityReport()),
+    );
     if (key === this.lastPublishedState) {
       return;
     }
     this.lastPublishedState = key;
+    const report = entry ? cloneFormattedQualityReport(entry.formatted) : emptyDataQualityReport();
 
     const instance = this.handlerContext.dataContext.instanceFullData;
     const multiOperation = mutation.operation === 'valueChanged' ? undefined : mutation.operation;

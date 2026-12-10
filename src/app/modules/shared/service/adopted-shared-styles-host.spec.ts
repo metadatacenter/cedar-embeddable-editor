@@ -119,4 +119,22 @@ describe('AdoptedSharedStylesHost', () => {
     host.removeStyles(['/* __THROW__ */'], ['/extra.css']);
     host.ngOnDestroy();
   });
+
+  it('tracks fallback inline CSS registered before the first shadow host attaches', () => {
+    globalThis.CSSStyleSheet = FakeCSSStyleSheet as unknown as typeof CSSStyleSheet;
+    globalThis.ShadowRoot = FakeShadowRoot as unknown as typeof ShadowRoot;
+    resetConstructableStylesheetsCacheForTesting();
+
+    const host = new AdoptedSharedStylesHost(document, 'cee', 'n2');
+    host.addStyles(['/* __THROW__ */']);
+    const root = new FakeShadowRoot();
+    host.addHost(root as unknown as ShadowRoot);
+
+    expect(root.children.length).toBe(1);
+    expect(root.children[0].tagName).toBe('STYLE');
+    expect(root.children[0].getAttribute('nonce')).toBe('n2');
+
+    host.removeStyles(['/* __THROW__ */']);
+    host.ngOnDestroy();
+  });
 });

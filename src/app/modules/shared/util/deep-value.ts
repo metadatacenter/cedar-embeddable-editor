@@ -8,6 +8,14 @@
  * both to lodash's result on generated values.
  */
 
+function isMapLike(value: object): value is ReadonlyMap<unknown, unknown> {
+  return value instanceof Map || Object.prototype.toString.call(value) === '[object FrozenMap]';
+}
+
+function isSetLike(value: object): value is ReadonlySet<unknown> {
+  return value instanceof Set || Object.prototype.toString.call(value) === '[object FrozenSet]';
+}
+
 /** A deep copy that keeps each object's prototype and own enumerable properties. */
 export function deepClone<T>(value: T): T {
   const copies = new Map<object, unknown>();
@@ -22,13 +30,13 @@ export function deepClone<T>(value: T): T {
       for (const item of node) items.push(copy(item));
       return items;
     }
-    if (node instanceof Map) {
+    if (isMapLike(node)) {
       const entries = new Map<unknown, unknown>();
       copies.set(node, entries);
       for (const [key, item] of node) entries.set(key, copy(item));
       return entries;
     }
-    if (node instanceof Set) {
+    if (isSetLike(node)) {
       const members = new Set<unknown>();
       copies.set(node, members);
       for (const item of node) members.add(copy(item));
@@ -65,20 +73,17 @@ export function deepEqual(left: unknown, right: unknown): boolean {
   if (left instanceof Date || right instanceof Date) {
     return left instanceof Date && right instanceof Date && left.getTime() === right.getTime();
   }
-  if (left instanceof Map || right instanceof Map) {
+  if (isMapLike(left) || isMapLike(right)) {
     return (
-      left instanceof Map &&
-      right instanceof Map &&
+      isMapLike(left) &&
+      isMapLike(right) &&
       left.size === right.size &&
       [...left].every(([key, item]) => right.has(key) && deepEqual(item, right.get(key)))
     );
   }
-  if (left instanceof Set || right instanceof Set) {
+  if (isSetLike(left) || isSetLike(right)) {
     return (
-      left instanceof Set &&
-      right instanceof Set &&
-      left.size === right.size &&
-      [...left].every((item) => right.has(item))
+      isSetLike(left) && isSetLike(right) && left.size === right.size && [...left].every((item) => right.has(item))
     );
   }
   if (Object.getPrototypeOf(left) !== Object.getPrototypeOf(right)) return false;

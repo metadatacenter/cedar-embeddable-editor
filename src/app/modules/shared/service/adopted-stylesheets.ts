@@ -38,12 +38,16 @@ export function resetConstructableStylesheetsCacheForTesting(): void {
  * Compile `cssText` into a reusable `CSSStyleSheet`, returning `null` when
  * constructable stylesheets are unavailable or reject the stylesheet text.
  */
-export function tryCreateConstructableStyleSheet(cssText: string): CSSStyleSheet | null {
-  if (!supportsConstructableStylesheets()) {
+export function tryCreateConstructableStyleSheet(cssText: string, doc?: Document | null): CSSStyleSheet | null {
+  const Ctor = doc?.defaultView?.CSSStyleSheet ?? (typeof CSSStyleSheet !== 'undefined' ? CSSStyleSheet : undefined);
+  if (!Ctor || typeof Ctor.prototype?.replaceSync !== 'function') {
+    return null;
+  }
+  if (!doc && !supportsConstructableStylesheets()) {
     return null;
   }
   try {
-    const sheet = new CSSStyleSheet();
+    const sheet = new Ctor();
     sheet.replaceSync(cssText);
     return sheet;
   } catch {
@@ -69,9 +73,10 @@ export function isAdoptableShadowRoot(node: Node | null | undefined): node is Sh
   if (!node) {
     return false;
   }
-  const isShadow =
-    typeof ShadowRoot !== 'undefined'
-      ? node instanceof ShadowRoot
-      : 'host' in node && node.nodeType === Node.DOCUMENT_FRAGMENT_NODE;
+  const RealmShadowRoot =
+    node.ownerDocument?.defaultView?.ShadowRoot ?? (typeof ShadowRoot !== 'undefined' ? ShadowRoot : undefined);
+  const isShadow = RealmShadowRoot
+    ? node instanceof RealmShadowRoot
+    : 'host' in node && node.nodeType === Node.DOCUMENT_FRAGMENT_NODE;
   return isShadow && hasAdoptableStyleSheets(node);
 }

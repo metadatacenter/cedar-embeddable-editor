@@ -52,6 +52,7 @@ it('clears the displayed choice-membership notice when the user corrects the val
   fixture.detectChanges();
   expect(context.dataContext.dataQualityReport!.problems.some((p) => p.code === 'choiceMembership')).toBe(false);
   expect(problemView.nativeElement.querySelectorAll('.cee-field-problem').length).toBe(0);
+  expect(scopes.some((scope) => Array.isArray(scope) && scope[0] === 'Answer')).toBe(true);
   sub.unsubscribe();
   fixture.destroy();
 });

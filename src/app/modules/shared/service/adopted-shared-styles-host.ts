@@ -67,9 +67,7 @@ export class AdoptedSharedStylesHost extends ɵSharedStylesHost implements OnDes
           continue;
         }
       }
-      if (this.shadowHosts.size > 0 || this.shadowFallbackInline.has(css)) {
-        fallbackCss.push(css);
-      }
+      fallbackCss.push(css);
     }
 
     if (newSheets.length > 0) {

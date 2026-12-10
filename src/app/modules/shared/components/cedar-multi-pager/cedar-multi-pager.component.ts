@@ -9,7 +9,6 @@ import {
   Optional,
   ViewEncapsulation,
 } from '@angular/core';
-import { isScopeAncestorOrSelf } from '../../util/problem-index';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DomSanitizer } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -83,20 +82,30 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     this.userPreferencesService = userPreferencesService;
   }
 
+  private scopeUnsubscribe: (() => void) | null = null;
+
   ngOnInit(): void {
     this.userPreferencesService.readOnlyMode$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.readOnlyMode = value;
       this.cdr?.markForCheck();
     });
-    if (this.handlerContext?.scopeChanges$ && this.cdr) {
-      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
-          this.recomputeNumbers();
-          this.cdr?.markForCheck();
-        }
+    this.resubscribeScope();
+    this.destroyRef.onDestroy(() => {
+      this.scopeUnsubscribe?.();
+      this.scopeUnsubscribe = null;
+    });
+    this.recomputeNumbers();
+  }
+
+  private resubscribeScope(): void {
+    this.scopeUnsubscribe?.();
+    this.scopeUnsubscribe = null;
+    if (this.handlerContext?.subscribeScope && this.cdr && this.component) {
+      this.scopeUnsubscribe = this.handlerContext.subscribeScope(this.component.path, () => {
+        this.recomputeNumbers();
+        this.cdr?.markForCheck();
       });
     }
-    this.recomputeNumbers();
   }
 
   ngOnDestroy(): void {
@@ -106,6 +115,7 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
   @Input({ required: true }) set componentToRender(componentToRender: MultiComponent) {
     this.component = componentToRender;
     this.activeComponentRegistry.registerMultiPagerComponent(this.component, this);
+    this.resubscribeScope();
   }
 
   private recomputeNumbers(): void {
