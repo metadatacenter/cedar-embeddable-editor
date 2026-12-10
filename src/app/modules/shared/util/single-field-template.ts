@@ -3,12 +3,12 @@ import {
   BiboStatus,
   CedarBuilders,
   CedarReaders,
-  CedarWriters,
   JsonNode,
   JsonSourcePolicy,
   SchemaVersion,
   TemplateField,
 } from 'cedar-model-typescript-library';
+import { getStrictJsonWriters } from './cedar-writers-cache';
 import { ModelLibraryTemplateParser } from '../factory/model-library-template-parser';
 import { TemplateParser } from '../factory/template-parser';
 
@@ -123,7 +123,7 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
    */
   template.addChild(field, deployment.build());
 
-  const source = CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template);
+  const source = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(template);
   return {
     source,
     parser: {

@@ -37,11 +37,12 @@
         <textarea
           #valueBox
           class="cee-line-value"
+          rows="1"
           spellcheck="false"
           autocomplete="off"
           matInput
           [errorStateMatcher]="previewErrorStateMatcher"
-          cdkTextareaAutosize
+          [cdkTextareaAutosize]="!!inputValueControl.value"
           [formControl]="inputValueControl"
           readonly
           [attr.lang]="valueLanguageMark"

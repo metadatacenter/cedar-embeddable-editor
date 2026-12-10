@@ -106,7 +106,7 @@
           <app-cedar-component-renderer
             [componentToRender]="childComponent"
             [handlerContext]="handlerContext"
-            [allExpanded]="allExpanded"
+            [allExpanded]="isElementComponent(childComponent) ? allExpanded : false"
             [pageBreakPaginatorService]="pageBreakPaginatorService"
           ></app-cedar-component-renderer>
         }

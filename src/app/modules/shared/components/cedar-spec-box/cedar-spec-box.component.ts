@@ -37,7 +37,7 @@ import {
   templateUrl: './cedar-spec-box.component.html',
   styleUrls: ['./cedar-spec-box.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarSpecBoxComponent {

@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, DoCheck, Input, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  DoCheck,
+  Input,
+  OnInit,
+  Optional,
+  ViewEncapsulation,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { isScopeAncestorOrSelf } from '../../util/problem-index';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { InputType } from '../../models/input-type.model';
@@ -14,11 +26,12 @@ import { decideFieldWidget, FieldWidgetDecision } from '../cedar-component-rende
   selector: 'app-cedar-field-widget',
   templateUrl: './cedar-field-widget.component.html',
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class CedarFieldWidgetComponent implements DoCheck {
+export class CedarFieldWidgetComponent implements OnInit, DoCheck {
   widgetDecision: FieldWidgetDecision = { kind: 'none' };
+  private activeComponent: CedarComponent | null = null;
 
   /**
    * Whether the control is standing in for a statement of what the field will accept.
@@ -34,7 +47,23 @@ export class CedarFieldWidgetComponent implements DoCheck {
 
   @Input({ required: true }) handlerContext!: HandlerContext;
 
+  constructor(
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
+  ) {}
+
+  ngOnInit(): void {
+    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
+      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.activeComponent && isScopeAncestorOrSelf(scope, this.activeComponent.path))) {
+          this.cdr?.markForCheck();
+        }
+      });
+    }
+  }
+
   @Input({ required: true }) set componentToRender(componentToRender: CedarComponent) {
+    this.activeComponent = componentToRender;
     this.widgetDecision = decideFieldWidget(componentToRender);
   }
 

@@ -1,3 +1,4 @@
+import { getStrictJsonWriters } from '../util/cedar-writers-cache';
 import {
   AbstractChildDeploymentInfo,
   AbstractContainerArtifact,
@@ -5,7 +6,6 @@ import {
   CedarArtifactType,
   CedarFieldType,
   CedarReaders,
-  CedarWriters,
   CheckboxField,
   ComparisonError,
   ControlledTermField,
@@ -509,7 +509,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
    * change the request body.
    */
   private static extractControlledInfo(vc: ControlledConstraints, fc: FieldComponent): void {
-    const writers = CedarWriters.json().getStrict();
+    const writers = getStrictJsonWriters();
     const asJson = (list: readonly ControlledConstraintEntry[]): object[] =>
       list.map((entry) => writers.getWriterForValueConstraint(entry).getAsJsonNode(entry));
 

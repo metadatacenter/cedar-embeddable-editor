@@ -1,5 +1,5 @@
-import { BrowserModule } from '@angular/platform-browser';
-import { DoBootstrap, Injector, NgModule } from '@angular/core';
+import { BrowserModule, ɵSharedStylesHost } from '@angular/platform-browser';
+import { DoBootstrap, Injector, NgModule, ɵSHARED_STYLES_HOST } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { SharedModule } from './modules/shared/shared.module';
@@ -21,6 +21,7 @@ import {
   withPublicMembers,
 } from './custom-element';
 import { CedarEmbeddableFieldWrapperComponent } from './modules/shared/components/cedar-embeddable-field-wrapper/cedar-embeddable-field-wrapper.component';
+import { AdoptedSharedStylesHost } from './modules/shared/service/adopted-shared-styles-host';
 
 @NgModule({
   declarations: [],
@@ -28,6 +29,8 @@ import { CedarEmbeddableFieldWrapperComponent } from './modules/shared/component
   exports: [],
   imports: [BrowserModule, SharedModule],
   providers: [
+    { provide: ɵSHARED_STYLES_HOST, useClass: AdoptedSharedStylesHost },
+    { provide: ɵSharedStylesHost, useExisting: ɵSHARED_STYLES_HOST },
     JsonPipe,
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideTranslateService({

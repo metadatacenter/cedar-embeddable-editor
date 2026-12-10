@@ -15,7 +15,7 @@ import { InputType } from '../../../shared/models/input-type.model';
   selector: 'app-cedar-input-pmid',
   templateUrl: '../authority/authority-input.component.html',
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputPmidComponent extends AbstractAuthorityInputComponent implements OnInit, AfterViewInit {

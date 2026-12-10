@@ -2,17 +2,21 @@ import {
   AfterViewChecked,
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   EventEmitter,
   Input,
   NgZone,
   OnDestroy,
+  OnInit,
   Optional,
   Output,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { ComponentDataService } from '../../service/component-data.service';
@@ -27,6 +31,7 @@ import { fieldTypeIcon } from '../../util/field-type-icon';
 import { DescriptionLink } from '../../a11y/message-links';
 import { textLanguageOf, uiLanguageOf } from '../../a11y/language-tag';
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
+import { LayoutMeasurementBatcher, LayoutMeasurementTask } from '../../service/layout-measurement-batcher';
 
 /** An element's name, which its header shows in full in a tooltip while the header shortens it. */
 export interface ShortenedName {
@@ -40,10 +45,10 @@ export interface ShortenedName {
   templateUrl: './cedar-component-header.component.html',
   styleUrls: ['./cedar-component-header.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewChecked, OnDestroy {
+export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   private static nextId = 0;
   /** The id of the visually hidden text holding the description. Unique within the page. */
   readonly descriptionId = `cee-description-${CedarComponentHeaderComponent.nextId++}`;
@@ -61,7 +66,10 @@ export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewCh
   fieldToDescribe: FieldComponent | null = null;
   private readonly describedHeading = new DescriptionLink();
   @ViewChild('titleLabel') private titleLabel?: ElementRef<HTMLElement>;
-  private nameObserver: ResizeObserver | null = null;
+  private cachedPanelHeader: HTMLElement | null = null;
+  private cachedDescriptionEl: Element | null = null;
+  private batcherObserved = false;
+  private headingDescribed = false;
   private nameShortened = false;
 
   /**
@@ -83,7 +91,16 @@ export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewCh
     @Optional() private readonly translate: TranslateService | null = null,
     @Optional() private readonly globalSettings: GlobalSettingsContextService | null = null,
     @Optional() private readonly zone: NgZone | null = null,
+    @Optional() private readonly layoutBatcher: LayoutMeasurementBatcher | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
   ) {}
+
+  ngOnInit(): void {
+    if (this.translate && this.cdr && this.destroyRef) {
+      this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr?.markForCheck());
+    }
+  }
 
   /**
    * Watch an element's name for the ellipsis. A narrower header shrinks the label the name is clipped
@@ -95,30 +112,36 @@ export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewCh
     if (this.disclosure === null || !label || typeof ResizeObserver === 'undefined') {
       return;
     }
-    const measure = () => this.measureName(label);
-    this.nameObserver = new ResizeObserver(measure);
-    this.nameObserver.observe(label);
-    void label.ownerDocument.fonts?.ready.then(measure);
+    this.batcherObserved = true;
+    LayoutMeasurementBatcher.resolve(this.layoutBatcher, this.zone).observe(
+      this,
+      [label],
+      this.createNameMeasureTask(label),
+      { fontsReadyDoc: label.ownerDocument },
+    );
   }
 
-  /** Whether the name is wider than the label that clips it, and so ends in an ellipsis. */
-  private measureName(label: HTMLElement): void {
-    const text = label.ownerDocument.createRange();
-    text.selectNodeContents(label);
-    const shortened = text.getBoundingClientRect().width > label.getBoundingClientRect().width + 0.5;
-    if (shortened === this.nameShortened) {
-      return;
-    }
-    this.nameShortened = shortened;
-    const name: ShortenedName | null = shortened
-      ? { text: this.cds.getRenderingLabelForComponent(this.component), language: this.textLanguage }
-      : null;
-    // A resize is reported outside Angular's zone, and the panel header's tooltip is bound to this.
-    if (this.zone) {
-      this.zone.run(() => this.shortenedName.emit(name));
-    } else {
-      this.shortenedName.emit(name);
-    }
+  private createNameMeasureTask(label: HTMLElement): LayoutMeasurementTask<boolean> {
+    return {
+      read: () => {
+        const text = label.ownerDocument.createRange();
+        text.selectNodeContents(label);
+        const shortened = text.getBoundingClientRect().width > label.getBoundingClientRect().width + 0.5;
+        return shortened === this.nameShortened ? undefined : shortened;
+      },
+      write: (shortened: boolean) => {
+        this.nameShortened = shortened;
+        const name: ShortenedName | null = shortened
+          ? { text: this.cds.getRenderingLabelForComponent(this.component), language: this.textLanguage }
+          : null;
+        // A resize is reported outside Angular's zone, and the panel header's tooltip is bound to this.
+        if (this.zone) {
+          this.zone.run(() => this.shortenedName.emit(name));
+        } else {
+          this.shortenedName.emit(name);
+        }
+      },
+    };
   }
 
   /**
@@ -127,18 +150,37 @@ export class CedarComponentHeaderComponent implements AfterViewInit, AfterViewCh
    */
   ngAfterViewChecked(): void {
     if (this.disclosure === null) {
-      this.describedHeading.clear();
+      if (this.headingDescribed) {
+        this.describedHeading.clear();
+        this.headingDescribed = false;
+      }
+      return;
+    }
+    if (!this.component?.labelInfo?.description && !this.headingDescribed) {
       return;
     }
     const host = this.elementRef?.nativeElement;
-    const heading = host?.closest('mat-expansion-panel-header');
-    const text = host?.querySelector(`[id="${this.descriptionId}"]`);
-    this.describedHeading.set(text ? this.descriptionId : null, heading ? [heading] : []);
+    if (!host) return;
+    if (!this.cachedPanelHeader || !this.cachedPanelHeader.isConnected) {
+      this.cachedPanelHeader = host.closest<HTMLElement>('mat-expansion-panel-header');
+    }
+    if (!this.cachedDescriptionEl || !this.cachedDescriptionEl.isConnected) {
+      this.cachedDescriptionEl = host.querySelector(`[id="${this.descriptionId}"]`);
+    }
+    const text = this.component?.labelInfo?.description ? this.cachedDescriptionEl : null;
+    this.headingDescribed = Boolean(text);
+    this.describedHeading.set(text ? this.descriptionId : null, this.cachedPanelHeader ? [this.cachedPanelHeader] : []);
   }
 
   ngOnDestroy(): void {
-    this.nameObserver?.disconnect();
-    this.describedHeading.clear();
+    if (this.batcherObserved) {
+      LayoutMeasurementBatcher.resolve(this.layoutBatcher, this.zone).unobserve(this);
+      this.batcherObserved = false;
+    }
+    if (this.headingDescribed) {
+      this.describedHeading.clear();
+      this.headingDescribed = false;
+    }
   }
 
   /**

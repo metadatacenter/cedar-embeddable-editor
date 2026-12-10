@@ -17,7 +17,7 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './cedar-input-numeric.component.html',
   styleUrls: ['./cedar-input-numeric.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputNumericComponent extends CedarUIDirective implements OnInit {

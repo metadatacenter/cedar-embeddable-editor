@@ -20,7 +20,7 @@ import { CedarValidators } from '../../../shared/validation/cedar-validators';
   templateUrl: './cedar-input-email.component.html',
   styleUrls: ['./cedar-input-email.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputEmailComponent extends CedarUIDirective implements OnInit {

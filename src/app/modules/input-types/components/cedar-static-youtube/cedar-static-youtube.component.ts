@@ -14,7 +14,7 @@ import { DEFAULT_YOUTUBE_SIZE, resolveYoutubeSize } from './static-youtube-size'
   templateUrl: './cedar-static-youtube.component.html',
   styleUrls: ['./cedar-static-youtube.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarStaticYoutubeComponent extends CedarUIDirective {

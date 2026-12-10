@@ -19,10 +19,36 @@ import { InstanceNode } from '../models/instance-node.model';
 
 /** Adapter from rendered components/occurrence nodes to the shared local validation rules. */
 export class FieldValueValidator {
+  private static readonly schemaCache = new WeakMap<FieldComponent, [ValidationField?, ValidationField?]>();
+
   private static field(component: FieldComponent, plainValue = false): ValidationField {
-    return {
-      // `controlled` is CEE's internal type. The shared policy recognizes IRI slots
-      // through their schema; the extracted label still needs literal validation.
+    let pair = this.schemaCache.get(component);
+    if (!pair) {
+      pair = [undefined, undefined];
+      this.schemaCache.set(component, pair);
+    }
+    const slot = plainValue ? 1 : 0;
+    const cached = pair[slot];
+    if (cached) {
+      return cached;
+    }
+    const constraints: Record<string, unknown> = {};
+    const v = component.valueInfo;
+    if (v.minLength !== null && v.minLength !== undefined) constraints['minLength'] = v.minLength;
+    if (v.maxLength !== null && v.maxLength !== undefined) constraints['maxLength'] = v.maxLength;
+    if (v.regex !== null && v.regex !== undefined) constraints['regex'] = v.regex;
+    if (v.temporalType !== null && v.temporalType !== undefined) constraints['temporalType'] = v.temporalType;
+    const n = component.numberInfo;
+    if (n) {
+      if (n.numberType !== null && n.numberType !== undefined) constraints['numberType'] = n.numberType;
+      if (n.minValue !== null && n.minValue !== undefined) constraints['minValue'] = n.minValue;
+      if (n.maxValue !== null && n.maxValue !== undefined) constraints['maxValue'] = n.maxValue;
+      if (n.decimalPlace !== null && n.decimalPlace !== undefined) constraints['decimalPlace'] = n.decimalPlace;
+    }
+    const choices = component.choiceInfo?.choices;
+    if (choices !== null && choices !== undefined) constraints['literals'] = choices;
+
+    const result: ValidationField = {
       ...(component.basicInfo.inputType === InputType.controlled && !plainValue
         ? { properties: { '@id': { type: 'string' } } }
         : {}),
@@ -35,20 +61,10 @@ export class FieldValueValidator {
         temporalGranularity: component.basicInfo.temporalGranularity,
         timezoneEnabled: component.basicInfo.timezoneEnabled,
       },
-      _valueConstraints: Object.fromEntries(
-        Object.entries({
-          minLength: component.valueInfo.minLength,
-          maxLength: component.valueInfo.maxLength,
-          regex: component.valueInfo.regex,
-          temporalType: component.valueInfo.temporalType,
-          numberType: component.numberInfo?.numberType,
-          minValue: component.numberInfo?.minValue,
-          maxValue: component.numberInfo?.maxValue,
-          decimalPlace: component.numberInfo?.decimalPlace,
-          literals: component.choiceInfo?.choices,
-        }).filter(([, value]) => value !== null && value !== undefined),
-      ),
+      _valueConstraints: constraints as ValidationField['_valueConstraints'],
     };
+    pair[slot] = result;
+    return result;
   }
 
   static validate(component: FieldComponent, value: unknown, path: string[]): ValidationProblem[] {

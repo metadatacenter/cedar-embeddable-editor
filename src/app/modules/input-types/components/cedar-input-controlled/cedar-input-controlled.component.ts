@@ -56,7 +56,7 @@ export class TextFieldErrorStateMatcher implements ErrorStateMatcher {
   templateUrl: './cedar-input-controlled.component.html',
   styleUrls: ['./cedar-input-controlled.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputControlledComponent extends CedarUIDirective implements OnInit, AfterViewInit, AfterViewChecked {

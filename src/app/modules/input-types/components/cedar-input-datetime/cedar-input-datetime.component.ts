@@ -44,7 +44,7 @@ export type TemporalPart = 'date' | 'time' | 'fraction';
   templateUrl: './cedar-input-datetime.component.html',
   styleUrls: ['./cedar-input-datetime.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputDatetimeComponent
@@ -132,10 +132,8 @@ export class CedarInputDatetimeComponent
   }
 
   ngAfterViewChecked(): void {
-    this.errorMessage.check(
-      this.temporalErrors?.first?.nativeElement ?? null,
-      this.host?.nativeElement.querySelectorAll('input, mat-select') ?? [],
-    );
+    const error = this.temporalErrors?.first?.nativeElement ?? null;
+    this.errorMessage.check(error, error ? (this.host?.nativeElement.querySelectorAll('input, mat-select') ?? []) : []);
   }
 
   override ngOnDestroy(): void {

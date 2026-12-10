@@ -46,7 +46,7 @@ import { CedarLiveRegion } from '../../service/cedar-live-region.service';
 import { AriaDescriber, LIVE_ANNOUNCER_ELEMENT_TOKEN, LiveAnnouncer } from '@angular/cdk/a11y';
 import { CedarAriaDescriber } from '../../service/cedar-aria-describer.service';
 import { CeeConfig } from '../../util/config-reader';
-import { Template } from 'cedar-model-typescript-library';
+import { Template, TemplateInstance } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { TemplateTrustService } from '../../service/template-trust.service';
@@ -56,6 +56,53 @@ import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator'
 import { FieldRevealService } from '../../service/field-reveal.service';
 import { uiLanguageOf } from '../../a11y/language-tag';
 import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive';
+import { DataQualityReport } from '../../models/data-quality-report.model';
+
+interface CachedQualityReport {
+  translationVersion: number;
+  templateRepresentation: unknown;
+  formatted: CeeDataQualityReport;
+}
+
+interface SerializedMetadataCache {
+  dataContext: DataContext;
+  instance: TemplateInstance | null;
+  template: Template | null;
+  instanceRevision: number;
+  hostJson?: object;
+  comparableJson?: object;
+  comparableJsonString?: string;
+  hostYaml?: string;
+}
+
+const translateVersions = new WeakMap<TranslateService, { version: number }>();
+const formattedQualityReportCache = new WeakMap<TranslateService, WeakMap<DataQualityReport, CachedQualityReport>>();
+
+function getTranslationVersion(translateService: TranslateService): number {
+  let state = translateVersions.get(translateService);
+  if (!state) {
+    state = { version: 0 };
+    translateVersions.set(translateService, state);
+    const bump = (): void => {
+      state!.version++;
+    };
+    translateService.onLangChange?.subscribe?.(bump);
+    translateService.onTranslationChange?.subscribe?.(bump);
+    translateService.onFallbackLangChange?.subscribe?.(bump);
+  }
+  return state.version;
+}
+
+function cloneFormattedQualityReport(report: CeeDataQualityReport): CeeDataQualityReport {
+  if (report.problems.length === 0 && (report.semanticChecks?.length ?? 0) === 0) {
+    return {
+      ...report,
+      problems: [],
+      semanticChecks: [],
+    };
+  }
+  return JsonSourcePolicy.clone(report);
+}
 
 /** Valid empty report returned before a form is loaded or after a rejected instance. */
 export function emptyDataQualityReport(): CeeDataQualityReport {
@@ -75,8 +122,25 @@ export function emptyDataQualityReport(): CeeDataQualityReport {
 export function formatQualityReport(context: DataContext, translateService: TranslateService): CeeDataQualityReport {
   const report = context.dataQualityReport;
   if (!report) return emptyDataQualityReport();
+
+  let reportCache = formattedQualityReportCache.get(translateService);
+  if (!reportCache) {
+    reportCache = new WeakMap<DataQualityReport, CachedQualityReport>();
+    formattedQualityReportCache.set(translateService, reportCache);
+  }
+
+  const translationVersion = report.problems.length > 0 ? getTranslationVersion(translateService) : 0;
+  const cached = reportCache.get(report);
+  if (
+    cached &&
+    cached.translationVersion === translationVersion &&
+    cached.templateRepresentation === context.templateRepresentation
+  ) {
+    return cloneFormattedQualityReport(cached.formatted);
+  }
+
   const valid = report.isValid === true;
-  return JsonSourcePolicy.parse(
+  const formatted = JsonSourcePolicy.parse(
     JsonSourcePolicy.stringify({
       ...report,
       valid,
@@ -88,6 +152,13 @@ export function formatQualityReport(context: DataContext, translateService: Tran
       }),
     }),
   ) as unknown as CeeDataQualityReport;
+
+  reportCache.set(report, {
+    translationVersion,
+    templateRepresentation: context.templateRepresentation,
+    formatted,
+  });
+  return cloneFormattedQualityReport(formatted);
 }
 
 @Component({
@@ -146,6 +217,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   private readonly artifacts: ArtifactInputCoordinator;
   private readonly configuration: WrapperConfigCoordinator;
   private lastPublishedState = '';
+  private serializedCache: SerializedMetadataCache | null = null;
   artifactRevision = 0;
 
   // Constructor-assigned, so no `= null` placeholder: unlike the editor's, which
@@ -241,18 +313,54 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    */
   get currentMetadata(): object {
     if (this.artifacts.instanceInputRejected) return {};
-    return InstanceSerializer.toHostJson(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
+    return JsonSourcePolicy.clone(this.getHostJsonInternal()) as object;
   }
 
-  /**
-   * The instance as compared between one state of the form and the next.
-   *
-   * `currentMetadata` wherever that holds the instance. An instance that names no
-   * template has no metadata to hand out, and its edits are still told apart.
-   */
-  private comparableMetadata(): object {
+  private ensureSerializedCache(): SerializedMetadataCache {
+    const dataContext = this.handlerContext.dataContext;
+    const instance = dataContext.instanceFullData;
+    const template = this.parsedTemplate();
+    const instanceRevision = dataContext.instanceRevision;
+    if (
+      this.serializedCache !== null &&
+      this.serializedCache.dataContext === dataContext &&
+      this.serializedCache.instance === instance &&
+      this.serializedCache.template === template &&
+      this.serializedCache.instanceRevision === instanceRevision
+    ) {
+      return this.serializedCache;
+    }
+    this.serializedCache = { dataContext, instance, template, instanceRevision };
+    return this.serializedCache;
+  }
+
+  private getHostJsonInternal(): object {
     if (this.artifacts.instanceInputRejected) return {};
-    return InstanceSerializer.toComparableJson(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
+    const entry = this.ensureSerializedCache();
+    if (entry.hostJson === undefined) {
+      if (InstanceSerializer.namesTemplate(entry.instance)) {
+        entry.hostJson = entry.comparableJson ?? InstanceSerializer.toHostJson(entry.instance, entry.template);
+        entry.comparableJson = entry.hostJson;
+      } else {
+        entry.hostJson = {};
+      }
+    }
+    return entry.hostJson;
+  }
+
+  private getComparableJsonString(): string {
+    if (this.artifacts.instanceInputRejected) return '{}';
+    const entry = this.ensureSerializedCache();
+    if (entry.comparableJson === undefined) {
+      entry.comparableJson = InstanceSerializer.toComparableJson(entry.instance, entry.template);
+      if (InstanceSerializer.namesTemplate(entry.instance)) {
+        entry.hostJson = entry.comparableJson;
+      }
+    }
+    if (entry.comparableJsonString === undefined) {
+      entry.comparableJsonString = JsonSourcePolicy.stringify(entry.comparableJson);
+    }
+    return entry.comparableJsonString;
   }
 
   get captureSave(): () => CeeSaveSnapshot | null {
@@ -275,7 +383,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       version: 2,
       state: JsonSourcePolicy.stringify({
         template,
-        metadata: this.currentMetadata as CeeJsonObject,
+        metadata: this.getHostJsonInternal() as CeeJsonObject,
         drafts,
       }),
       hasUnfinishedDrafts: drafts.length > 0,
@@ -323,7 +431,11 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
    */
   get currentMetadataYaml(): string {
     if (this.artifacts.instanceInputRejected) return '';
-    return InstanceSerializer.toHostYaml(this.handlerContext.dataContext.instanceFullData, this.parsedTemplate());
+    const entry = this.ensureSerializedCache();
+    if (entry.hostYaml === undefined) {
+      entry.hostYaml = InstanceSerializer.toHostYaml(entry.instance, entry.template);
+    }
+    return entry.hostYaml;
   }
 
   /**
@@ -376,11 +488,12 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     const current = this.handlerContext;
     current.setValidationListener(() => {
       if (this.handlerContext !== current) return;
-      this.lastPublishedState = this.validationStateKey();
+      const report = this.dataQualityReport;
+      this.lastPublishedState = this.validationStateKey(report);
       this.validationView?.markForCheck();
       this.wrapper.nativeElement.dispatchEvent(
         new CustomEvent<CeeDataQualityReport>('validationChange', {
-          detail: this.dataQualityReport,
+          detail: report,
           bubbles: false,
           composed: false,
         }),
@@ -391,14 +504,14 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     this.lastPublishedState = this.validationStateKey();
   }
 
-  private validationStateKey(): string {
-    return JsonSourcePolicy.stringify([this.comparableMetadata(), this.dataQualityReport]);
+  private validationStateKey(report: CeeDataQualityReport = this.dataQualityReport): string {
+    return `[${this.getComparableJsonString()},${JsonSourcePolicy.stringify(report)}]`;
   }
 
   /** Publish changes to either serialized metadata or its quality report, including unfinished edits. */
   private publishMutation(mutation: InstanceMutation): void {
-    const report = this.dataQualityReport as CeeDataQualityReport;
-    const key = JsonSourcePolicy.stringify([this.comparableMetadata(), report]);
+    const report = this.dataQualityReport;
+    const key = this.validationStateKey(report);
     if (key === this.lastPublishedState) {
       return;
     }
@@ -423,7 +536,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     const compatDetail: CeeChangeDetail = {
       ...detail,
       path: [...detail.path],
-      dataQualityReport: JsonSourcePolicy.clone(detail.dataQualityReport),
+      dataQualityReport: cloneFormattedQualityReport(detail.dataQualityReport as CeeDataQualityReport),
     };
     this.wrapper.nativeElement.dispatchEvent(
       new CustomEvent<CeeChangeDetail>('metadataChange', { detail, bubbles: false, composed: false }),

@@ -15,7 +15,7 @@ import { InputType } from '../../../shared/models/input-type.model';
   selector: 'app-cedar-input-orcid',
   templateUrl: '../authority/authority-input.component.html',
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputOrcidComponent extends AbstractAuthorityInputComponent implements OnInit, AfterViewInit {

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Input,
+  OnInit,
+  Optional,
+  ViewEncapsulation,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StaticFieldComponent } from '../../models/static/static-field-component.model';
 import { FieldComponent } from '../../models/component/field-component.model';
@@ -23,7 +32,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   templateUrl: './cedar-field-spec.component.html',
   styleUrls: ['./cedar-field-spec.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarFieldSpecComponent implements OnInit {
@@ -52,11 +61,13 @@ export class CedarFieldSpecComponent implements OnInit {
   constructor(
     private readonly userPreferencesService: UserPreferencesService,
     private readonly destroyRef: DestroyRef,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
   ) {}
 
   ngOnInit(): void {
     this.userPreferencesService.readOnlyMode$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((mode) => {
       this.readOnlyMode = mode;
+      this.cdr?.markForCheck();
     });
   }
 

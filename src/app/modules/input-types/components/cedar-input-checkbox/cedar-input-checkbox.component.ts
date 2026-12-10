@@ -25,7 +25,7 @@ import { WidgetMessage } from '../../../shared/a11y/message-links';
   templateUrl: './cedar-input-checkbox.component.html',
   styleUrls: ['./cedar-input-checkbox.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputCheckboxComponent extends CedarUIDirective implements OnInit, AfterViewChecked {
@@ -113,9 +113,10 @@ export class CedarInputCheckboxComponent extends CedarUIDirective implements OnI
   }
 
   ngAfterViewChecked(): void {
+    const error = this.requiredError?.nativeElement ?? null;
     this.requiredMessage.check(
-      this.requiredError?.nativeElement ?? null,
-      this.host?.nativeElement.querySelectorAll('input[type="checkbox"]') ?? [],
+      error,
+      error ? (this.host?.nativeElement.querySelectorAll('input[type="checkbox"]') ?? []) : [],
     );
   }
 

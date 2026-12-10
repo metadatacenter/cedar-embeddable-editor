@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { CedarComponent } from '../models/component/cedar-component.model';
 import { ActiveComponentRegistryService } from './active-component-registry.service';
 import { HandlerContext } from '../util/handler-context';
@@ -13,6 +14,8 @@ export class PageBreakPaginatorService {
    */
   currentPageBreakIndex = 0;
   pageBreakChildren: Array<CedarComponent[]> = [];
+  readonly pageChanged$ = new Subject<void>();
+  private cachedPageIndices: number[] = [];
 
   constructor(
     private activeComponentRegistry: ActiveComponentRegistryService,
@@ -23,6 +26,8 @@ export class PageBreakPaginatorService {
   reset(pbChildren: Array<CedarComponent[]>): void {
     this.pageBreakChildren = pbChildren;
     this.currentPageBreakIndex = 0;
+    this.cachedPageIndices = pbChildren.map((_, i) => i);
+    this.pageChanged$.next();
   }
 
   numPages(): number {
@@ -30,7 +35,7 @@ export class PageBreakPaginatorService {
   }
 
   allPageIndices(): number[] {
-    return this.pageBreakChildren.map((_, i) => i);
+    return this.cachedPageIndices;
   }
 
   /** An empty page when there are none, so the caller's `@for` renders nothing. */
@@ -50,12 +55,14 @@ export class PageBreakPaginatorService {
       return false;
     }
     this.currentPageBreakIndex = pageNum;
+    this.pageChanged$.next();
     return true;
   }
 
   setPageNumberAndGet(pageNum: number): CedarComponent[] | null {
     if (pageNum >= 0 && pageNum < this.pageBreakChildren.length) {
       this.currentPageBreakIndex = pageNum;
+      this.pageChanged$.next();
       void this.renderScheduler
         .schedule(() => {
           for (const childComponent of this.getCurrentPage()) {

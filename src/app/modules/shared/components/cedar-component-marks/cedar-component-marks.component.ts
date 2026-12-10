@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Input,
+  OnInit,
+  Optional,
+  ViewEncapsulation,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { UserPreferencesService } from '../../service/user-preferences.service';
@@ -18,7 +27,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   templateUrl: './cedar-component-marks.component.html',
   styleUrls: ['./cedar-component-marks.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
   host: { '[class.holds-place]': 'holdsPlace' },
 })
@@ -33,11 +42,13 @@ export class CedarComponentMarksComponent implements OnInit {
   constructor(
     private readonly userPreferencesService: UserPreferencesService,
     private readonly destroyRef: DestroyRef,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
   ) {}
 
   ngOnInit(): void {
     this.userPreferencesService.readOnlyMode$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((mode) => {
       this.readOnlyMode = mode;
+      this.cdr?.markForCheck();
     });
   }
 

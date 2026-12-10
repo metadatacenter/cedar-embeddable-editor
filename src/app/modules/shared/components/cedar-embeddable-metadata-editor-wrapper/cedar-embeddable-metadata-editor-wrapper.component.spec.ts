@@ -29,6 +29,7 @@ import { CeeConfig } from '../../util/config-reader';
 import { CeeChangeDetail, CeeJsonObject } from '../../../../cee-public-api';
 import inputTypesTemplate from '../../../../../../visual/fixtures/01-input-types.json';
 import nestedTemplate from '../../../../../../visual/fixtures/03-nested-multi.json';
+import { InstanceSerializer } from '../../util/instance-serializer';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { JsonSourcePolicy } from 'cedar-model-typescript-library';
 
@@ -388,6 +389,60 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     component.handlerContext.changeValue(field, null);
     expect(changes).toHaveLength(2);
     expect(changes[1]).toMatchObject({ operation: 'valueChanged', path: field.path, value: null });
+  });
+
+  it('caches unchanged serialized outputs and invalidates on edits and view invalidation', () => {
+    const { component } = make();
+    component.ngOnInit();
+    component.templateObject = validTemplate;
+
+    const toHostSpy = vi.spyOn(InstanceSerializer, 'toHostJson');
+    const toComparableSpy = vi.spyOn(InstanceSerializer, 'toComparableJson');
+    const toYamlSpy = vi.spyOn(InstanceSerializer, 'toHostYaml');
+
+    const firstMeta = component.currentMetadata as CeeJsonObject;
+    expect(component.currentMetadata).toEqual(firstMeta);
+    expect(toHostSpy.mock.calls.length + toComparableSpy.mock.calls.length).toBeLessThanOrEqual(1);
+
+    const firstYaml = component.currentMetadataYaml;
+    expect(component.currentMetadataYaml).toBe(firstYaml);
+    expect(toYamlSpy).toHaveBeenCalledTimes(1);
+
+    // Caller mutations on returned snapshots must not leak back into cached state.
+    firstMeta['schema:name'] = 'tampered-by-host';
+    expect((component.currentMetadata as CeeJsonObject)['schema:name']).not.toBe('tampered-by-host');
+
+    const firstReport = component.dataQualityReport;
+    firstReport.problems.push({
+      code: 'tampered',
+      severity: 'error',
+      field: '_text',
+      inputType: 'textfield',
+      path: ['_text'],
+      occurrences: [],
+      message: 'tampered',
+      displayMessage: 'tampered',
+    });
+    expect(component.dataQualityReport.problems).not.toEqual(firstReport.problems);
+
+    const field = component.dataContext.templateRepresentation?.children.find(
+      (child): child is FieldComponent => 'basicInfo' in child,
+    ) as FieldComponent;
+    component.handlerContext.changeValue(field, 'updated-value');
+    const updatedMeta = component.currentMetadata as CeeJsonObject;
+    expect((updatedMeta['_text'] as { '@value'?: unknown })['@value']).toBe('updated-value');
+    expect(component.currentMetadataYaml).not.toBe(firstYaml);
+    expect(toYamlSpy).toHaveBeenCalledTimes(2);
+
+    // Explicit view invalidation (such as save ID/provenance minting) invalidates cached serialization.
+    component.dataContext.invalidateDerivedViews();
+    const callsAfterEdit = toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length;
+    void component.currentMetadata;
+    expect(toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length).toBe(callsAfterEdit + 1);
+
+    toHostSpy.mockRestore();
+    toComparableSpy.mockRestore();
+    toYamlSpy.mockRestore();
   });
 
   /**

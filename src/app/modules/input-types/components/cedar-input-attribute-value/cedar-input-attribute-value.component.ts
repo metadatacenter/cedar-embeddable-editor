@@ -22,7 +22,7 @@ function isAttributeValueView(value: unknown): value is AttributeValueView {
   templateUrl: './cedar-input-attribute-value.component.html',
   styleUrls: ['./cedar-input-attribute-value.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputAttributeValueComponent extends CedarUIDirective {

@@ -9,7 +9,7 @@ import { HandlerContext } from '../../../shared/util/handler-context';
   templateUrl: './cedar-static-rich-text.component.html',
   styleUrls: ['./cedar-static-rich-text.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarStaticRichTextComponent extends CedarUIDirective {

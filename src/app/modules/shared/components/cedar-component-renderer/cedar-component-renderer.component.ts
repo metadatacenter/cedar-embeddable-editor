@@ -1,15 +1,19 @@
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   Input,
   OnChanges,
   OnDestroy,
+  OnInit,
   Optional,
   SimpleChanges,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { ElementComponent } from '../../models/component/element-component.model';
 import { MultiElementComponent } from '../../models/element/multi-element-component.model';
@@ -21,24 +25,30 @@ import { ComponentRenderDecision, decideComponentRender } from './component-rend
 import { specHeaderFactsOf } from '../../util/field-spec';
 import { FieldRevealService, RevealTarget } from '../../service/field-reveal.service';
 import { ShortenedName } from '../cedar-component-header/cedar-component-header.component';
+import { LayoutMeasurementBatcher } from '../../service/layout-measurement-batcher';
+import { createStackedPagerTask } from '../../util/pager-layout';
+import { isScopeAncestorOrSelf } from '../../util/problem-index';
 
 @Component({
   selector: 'app-cedar-component-renderer',
   templateUrl: './cedar-component-renderer.component.html',
   styleUrls: ['./cedar-component-renderer.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class CedarComponentRendererComponent implements OnChanges, AfterViewChecked, OnDestroy, RevealTarget {
+export class CedarComponentRendererComponent implements OnInit, OnChanges, AfterViewChecked, OnDestroy, RevealTarget {
   renderDecision: ComponentRenderDecision | null = null;
   panelOpenState = false;
   /** An element's name while its header shortens it, which the header then shows in a tooltip. */
   shortenedName: ShortenedName | null = null;
   private shown: CedarComponent | null = null;
-  private pagerLayoutObserver: ResizeObserver | null = null;
-  private pagerLayoutTargets: Element[] = [];
   private observedPanel: HTMLElement | null = null;
+  private cachedHeading: Element | null = null;
+  private cachedPanelBody: Element | null = null;
+  private cachedPager: HTMLElement | null = null;
+  private pagerLayoutTargets: Element[] = [];
+  private pagerObserved = false;
 
   /*
    * Both optional, and null by default, because a renderer is also built by hand to
@@ -47,7 +57,20 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
   constructor(
     @Optional() private readonly elementRef: ElementRef<HTMLElement> | null = null,
     @Optional() private readonly reveal: FieldRevealService | null = null,
+    @Optional() private readonly layoutBatcher: LayoutMeasurementBatcher | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
   ) {}
+
+  ngOnInit(): void {
+    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
+      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.shown && isScopeAncestorOrSelf(scope, this.shown.path))) {
+          this.cdr?.markForCheck();
+        }
+      });
+    }
+  }
 
   get host(): HTMLElement | null {
     return this.elementRef?.nativeElement ?? null;
@@ -74,22 +97,45 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
   }
 
   ngOnDestroy(): void {
-    this.pagerLayoutObserver?.disconnect();
+    if (this.pagerObserved) {
+      LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+      this.pagerObserved = false;
+    }
     if (this.shown !== null) {
       this.reveal?.unregisterTarget(this.shown, this);
     }
   }
 
   ngAfterViewChecked(): void {
-    const panel =
-      this.renderDecision?.kind === 'element'
-        ? (this.host?.querySelector<HTMLElement>(':scope > mat-accordion > mat-expansion-panel') ?? null)
-        : null;
-    const panelChanged = this.observedPanel !== panel;
-    this.observedPanel = panel;
-    if (this.observeElementPagerLayout(panel) || panelChanged) {
-      this.updateElementPagerPlacement();
+    if (this.renderDecision?.kind !== 'element') {
+      if (this.observedPanel !== null || this.pagerObserved) {
+        this.observedPanel = null;
+        this.cachedHeading = null;
+        this.cachedPanelBody = null;
+        this.cachedPager = null;
+        this.unobservePagerLayout();
+      }
+      return;
     }
+    const panel =
+      this.observedPanel && this.observedPanel.isConnected
+        ? this.observedPanel
+        : (this.host?.querySelector<HTMLElement>(':scope > mat-accordion > mat-expansion-panel') ?? null);
+    if (panel !== this.observedPanel) {
+      this.observedPanel = panel;
+      this.cachedHeading = null;
+      this.cachedPanelBody = null;
+      this.cachedPager = null;
+    }
+    this.observeElementPagerLayout(panel);
+  }
+
+  private unobservePagerLayout(): void {
+    if (this.pagerObserved) {
+      LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+      this.pagerObserved = false;
+    }
+    this.pagerLayoutTargets = [];
   }
 
   /**
@@ -99,55 +145,54 @@ export class CedarComponentRendererComponent implements OnChanges, AfterViewChec
    * still arrives, and the chips and actions report paging and added or removed occurrences. The
    * targets follow the rendered nodes, which a later render can replace.
    */
-  private observeElementPagerLayout(panel: HTMLElement | null): boolean {
-    const heading = panel?.querySelector(':scope > mat-expansion-panel-header');
-    const pager = panel?.querySelector('.mat-expansion-panel-body')?.querySelector(':scope > app-cedar-multi-pager');
-    const targets =
-      heading && pager && typeof ResizeObserver !== 'undefined'
-        ? [heading, ...pager.querySelectorAll(':scope > div > .pager-chips, :scope > div > .pager-actions')]
-        : [];
-    const unchanged =
+  private observeElementPagerLayout(panel: HTMLElement | null): void {
+    if (!panel || typeof ResizeObserver === 'undefined') {
+      if (this.pagerObserved) this.unobservePagerLayout();
+      return;
+    }
+    if (!this.cachedHeading || !this.cachedHeading.isConnected) {
+      this.cachedHeading = panel.querySelector(':scope > mat-expansion-panel-header');
+    }
+    if (!this.cachedPanelBody || !this.cachedPanelBody.isConnected) {
+      this.cachedPanelBody = panel.querySelector('.mat-expansion-panel-body');
+    }
+    if (!this.cachedPager || !this.cachedPager.isConnected) {
+      this.cachedPager = this.cachedPanelBody?.querySelector<HTMLElement>(':scope > app-cedar-multi-pager') ?? null;
+    }
+    const heading = this.cachedHeading;
+    const pager = this.cachedPager;
+    if (!heading || !pager) {
+      if (this.pagerObserved) this.unobservePagerLayout();
+      return;
+    }
+    const targets: Element[] = [
+      heading,
+      ...pager.querySelectorAll(':scope > div > .pager-chips, :scope > div > .pager-actions'),
+    ];
+    if (
+      this.pagerObserved &&
       targets.length === this.pagerLayoutTargets.length &&
-      targets.every((target, index) => target === this.pagerLayoutTargets[index]);
-    if (unchanged) return false;
-    this.pagerLayoutObserver?.disconnect();
+      targets.every((t, i) => t === this.pagerLayoutTargets[i])
+    ) {
+      return;
+    }
     this.pagerLayoutTargets = targets;
-    if (targets.length === 0) {
-      this.pagerLayoutObserver = null;
-      return true;
-    }
-    this.pagerLayoutObserver ??= new ResizeObserver(() => this.updateElementPagerPlacement());
-    for (const target of targets) this.pagerLayoutObserver.observe(target);
-    return true;
-  }
-
-  private updateElementPagerPlacement(): void {
-    const panel = this.observedPanel;
-    if (!panel || panel.getBoundingClientRect().width === 0) return;
-    const heading = panel.querySelector(':scope > mat-expansion-panel-header');
-    const body = panel.querySelector('.mat-expansion-panel-body');
-    const pager = body?.querySelector<HTMLElement>(':scope > app-cedar-multi-pager');
-    if (!heading || !pager) return;
-    const controls = [...pager.querySelectorAll('mat-chip-option, button')]
-      .map((control) => control.getBoundingClientRect())
-      .filter((box) => box.width > 0);
-    // Collapsed panels have no visible pager geometry yet.
-    if (controls.length === 0) return;
-    const firstControl = Math.min(...controls.map((box) => box.left));
-    const text = [...heading.querySelectorAll('.title-label, .multi-instance-range')].flatMap((label) => {
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      return [...range.getClientRects()];
-    });
-    const stacked = text.some((box) => box.right + 8 > firstControl);
-    if (pager.classList.contains('stacked-element-pager') !== stacked) {
-      pager.classList.toggle('stacked-element-pager', stacked);
-    }
+    this.pagerObserved = true;
+    LayoutMeasurementBatcher.resolve(this.layoutBatcher).observe(
+      this,
+      targets,
+      createStackedPagerTask(pager, panel, heading, pager, {
+        className: 'stacked-element-pager',
+        textSelector: '.title-label, .multi-instance-range',
+        skipWhenEmpty: true,
+      }),
+    );
   }
 
   /** Expand the element's panel, so a reveal can reach what it holds. */
   open(): void {
     this.panelOpenState = true;
+    this.cdr?.markForCheck();
   }
 
   ngOnChanges(changes: SimpleChanges): void {

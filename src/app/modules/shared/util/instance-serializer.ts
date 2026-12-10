@@ -1,12 +1,12 @@
 import {
   CedarArtifactId,
-  CedarWriters,
   InstanceInflater,
   InstanceTemplateDisagreement,
   JsonNode,
   Template,
   TemplateInstance,
 } from 'cedar-model-typescript-library';
+import { getFebruary2024JsonWriters, getStrictYamlWriters } from './cedar-writers-cache';
 
 /**
  * Hand the instance out in whatever serialisation is asked for.
@@ -102,8 +102,7 @@ export class InstanceSerializer {
     if (!InstanceSerializer.isWritable(instance)) {
       return {} as JsonNode;
     }
-    return CedarWriters.json()
-      .getFebruary2024()
+    return getFebruary2024JsonWriters()
       .getTemplateInstanceWriter()
       .getAsJsonNode(InstanceSerializer.contracted(instance, template));
   }
@@ -145,8 +144,7 @@ export class InstanceSerializer {
     if (!InstanceSerializer.isWritable(instance)) {
       return '';
     }
-    return CedarWriters.yaml()
-      .getStrict()
+    return getStrictYamlWriters()
       .getTemplateInstanceWriter()
       .getAsYamlString(InstanceSerializer.contracted(instance, template), isCompact);
   }

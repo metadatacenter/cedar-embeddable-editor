@@ -1,4 +1,19 @@
-import { Component, Input, OnDestroy, Optional, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Input,
+  OnDestroy,
+  Optional,
+  ViewEncapsulation,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { MultiElementComponent } from '../../models/element/multi-element-component.model';
+import { SingleElementComponent } from '../../models/element/single-element-component.model';
+import { CedarComponent } from '../../models/component/cedar-component.model';
 import type { Template } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { NullTemplate } from '../../models/template/null-template.model';
@@ -25,7 +40,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   templateUrl: './cedar-embeddable-metadata-editor.component.html',
   styleUrls: ['./cedar-embeddable-metadata-editor.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
@@ -85,6 +100,12 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   ceeVersion: string;
 
   private readonly widgetConfig: WidgetConfigCoordinator;
+  private pageSub: Subscription | null = null;
+  private scopeSub: Subscription | null = null;
+
+  isElementComponent(component: CedarComponent): boolean {
+    return component instanceof SingleElementComponent || component instanceof MultiElementComponent;
+  }
 
   /**
    * The template's own version and where it is in its lifecycle, which the header states beside its
@@ -123,6 +144,9 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     private renderScheduler: RenderSchedulerService,
     // Optional, and null by default, for the specs that build an editor by hand.
     @Optional() private fieldReveal: FieldRevealService | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
+    @Optional() private readonly translate: TranslateService | null = null,
   ) {
     this.widgetConfig = new WidgetConfigCoordinator(
       this.externalAuthorityLookupService,
@@ -131,6 +155,12 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     );
     this.ceeVersion = packageVersion;
     this.messageHandlerService.trace('CEDAR Embeddable Editor ' + CedarEmbeddableMetadataEditorComponent.INNER_VERSION);
+    if (this.cdr && this.destroyRef) {
+      this.userPreferencesService.readOnlyMode$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.cdr?.markForCheck());
+      this.translate?.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr?.markForCheck());
+    }
   }
 
   /**
@@ -169,24 +199,38 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.pageSub?.unsubscribe();
+    this.scopeSub?.unsubscribe();
     this.activeComponentRegistry.clear();
   }
 
   @Input() set dataContextObject(dataContext: DataContext | null) {
     this.dataContext = dataContext;
+    this.cdr?.markForCheck();
   }
 
   @Input() set handlerContextObject(handlerContext: HandlerContext | null) {
     this.handlerContext = handlerContext;
+    this.pageSub?.unsubscribe();
+    this.scopeSub?.unsubscribe();
     this.pageBreakPaginatorService =
       handlerContext === null
         ? null
         : new PageBreakPaginatorService(this.activeComponentRegistry, handlerContext, this.renderScheduler);
+    if (this.pageBreakPaginatorService && this.cdr) {
+      this.pageSub = this.pageBreakPaginatorService.pageChanged$.subscribe(() => this.cdr?.markForCheck());
+    }
+    if (handlerContext && this.cdr) {
+      this.scopeSub = handlerContext.scopeChanges$.subscribe((scope) => {
+        if (scope === 'all') this.cdr?.markForCheck();
+      });
+    }
     const representation = handlerContext?.dataContext.templateRepresentation;
     if (representation !== null && representation !== undefined) {
       this.pageBreakPaginatorService?.reset(representation.pageBreakChildren);
     }
     this.fieldReveal?.usePaginator(this.pageBreakPaginatorService);
+    this.cdr?.markForCheck();
   }
 
   @Input() set config(value: CeeConfig | null) {
@@ -259,9 +303,11 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
 
   openAll(): void {
     this.allExpanded = true;
+    this.cdr?.markForCheck();
   }
 
   closeAll(): void {
     this.allExpanded = false;
+    this.cdr?.markForCheck();
   }
 }

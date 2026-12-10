@@ -1,4 +1,5 @@
-import { CedarReaders, CedarWriters, JsonNode } from 'cedar-model-typescript-library';
+import { CedarReaders, JsonNode } from 'cedar-model-typescript-library';
+import { getStrictJsonWriters } from '../util/cedar-writers-cache';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { ModelLibraryTemplateParser } from './model-library-template-parser';
@@ -30,7 +31,7 @@ export class YamlTemplateParser implements TemplateParser {
       .readFromObject(templateYaml as JsonNode);
     ModelLibraryTemplateParser.mapParsedTemplate(result.template, template);
     try {
-      template.stored = CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(result.template);
+      template.stored = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(result.template);
     } catch {
       template.stored = null;
     }
