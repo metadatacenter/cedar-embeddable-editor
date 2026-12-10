@@ -24,7 +24,7 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "cedar-model-typescript-library": "1.0.36"
+    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.36-dev.20261209.a61ded8"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
