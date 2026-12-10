@@ -102,19 +102,3 @@ describe('value round-trip', () => {
     }
   });
 });
-
-/*
- * Two blocks stood below this one and are gone.
- *
- * "emitted instances are structurally sound" read every emitted document back
- * with the model library and asserted it parsed. That is the library reading
- * what the library wrote; CEE's part is upstream of it, and is what the round
- * trip above states.
- *
- * "the two instance trees stay in agreement" asserted that the envelope-free
- * view matched the full tree after each kind of edit, envelope keys excepted.
- * CEE kept two trees and wrote every mutation to both, so divergence was a live
- * failure mode. There is one tree, and the view without the envelope is the
- * instance's own data container — the same object, so there is nothing a test
- * can catch drifting.
- */

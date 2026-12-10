@@ -8,7 +8,7 @@
  * data quality report listed as wrong. A host listing the problems also had no way to
  * reach a field on another page or in another entry of a repeating element.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { open } from './support/host';
 import type { CeeLocation, CeeRevealOptions } from '../../src/app/cee-public-api';
 

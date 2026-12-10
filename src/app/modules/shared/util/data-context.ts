@@ -18,6 +18,12 @@ export class DataContext {
   /** The instance CEE is editing. A model, not the document it will be written as. */
   instanceFullData: TemplateInstance | null = null;
   dataQualityReport: DataQualityReport | null = null;
+  revision = 0;
+  instanceRevision = 0;
+
+  bumpRevision(): number {
+    return ++this.revision;
+  }
   /** Null until a template is saved, and reset to null when one is replaced. */
   savedTemplateID: string | null = null;
 
@@ -28,30 +34,9 @@ export class DataContext {
   /**
    * The instance with its envelope left off, at every depth.
    *
-   * **Derived, not maintained.** `instanceFullData` is the only tree CEE keeps.
-   * This used to be a second one, written to alongside it by every mutation —
-   * eleven pairs of identical calls across two handlers — which meant two things
-   * that could disagree, and did: `addRandomAtId` ignored the building mode, so a
-   * freshly built extract carried element `@id`s a loaded one never had, and
-   * nothing noticed because the trees were only ever compared on the way out.
-   *
-   * It turned out not to be needed. Everything that reads an instance either
-   * navigates by *component path* — and no envelope key is a component name, so
-   * the envelope is never visited — or goes through the model library's parsed
-   * container, which excludes the envelope by construction. The only walk that
-   * enumerated raw keys was the one that clears element `@id`s when copying an
-   * occurrence, and that wants to see them.
-   *
-   * So the second tree existed to spare consumers a problem none of them had.
-   * What is left is a *view*, for the two places that genuinely want to look at
-   * the instance without its envelope: the data quality report hands one to the
-   * host page, and the source panel displays one.
-   *
-   * Derived through `InstanceDeserializer`, so the projection is the same library
-   * code that produces it at the read boundary rather than a second definition of
-   * what "without the envelope" means. Cached because the source panel re-reads
-   * it on every change detection; `invalidateDerivedViews` drops the cache, and
-   * every mutation goes through `mutate` so nothing has to remember to call it.
+   * **Derived, not maintained.** `instanceFullData` is the only tree CEE mutates;
+   * this getter derives the envelope-free view via `InstanceDeserializer` and caches
+   * it until `invalidateDerivedViews()` runs (automatically via `mutate()`).
    */
   get instanceExtractData(): InstanceObject | null {
     if (this.derivedExtract === null && this.instanceFullData !== null) {
@@ -75,6 +60,8 @@ export class DataContext {
   /** Forget the derived view. Called for any change made outside `mutate`. */
   invalidateDerivedViews(): void {
     this.derivedExtract = null;
+    this.instanceRevision++;
+    this.revision++;
   }
 
   setInputTemplate(
@@ -88,13 +75,10 @@ export class DataContext {
      * paginator is told about the template, not the other way about.
      */
     pageBreakPaginatorService: PageBreakPaginatorService | null,
-    // Which parser turns the template's JSON into the component tree. Left
-    // unset for external templates; a single field supplies its already-read model.
-    // The parity suite also passes alternatives. See `factory/template-parser.ts`.
+    // Which parser turns the template into the component tree. Left unset for
+    // external templates; a single field supplies its already-read model.
     templateParser?: TemplateParser,
     // Which reader works out occurrence counts from an injected instance.
-    // Unset in production; the parity run passes both in turn. See
-    // `handler/instance-cardinality-reader.ts`.
     instanceReader?: InstanceCardinalityReader,
   ): void {
     this.templateInput = value as CedarInputTemplate;

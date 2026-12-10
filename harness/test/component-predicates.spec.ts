@@ -5,12 +5,6 @@
  * single or multi, static content or not — and almost everything that walks the
  * tree branches on one of its answers. `OccurrenceSelectors` answers which
  * occurrence of a multi component to act on.
- *
- * Neither had a test. Both are small enough that this looks like ceremony, and
- * that is exactly why nothing covered them: the predicates are one-liners over
- * `instanceof`, so a wrong one reads as correct and fails somewhere else
- * entirely. Their branch coverage was the shortfall that put the handler
- * directory under its floor.
  */
 import { describe, expect, it } from 'vitest';
 import { CeeDriver } from '../src/driver';

@@ -12,7 +12,7 @@
  * how the temporal widget treats every stored value. The rewritten value has nothing wrong with it,
  * so the form says nothing, and what it holds is checked instead.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { open } from './support/host';
 import type { CeeLocation } from '../../src/app/cee-public-api';
 

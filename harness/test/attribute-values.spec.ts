@@ -3,23 +3,10 @@
  *
  * An attribute-value field is the odd one out in the CEDAR model. Every other
  * field owns a slot in the instance and puts a value in it; this one lets the
- * user invent the key as well, so a single component writes to three places at
- * once — its own array holds the attribute *names*, the value lands as a
- * property of the *parent* object, and `@context` gains an IRI for the new
- * property. Renaming has to move all three together, and deleting has to
- * unpick them.
- *
- * None of that had a test. Coverage over the domain layer put
- * `data-object-data-value.handler.ts` at 78% — the lowest of any handler — and
- * named two functions no test had ever called: `deleteAttributeValue` and
- * `deleteAttributeValueRecursively`. The
- * round-trip suite writes one attribute and reads it back; everything after
- * that first write was unexercised.
- *
- * The reason to close it now rather than later: this is the code that the
- * instance-side move to the model library goes through. Attribute values are
- * the special case threaded through the `@#index[N]#@` cursor encoding, so
- * they are simultaneously the least tested and the most likely to break.
+ * user invent the key as well — its own array holds the attribute *names*, the
+ * value lands as a property of the *parent* object, and any server-assigned
+ * `@context` property IRI on a loaded attribute must move with it on rename and
+ * be removed on delete.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';

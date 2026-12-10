@@ -1,6 +1,5 @@
 <form class="form-container" [formGroup]="options">
   <mat-form-field class="full-width">
-    <!--    <mat-label>{{cds.getRenderingLabelForComponent(component)}}</mat-label>-->
     @if (!readOnlyMode) {
       <input
         spellcheck="false"
@@ -21,11 +20,12 @@
       -->
       <textarea
         class="cee-line-value"
+        rows="1"
         spellcheck="false"
         autocomplete="off"
         matInput
         [errorStateMatcher]="previewErrorStateMatcher"
-        cdkTextareaAutosize
+        [cdkTextareaAutosize]="!!inputValueControl.value"
         [formControl]="inputValueControl"
         readonly
         [attr.lang]="valueLanguageMark"

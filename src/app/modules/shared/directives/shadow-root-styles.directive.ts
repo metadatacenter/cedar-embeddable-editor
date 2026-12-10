@@ -1,8 +1,29 @@
 import { CSP_NONCE, Directive, ElementRef, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CssVarNamespacer } from '@angular/platform-browser';
-
+import { hasAdoptableStyleSheets, tryCreateConstructableStyleSheet } from '../service/adopted-stylesheets';
 import { SHADOW_ROOT_CSS } from './shadow-root-css';
+
+interface CachedShadowRootSheet {
+  source: string;
+  sheet: CSSStyleSheet;
+}
+
+const compiledShadowRootSheets = new Map<string, CachedShadowRootSheet>();
+
+function getOrCreateShadowRootSheet(prefix: string): CSSStyleSheet | null {
+  const cached = compiledShadowRootSheets.get(prefix);
+  if (cached && cached.source === SHADOW_ROOT_CSS) {
+    return cached.sheet;
+  }
+  const resolvedCss = SHADOW_ROOT_CSS.replace(/%NS%/g, prefix);
+  const sheet = tryCreateConstructableStyleSheet(resolvedCss);
+  if (!sheet) {
+    return null;
+  }
+  compiledShadowRootSheets.set(prefix, { source: SHADOW_ROOT_CSS, sheet });
+  return sheet;
+}
 
 /**
  * Inserts CEE's stylesheet into the shadow root of the component it is a host directive of.
@@ -11,13 +32,11 @@ import { SHADOW_ROOT_CSS } from './shadow-root-css';
  * same stylesheet. Declared as each component's own style, it reached the bundle twice, about
  * 82 kB a copy. Angular keeps a component's styles as a string in that component's definition, and
  * shares a string only between components of one file. The stylesheet is now compiled once, before
- * the Angular build, and inserted here.
+ * the Angular build, and shared across shadow roots via Constructable Stylesheets when supported
+ * (falling back to a nonce-bearing `<style>` element otherwise).
  *
- * The stylesheet takes the place Angular gave a component's own styles. Angular appends them to a
- * new shadow root after the styles it shares with every root, and before the styles of any
- * component rendered inside. It creates a component's host directives between those two steps, so
- * a `<style>` element appended here keeps the cascade order unchanged. As Angular does for a
- * component's styles, it carries the page's nonce and the application's custom-property namespace.
+ * Prepending the compiled sheet keeps it ahead of child component styles uniformly across the first
+ * and every subsequent editor or field mount.
  *
  * @stylesheet ./shadow-root.scss
  */
@@ -29,12 +48,22 @@ export class ShadowRootStyles {
     // An empty stylesheet means a build configuration in `angular.json` lacks the file replacement,
     // and would render every control unstyled.
     if (!SHADOW_ROOT_CSS) throw new Error('CEE was built without its compiled shadow-root stylesheet.');
-    const style = inject(DOCUMENT).createElement('style');
-    const nonce = inject(CSP_NONCE, { optional: true });
-    if (nonce) style.setAttribute('nonce', nonce);
     // The compiled stylesheet marks each custom property's namespace with `%NS%`, as Angular's
     // compiler does, and Angular's renderer replaces it with the namespace's prefix.
     const prefix = inject(CssVarNamespacer).namespace('--').slice('--'.length);
+    if (hasAdoptableStyleSheets(root)) {
+      const sheet = getOrCreateShadowRootSheet(prefix);
+      if (sheet) {
+        const current = Array.from(root.adoptedStyleSheets);
+        if (!current.includes(sheet)) {
+          root.adoptedStyleSheets = [sheet, ...current];
+        }
+        return;
+      }
+    }
+    const style = inject(DOCUMENT).createElement('style');
+    const nonce = inject(CSP_NONCE, { optional: true });
+    if (nonce) style.setAttribute('nonce', nonce);
     style.textContent = SHADOW_ROOT_CSS.replace(/%NS%/g, prefix);
     root.appendChild(style);
   }

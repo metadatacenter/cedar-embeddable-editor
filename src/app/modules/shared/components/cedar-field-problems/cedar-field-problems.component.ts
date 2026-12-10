@@ -2,12 +2,16 @@ import { REPORT_NOTICES } from '../../validation/validation-message';
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   Input,
   OnDestroy,
+  OnInit,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { Translatable } from '../../models/ui/translatable.model';
 import { HandlerContext } from '../../util/handler-context';
@@ -22,6 +26,7 @@ import { MultiFieldComponent } from '../../models/field/multi-field-component.mo
 import { InstanceNode, isInstanceArray } from '../../models/instance-node.model';
 import { ValidationProblem } from '../../validation/validation-problem.model';
 import { InstanceValueNode } from '../../util/instance-value-node';
+import { isScopeAncestorOrSelf, problemsForPath } from '../../util/problem-index';
 
 /**
  * A stored value a notice quotes inside CEE's sentence, with the language it is in, and the
@@ -59,15 +64,17 @@ const LIST_CODES: ReadonlySet<string> = new Set([
   selector: 'app-cedar-field-problems',
   templateUrl: './cedar-field-problems.component.html',
   styleUrls: ['./cedar-field-problems.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[id]': 'id', 'aria-live': 'polite' },
   standalone: false,
 })
-export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy {
+export class CedarFieldProblemsComponent implements OnInit, AfterViewChecked, OnDestroy {
   private static nextId = 0;
   readonly id = `cee-field-problems-${CedarFieldProblemsComponent.nextId++}`;
   // Optional, like the reveal service, so a spec can build the component without a view.
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
+  private readonly cdr = inject(ChangeDetectorRef, { optional: true });
+  private readonly destroyRef = inject(DestroyRef, { optional: true });
   private readonly described = new DescriptionLink();
 
   @Input({ required: true }) componentToShow!: CedarComponent;
@@ -76,15 +83,27 @@ export class CedarFieldProblemsComponent implements AfterViewChecked, OnDestroy 
   // be taken around.
   private readonly reveal = inject(FieldRevealService, { optional: true });
 
+  ngOnInit(): void {
+    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
+      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.componentToShow && isScopeAncestorOrSelf(scope, this.componentToShow.path))) {
+          this.cdr?.markForCheck();
+        }
+      });
+    }
+  }
+
   get notices(): Notice[] {
     const context = this.handlerContext;
     if (context.readOnlyMode) {
       return [];
     }
     const path = this.componentToShow.path;
-    const candidates = (context.dataContext.dataQualityReport?.problems ?? []).filter(
-      (problem) => REPORT_NOTICES[problem.code] !== undefined && CedarFieldProblemsComponent.same(problem.path, path),
-    );
+    const rawProblems = problemsForPath(context.dataContext.dataQualityReport, path);
+    if (rawProblems.length === 0) {
+      return [];
+    }
+    const candidates = rawProblems.filter((problem) => REPORT_NOTICES[problem.code] !== undefined);
     if (candidates.length === 0) {
       return [];
     }

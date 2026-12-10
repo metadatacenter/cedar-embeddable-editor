@@ -2,12 +2,16 @@ import { componentsAlong, occurrencesOnScreen } from '../../util/component-locat
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   Input,
   OnDestroy,
+  OnInit,
   Optional,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { HandlerContext } from '../../util/handler-context';
 import { decideFieldWidget, FieldWidgetDecision } from '../cedar-component-renderer/component-render-decision';
@@ -16,11 +20,10 @@ import { DescriptionLink, FIELD_CONTROLS } from '../../a11y/message-links';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { StaticFieldComponent } from '../../models/static/static-field-component.model';
 import { FieldSeverity } from '../../a11y/field-severity';
+import { LayoutMeasurementBatcher } from '../../service/layout-measurement-batcher';
+import { createStackedPagerTask } from '../../util/pager-layout';
+import { isScopeAncestorOrSelf, problemsForPath } from '../../util/problem-index';
 
-/**
- * Where a field's description is in the page: the visually hidden text in its header while editing,
- * or the paragraph read-only rendering draws below the header. At most one of the two is drawn.
- */
 const DESCRIPTION_TEXT =
   ':scope > app-cedar-component-header .cee-description, ' +
   ':scope > .child-component-content > app-cedar-field-spec .cee-field-spec-description';
@@ -30,15 +33,21 @@ const DESCRIPTION_TEXT =
   selector: '[cedarFieldPresentation]',
   templateUrl: './cedar-field-presentation.component.html',
   styleUrls: ['./cedar-field-presentation.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
   // The messages its widget draws mark a warning by what this field shows, not by a field around it.
   providers: [{ provide: FieldSeverity, useExisting: CedarFieldPresentationComponent }],
 })
-export class CedarFieldPresentationComponent implements AfterViewChecked, OnDestroy, FieldSeverity {
+export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked, OnDestroy, FieldSeverity {
   private readonly description = new DescriptionLink();
-  private pagerLayoutObserver: ResizeObserver | null = null;
+  private descriptionLinked = false;
+  private cachedDescEl: Element | null = null;
+  private cachedWidgetEl: Element | null = null;
+  private cachedDescDrawn: boolean | null = null;
+  private cachedReadOnly: boolean | null = null;
+  private cachedMultiPagerEl: Element | null = null;
   private pagerLayoutTargets: Element[] = [];
+  private pagerObserved = false;
   @Input({ required: true }) handlerContext!: HandlerContext;
   @Input() showContent = true;
   @Input() showHeader = true;
@@ -47,11 +56,30 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
   decision: FieldWidgetDecision = { kind: 'none' };
 
   // Optional, so a spec can build the component without a view.
-  constructor(@Optional() private readonly elementRef: ElementRef<HTMLElement> | null = null) {}
+  constructor(
+    @Optional() private readonly elementRef: ElementRef<HTMLElement> | null = null,
+    @Optional() private readonly layoutBatcher: LayoutMeasurementBatcher | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
+  ) {}
+
+  ngOnInit(): void {
+    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
+      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
+          this.cdr?.markForCheck();
+        }
+      });
+    }
+  }
 
   @Input({ required: true }) set componentToRender(component: CedarComponent) {
     this.component = component;
     this.decision = decideFieldWidget(component);
+    this.cachedDescEl = null;
+    this.cachedWidgetEl = null;
+    this.cachedMultiPagerEl = null;
+    this.cachedDescDrawn = null;
   }
 
   /** The component, where it can state its description as a paragraph below its header, or null. */
@@ -79,15 +107,53 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
    */
   ngAfterViewChecked(): void {
     const host = this.elementRef?.nativeElement;
-    const text = host?.querySelector(DESCRIPTION_TEXT);
-    const widget = host?.querySelector(':scope > .child-component-content > app-cedar-field-widget');
-    this.description.set(text?.id || null, widget ? [...widget.querySelectorAll(FIELD_CONTROLS)] : []);
-    if (
-      this.observePagerLayout(host) ||
-      (this.pagerLayoutTargets.length === 0 && host?.classList.contains('stacked-editable-pager'))
-    ) {
-      this.updatePagerPlacement();
+    this.syncDescriptionLink(host);
+    const hasTargets = this.observePagerLayout(host);
+    if (!hasTargets && host?.classList.contains('stacked-editable-pager')) {
+      host.classList.remove('stacked-editable-pager');
     }
+  }
+
+  private syncDescriptionLink(host: HTMLElement | undefined): void {
+    if (!host || !this.component?.labelInfo?.description) {
+      if (this.descriptionLinked) {
+        this.description.clear();
+        this.descriptionLinked = false;
+      }
+      this.cachedDescEl = null;
+      return;
+    }
+    const readOnly = this.handlerContext?.readOnlyMode ?? false;
+    const descDrawn = this.descriptionDrawn;
+    if (
+      this.descriptionLinked &&
+      this.cachedDescDrawn === descDrawn &&
+      this.cachedReadOnly === readOnly &&
+      this.cachedDescEl?.isConnected &&
+      this.cachedWidgetEl?.isConnected
+    ) {
+      return;
+    }
+    this.cachedDescDrawn = descDrawn;
+    this.cachedReadOnly = readOnly;
+    const text =
+      this.cachedDescEl && this.cachedDescEl.isConnected ? this.cachedDescEl : host.querySelector(DESCRIPTION_TEXT);
+    this.cachedDescEl = text;
+    const textId = text?.id || null;
+    if (textId === null) {
+      if (this.descriptionLinked) {
+        this.description.clear();
+        this.descriptionLinked = false;
+      }
+      return;
+    }
+    const widget =
+      this.cachedWidgetEl && this.cachedWidgetEl.isConnected
+        ? this.cachedWidgetEl
+        : host.querySelector(':scope > .child-component-content > app-cedar-field-widget');
+    this.cachedWidgetEl = widget;
+    this.description.set(textId, widget ? [...widget.querySelectorAll(FIELD_CONTROLS)] : []);
+    this.descriptionLinked = true;
   }
 
   /**
@@ -97,61 +163,67 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
    * The targets follow the rendered nodes, which a later render can replace.
    */
   private observePagerLayout(host: HTMLElement | undefined): boolean {
-    if (!host || typeof ResizeObserver === 'undefined') return false;
-    const targets = host.querySelector(':scope > app-cedar-multi-pager')
-      ? [...host.querySelectorAll(':scope > app-cedar-component-header, :scope > app-cedar-multi-pager > div')]
-      : [];
-    const unchanged =
-      targets.length === this.pagerLayoutTargets.length &&
-      targets.every((target, index) => target === this.pagerLayoutTargets[index]);
-    if (unchanged) return false;
-    this.pagerLayoutObserver?.disconnect();
-    this.pagerLayoutTargets = targets;
-    if (targets.length === 0) {
-      this.pagerLayoutObserver = null;
+    if (!host || typeof ResizeObserver === 'undefined') {
+      return false;
+    }
+    if (
+      this.pagerObserved &&
+      this.pagerLayoutTargets.length > 0 &&
+      this.pagerLayoutTargets.every((el) => el.isConnected)
+    ) {
       return true;
     }
-    this.pagerLayoutObserver ??= new ResizeObserver(() => this.updatePagerPlacement());
-    for (const target of targets) this.pagerLayoutObserver.observe(target);
+    const pagerHost =
+      this.cachedMultiPagerEl && this.cachedMultiPagerEl.isConnected
+        ? this.cachedMultiPagerEl
+        : host.querySelector(':scope > app-cedar-multi-pager');
+    this.cachedMultiPagerEl = pagerHost;
+    const targets = pagerHost
+      ? [...host.querySelectorAll(':scope > app-cedar-component-header, :scope > app-cedar-multi-pager > div')]
+      : [];
+    if (
+      this.pagerObserved &&
+      targets.length === this.pagerLayoutTargets.length &&
+      targets.every((t, i) => t === this.pagerLayoutTargets[i])
+    ) {
+      return targets.length > 0;
+    }
+    this.pagerLayoutTargets = targets;
+    if (targets.length === 0) {
+      if (this.pagerObserved) {
+        LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+        this.pagerObserved = false;
+      }
+      return false;
+    }
+    const heading = host.querySelector(':scope > app-cedar-component-header');
+    const pagerContainer = pagerHost?.querySelector('.pager-container') ?? null;
+    if (!heading || !pagerContainer) {
+      if (this.pagerObserved) {
+        LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+        this.pagerObserved = false;
+      }
+      this.pagerLayoutTargets = [];
+      return false;
+    }
+    this.pagerObserved = true;
+    LayoutMeasurementBatcher.resolve(this.layoutBatcher).observe(
+      this,
+      targets,
+      createStackedPagerTask(host, host, heading, pagerContainer),
+    );
     return true;
   }
 
-  /** Keep the ordinary shared row, but use the narrow layout when its actual contents collide. */
-  private updatePagerPlacement(): void {
-    const host = this.elementRef?.nativeElement;
-    if (!host) return;
-    const pager = host.querySelector(':scope > app-cedar-multi-pager .pager-container');
-    const heading = host.querySelector(':scope > app-cedar-component-header');
-    if (!pager || !heading) {
-      // Removing an absent token still writes an existing class attribute. A view
-      // check must not schedule another observer/change-detection turn when settled.
-      if (host.classList.contains('stacked-editable-pager')) {
-        host.classList.remove('stacked-editable-pager');
-      }
-      return;
-    }
-    // Hidden hosts have no geometry yet; the observer measures them when revealed.
-    if (host.getBoundingClientRect().width === 0) return;
-    const controls = [...pager.querySelectorAll('mat-chip-option, button')]
-      .map((control) => control.getBoundingClientRect())
-      .filter((box) => box.width > 0);
-    const firstControl = Math.min(...controls.map((box) => box.left));
-    const texts = [...heading.querySelectorAll('.title-label, .required-slot, .multi-instance-range')].flatMap(
-      (label) => {
-        const range = document.createRange();
-        range.selectNodeContents(label);
-        return [...range.getClientRects()];
-      },
-    );
-    host.classList.toggle(
-      'stacked-editable-pager',
-      texts.some((box) => box.right + 8 > firstControl),
-    );
-  }
-
   ngOnDestroy(): void {
-    this.pagerLayoutObserver?.disconnect();
-    this.description.clear();
+    if (this.pagerObserved) {
+      LayoutMeasurementBatcher.resolve(this.layoutBatcher).unobserve(this);
+      this.pagerObserved = false;
+    }
+    if (this.descriptionLinked) {
+      this.description.clear();
+      this.descriptionLinked = false;
+    }
   }
 
   get inputType(): string | null {
@@ -161,19 +233,19 @@ export class CedarFieldPresentationComponent implements AfterViewChecked, OnDest
   get warningOnly(): boolean {
     const context = this.handlerContext;
     if (context.readOnlyMode) return false;
+    const rawProblems = problemsForPath(context.dataContext.dataQualityReport, this.component.path);
+    if (rawProblems.length === 0) return false;
     const chain = componentsAlong(context.dataContext.templateRepresentation, this.component.path) ?? [];
     const current = occurrencesOnScreen(chain, context.multiInstanceObjectService);
     const above = occurrencesOnScreen(chain.slice(0, -1), context.multiInstanceObjectService);
     const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
-    const problems = (context.dataContext.dataQualityReport?.problems ?? []).filter(
-      (p) =>
-        same(p.path, this.component.path) &&
-        same(
-          p.occurrences,
-          p.code === 'required' || p.code === 'minItems' || p.code === 'maxItems' || p.code === 'templateConstraint'
-            ? above
-            : current,
-        ),
+    const problems = rawProblems.filter((p) =>
+      same(
+        p.occurrences,
+        p.code === 'required' || p.code === 'minItems' || p.code === 'maxItems' || p.code === 'templateConstraint'
+          ? above
+          : current,
+      ),
     );
     return problems.some((p) => p.severity === 'warning') && !problems.some((p) => p.severity === 'error');
   }

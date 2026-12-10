@@ -11,6 +11,8 @@ import { BasicInfo } from '../info/basic-info.model';
 import { languageTag, textLanguageOf, uiLanguageOf } from '../../a11y/language-tag';
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
 import { renderingLabelOf } from '../../service/component-data.service';
+import type { HandlerContext } from '../../util/handler-context';
+import { isScopeAncestorOrSelf } from '../../util/problem-index';
 
 @Directive()
 export abstract class CedarUIDirective implements OnInit, OnDestroy {
@@ -133,9 +135,23 @@ export abstract class CedarUIDirective implements OnInit, OnDestroy {
       this.readOnlyMode = mode;
       this.onReadOnlyModeChange(mode);
     });
+    const handlerContext = (this as { handlerContext?: HandlerContext }).handlerContext;
+    if (handlerContext?.scopeChanges$) {
+      handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
+          this.cdr.markForCheck();
+        }
+      });
+    }
+    if (this.translate) {
+      this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
+    }
   }
   ngOnDestroy(): void {
     this.componentRegistry.unregisterComponent(this.component, this);
+  }
+  markViewDirty(): void {
+    this.cdr.markForCheck();
   }
   deleteCurrentValue(): void {
     // do nothing unless overridden

@@ -1,22 +1,12 @@
 /**
  * What a host page gets back, and in what format.
  *
- * CEE used to hand over the tree it had been mutating — a pile of plain objects
- * it had assembled key by key, which happened to be shaped like CEDAR JSON
- * because CEE had built it that way. The tree is still CEE's working copy and
- * still plain objects, which is fine: the widgets hold references into it and
- * mutate it in place, and its shape is nobody else's business.
+ * CEE holds the instance as a `TemplateInstance` model and delegates export to
+ * the model library's JSON and YAML writers via `InstanceSerializer`.
  *
- * What leaves is another matter. An instance a host saves is a CEDAR artifact,
- * and what one of those looks like belongs to the model. So the working tree is
- * read into the library's `TemplateInstance` on the way out and the library
- * writes it — which makes YAML a different writer rather than a different code
- * path.
- *
- * Two things need holding down. The values have to survive the round trip
- * exactly, for every field type and every corpus instance. And the difference
- * that is *not* nothing — the library writes a complete instance envelope where
- * CEE wrote none — has to be stated rather than discovered.
+ * Two properties are pinned here: field values survive serialization unchanged
+ * for every field type and corpus instance, and the emitted envelope contains
+ * only null placeholders plus the template-dictated metadata fields.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';
@@ -97,7 +87,8 @@ describe('the JSON a host page receives', () => {
    * is not CEE's job. Producing a valid instance is the model library's
    * responsibility, so what remains is the part that is genuinely about the
    * emitter — it loses nothing it was given, and the values it contributes are
-   * placeholders or the two the template dictates.
+   * placeholders or the three the template dictates (`schema:name`,
+   * `schema:description`, `schema:isBasedOn`).
    *
    * `schema:name` and `schema:description` are not placeholders. CEDAR declares
    * the first with a `minLength` of 1, so an instance carrying null for it does

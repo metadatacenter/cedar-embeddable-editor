@@ -9,15 +9,10 @@ import { CEDAR_CUSTOM_ELEMENT_NAME } from './app/custom-element';
 /**
  * Register CEE's custom elements, and nothing else.
  *
- * The production build starts here. `ng serve` and the default build start at `main.dev.ts`, which
- * bootstraps the standalone developer app. This entry used to bootstrap either module behind
- * `environment.production`. Because esbuild does not fold a property read across modules into a
- * constant, the unreachable developer app and the Material theme its stylesheet imports stayed in
- * every production bundle.
+ * The production build starts here; `ng serve` and the default build start at `main.dev.ts`, which
+ * bootstraps the standalone developer app. Keeping the two entry points separate prevents esbuild
+ * from bundling the developer app and its Material theme into production builds.
  */
-
-// needed for jsonld js library
-// (window as any).global = window;
 
 if (environment.production) {
   enableProdMode();

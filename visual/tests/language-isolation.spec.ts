@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { open } from './support/host';
 
 test('CEE and CEF keep their configured language when other instances start', async ({ page }) => {

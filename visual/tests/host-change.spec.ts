@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { changeDetails, currentMetadata, open, recordChanges } from './support/host';
 import { fieldBox } from './support/field-box';
 

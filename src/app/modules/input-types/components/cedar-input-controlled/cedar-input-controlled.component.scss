@@ -3,16 +3,6 @@
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 
 /*
- * Nothing of its own.
- *
- * This file held `.fake-input`, `.bio-portal-icon` and `.text-class`: a
- * hand-built imitation of an outlined Material field, complete with legacy
- * `mat-form-field-*` class names that MDC no longer emits, which the widget
- * swapped itself for once a term was chosen. The field is a real
- * `mat-form-field` in both states now, so the imitation and its styles are gone.
- */
-
-/*
  * BioPortal's compact mark, restored from the earlier read-only term rendering. It is the link to
  * BioPortal's record for the selected term, positioned before the label/IRI pair as the mark was in
  * the original CEE view. An empty field has no term to link to and never renders this link.

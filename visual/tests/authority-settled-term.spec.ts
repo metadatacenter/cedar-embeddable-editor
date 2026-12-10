@@ -11,7 +11,7 @@
  * of view.
  */
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { open } from './support/host';
 import { fieldBox } from './support/field-box';
 import { WIDTH_INDEPENDENT } from './width-tags';

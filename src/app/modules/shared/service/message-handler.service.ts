@@ -2,24 +2,11 @@ import { Injectable } from '@angular/core';
 import { CeeEventHandler } from '../../../cee-public-api';
 
 /**
- * Where CEE's diagnostics go.
+ * Routes CEE diagnostics and lifecycle callbacks (`trace`, `error`, `valueChanged`,
+ * and `ready`) to the console and to an optional host-supplied `CeeEventHandler`.
  *
- * Everything here went to the console before and still does. What changed is that a
- * host page can now hear it: `eventHandler` was a documented `@Input` whose value was
- * stored in the private field below and **read nowhere in the codebase**, so a host
- * passing one got silence.
- *
- * The contract is inferred rather than documented, because nothing recorded it — no
- * README, no demo page, nothing in the history. What *is* known is where the value was
- * routed: into this service, whose entire job is `trace` and `error`. So the reading
- * taken here is the narrow one — a handler receives the messages this service emits,
- * under the names it already uses — rather than inventing a richer event stream
- * (value-changed, validity-changed, save-requested) that nothing asks for. Whatever is
- * emitted becomes API, so emitting less is the conservative choice, and a host wanting
- * more has somewhere obvious to extend from.
- *
- * A handler is called only if it has a matching method, so `{ error }` on its own is a
- * valid handler and will not be bothered with traces.
+ * A handler is invoked only for the methods it defines, so `{ error }` on its own
+ * is valid and will not receive traces.
  */
 @Injectable({
   providedIn: 'root',

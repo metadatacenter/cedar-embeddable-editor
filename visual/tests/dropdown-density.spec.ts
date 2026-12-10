@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { open } from './support/host';
 
 for (const host of ['', '&host=field&p=_single_list']) {

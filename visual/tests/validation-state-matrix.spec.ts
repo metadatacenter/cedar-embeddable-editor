@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { draftContexts, draftTemplate } from '../../harness/src/validation-state-fixtures';
 import { changeDetails, currentMetadata, open, recordChanges } from './support/host';
 

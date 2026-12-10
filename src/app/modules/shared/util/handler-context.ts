@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { MultiComponent } from '../models/component/multi-component.model';
 import { DataContext } from './data-context';
 import { MultiInstanceObjectHandler } from '../handler/multi-instance-object.handler';
@@ -18,7 +19,6 @@ import { PreviewEditState } from './preview-edit-state';
 import { InstanceValueNode } from './instance-value-node';
 import type { CeeChangeOperation } from '../../../cee-public-api';
 import { Translatable } from '../models/ui/translatable.model';
-// import { RdfBuilderService } from '../service/rdf-builder.service';
 
 /** User edits are guarded; host writes and model normalization are explicit. */
 export type ValueMutationOrigin = 'user' | 'host' | 'normalization';
@@ -31,6 +31,7 @@ export interface InstanceMutation {
 
 export class HandlerContext {
   readonly previewEdits = new PreviewEditState();
+  readonly scopeChanges$ = new Subject<readonly string[] | 'all'>();
   private validationListener: (() => void) | null = null;
   private mutationListener: ((mutation: InstanceMutation) => void) | null = null;
   // No `= null` initialisers. The constructor assigns every one of these, so the
@@ -44,7 +45,6 @@ export class HandlerContext {
   readonly validation: ValidationCoordinator;
   readonly dataContext: DataContext;
   readonly messageHandlerService: MessageHandlerService;
-  // readonly rdfService: RdfBuilderService = null;
 
   readOnlyMode: boolean = false;
 
@@ -93,13 +93,17 @@ export class HandlerContext {
     // not a number to be maintained beside it. This is what lets
     // `MultiInstanceObjectInfo.currentCount` read the document — see that class.
     this.multiInstanceObjectService.setInstanceResolver((path) => this.getDataObjectNodeByPath(path));
-    // this.rdfService = new RdfBuilderService();
   }
 
   setValidationListener(listener: () => void): void {
     this.validationListener = listener;
   }
+  emitScopeChange(scope: readonly string[] | 'all'): void {
+    this.scopeChanges$.next(scope);
+  }
+
   validationChanged(): void {
+    this.emitScopeChange('all');
     this.validationListener?.();
   }
 
@@ -171,7 +175,9 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
+    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemAdd(component);
+    this.emitScopeChange(component.path);
     const addedSlots = this.getDataObjectNodeByPath(component.path);
     const addedIndex = this.multiInstanceObjectService.getMultiInstanceInfoForComponent(component)?.currentIndex ?? -1;
     if (isInstanceArray(addedSlots)) this.previewEdits.seed(addedSlots[addedIndex] ?? null, null);
@@ -216,7 +222,9 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
+    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemCopy(component);
+    this.emitScopeChange(component.path);
 
     if (attributeToCopy !== null && attributeFieldToCopy !== null) {
       let copyNumber = 1;
@@ -275,7 +283,9 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
+    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemDelete(component, index);
+    this.emitScopeChange(component.path);
     this.previewEdits.structure(slots);
     if (attributeName && isInstanceObject(parent)) {
       const stillReferenced = Object.values(parent.values).some(
@@ -366,7 +376,9 @@ export class HandlerContext {
   }
 
   setCurrentIndex(component: MultiComponent, idx: number): void {
+    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.setCurrentIndex(component, idx);
+    this.emitScopeChange(component.path);
   }
 
   /*
@@ -381,17 +393,19 @@ export class HandlerContext {
     origin: ValueMutationOrigin = 'user',
   ): void {
     if (this.readOnlyMode && origin === 'user') return;
+    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeValue(this.dataContext, component, this.multiInstanceObjectService, value);
     this.validation.setDraft(component, draft);
     this.previewEdits.write(previous, this.getCurrentValueNode(component), draft !== null, origin === 'normalization');
-    this.buildQualityReport();
+    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
-    // this.rdfService.toRdf(this.dataContext.instanceFullData);
   }
 
   changeListValue(component: FieldComponent, value: string[] | null, origin: ValueMutationOrigin = 'user'): void {
     if (this.readOnlyMode && origin === 'user') return;
+    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeListValue(
       this.dataContext,
@@ -400,12 +414,14 @@ export class HandlerContext {
       value,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    this.buildQualityReport();
+    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
   }
 
   changeAttributeValue(component: FieldComponent, key: string | null, value: string | null): Translatable | null {
     if (this.readOnlyMode) return null;
+    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     const validationError = this.dataObjectDataValueHandler.changeAttributeValue(
       this.dataContext,
@@ -430,13 +446,15 @@ export class HandlerContext {
       this.getCurrentValueNode(component),
       this.validation.draftFor(component) !== null,
     );
-    this.buildQualityReport();
+    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value });
     return validationError;
   }
 
   deleteAttributeValue(component: FieldComponent, key: string | null): void {
     if (this.readOnlyMode) return;
+    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.deleteAttributeValue(
       this.dataContext,
@@ -445,7 +463,8 @@ export class HandlerContext {
       key,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false);
-    this.buildQualityReport();
+    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value: null });
   }
 
@@ -456,6 +475,7 @@ export class HandlerContext {
     origin: ValueMutationOrigin = 'user',
   ): void {
     if (this.readOnlyMode && origin === 'user') return;
+    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeControlledValue(
       this.dataContext,
@@ -465,7 +485,8 @@ export class HandlerContext {
       prefLabel,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    this.buildQualityReport();
+    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, { iri: atId, label: prefLabel });
   }
 
@@ -480,14 +501,30 @@ export class HandlerContext {
   }
 
   buildQualityReport() {
-    this.validation.validate();
-    // this.rdfService.toRdf(this.dataContext.instanceFullData).then((rdf) => {
-    //   console.log('RDF', rdf);
-    //   console.log('Instance extract data', this.dataContext.instanceFullData);
-    //   this.dataContext.rdf = rdf;
-    // });
+    const changedPaths = this.validation.validate();
+    for (const p of changedPaths) {
+      this.emitScopeChange(p);
+    }
   }
+
+  private buildQualityReportAndCollectChangedPaths(
+    skipSelfPath: readonly string[] | null,
+  ): readonly (readonly string[])[] {
+    const changed = this.validation.validate();
+    if (!skipSelfPath || changed.length === 0) return changed;
+    const skipKey = skipSelfPath.join('\u0000');
+    return changed.filter((p) => p.join('\u0000') !== skipKey);
+  }
+
+  private emitChangedPaths(primary: readonly string[] | null, extra: readonly (readonly string[])[]): void {
+    if (primary) this.emitScopeChange(primary);
+    for (const p of extra) {
+      this.emitScopeChange(p);
+    }
+  }
+
   enableReadOnlyMode() {
     this.readOnlyMode = true;
+    this.emitScopeChange('all');
   }
 }

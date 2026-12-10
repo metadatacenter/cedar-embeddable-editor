@@ -15,6 +15,7 @@ import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { DataQualityReportBuilderHandler } from '../handler/data-quality-report-builder.handler';
 import { ValidationCode, ValidationProblem } from './validation-problem.model';
+import { diffChangedProblemPaths } from '../util/problem-index';
 import { InstanceDeserializer } from '../util/instance-deserializer';
 import { componentsAlong } from '../util/component-location';
 import { MultiFieldComponent } from '../models/field/multi-field-component.model';
@@ -210,7 +211,7 @@ export class ValidationCoordinator {
       : [];
   }
 
-  /** Judge the current model before the export writer completes missing slots. */
+  /** Judge the current model as it will be written out for export. */
   private collectStructural(report: DataQualityReport): void {
     const data = this.context.dataContext;
     const template = data.templateRepresentation;
@@ -282,8 +283,9 @@ export class ValidationCoordinator {
     }
   }
 
-  validate(): void {
+  validate(): readonly (readonly string[])[] {
     const data = this.context.dataContext;
+    const previousReport = data.dataQualityReport;
     this.semantic.begin();
     const report = this.regex.run(() => {
       const current = this.builder.buildReport(data, this.context);
@@ -329,6 +331,8 @@ export class ValidationCoordinator {
       report.canSave = false;
     }
     data.dataQualityReport = report;
+    data.bumpRevision();
+    return diffChangedProblemPaths(previousReport, report);
   }
 }
 

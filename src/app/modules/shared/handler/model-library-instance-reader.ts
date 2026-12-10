@@ -85,12 +85,9 @@ export class ModelLibraryInstanceReader implements InstanceCardinalityReader {
    *
    * The second half resolves to nothing today — an attribute's name is not a
    * component name, so `setSingleMultiInstance` finds no slot to write to and
-   * the emission is discarded. It is kept because the JSON walk emits it too
-   * and the two must agree, and because it is not harmless in one case worth
-   * knowing about: an attribute named the same as a sibling component would
-   * land on that component's slot and overwrite its count. That hazard predates
-   * this reader; fixing it means teaching the walk which names are components,
-   * which is a change to what a reader is allowed to know.
+   * the emission is discarded. Beware that an attribute named the same as a
+   * sibling component would land on that component's slot and overwrite its count;
+   * fixing that would require teaching the reader which names are template components.
    */
   private static emitAttributeValue(
     field: InstanceDataAttributeValueField,

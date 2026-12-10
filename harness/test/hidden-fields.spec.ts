@@ -3,15 +3,9 @@
  *
  * Hiding is a display decision. The template still declares the field, still
  * lists it in `properties`, and may still list it in `required` — so the
- * instance needs a slot for it whether or not anyone can see it. CEE dropped
- * such a child from the component tree entirely, which meant the instance
- * builder never learned about it, so the document came out missing a property
- * its own schema demanded. Three of the six non-conformant corpus templates
- * fail for exactly this reason.
- *
- * The fix keeps the child and marks it, rather than dropping it: the renderer
- * already skips a component whose `hidden` is set, so nothing needs to be shown
- * that should not be.
+ * instance needs a slot for it whether or not anyone can see it. CEE keeps the
+ * child in the component tree and flags `hidden` rather than dropping it, so
+ * the instance builder emits the slot while the renderer skips drawing it.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';

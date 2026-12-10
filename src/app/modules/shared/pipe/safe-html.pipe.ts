@@ -7,9 +7,9 @@ import { DomSanitizer } from '@angular/platform-browser';
  * The counterpart to `keepHtml`, and the distinction between them is a trust
  * boundary rather than a preference:
  *
- * - `keepHtml` (`TrustHtmlPipe`) calls `bypassSecurityTrustHtml` and is for content
- *   a *template author* wrote — `cedar-static-rich-text`'s body, which exists to be
- *   formatted and whose author is already trusted with the form's structure.
+ * - `keepHtml` (`TrustHtmlPipe`) is for content a *template author* wrote —
+ *   `cedar-static-rich-text`'s body — sanitizing through `sanitizeTemplateMarkup`
+ *   by default and rendering verbatim only when `trustTemplateRichText` is enabled.
  * - this one is for anything that came out of an **instance**: a field's value, or a
  *   pager label built from values. Those arrive with whatever document the host page
  *   loaded, and CEE is a component embedded in someone else's page, so treating them

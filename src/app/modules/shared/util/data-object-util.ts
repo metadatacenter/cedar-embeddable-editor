@@ -111,20 +111,16 @@ export class DataObjectUtil {
   }
 
   static arraysEqual(arr1: unknown[], arr2: unknown[]): boolean {
-    // if the other array is a falsy value, return
     if (!arr2) {
       return false;
     }
 
-    // compare lengths - can save a lot of time
     if (arr1.length !== arr2.length) {
       return false;
     }
 
     for (let i = 0, l = arr1.length; i < l; i++) {
-      // Check if we have nested arrays
       if (arr1[i] instanceof Array && arr2[i] instanceof Array) {
-        // recurse into the nested arrays
         if (!DataObjectUtil.arraysEqual(arr1[i] as unknown[], arr2[i] as unknown[])) {
           return false;
         }

@@ -142,7 +142,7 @@ export class ActiveComponentRegistryService {
         // actively clear that widget, or the preceding occurrence remains on
         // screen even though it is not present in the model.
         uiComponent.valueLanguage = null;
-        uiComponent.setCurrentValue(null);
+        this.pushComponentValue(uiComponent, null);
       } else if (uiComponent != null && dataObject != null) {
         const clearDefault = ActiveComponentRegistryService.shouldClearDeclaredDefault(
           component,
@@ -151,15 +151,16 @@ export class ActiveComponentRegistryService {
         );
         uiComponent.valueLanguage = clearDefault ? null : InstanceValueNode.language(dataObject);
         if (InstanceValueNode.isLiteral(dataObject)) {
-          uiComponent.setCurrentValue(clearDefault ? null : InstanceValueNode.literal(dataObject));
+          this.pushComponentValue(uiComponent, clearDefault ? null : InstanceValueNode.literal(dataObject));
         } else if (InstanceValueNode.isIriBearing(dataObject)) {
-          uiComponent.setCurrentValue(
+          this.pushComponentValue(
+            uiComponent,
             clearDefault
               ? null
               : ActiveComponentRegistryService.iriValueForWidget(dataObject, component, handlerContext.readOnlyMode),
           );
         } else {
-          uiComponent.setCurrentValue(null);
+          this.pushComponentValue(uiComponent, null);
         }
       }
     } else if (component instanceof MultiFieldComponent) {
@@ -175,7 +176,7 @@ export class ActiveComponentRegistryService {
 
         if (uiComponent) {
           uiComponent.valueLanguage = InstanceValueNode.sharedLanguage(dataArr ?? []);
-          uiComponent.setCurrentValue(dataArr?.map((a) => InstanceValueNode.literal(a)) ?? []);
+          this.pushComponentValue(uiComponent, dataArr?.map((a) => InstanceValueNode.literal(a)) ?? []);
         }
       } else if (isInstanceArray(dataObject) && multiInstanceInfo !== null) {
         // A paged multi field with no node in the info tree has no cursor, so there
@@ -202,7 +203,7 @@ export class ActiveComponentRegistryService {
                 uiComponent.valueLanguage = isInstanceObject(parentDataObject)
                   ? InstanceValueNode.language(parentDataObject.values[keyName])
                   : null;
-                uiComponent.setCurrentValue({ '': value ?? null });
+                this.pushComponentValue(uiComponent, { '': value ?? null });
               }
               return;
             }
@@ -216,7 +217,7 @@ export class ActiveComponentRegistryService {
 
             if (uiComponent) {
               uiComponent.valueLanguage = InstanceValueNode.language(parentDataObject.values[keyName]);
-              uiComponent.setCurrentValue(obj);
+              this.pushComponentValue(uiComponent, obj);
             }
           } else {
             const pageNode = dataObject[multiInstanceInfo.currentIndex];
@@ -225,31 +226,23 @@ export class ActiveComponentRegistryService {
             }
             if (InstanceValueNode.isLiteral(pageNode)) {
               if (uiComponent) {
-                uiComponent.setCurrentValue(InstanceValueNode.literal(pageNode));
+                this.pushComponentValue(uiComponent, InstanceValueNode.literal(pageNode));
               }
             } else if (InstanceValueNode.isIriBearing(pageNode)) {
               if (uiComponent) {
-                uiComponent.setCurrentValue(
+                this.pushComponentValue(
+                  uiComponent,
                   ActiveComponentRegistryService.iriValueForWidget(pageNode, component, handlerContext.readOnlyMode),
                 );
               }
-              /*
-               * A page holding nothing falls through to the clear below, which is
-               * where it always went. There was a branch here for it, testing
-               * `Object.keys(pageNode).length === 0` — and a node is one of the
-               * model library's classes, whose own enumerable properties are never
-               * none, while an unfilled IRI-valued slot is an atom rather than a
-               * container. So the test could not hold either way, and the widget
-               * was cleared with `undefined` instead of `null` by a line that
-               * never ran.
-               */
             } else if (uiComponent) {
-              uiComponent.setCurrentValue(null);
+              // Empty occurrence: clear the reused widget.
+              this.pushComponentValue(uiComponent, null);
             }
           }
         } else if (uiComponent && component.basicInfo.inputType !== InputType.attributeValue) {
           uiComponent.valueLanguage = null;
-          uiComponent.setCurrentValue(null);
+          this.pushComponentValue(uiComponent, null);
         }
 
         if (component.isMultiPage()) {
@@ -263,7 +256,7 @@ export class ActiveComponentRegistryService {
         // Empty multi-field
         if (uiComponent && component.basicInfo.inputType !== InputType.attributeValue) {
           uiComponent.valueLanguage = null;
-          uiComponent.setCurrentValue(component.isMultiPage() ? null : []);
+          this.pushComponentValue(uiComponent, component.isMultiPage() ? null : []);
         }
         const uiPager = this.getMultiPagerUI(component);
         if (uiPager) {
@@ -292,7 +285,13 @@ export class ActiveComponentRegistryService {
 
     if (uiComponent) {
       uiComponent.deleteCurrentValue();
+      uiComponent.markViewDirty?.();
     }
+  }
+
+  private pushComponentValue(uiComponent: CedarUIDirective, value: unknown): void {
+    uiComponent.setCurrentValue(value);
+    uiComponent.markViewDirty?.();
   }
 
   registerComponent(modelComponent: CedarComponent, uiComponent: CedarUIDirective): void {

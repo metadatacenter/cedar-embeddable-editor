@@ -12,7 +12,7 @@
  * adds a check, and a Material rename fails this suite with the selector named
  * instead of leaving 60 screenshots to interpret.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,17 +105,9 @@ test('every third-party selector CEE styles still matches an element', async ({ 
 });
 
 /**
- * The commitments THEMING.md calls load-bearing, checked rather than grepped.
- *
- * The font faces are namespaced so an embedding page cannot collide with them, and
- * the status colours are plain CSS that should survive any Material change
- * untouched; if one of them moves, something reached into it.
- *
- * Eight `--cee-*` custom properties were asserted here too, as published API — two
- * of them precisely because nothing read them. They are gone: the five colours
- * never reached a Material component, no embedder set any of the eight, and a test
- * that a property is *published* passes just as well when the property does
- * nothing. Theming is on FRONTEND-ROADMAP.md#cee, to be designed rather than accumulated.
+ * Theming invariants from `THEMING.md`: font faces stay namespaced so an
+ * embedding page cannot collide with them, and reduced-motion/overlay rules
+ * keep menus operable.
  */
 test('the namespaced font faces survive', async ({ page }) => {
   await open(page, '01-input-types');

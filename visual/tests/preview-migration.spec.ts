@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import cedar from 'cedar-model-typescript-library';
 import type { CeeJsonObject } from '../../src/app/cee-public-api';
 import { currentMetadata, open } from './support/host';

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { open } from './support/host';
 import { fieldBox } from './support/field-box';
 import { WIDTH_INDEPENDENT } from './width-tags';

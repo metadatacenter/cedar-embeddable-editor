@@ -1,9 +1,7 @@
 /**
- * Targeted tests for the parts of CEE that a cross-product sweep won't reach.
- *
- * Each block corresponds to a specific branch I could find no coverage for in
- * the existing suite (which is 40 files of `expect(component).toBeTruthy()`).
- * These are the behaviours most likely to break silently under refactoring.
+ * Targeted tests for edge cases and behaviours that a cross-product sweep does
+ * not reach (page-break padding, hidden fields, static layout, copy identity,
+ * and multi-element cursor resolution).
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';

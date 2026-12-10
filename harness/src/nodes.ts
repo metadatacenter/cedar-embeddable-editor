@@ -86,11 +86,8 @@ export const arrayAt = (root: InstanceNode | null | undefined, ...path: PathStep
 };
 
 /**
- * The instance itself, when a spec is about to reach into it.
- *
- * `DataContext.instanceFullData` is null until a template or an instance has
- * been set, which every spec here has done by the time it looks — so the check
- * is a statement of that, not a branch either half of which is expected.
+ * Asserts that an instance container (such as `DataContext.instanceExtractData`)
+ * is non-null once a template or instance has been loaded.
  */
 export const present = (instance: InstanceObject | null, what = 'the instance'): InstanceObject => {
   if (instance === null) {

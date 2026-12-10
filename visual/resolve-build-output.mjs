@@ -1,20 +1,14 @@
 /**
  * Locate the built app in `../dist` and decide how to turn it into the single
- * file an embedder downloads.
+ * classic script an embedder downloads.
  *
- * CEE ships one script. Today's build emits three standalone IIFEs that only
- * have to be joined in load order — `runtime.js`, `polyfills.js`, `main.js`, the
- * artifact README.md:67 tells embedders to build. That join is a property of the
- * *webpack* builder, not of CEE. Angular's esbuild `application` builder emits
- * something structurally different: hashed filenames, an output subdirectory,
- * and an ES module graph whose entry imports sibling chunks. Concatenating those
- * produces a file with dangling `import` statements — broken, and broken in a
- * way that still looks like a bundle.
+ * Supports both builder output shapes: legacy webpack IIFEs (`runtime.js`,
+ * `polyfills.js`, `main.js`, which can be concatenated in load order) and
+ * Angular's esbuild `application` builder (`browser/` subdirectory with hashed
+ * ES module entries that must be bundled into IIFEs rather than concatenated).
  *
- * So the shape of the output is not the only thing that moves; the operation
- * does. This module answers both questions at once — which files, and joined how
- * — and is the single place that knows anything about builder output. The
- * freshness guard, the size gate and the bundle step all read it from here.
+ * This module is the single place that inspects builder output; the freshness
+ * guard, the size gate, and the bundle step all read it from here.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

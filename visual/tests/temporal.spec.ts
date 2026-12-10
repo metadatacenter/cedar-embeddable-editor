@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { valueOf } from './values';
 import { BUNDLE_VERSION, open } from './support/host';
 
@@ -242,11 +242,8 @@ test.describe('the time picker', () => {
      * and two colours, and it was the last rendered size in the editor that
      * belonged to no scale.
      *
-     * A DOM assertion rather than a baseline, because a period is roughly thirty
-     * pixels and the change moved none of the 108 snapshots. That is the miss the
-     * budget comment above predicts in as many words — the smaller the thing that
-     * broke, the more slack a ratio gives it — so pixels cannot hold this and are
-     * not asked to.
+     * Asserted on computed style rather than relying only on screenshots so the
+     * invariant is named explicitly whenever a separator glyph drifts.
      */
     test('the decimal point matches the colons beside it', async ({ page }) => {
       await open(page, '09-temporal');
@@ -283,13 +280,7 @@ test.describe('the time picker', () => {
      * colour.
      *
      * Asserted as a rule about every placeholder rather than a check on one string,
-     * because the next digit-shaped placeholder would be the same bug. The clock's
-     * own `HH`/`MM`/`SS` already satisfy it, which is what made the fraction the
-     * odd one out.
-     *
-     * A DOM assertion for the same reason as the separator above: changing `000` to
-     * `sss` moved none of the 108 baselines, three grey glyphs being well under the
-     * budget.
+     * because any digit-shaped placeholder would recreate the same ambiguity.
      */
     test('no placeholder in the temporal row can be mistaken for a value', async ({ page }) => {
       await open(page, '09-temporal');

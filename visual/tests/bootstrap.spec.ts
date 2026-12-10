@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { BUNDLE_VERSION, open } from './support/host';
 
 test('loading the production bundle twice reuses the first bootstrap', async ({ page }) => {

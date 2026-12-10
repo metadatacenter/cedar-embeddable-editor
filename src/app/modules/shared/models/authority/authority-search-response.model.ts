@@ -16,11 +16,8 @@ import { ConstraintLinks } from '../terminology-resource';
  * decides how an IRI and a label are written down. Borrowing the two key
  * constants for CEE's own model of a term put that decision in fifteen files.
  *
- * Naming the properties also makes them properties. `JsonSchema.atId` is
- * declared `static atId: string` rather than as a literal, so `[JsonSchema.atId]:
- * string` was an index signature over every string key — which is why `details`
- * could not be typed here, why every read needed `as string`, and why the two
- * enriched terms below could only widen the signature rather than extend it.
+ * Naming the properties directly (instead of indexing with `JsonSchema.atId`,
+ * which is typed `string`) keeps the interface closed and strongly typed.
  */
 export interface AuthorityTerm {
   iri: string;

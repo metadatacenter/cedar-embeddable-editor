@@ -3,18 +3,10 @@ import { resolve } from 'node:path';
 import { assertStagedPackage, readJson, ROOT } from './npm-package.mjs';
 
 /**
- * The one version spot nothing derives and nothing else checks.
- *
- * `ceeVersion` comes from `package.json` and the staged manifest is generated
- * from the same field, so every other copy of the version agrees by
- * construction. `INNER_VERSION` is typed by hand into the editor component and
- * is only ever read by the line CEE logs on load — which means a bump that
- * forgets it produces a bundle that passes the whole gate and then tells anyone
- * reading the console that they are running the release before the one they
- * have.
- *
- * That has happened. It is worth one comparison here rather than a note in the
- * runbook asking people to remember.
+ * `ceeVersion` and the staged manifest both derive from `package.json`, whereas
+ * `INNER_VERSION` is typed by hand in the editor component and only read for
+ * the load-time console log. Comparing them here prevents shipping a stale
+ * load-trace version.
  */
 const STAMP_SOURCE = resolve(
   ROOT,

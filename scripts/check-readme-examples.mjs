@@ -1,26 +1,10 @@
 /**
- * Compile the README's TypeScript examples against the declarations CEE ships.
+ * Compile the README's TypeScript examples against the staged declarations CEE ships.
  *
- * The examples exist to show a host what a checked configuration looks like, and
- * one of them did the opposite: it set `showTemplateYaml`, a key removed when the
- * sixteen panel keys went, so the example whose subject is type safety was the only
- * thing in the README a compiler rejected — `TS2353: 'showTemplateYaml' does not
- * exist in type 'CeeConfig'`. Nothing noticed, because nothing had ever compiled a
- * README example.
- *
- * Reads the *staged* package rather than the repository, so what is checked is the
- * pair a host actually receives: the `.d.ts` and the README that ship together. It
- * runs after staging for that reason.
- *
- * Only fenced `ts` and `typescript` blocks are compiled. A `js` block is a runtime
- * example whose whole point is often that a host has no types, and a `bash` or
- * `html` block is not TypeScript at all.
- *
- * A block that is deliberately not a whole module — a method body shown inside a
- * framework's class, say — says so in its fence: ```ts fragment. Every renderer
- * highlights on the first word, so the marker costs nothing on the page, and it is
- * visible to whoever edits the example. The alternative was to infer it, and "this
- * does not parse as a module" is indistinguishable from the failure being looked for.
+ * Reads the staged package rather than the repository so the `.d.ts` and `README.md`
+ * pair that ships together is verified. Only fenced `ts` and `typescript` blocks are
+ * compiled; blocks marked `fragment` in the fence are skipped because they show
+ * partial snippets rather than standalone modules.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -48,10 +32,7 @@ export const typeScriptExamples = (markdown) => {
 
 /**
  * A throwaway project that resolves the package name to the staged declarations.
- *
- * `moduleResolution: bundler`, because `node10` resolution is deprecated in this
- * TypeScript and reports that rather than the example's own errors — which is how a
- * first attempt at this check came out green against code that does not compile.
+ * Uses `moduleResolution: bundler` to avoid deprecated `node10` resolution diagnostics.
  */
 const project = (examples, types) => {
   const dir = mkdtempSync(join(tmpdir(), 'cee-readme-'));

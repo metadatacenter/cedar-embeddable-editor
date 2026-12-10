@@ -12,7 +12,7 @@ import { resolveStaticImageSize, StaticImageSize } from './static-image-size';
   templateUrl: './cedar-static-image.component.html',
   styleUrls: ['./cedar-static-image.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarStaticImageComponent extends CedarUIDirective {

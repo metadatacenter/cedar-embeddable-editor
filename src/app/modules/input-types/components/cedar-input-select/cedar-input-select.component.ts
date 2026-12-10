@@ -30,7 +30,7 @@ export class TextFieldErrorStateMatcher implements ErrorStateMatcher {
   templateUrl: './cedar-input-select.component.html',
   styleUrls: ['./cedar-input-select.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputSelectComponent extends CedarUIDirective implements OnInit {
@@ -116,7 +116,6 @@ export class CedarInputSelectComponent extends CedarUIDirective implements OnIni
       } else {
         this.inputValueControl.setValue([...this.selections]);
       }
-      // close dropdown if max selections reached
       if (this.selectElement && this.maxSelections !== null && values.length === this.maxSelections) {
         this.selectElement.close();
       }
@@ -160,9 +159,6 @@ export class CedarInputSelectComponent extends CedarUIDirective implements OnIni
   }
 
   private populateItemsOnLoad(): void {
-    // `selectedItems` used to be reset to `[]` here for a multi-choice field. It was
-    // assigned in this one place and read nowhere — not in the component, not in the
-    // template — so it and the `multipleChoice` branch that guarded it are gone.
     for (const choice of this.component.choiceInfo.choices) {
       const entry: Record<string, string> = {
         [this.ITEM_ID_FIELD]: choice.label,

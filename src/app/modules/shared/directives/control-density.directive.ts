@@ -23,14 +23,16 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
     const root = this.element.getRootNode();
     const host = root instanceof ShadowRoot ? root.host : null;
     const lineValue = this.element.classList.contains(LINE_VALUE_CLASS);
-    const apply = () => {
+    const applyMinRows = () => {
       if (!lineValue) {
         const rows = Number(getComputedStyle(this.element).getPropertyValue('--_cedar-textarea-rows').trim());
         this.autosize.minRows = rows > 0 ? rows : 6;
       }
+    };
+    const apply = () => {
+      applyMinRows();
       this.autosize.resizeToFitContent(true);
     };
-    apply();
     if (host) {
       this.observer = new MutationObserver(apply);
       this.observer.observe(host, { attributes: true, attributeFilter: ['density', 'style'] });
@@ -39,15 +41,18 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
     // CDK cannot measure there, and revealing the host does not trigger change detection.
     // Measure when the box gains width, and when a container changes its available width.
     // Ignore height-only notifications caused by the autosize operation itself.
-    // Resizing an observed box inside its own callback is a ResizeObserver loop, so the box is
-    // released while it is resized and observed again in the next frame. The first notification
-    // after observing reports the width already measured, which the comparison ignores.
+    // Wait until initial ResizeObserver notification confirms initial width: when already
+    // visible on mount (width > 0), CdkTextareaAutosize.ngAfterViewInit already measured once
+    // with `minRows` applied here; only re-measure if revealed from 0 width or resized later.
     if (typeof ResizeObserver !== 'undefined') {
-      let width = 0;
+      applyMinRows();
+      let width: number | null = null;
       this.sizeObserver = new ResizeObserver(([entry]) => {
         const next = entry.contentRect.width;
         if (next === width) return;
+        const wasNull = width === null;
         width = next;
+        if (wasNull && next > 0) return;
         if (width > 0) {
           this.sizeObserver?.unobserve(this.element);
           apply();
@@ -55,6 +60,8 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
         }
       });
       this.sizeObserver.observe(this.element);
+    } else {
+      apply();
     }
   }
   ngOnDestroy(): void {

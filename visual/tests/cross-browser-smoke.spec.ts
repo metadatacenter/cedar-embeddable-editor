@@ -1,12 +1,13 @@
 /**
  * Small semantic checks for every browser engine CEE supports.
  *
- * The screenshot baselines stay on Chromium/macOS: duplicating them per engine
- * would mostly record font rasterisation. These tests instead exercise the
- * browser-sensitive seams of the shipped custom element — Shadow DOM, Angular
- * Material overlays, form events and host-facing properties — without pixels.
+ * The screenshot baselines stay on the pinned Chromium container: duplicating
+ * them per engine would mostly record font rasterisation. These tests instead
+ * exercise the browser-sensitive seams of the shipped custom element — Shadow
+ * DOM, Angular Material overlays, form events and host-facing properties —
+ * without pixels.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { open } from './support/host';
 import { valueOf } from './values';
 import { fieldBox } from './support/field-box';

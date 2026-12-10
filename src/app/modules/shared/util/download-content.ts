@@ -1,5 +1,5 @@
-import { JsonSourcePolicy } from 'cedar-model-typescript-library';
-import { CedarWriters, Template } from 'cedar-model-typescript-library';
+import { JsonSourcePolicy, Template } from 'cedar-model-typescript-library';
+import { getStrictJsonWriters, getStrictYamlWriters } from './cedar-writers-cache';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { DOWNLOAD_ITEMS, DownloadItemId } from '../models/ui/download-item.model';
 import { DataContext } from './data-context';
@@ -49,25 +49,23 @@ export const downloadContentFor = async (id: DownloadItemId, dataContext: DataCo
     case 'instanceTurtle':
       return toTurtle(
         InstanceSerializer.toJson(dataContext.instanceFullData, template),
-        template ? CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template) : undefined,
+        template ? getStrictJsonWriters().getTemplateWriter().getAsJsonNode(template) : undefined,
       );
     case 'instanceNQuads':
       return toNQuads(
         InstanceSerializer.toJson(dataContext.instanceFullData, template),
-        template ? CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template) : undefined,
+        template ? getStrictJsonWriters().getTemplateWriter().getAsJsonNode(template) : undefined,
       );
     case 'templateSource':
       return asJson(
         template && !(dataContext.templateInput && 'properties' in dataContext.templateInput)
-          ? CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(template)
+          ? getStrictJsonWriters().getTemplateWriter().getAsJsonNode(template)
           : dataContext.templateInput,
       );
     case 'templateYaml':
-      return template === null ? '' : CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template);
+      return template === null ? '' : getStrictYamlWriters().getTemplateWriter().getAsYamlString(template);
     case 'templateYamlCompact':
-      return template === null
-        ? ''
-        : CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template, true);
+      return template === null ? '' : getStrictYamlWriters().getTemplateWriter().getAsYamlString(template, true);
     case 'dataQuality':
       return asJson(dataContext.dataQualityReport);
   }

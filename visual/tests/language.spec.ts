@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { fieldBox } from './support/field-box';
 import { addAttributeRow, hermetic, open } from './support/host';
 

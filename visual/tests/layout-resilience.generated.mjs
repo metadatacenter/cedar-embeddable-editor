@@ -433,8 +433,8 @@ async function inspect(request) {
   /** The box an element in a clip chain cuts to; the root's is the viewport. */
   const clipBox = (element) =>
     element === document.documentElement || element === document.body ? viewport() : paddingBox(element);
-  /** The element painted on top at a point, descending into shadow roots, past any tooltip. */
   const tooltip = (element) => lineage(element).some((at) => at.getAttribute('role') === 'tooltip');
+  /** The element painted on top at a point, descending into shadow roots, past any tooltip. */
   const hitAt = (x, y) => {
     let top = document.elementsFromPoint(x, y).find((element) => !tooltip(element)) ?? null;
     while (top?.shadowRoot) {

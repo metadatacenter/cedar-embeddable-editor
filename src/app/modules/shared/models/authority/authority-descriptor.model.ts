@@ -130,12 +130,6 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
     placeholderKey: 'Generic.FilterPmid',
     invalidMessageKey: 'Validation.PmidInvalid',
     revertedMessageKey: 'Validation.PmidReverted',
-    // Was PFAS's pattern, verbatim: the PubMed widget was produced from the PFAS
-    // one and this line was never changed, so a PubMed field treated `DTXSID…`
-    // as an identifier to resolve and a PubMed ID as a name to search for.
-    // Invisible unless you diff two files nobody had reason to diff, which is
-    // what seven copies cost.
-    //
     // A PubMed ID is a bare number; the site and the `PMID:` prefix are the two
     // other ways it is written down. Kept narrow deliberately — this decides
     // whether to resolve an identifier or run a name search, and anything looser
@@ -167,8 +161,7 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
     placeholderKey: 'Generic.FilterNihGrant',
     invalidMessageKey: 'Validation.NihGrantInvalid',
     revertedMessageKey: 'Validation.NihGrantReverted',
-    // The widget tests its pattern *or* a leading digit, at the call site. Both
-    // halves belong to the same question, so both are here.
+    // Matches either a URL prefix or a leading digit (e.g. `10.1000/...`).
     looksLikeIdentifier: byPattern(/^(https?:\/\/|http:\/\/|[0-9])/i),
   },
   {

@@ -8,10 +8,9 @@
  * while sixteen widget components rendered `mat-error` for the same data. The
  * form said red and the report said fine, simultaneously.
  *
- * `FieldValueValidator` closes that. It is pure and framework-free so the
- * widgets can eventually call it too: two of the defects found in this codebase
- * were a second place deciding independently what the first had already
- * decided, and three parallel notions of validity is how that recurs.
+ * `FieldValueValidator` is pure and framework-free so both the data quality
+ * report and the Angular widgets (via `CedarValidators.forComponent`) share a
+ * single definition of validity.
  *
  * Controlled-term *membership* is deliberately absent — it needs the
  * terminology server. Structural checks on controlled values are here.
@@ -509,36 +508,6 @@ describe('controlled term structure', () => {
   it('accepts an @id without an optional label while reporting unverified membership', () => {
     expect(withNode(linkNode('https://example.org/t/1'))).toEqual(['semanticNotChecked']);
   });
-
-  /**
-   * BEHAVIOUR CHANGE, and a known gap.
-   *
-   * A label with no `@id` is not a value node — there is no term, only a piece
-   * of text where one should be. The model library says so while parsing, and
-   * since CEE now reads injected instances through it, the node arrives as
-   * empty and the field reads as unfilled. The `controlledStructure` diagnostic
-   * that used to name the problem is gone with it.
-   *
-   * What is *not* lost by the change: the label was already being discarded
-   * before it, because `currentMetadata` serialises through the same library.
-   * The instance CEE emitted never carried that label either way. So this
-   * costs a message, not data.
-   *
-   * The discard is no longer silent. `InstanceDataEmptyAtom` carries what the
-   * library dropped, and `InstanceDeserializer` reports it when an instance is
-   * injected — so the user is told which field lost what, instead of being shown
-   * a blank box. See `instance-deserialization.spec.ts`. What remains gone is
-   * the per-field `mat-error`; the message goes to the message handler.
-   *
-   * The other two malformed shapes still report: an `@id` with no label, and a
-   * malformed `@id`, both of which survive parsing intact.
-   */
-
-  /**
-   * The consequence, at the level a host page sees: the field counts as
-   * unfilled and the instance is invalid. When the field is required, the
-   * report also names its path with a `required` problem.
-   */
 
   it('reports a malformed @id', () => {
     expect(withNode(termNode('banana', 'Banana'))).toContain('iriMalformed');

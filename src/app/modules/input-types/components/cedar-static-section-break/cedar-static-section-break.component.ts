@@ -10,7 +10,7 @@ import { StaticFieldComponent } from '../../../shared/models/static/static-field
   templateUrl: './cedar-static-section-break.component.html',
   styleUrls: ['./cedar-static-section-break.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarStaticSectionBreakComponent extends CedarUIDirective {

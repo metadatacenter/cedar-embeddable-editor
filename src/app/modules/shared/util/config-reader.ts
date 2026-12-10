@@ -1,18 +1,9 @@
 /**
- * Reading host-supplied configuration without lying about what came back.
+ * Typed accessors for host-supplied configuration.
  *
- * CEE's config is JSON handed in by whatever page embeds it, so its values are
- * `unknown` and nothing can promise otherwise. Both the editor and its wrapper used
- * to read it with `Object.hasOwn(...)` and assign straight out of an untyped bag,
- * which meant a host sending `"true"` left a *string* in a field declared `boolean`.
- * Every use is a truthiness test, so nothing visibly broke — the declared type was
- * simply false.
- *
- * `Boolean()` and `String()` preserve exactly what those call sites already did with
- * the value, and make the declared type true.
- *
- * Neither validates. Rejecting a wrong-typed key belongs with the typed host
- * contract on the roadmap; doing it here would change behaviour, and this does not.
+ * Host configs are validated and filtered by `checkCeeConfig` before reaching these
+ * helpers; `Boolean()` and `String()` coerce defensively so callers always receive
+ * typed values with explicit defaults.
  */
 export type CeeConfig = Record<string, unknown>;
 

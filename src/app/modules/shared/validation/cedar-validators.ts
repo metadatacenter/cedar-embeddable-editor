@@ -46,15 +46,7 @@ export class CedarValidators {
     [ValidationCode.maxValue]: 'max',
   };
 
-  /**
-   * Per-type keys the external authority templates expect.
-   *
-   * Five of these — PFAS, PubMed, RRID, NIH Grant, DOI — render a `mat-error`
-   * bound to a key nothing ever set, because they were copied from the
-   * ORCID/ROR pair without the code that raises it. Mapping `iriMalformed`
-   * onto those keys brings the existing markup to life rather than leaving it
-   * as decoration.
-   */
+  /** Per-type error keys mapped from `iriMalformed` for the external authority fields. */
   private static readonly AUTHORITY_KEYS: Record<string, string> = {
     [InputType.orcid]: 'invalidOrcid',
     [InputType.ror]: 'invalidRor',

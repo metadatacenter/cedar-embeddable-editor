@@ -24,7 +24,7 @@ import { aroundLabel, AroundLabel, LABEL_SLOT } from '../../a11y/joined-name';
     '{{ around.after }}' +
     '} @else {<span [attr.lang]="labelLanguage">{{ label }}</span>}',
   host: { class: 'cdk-visually-hidden', 'aria-hidden': 'true', '[id]': 'id' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarJoinedNameComponent {

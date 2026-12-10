@@ -1,11 +1,9 @@
 /**
- * Emit the template fixtures the visual baseline renders.
+ * Emit the template and instance fixtures the visual suite renders.
  *
- * Deliberately a small, hand-picked set rather than the harness's exhaustive
- * cross-product. Screenshot diffs are for catching *rendering* regressions —
- * Material 15's MDC rewrite changes DOM structure and CSS class names — and
- * five templates that each exercise a distinct layout mechanism catch that just
- * as well as five hundred, while staying reviewable when a diff fires.
+ * Deliberately a hand-picked set rather than the harness's exhaustive
+ * cross-product: each fixture targets a distinct layout, widget, or rendering
+ * state so screenshot diffs stay reviewable.
  *
  * Uses only the CEDAR Model TypeScript Library, so it shares no machinery with
  * `harness/` and needs none of its Vite aliasing.
@@ -551,11 +549,8 @@ const writeRaw = (name, document) => {
 }
 
 // 6. Validation states — the mat-form-field subscript area.
-//    `mat-error` is the single most-used Material element in CEE (30 template
-//    occurrences) and appeared in no baseline: errors only render once a
-//    control is touched, which no default-state screenshot reaches. Material
-//    15's MDC rewrite substantially restructures the form-field subscript
-//    wrapper, so this is prime regression territory.
+//    Errors only render once a control is touched, which no default-state
+//    screenshot reaches.
 {
   const kinds = [
     ['required_text', () => CedarBuilders.textFieldBuilder(), undefined, true],
@@ -596,11 +591,8 @@ const writeRaw = (name, document) => {
 // 8. Every external authority type in one form.
 //
 //    These are search boxes: the control holds what the user is typing, never
-//    the IRI. That distinction is the source of a class of bug — a validator
-//    pointed at the control instead of the value put "not a valid RRID and has
-//    been cleared" under the field on the first keystroke — and it could not be
-//    reproduced against `04-controlled-terms`, which carries only ORCID and ROR.
-//    The other five widgets are copies of those two and drift from them.
+//    the IRI. Covering all seven authorities here exercises each descriptor and
+//    endpoint wiring (unlike `04-controlled-terms`, which only carries ORCID and ROR).
 {
   const types = [
     ['contributor_orcid', () => CedarBuilders.extOrcidFieldBuilder()],
@@ -678,14 +670,9 @@ const writeRaw = (name, document) => {
   write('09-temporal', tb.build());
 }
 
-// 10. Attribute-value fields — the one dynamic field type that rendered in no
-//     fixture at all, so no baseline covered it and no clipped screenshot could.
-//
-//     It is the odd one out among the field types: the *name* is user-supplied
-//     rather than fixed by the template, so the widget is a name box beside a
-//     value box, each with its own clear button. Two Material form fields on one
-//     row, which is a layout no other widget in CEE uses — and `mat-form-field`
-//     is exactly what Material 15's MDC rewrite restructures.
+// 10. Attribute-value fields — user-supplied attribute names beside their
+//     values, putting two Material form fields on one row, each with its own
+//     clear button.
 {
   const av = field('attribute', () => CedarBuilders.attributeValueFieldBuilder());
   const before = field('label', () => CedarBuilders.textFieldBuilder());
@@ -884,30 +871,19 @@ const writeRaw = (name, document) => {
 }
 
 /**
- * 17. Files for the host input that fetches.
- *
- * `loadConfigFromURL(url, onSuccess, onError)` is an entry point a host page uses that
- * no test touched, and it is untestable without something to fetch. So this writes what
- * it fetches, under `fixtures/served/`, which the harness page copies into place.
+ * 17. Served static files under `fixtures/served/` (used by tests that fetch
+ * over HTTP, such as external language maps).
  */
 {
   const served = join(OUT, 'served');
   mkdirSync(served, { recursive: true });
-  // A config a host would fetch. `showDownloadMenu` is the observable part: it is off
-  // in the harness's base preset, so seeing the trigger means this config was applied
-  // rather than the preset's.
-  //
-  // Nothing reads this today. `loadConfigFromURL` was the entry point it was written
-  // for, and that is gone — a host that wants configuration from a URL fetches it and
-  // assigns the result. Kept rather than deleted because the fixture is what a test
-  // would need if that route ever returns.
+  // Sample host-config files retained for URL-fetch fixtures (unused since `loadConfigFromURL` was removed).
   writeFileSync(
     join(served, 'host-config.json'),
     JSON.stringify({ showDownloadMenu: true, defaultLanguage: 'en', fallbackLanguage: 'en' }, null, 2),
   );
 
-  // Deliberately not JSON. `loadConfigFromURL` calls `JSON.parse` on any 200 response
-  // with no guard, so this is what a misconfigured URL that returns a page looks like.
+  // Deliberately non-JSON response body representing a misconfigured URL returning HTML.
   writeFileSync(join(served, 'not-json.json'), '<html><body>not a config</body></html>\n');
 
   /**

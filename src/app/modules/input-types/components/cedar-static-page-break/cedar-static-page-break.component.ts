@@ -1,4 +1,15 @@
-import { Component, Injectable, Input, ViewEncapsulation, ChangeDetectionStrategy, Optional } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Injectable,
+  Input,
+  OnInit,
+  Optional,
+  ViewEncapsulation,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { DataContext } from '../../../shared/util/data-context';
@@ -22,10 +33,10 @@ export class CustomMatPaginatorIntl extends MatPaginatorIntl {
   styleUrls: ['./cedar-static-page-break.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
   providers: [{ provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl }],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class CedarStaticPageBreakComponent {
+export class CedarStaticPageBreakComponent implements OnInit {
   @Input({ required: true }) dataContext!: DataContext;
   @Input({ required: true }) pageBreakPaginatorService!: PageBreakPaginatorService;
   /** The paginator's labels and tooltips are Material's English. */
@@ -37,7 +48,17 @@ export class CedarStaticPageBreakComponent {
   constructor(
     @Optional() private readonly translate: TranslateService | null = null,
     @Optional() private readonly announcer: LiveAnnouncer | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
+    @Optional() private readonly destroyRef: DestroyRef | null = null,
   ) {}
+
+  ngOnInit(): void {
+    if (this.pageBreakPaginatorService?.pageChanged$ && this.cdr && this.destroyRef) {
+      this.pageBreakPaginatorService.pageChanged$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.cdr?.markForCheck());
+    }
+  }
 
   /**
    * The page a user picks from the chips, by pointer, Enter or Space.

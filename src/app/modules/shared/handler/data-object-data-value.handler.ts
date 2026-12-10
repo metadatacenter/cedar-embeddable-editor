@@ -44,11 +44,9 @@ interface DownstreamObjects {
   /**
    * The key that got from the parent to this child.
    *
-   * Carried so the leaf can be written by *place* — parent plus key — rather
-   * than by mutating the node the walk happened to arrive at. The two are the
-   * same edit today, and only one of them survives the instance tree becoming
-   * the model library's, whose atoms expose getters and no setters: a value is
-   * replaced there, and replacing needs somewhere to put it.
+   * Carried so the leaf can be replaced by *place* (parent plus key): the model
+   * library's atoms expose getters and no setters, so edits replace the slot rather
+   * than mutating the atom in place.
    */
   key: string;
   /** Null when the path names a child the component does not have. */

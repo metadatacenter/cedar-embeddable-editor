@@ -12,7 +12,7 @@ import { CedarValidators } from '../../../shared/validation/cedar-validators';
   templateUrl: './cedar-input-link.component.html',
   styleUrls: ['./cedar-input-link.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputLinkComponent extends CedarUIDirective implements OnInit {

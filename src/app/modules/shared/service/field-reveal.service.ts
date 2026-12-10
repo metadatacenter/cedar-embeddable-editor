@@ -115,8 +115,9 @@ export class FieldRevealService {
       paginator.showPage(page);
     }
 
+    const moved: CedarComponent[] = [];
     const undo: Array<() => void> = [];
-    const target = this.moveCursors(handlerContext, chain, location.occurrences ?? [], undo);
+    const target = this.moveCursors(handlerContext, chain, location.occurrences ?? [], undo, moved);
     if (target === null) {
       // Innermost first, the reverse of the order they were moved in: each inner
       // cursor belongs to the entry of its parent that was on screen when it moved.
@@ -125,6 +126,9 @@ export class FieldRevealService {
       }
       paginator?.showPage(pageBefore);
       return false;
+    }
+    for (const movedComponent of moved) {
+      handlerContext.emitScopeChange?.(movedComponent.path);
     }
 
     const synced = await this.renderScheduler.schedule(() => {
@@ -159,6 +163,7 @@ export class FieldRevealService {
     chain: readonly CedarComponent[],
     occurrences: readonly number[],
     undo: Array<() => void>,
+    moved: CedarComponent[],
   ): CedarComponent | null {
     let next = 0;
     for (const [position, component] of chain.entries()) {
@@ -175,6 +180,9 @@ export class FieldRevealService {
         const previous = info.currentIndex;
         undo.push(() => (info.currentIndex = previous));
         info.currentIndex = index;
+        if (previous !== index) {
+          moved.push(component);
+        }
       } else if (count === 0 && position < chain.length - 1) {
         return component;
       }
@@ -202,6 +210,7 @@ export class FieldRevealService {
     // target's own list is located.
     const above = chain.slice(0, chain.indexOf(target));
     this.revealed.add(RevealKey.of(target.path, occurrencesOnScreen(above, handlerContext.multiInstanceObjectService)));
+    handlerContext.emitScopeChange?.(target.path);
     return true;
   }
 }

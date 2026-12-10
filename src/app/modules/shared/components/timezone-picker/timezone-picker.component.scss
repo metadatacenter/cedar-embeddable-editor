@@ -7,20 +7,8 @@ mat-form-field {
 }
 
 /*
- * No infix rule here either, and this is the file that earned the caution.
- *
- * The selector was `::ng-deep .mat-mdc-form-field-infix`, meaning to give the
- * offset selector the height of the date field beside it. Angular scopes the part
- * of a selector *before* `::ng-deep`, and there was nothing before it, so the rule
- * was emitted unscoped and set the height of every form field in the editor.
- * Because component styles are injected when the component is first instantiated,
- * it only existed once a timezone picker did — so field height depended on whether
- * the template contained a timezone-enabled temporal field: 36px on
- * `01-input-types`, 48px on `17-real-flat`.
- *
- * The height is one number now, asked for through Material's density API in
- * `_cee-material-theme.scss`, so this file has no reason to name a Material
- * internal at all. `::ng-deep` first in a selector is global; the remaining ones
- * in CEE are each scoped by a class their own component emits, or by a
- * `panelClass`.
+ * Form-field height is controlled centrally through Material's overrides in
+ * `_cee-material-theme.scss`. Avoid unscoped `::ng-deep .mat-mdc-form-field-infix`
+ * rules here: a leading `::ng-deep` is emitted globally and would leak onto every
+ * form field in the editor once a timezone picker mounts.
  */

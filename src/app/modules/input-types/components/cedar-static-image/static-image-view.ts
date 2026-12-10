@@ -60,8 +60,7 @@ const nameDataUrl = (url: string): string => {
  * images that work.
  */
 export const resolveStaticImageView = (
-  /** Nullable: the caller reads it through `component?.contentInfo?.content`, and the
-   * first thing done with it here is `content?.trim()`. The signature said `string`. */
+  /** Nullable because callers read it through optional chaining. */
   content: string | null | undefined,
   loadFailed: boolean,
 ): StaticImageView => {

@@ -15,10 +15,8 @@ export interface IntegratedSearchResponse {
   /** Present, and true, when `totalCount` is the number a capped window reached rather than the whole. */
   countCapped?: boolean;
   /**
-   * Optional, because the endpoint answers an error with a payload that has no
-   * collection at all. `filter` in the controlled-term component already tests
-   * for it and reports what came back instead, so the declaration now says what
-   * that branch has always known.
+   * Optional because the endpoint answers an error with a payload carrying no
+   * collection; `ControlledFieldDataService.toTerms` handles the missing case.
    */
   collection?: IntegratedSearchResponseItem[];
 }

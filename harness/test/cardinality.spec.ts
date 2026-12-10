@@ -1,11 +1,11 @@
 /**
  * Cardinality, required values, and nesting depth.
  *
- * These three interact in ways single-axis tests miss. `requiredFieldValueCount`
- * counts a multi field once *per page*, path resolution consults `currentIndex`
- * at every multi ancestor, and `minItems` seeds the initial instance count — so
- * "one required multi field inside a multi element" is a genuinely different
- * case from any of its parts.
+ * These three interact in ways single-axis tests miss: `requiredFieldValueCount`
+ * counts required field declarations once while requiring every existing
+ * containing element occurrence to satisfy them, path resolution consults
+ * `currentIndex` at every multi ancestor, and `minItems` seeds the initial
+ * instance count.
  */
 import { describe, expect, it } from 'vitest';
 import { DocumentKey } from '../src/document-keys';
@@ -139,14 +139,10 @@ describe('required values', () => {
   });
 
   /**
-   * A required field inside a multi element is counted ONCE, not once per
-   * instance: `countRequirement` counts declarations, and `buildRecursively`
-   * walks a multi element's children once whatever `currentCount` says.
-   *
-   * That is the "at least one instance must carry a value" semantic: see
-   * "required values are page-independent" below, which pins that *which*
-   * instance carries it does not matter either. `report-shape.spec.ts` holds a
-   * required multi field to the same count, which it did not used to meet.
+   * A required field inside a multi element is counted ONCE per declaration,
+   * regardless of `currentCount`, while every existing containing element
+   * occurrence must satisfy it (see "required values are page-independent" below
+   * and `report-shape.spec.ts`).
    */
   it('counts a required field in a multi element once, regardless of instance count', () => {
     const driver = new CeeDriver(
@@ -248,18 +244,9 @@ describe('quality report value extraction', () => {
 /**
  * REGRESSION: validity does not depend on which page is on screen.
  *
- * `buildRecursively` evaluates a multi element's children once against
- * whichever instance `currentIndex` points at, then clones the result. Asking
- * `getDataObjectNodeByPath` whether a required field is filled therefore
- * answered only for the visible page: the same instance reported valid or
- * invalid depending on where the user had paged to.
- *
- * The report now decides satisfaction with `findAnyValue`, a cursor-free walk
- * of the extract instance that branches into every array entry. Each existing containing element must satisfy the field requirement.
- * The report remains independent of the currently displayed occurrence.
- *
- * The value *tree* still shows the displayed page — that is a snapshot of what
- * is on screen, and it is only the counters that should be page-independent.
+ * The report decides satisfaction with a cursor-free walk of the instance that
+ * checks every array entry: each existing containing element must satisfy the
+ * field requirement, and the verdict remains independent of `currentIndex`.
  */
 describe('required values are page-independent', () => {
   const threeInstances = () =>
@@ -315,10 +302,8 @@ describe('required values are page-independent', () => {
   });
 
   /**
-   * "What is displayed" and "what satisfies the requirement" are separate
-   * questions, and this is the case where they give opposite answers: the page
-   * on screen is empty and the instance is valid all the same. Conflating them
-   * would report an instance as incomplete for having been left on a blank page.
+   * Filling page 2 and viewing blank page 0 still reports incomplete because
+   * every existing element occurrence must satisfy the required field.
    */
   it('does not let the displayed page decide the verdict', () => {
     const driver = new CeeDriver(threeInstances());
@@ -361,18 +346,9 @@ describe('required values are page-independent', () => {
   });
 
   /**
-   * BEHAVIOUR CHANGE, and a consistency fix.
-   *
-   * An element that is *absent* and one whose array is *empty* say the same thing
-   * — there are no occurrences — and used to be reported differently. `absent`
-   * counted three unfilled required fields, because the count came from the
-   * template's `minItems` rather than from the document; `empty` counted none.
-   *
-   * `currentCount` now reads the instance, so both say none, and both are invalid
-   * for the reason that is actually true: a `minItems` violation. Which is the
-   * more precise complaint — the problem is not that a required field is
-   * unfilled, it is that the element is not there — and it is the same reasoning
-   * the test below already applied to the zero-instances case.
+   * An absent multi element and an empty array both have zero occurrences, so
+   * both report a `minItems` violation with 0 required fields counted rather
+   * than phantom required fields from the template's `minItems`.
    */
   it.each([
     ['the array is absent', undefined],
@@ -455,27 +431,13 @@ describe('required values are page-independent', () => {
   });
 
   /**
-   * BEHAVIOUR CHANGE, twice over.
+   * CEDAR lists a multi child in its parent's JSON Schema `required` array
+   * independently of any floor, so the saved document must carry an array
+   * (even `[]`). Because CEE completes an omitted floor-less multi element as
+   * `[]` on export, the report treats it as valid.
    *
-   * This first asserted *vacuously valid*, and then *invalid*. CEDAR lists a multi
-   * child in its parent's JSON Schema `required` array independently of any floor,
-   * so the property has to be present whatever the floor says, and an array is the
-   * only shape that satisfies it. Settled by **running
-   * `cedar-model-validation-library`** rather than reading the schema —
-   * `ops/artifacts/cedar_validate.sh instance`, with `minItems` stripped from
-   * `multiple-element-items-template.json`:
-   *
-   *   element `[]`      -> valid
-   *   element omitted   -> `object has missing required properties`
-   *   element `null`     -> `null found, array expected`
-   *
-   * That rule is satisfied by what CEE writes, which is what the report describes:
-   * the omitted element leaves as `[]`. So it is valid again, now for a reason that
-   * holds. The stored copy stays as it was until someone saves it.
-   *
-   * `minItems` has to be stripped by hand because the model library always writes
-   * one for a multi child. Across the corpus, HuBMAP and the validator's own
-   * fixtures there are 321 multi children and every one declares a floor.
+   * `minItems` is stripped by hand because the model library always emits one
+   * for a multi child.
    */
   const noFloorTemplate = () => {
     const t: any = buildTemplate({
@@ -665,17 +627,9 @@ describe('multi fields, every kind that supports it', () => {
 });
 
 /**
- * Structural edits against an instance the template does not describe.
- *
- * An instance need not carry a slot for every property its template declares.
- * `multiInstanceItemAdd` says so and opens a list; the note above it records
- * that asserting the shape instead — `currentNodeAny as []` — let a node that
- * was not a list reach `.splice`. Its two siblings kept that assertion until the
- * September 2026 audit, so the same sparse instance that `add` was fixed for
- * still reached `.splice` on a null.
- *
- * Here rather than beside the widget specs because a handler is domain code, and
- * because this is the suite whose coverage gate `shared/handler/**` answers to.
+ * Structural edits against a sparse instance missing a repeating field declared
+ * in the template. All three list operations (`add`, `copy`, `delete`) must
+ * guard against an absent or non-array slot rather than calling `.splice` on null.
  */
 describe('a repeating field absent from the instance', () => {
   const sparse = () => {

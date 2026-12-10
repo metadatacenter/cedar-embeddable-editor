@@ -23,11 +23,9 @@ import {
  * information, because a date picker looks identical whether the template asks for a year or a
  * decimal second, and an autocomplete with no value never names the ontology it would search.
  *
- * The facts are already in CEE's field model, spread across the info objects the parser fills in —
- * `basicInfo` for the temporal settings, `valueInfo` for the pattern and the lengths, `numberInfo`,
- * `choiceInfo`, `controlledInfo`, `multiInfo` for the occurrence bounds. Two of them were never read
- * by anything: `valueInfo.regex`, which 193 fields declare across the HuBMAP assay templates, and
- * `numberInfo.unitOfMeasure`. This gathers them for a reader.
+ * The facts are gathered from CEE's parsed field info objects — `basicInfo` for
+ * temporal settings, `valueInfo` for pattern and lengths, `numberInfo` (including
+ * `unitOfMeasure`), `choiceInfo`, `controlledInfo`, and `multiInfo`.
  *
  * Each fact is a translation key with its parameters, not a formatted string, so the presentation
  * stays in the template and the wording stays translatable.

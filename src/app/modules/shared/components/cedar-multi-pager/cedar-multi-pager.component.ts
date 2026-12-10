@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   Input,
@@ -8,6 +9,7 @@ import {
   Optional,
   ViewEncapsulation,
 } from '@angular/core';
+import { isScopeAncestorOrSelf } from '../../util/problem-index';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DomSanitizer } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,7 +35,7 @@ import { renderingLabelOf } from '../../service/component-data.service';
   templateUrl: './cedar-multi-pager.component.html',
   styleUrls: ['./cedar-multi-pager.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarMultiPagerComponent implements OnInit, OnDestroy {
@@ -73,6 +75,7 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     // so a spec can build the pager without one.
     @Optional() private readonly announcer: LiveAnnouncer | null = null,
     @Optional() private readonly sanitizer: DomSanitizer | null = null,
+    @Optional() private readonly cdr: ChangeDetectorRef | null = null,
   ) {
     this.activeComponentRegistry = activeComponentRegistry;
     this.translateService = translateService;
@@ -83,7 +86,16 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.userPreferencesService.readOnlyMode$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.readOnlyMode = value;
+      this.cdr?.markForCheck();
     });
+    if (this.handlerContext?.scopeChanges$ && this.cdr) {
+      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
+        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
+          this.recomputeNumbers();
+          this.cdr?.markForCheck();
+        }
+      });
+    }
     this.recomputeNumbers();
   }
 
@@ -177,15 +189,6 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
   }
 
   chipClicked(chipIdx: number): void {
-    // this call was causing the entire dateTimeParsed object to reset
-    // after the timezone input was set
-    // see cedar-input-datetime.component.ts:
-    // this.timezone = {
-    //   id: this.datetimeParsed.timezoneOffset,
-    //   label: this.datetimeParsed.timezoneName
-    // };
-    // this.activeComponentRegistry.updateViewToModel(this.component, this.handlerContext);
-    // nothing has changed, the same page number is clicked
     if (chipIdx === (this.currentMultiInfo?.currentIndex ?? 0)) {
       return;
     }
@@ -254,6 +257,7 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
 
   updatePagingUI(): void {
     this.recomputeNumbers();
+    this.cdr?.markForCheck();
   }
 
   hasMultiInstances(): boolean {

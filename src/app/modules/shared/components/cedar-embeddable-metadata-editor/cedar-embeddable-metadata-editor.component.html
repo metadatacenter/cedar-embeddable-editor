@@ -7,7 +7,6 @@
     [class.cee-wrap-field-names]="wrapFieldNames"
     [class.cee-declared-values]="declaredValuesOnly"
   >
-    <!--  <mat-card-header>-->
     <div
       class="template-header"
       [class.has-actions]="
@@ -96,7 +95,6 @@
         </div>
       }
     </div>
-    <!--  </mat-card-header>-->
     <mat-card-content class="template-content">
       @if (previewMode && showTemplateDescription && dataContext.templateRepresentation?.labelInfo?.description) {
         <p class="template-description" [attr.lang]="templateTextLanguage">
@@ -108,7 +106,7 @@
           <app-cedar-component-renderer
             [componentToRender]="childComponent"
             [handlerContext]="handlerContext"
-            [allExpanded]="allExpanded"
+            [allExpanded]="isElementComponent(childComponent) ? allExpanded : false"
             [pageBreakPaginatorService]="pageBreakPaginatorService"
           ></app-cedar-component-renderer>
         }

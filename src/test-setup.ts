@@ -10,12 +10,11 @@
  *
  * The symptom is worth recognising, because it is not an obvious missing-compiler
  * error: the spec file fails to import, so its tests are never registered, and the
- * run reports a smaller number of passing tests rather than a failure. Seven of the
- * 51 went missing that way.
+ * run reports fewer passing tests rather than a failure.
  *
- * No `zone.js` here. Nothing under `src/**` uses `TestBed`, `fakeAsync` or change
- * detection, so no spec needs a zone — and importing one would patch globals for
- * every spec to no purpose.
+ * No `zone.js` here. None of the Vitest unit specs (which exclude `*.coordinator.spec.ts`)
+ * use `TestBed`, `fakeAsync`, or change detection, so no unit spec needs a zone — and
+ * importing one would patch globals for every spec to no purpose.
  */
 import '@angular/compiler';
 

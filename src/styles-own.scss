@@ -93,20 +93,7 @@
 
 /*
  * A static image, centred in its card.
- *
- * Two declarations here did nothing for as long as they have existed.
- *
- * `background-color: #e5daa1` never rendered. Material's card background is set at
- * `:host .mat-mdc-card`, two classes to this rule's one, so the card has always been
- * white — which is also what every other field looks like, so the khaki is dropped
- * rather than given the specificity to win. A comment in
- * `cedar-static-image.component.scss` describing "the card's own khaki background"
- * was describing something nobody has seen.
- *
- * `margin: auto` on the image never centred it, because an `img` is `display: inline`
- * and an inline element ignores auto margins. Measured: a 240x120 image at
- * `margin 0/0` sitting hard left in a 518px card, with 278px of dead space beside it.
- * `display: block` is what makes the auto margins mean anything.
+ * `display: block` on `img` is required so auto horizontal margins actually centre it.
  */
 .image-component {
   max-width: 50%;
@@ -472,19 +459,6 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   @include controls.focus-ring(var(--cedar-control-focus, var(--cedar-color-primary, #{tokens.$color-primary})));
 }
 
-/*
- * Read-only rendering is denser than editing, because none of the room editing needs is in use.
- *
- * A field's card carries 16px above and below so a control has space to be reached and corrected; a
- * reader is doing neither, and on a 43-field template that padding is most of the page. The control
- * itself drops to the 36px Material names at density -5, which the note above says is only ever the
- * height of an *empty* field — true while editing, because CEE draws a 48px clear action as soon as
- * one holds a value. Read-only draws no clear action at all, so the compact height applies to every
- * field, filled or not.
- *
- * Scoped to `.cee-read-only` on the editor's own card, so editing is untouched, and written here
- * rather than in a component stylesheet because it reaches Material's internals across components.
- */
 // Shared editable choice typography; read-only and disabled states keep their own treatment.
 :host :where(.mat-mdc-checkbox:not(:has(input:disabled))) .mdc-label,
 :host :where(.mat-mdc-radio-button:not(:has(input:disabled))) .mdc-label,
@@ -492,23 +466,24 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   @include controls.choice-text;
 }
 
+/*
+ * Read-only rendering is denser than editing, because none of the room editing needs is in use.
+ * Scoped to `.cee-read-only` on the editor's own card so editing is untouched, and written here
+ * rather than in a component stylesheet because it reaches Material's internals across components.
+ */
 .cee-read-only {
   /*
    * Through Material's own tokens, not through selectors. `.mdc-text-field--outlined
-   * .mat-mdc-form-field-infix` reads its padding from these two custom properties and ties with any
-   * two-class rule written here, winning on order — so a selector fight is unwinnable and the tokens
-   * are the supported API the density mixin itself uses.
+   * .mat-mdc-form-field-infix` reads its padding from Material's form-field custom properties and
+   * ties with any two-class rule written here, winning on order — so the tokens emitted by
+   * `theme.control-size` are the supported API.
    */
   @include theme.control-size(ui-tokens.$control-height-default, 6px);
 
   /*
    * A choice option is 28px while editing: a 20px control in 4px of padding,
-   * set by the Material adapter. Nobody is hitting anything here, and a
-   * reader can go tighter than any level on Material's scale, which stops at 28px.
-   *
-   * The padding is what shrinks, rather than the state-layer token the density mixin sets, because
-   * 24px is not a level to ask for. The two are the same lever: `.mdc-radio` takes
-   * `padding: calc((var(--mat-radio-state-layer-size) - 20px) / 2)`.
+   * set by the Material adapter. Read-only goes tighter than Material's density scale, which stops
+   * at 28px, by shrinking the control's padding directly.
    */
   .mat-mdc-radio-button .mdc-radio,
   .mat-mdc-checkbox .mdc-checkbox {
@@ -516,12 +491,9 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   }
 
   /*
-   * And the box inside it, which is positioned rather than laid out.
-   *
-   * Material insets `.mdc-checkbox__background` by 11px absolutely — the offset that centres an 18px
-   * box in the 40px control above. Shrink the control without it and the box keeps the old offset:
-   * it hung 11px below its own row and 11px into the label, which is what "wonky alignment" was. The
-   * radio's dot is centred by layout rather than by offset, so it needs nothing here.
+   * Material positions `.mdc-checkbox__background` absolutely with an offset for the larger
+   * editable checkbox box; align it to the tightened read-only padding. The radio dot is centred
+   * by layout and needs no offset override.
    */
   .mat-mdc-checkbox .mdc-checkbox .mdc-checkbox__background,
   .mat-mdc-checkbox .mdc-checkbox .mdc-checkbox__native-control {
@@ -529,7 +501,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
     left: 2px;
   }
 
-  /* The row's own line box, which the 40px control had been holding open. */
+  /* Release the row's minimum height held open by the editable choice control. */
   .mat-mdc-radio-button,
   .mat-mdc-checkbox {
     min-height: 0;
@@ -537,8 +509,8 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
 
   /*
    * The group stacks its options itself rather than leaving them inline. As inline-blocks each row
-   * sat on a line box sized by the inherited line-height, so shrinking the control changed nothing:
-   * two 25px options still occupied 96px. A column of rows is as tall as the rows.
+   * sat on a line box sized by the inherited line-height, so shrinking the control changed nothing;
+   * a column of rows is as tall as the rows.
    */
   .mat-mdc-radio-group {
     display: flex;
@@ -546,9 +518,8 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   }
 
   /*
-   * A suffix action shrinks with the box. Material's icon button is 48px, which is what kept a field
-   * holding a value — a term with its link-out — taller than the empty fields around it, exactly the
-   * mismatch the note above predicts when the compact height meets a 48px action.
+   * A suffix action shrinks with the box. Material's icon button defaults to 48px, which would make
+   * a populated field with a link-out taller than the empty read-only fields around it.
    */
   .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button.mat-mdc-button-base {
     width: ui-tokens.$control-height-default;

@@ -12,7 +12,7 @@ import { MatRadioChange } from '@angular/material/radio';
   templateUrl: './cedar-input-multiple-choice.component.html',
   styleUrls: ['./cedar-input-multiple-choice.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputMultipleChoiceComponent extends CedarUIDirective implements OnInit {

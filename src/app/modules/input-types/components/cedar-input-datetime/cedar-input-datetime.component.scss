@@ -82,17 +82,6 @@
   width: 100%;
 }
 
-/*
- * No infix rule for the date field or the decimal-seconds box.
- *
- * Both had one, so that each would match the 48px clock shell beside it against a
- * 36px compact default. The default is 48px now — `mat.form-field-density(-2)`,
- * reasoned about in `_cee-material-theme.scss` — so the row holds without being
- * told to, in read-only mode as well as read-write. That mattered here: the date
- * field used to reach 48px only because Material gave it a 48px calendar toggle,
- * and read-only it draws none.
- */
-
 @container cee (max-width: 620px) {
   :host {
     flex-direction: column;

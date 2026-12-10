@@ -8,16 +8,9 @@
  * is what works that out, by walking the instance and reconciling what it finds
  * against the skeleton `buildRecursively` produced from the template.
  *
- * It is the least direct code in the domain layer. Paths are encoded as
- * strings with `@#index[N]#@` segments spliced in for each occurrence, then
- * re-parsed with a regex to navigate the info tree, growing that tree in place
- * wherever the instance turns out to be deeper or wider than the template's
- * minimum. Coverage found the growth branches unexercised: the suite only ever
- * loaded instances that matched their template's `minItems` exactly, so the
- * reconciliation never had to reconcile anything.
- *
- * That is the half of the instance side the model library is meant to take
- * over, so it needs to be pinned before, not after.
+ * It reconciles nested occurrence counts by encoding array positions into paths
+ * with `@#index[N]#@` segments, growing the multi-instance info tree in place
+ * wherever the loaded instance is deeper or wider than the template's `minItems`.
  */
 import { describe, expect, it } from 'vitest';
 import { CedarBuilders, ControlledTermOntologyBuilder, Iri } from 'cedar-model-typescript-library';
@@ -225,19 +218,11 @@ describe('occurrences that are not all alike', () => {
 
 describe('elements are walked into, not mistaken for values', () => {
   /**
-   * REGRESSION: CEE stamps every element occurrence it writes with an `@id` of
-   * its own — a `template-element-instances/…` IRI. The reader decided whether
-   * an instance node was a field's value or an element by asking whether it
-   * had an `@id`, so every element in an instance CEE had saved looked like an
-   * IRI-valued field, and the reader stopped at it instead of walking in.
-   *
-   * The occurrence count of the element itself still came back right, which is
-   * why this survived: it is only what is *inside* an element that was lost.
-   * Save three tags inside an element, reload, and the pager offers one. The
-   * other two are still in the data and unreachable from the UI.
-   *
-   * The two are now told apart by whether the node holds anything beyond the
-   * value keys. An element carries `@context` and its children, so it does.
+   * REGRESSION: stored element occurrences can carry an `@id` (such as a
+   * server-assigned `template-element-instances/…` IRI). The reader must
+   * distinguish an element container from an IRI-valued field so it walks into
+   * the element and restores nested multi-field occurrence counts rather than
+   * stopping at the element's `@id`.
    */
   it('restores a multi field inside a single element', () => {
     const template = buildTemplate({

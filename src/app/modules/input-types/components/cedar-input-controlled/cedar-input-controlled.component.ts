@@ -56,24 +56,22 @@ export class TextFieldErrorStateMatcher implements ErrorStateMatcher {
   templateUrl: './cedar-input-controlled.component.html',
   styleUrls: ['./cedar-input-controlled.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputControlledComponent extends CedarUIDirective implements OnInit, AfterViewInit, AfterViewChecked {
   /**
-   * Undefined until the view exists, and for good in read-only mode — the
-   * autocomplete input the trigger reads sits behind an `@if` on it. ORCID and
-   * ROR already tested for that; the other two reached through it inside a
-   * `!readOnlyMode` guard, which is the same fact stated less directly.
+   * Undefined until the view exists, and permanently in read-only mode — the
+   * autocomplete input the trigger reads sits behind an `@if` on it.
    */
   @ViewChild('autoCompleteInput', { static: false, read: MatAutocompleteTrigger }) trigger?: MatAutocompleteTrigger;
+  private readonly resources = inject(ResourceDescriptionService, { optional: true });
   /**
    * What the lookup came to when it found nothing or failed, while the list shows it.
    *
    * The notice is a disabled option, which the list's keyboard handling passes over, so it is
    * announced when it appears and describes the box for as long as the list is open.
    */
-  private readonly resources = inject(ResourceDescriptionService, { optional: true });
   readonly lookupMessage = new WidgetMessage(inject(LiveAnnouncer, { optional: true }));
   @ViewChildren('lookupNotice', { read: ElementRef }) private lookupNotices?: QueryList<ElementRef<HTMLElement>>;
   @ViewChild('autoCompleteInput', { read: ElementRef }) private lookupBox?: ElementRef<HTMLInputElement>;
@@ -206,6 +204,11 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   }
 
   ngAfterViewInit(): void {
+    if (this.trigger && this.lookupBox) {
+      AuthoritySearchControl.panelPressesOffSuggestions(this.trigger, this.lookupBox.nativeElement)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((press) => press.preventDefault());
+    }
     this.trigger?.panelClosingActions.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (this.readOnlyMode) return;
       const selectionWasInProgress = this.selectionInProgress;

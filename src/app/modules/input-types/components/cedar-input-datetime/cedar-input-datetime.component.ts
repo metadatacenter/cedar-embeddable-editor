@@ -44,7 +44,7 @@ export type TemporalPart = 'date' | 'time' | 'fraction';
   templateUrl: './cedar-input-datetime.component.html',
   styleUrls: ['./cedar-input-datetime.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputDatetimeComponent
@@ -132,10 +132,8 @@ export class CedarInputDatetimeComponent
   }
 
   ngAfterViewChecked(): void {
-    this.errorMessage.check(
-      this.temporalErrors?.first?.nativeElement ?? null,
-      this.host?.nativeElement.querySelectorAll('input, mat-select') ?? [],
-    );
+    const error = this.temporalErrors?.first?.nativeElement ?? null;
+    this.errorMessage.check(error, error ? (this.host?.nativeElement.querySelectorAll('input, mat-select') ?? []) : []);
   }
 
   override ngOnDestroy(): void {
@@ -474,7 +472,6 @@ export class CedarInputDatetimeComponent
     }
 
     if (this.datetimeParsed.timeIsSet) {
-      // reset timepicker UI
       this.timePickerTime = ClockTime.withTime(
         null,
         +this.datetimeParsed.hours,
@@ -482,7 +479,6 @@ export class CedarInputDatetimeComponent
         +this.datetimeParsed.seconds,
       );
 
-      // reset decimal seconds
       this.decimalSeconds = this.datetimeParsed.decimalSeconds.length > 0 ? this.datetimeParsed.decimalSeconds : null;
     } else {
       this.timePickerTime = null;
@@ -521,7 +517,6 @@ export class DatetimeRepresentation {
   timezoneOffset: string;
 
   constructor() {
-    // set default values
     const DEF_ZERO = '00';
     const DEF_ONE = '01';
 

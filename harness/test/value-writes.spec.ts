@@ -212,10 +212,9 @@ describe('multi-valued writes', () => {
 
 describe('both copies of the instance stay in step', () => {
   /**
-   * CEE keeps two trees — the extract copy it works against and the full copy
-   * with `@context` and `@id` that the host page gets back. Every write goes to
-   * both, and a write that reached only one would leave the host page saving
-   * something the form is not showing.
+   * Verifies that every write is visible both in the live data container
+   * (`extract`) and in the serialized full document (`metadata`/`emitted`)
+   * returned to the host page.
    */
   it.each([
     ['literal', TEXT, (d: CeeDriver, c: unknown) => d.handlerContext.changeValue(c as never, 'v'), 'v'],

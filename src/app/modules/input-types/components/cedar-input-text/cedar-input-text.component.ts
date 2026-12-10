@@ -28,7 +28,7 @@ const ROR_IRI_PREFIX = 'https://ror.org/';
   templateUrl: './cedar-input-text.component.html',
   styleUrls: ['./cedar-input-text.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class CedarInputTextComponent extends CedarUIDirective implements OnInit {

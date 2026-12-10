@@ -258,16 +258,16 @@ function fieldOf(spec: FieldSpec): TemplateField {
 /** A step of a place in the form: a key, or the entry of the list named just before it. */
 export type Step = string | number;
 
-/**
- * Someone filling in the form: they type, choose, add entries and turn pagers, all
- * through the editor's own API.
- */
 const readers = new Set<Reader>();
 afterEach(() => {
   for (const reader of readers) reader.coordinator.state.handlerContext.validation.dispose();
   readers.clear();
 });
 
+/**
+ * Someone filling in the form: they type, choose, add entries and turn pagers, all
+ * through the editor's own API.
+ */
 export class Reader {
   readonly coordinator: ArtifactInputCoordinator;
   readonly error = vi.fn();
