@@ -55,6 +55,7 @@ import { CEE_CONFIG_SCHEMA } from '../../util/config-validation';
 import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
 import { uiLanguageOf } from '../../a11y/language-tag';
+import { deepClone } from '../../util/deep-value';
 import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive';
 import { DataQualityReport } from '../../models/data-quality-report.model';
 
@@ -544,10 +545,13 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
 
     const instance = this.handlerContext.dataContext.instanceFullData;
     const multiOperation = mutation.operation === 'valueChanged' ? undefined : mutation.operation;
+    // Every exit gets a copy of its own. The value can be a widget's own state, such as a
+    // multi-select's rollback list, and a host that edits its payload must not change that state
+    // or what another listener receives.
     const detail: CeeChangeDetail = {
       operation: mutation.operation,
       path: [...mutation.path],
-      value: mutation.value,
+      value: deepClone(mutation.value),
       validity: report.isValid === true,
       dataQualityReport: report,
       title: instance?.schema_name ?? null,
@@ -556,11 +560,12 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     };
 
     if (mutation.operation === 'valueChanged') {
-      this.messageHandlerService.valueChanged(detail.path, detail.value);
+      this.messageHandlerService.valueChanged(detail.path, deepClone(mutation.value));
     }
     const compatDetail: CeeChangeDetail = {
       ...detail,
       path: [...detail.path],
+      value: deepClone(mutation.value),
       dataQualityReport: cloneFormattedQualityReport(detail.dataQualityReport as CeeDataQualityReport),
     };
     this.wrapper.nativeElement.dispatchEvent(
