@@ -211,7 +211,7 @@ class AnswerCarrier {
     occurrences.forEach((occurrence, origin) => {
       const old = oldEntries[origin];
       if (!isInstanceObject(old)) {
-        entries.push({ node: occurrence, origin: null, answered: false });
+        entries.push({ node: edited ? this.cloneFresh(occurrence) : occurrence, origin: null, answered: false });
         return;
       }
       const slot = edited ? this.before.previewEdits.slot(old) : origin;

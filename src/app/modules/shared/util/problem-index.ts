@@ -1,12 +1,14 @@
 import { DataQualityReport } from '../models/data-quality-report.model';
 import { ValidationProblem } from '../validation/validation-problem.model';
+import { deepEqual } from './deep-value';
 
-const cachedIndexByReport = new WeakMap<DataQualityReport, Map<string, readonly ValidationProblem[]>>();
-const EMPTY_PROBLEMS: readonly ValidationProblem[] = [];
+const cachedIndexByReport = new WeakMap<DataQualityReport, ReadonlyMap<string, readonly ValidationProblem[]>>();
+const EMPTY_PROBLEMS: readonly ValidationProblem[] = Object.freeze([]);
+const EMPTY_INDEX: ReadonlyMap<string, readonly ValidationProblem[]> = new Map();
 
-/** Stable lookup key for a component's schema path segments. */
+/** Stable collision-free lookup key for a component's schema path segments. */
 export function pathKey(path: readonly string[]): string {
-  return path.join('\u0000');
+  return JSON.stringify(path);
 }
 
 /** True when `scopePath` is the same path as `targetPath` or an ancestor prefix of it. */
@@ -32,32 +34,36 @@ export function problemsForPath(
   if (!report?.problems?.length) {
     return EMPTY_PROBLEMS;
   }
-  let index = cachedIndexByReport.get(report);
-  if (!index) {
-    index = new Map();
-    for (const problem of report.problems) {
-      const key = pathKey(problem.path);
-      let list = index.get(key) as ValidationProblem[] | undefined;
-      if (!list) {
-        list = [];
-        index.set(key, list);
-      }
-      list.push(problem);
-    }
-    cachedIndexByReport.set(report, index);
-  }
+  const index = indexProblemsByPath(report);
   return index.get(pathKey(path)) ?? EMPTY_PROBLEMS;
 }
 
 /** Build a per-path map of problem lists for diffing validation updates across paths. */
 export function indexProblemsByPath(
   report: DataQualityReport | null | undefined,
-): Map<string, readonly ValidationProblem[]> {
+): ReadonlyMap<string, readonly ValidationProblem[]> {
   if (!report?.problems?.length) {
-    return new Map();
+    return EMPTY_INDEX;
   }
-  problemsForPath(report, EMPTY_PROBLEMS as unknown as readonly string[]);
-  return cachedIndexByReport.get(report) ?? new Map();
+  let index = cachedIndexByReport.get(report);
+  if (!index) {
+    const built = new Map<string, ValidationProblem[]>();
+    for (const problem of report.problems) {
+      const key = pathKey(problem.path);
+      let list = built.get(key);
+      if (!list) {
+        list = [];
+        built.set(key, list);
+      }
+      list.push(problem);
+    }
+    for (const list of built.values()) {
+      Object.freeze(list);
+    }
+    index = built;
+    cachedIndexByReport.set(report, index);
+  }
+  return index;
 }
 
 /**
@@ -99,7 +105,7 @@ function sameProblemLists(a: readonly ValidationProblem[], b: readonly Validatio
       pa.code !== pb.code ||
       pa.severity !== pb.severity ||
       pa.message !== pb.message ||
-      pa.value !== pb.value ||
+      !deepEqual(pa.value, pb.value) ||
       pa.occurrences.length !== pb.occurrences.length ||
       !pa.occurrences.every((v, idx) => v === pb.occurrences[idx])
     ) {

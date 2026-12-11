@@ -19,6 +19,7 @@ import { PreviewEditState } from './preview-edit-state';
 import { InstanceValueNode } from './instance-value-node';
 import type { CeeChangeOperation } from '../../../cee-public-api';
 import { Translatable } from '../models/ui/translatable.model';
+import { pathKey } from './problem-index';
 
 /** User edits are guarded; host writes and model normalization are explicit. */
 export type ValueMutationOrigin = 'user' | 'host' | 'normalization';
@@ -32,6 +33,8 @@ export interface InstanceMutation {
 export class HandlerContext {
   readonly previewEdits = new PreviewEditState();
   readonly scopeChanges$ = new Subject<readonly string[] | 'all'>();
+  private readonly scopeBuckets = new Map<string, Set<() => void>>();
+  private readonly allScopeListeners = new Set<() => void>();
   private validationListener: (() => void) | null = null;
   private mutationListener: ((mutation: InstanceMutation) => void) | null = null;
   // No `= null` initialisers. The constructor assigns every one of these, so the
@@ -98,8 +101,52 @@ export class HandlerContext {
   setValidationListener(listener: () => void): void {
     this.validationListener = listener;
   }
+  /**
+   * Subscribe `callback` to scope updates targeting `path`, any ancestor prefix of `path`, or `'all'`.
+   * Routing by path prefix keeps per-keystroke notifications O(1) instead of scanning all N fields.
+   */
+  subscribeScope(path: readonly string[], callback: () => void): () => void {
+    const keys: string[] = [];
+    for (let i = 0; i <= path.length; i++) {
+      const key = pathKey(path.slice(0, i));
+      keys.push(key);
+      let bucket = this.scopeBuckets.get(key);
+      if (!bucket) {
+        bucket = new Set();
+        this.scopeBuckets.set(key, bucket);
+      }
+      bucket.add(callback);
+    }
+    this.allScopeListeners.add(callback);
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      this.allScopeListeners.delete(callback);
+      for (const key of keys) {
+        const bucket = this.scopeBuckets.get(key);
+        if (!bucket) continue;
+        bucket.delete(callback);
+        if (bucket.size === 0) {
+          this.scopeBuckets.delete(key);
+        }
+      }
+    };
+  }
+
   emitScopeChange(scope: readonly string[] | 'all'): void {
     this.scopeChanges$.next(scope);
+    if (scope === 'all') {
+      for (const listener of [...this.allScopeListeners]) {
+        listener();
+      }
+      return;
+    }
+    const bucket = this.scopeBuckets.get(pathKey(scope));
+    if (!bucket) return;
+    for (const listener of [...bucket]) {
+      listener();
+    }
   }
 
   validationChanged(): void {
@@ -175,7 +222,6 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
-    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemAdd(component);
     this.emitScopeChange(component.path);
     const addedSlots = this.getDataObjectNodeByPath(component.path);
@@ -222,7 +268,6 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
-    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemCopy(component);
     this.emitScopeChange(component.path);
 
@@ -283,7 +328,6 @@ export class HandlerContext {
       component,
       this.multiInstanceObjectService,
     );
-    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.multiInstanceItemDelete(component, index);
     this.emitScopeChange(component.path);
     this.previewEdits.structure(slots);
@@ -376,7 +420,6 @@ export class HandlerContext {
   }
 
   setCurrentIndex(component: MultiComponent, idx: number): void {
-    this.dataContext.bumpRevision();
     this.multiInstanceObjectService.setCurrentIndex(component, idx);
     this.emitScopeChange(component.path);
   }
@@ -393,19 +436,17 @@ export class HandlerContext {
     origin: ValueMutationOrigin = 'user',
   ): void {
     if (this.readOnlyMode && origin === 'user') return;
-    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeValue(this.dataContext, component, this.multiInstanceObjectService, value);
     this.validation.setDraft(component, draft);
     this.previewEdits.write(previous, this.getCurrentValueNode(component), draft !== null, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
   }
 
   changeListValue(component: FieldComponent, value: string[] | null, origin: ValueMutationOrigin = 'user'): void {
     if (this.readOnlyMode && origin === 'user') return;
-    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeListValue(
       this.dataContext,
@@ -414,14 +455,13 @@ export class HandlerContext {
       value,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, value);
   }
 
   changeAttributeValue(component: FieldComponent, key: string | null, value: string | null): Translatable | null {
     if (this.readOnlyMode) return null;
-    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     const validationError = this.dataObjectDataValueHandler.changeAttributeValue(
       this.dataContext,
@@ -446,7 +486,7 @@ export class HandlerContext {
       this.getCurrentValueNode(component),
       this.validation.draftFor(component) !== null,
     );
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value });
     return validationError;
@@ -454,7 +494,6 @@ export class HandlerContext {
 
   deleteAttributeValue(component: FieldComponent, key: string | null): void {
     if (this.readOnlyMode) return;
-    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.deleteAttributeValue(
       this.dataContext,
@@ -463,7 +502,7 @@ export class HandlerContext {
       key,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false);
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(component.path);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(null, extraPaths);
     this.reportMutation('valueChanged', component, { key, value: null });
   }
@@ -475,7 +514,6 @@ export class HandlerContext {
     origin: ValueMutationOrigin = 'user',
   ): void {
     if (this.readOnlyMode && origin === 'user') return;
-    this.dataContext.bumpRevision();
     const previous = this.getCurrentValueNode(component);
     this.dataObjectDataValueHandler.changeControlledValue(
       this.dataContext,
@@ -485,7 +523,7 @@ export class HandlerContext {
       prefLabel,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
-    const extraPaths = this.buildQualityReportAndCollectChangedPaths(origin === 'user' ? component.path : null);
+    const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, { iri: atId, label: prefLabel });
   }
@@ -507,18 +545,11 @@ export class HandlerContext {
     }
   }
 
-  private buildQualityReportAndCollectChangedPaths(
-    skipSelfPath: readonly string[] | null,
-  ): readonly (readonly string[])[] {
-    const changed = this.validation.validate();
-    if (!skipSelfPath || changed.length === 0) return changed;
-    const skipKey = skipSelfPath.join('\u0000');
-    return changed.filter((p) => p.join('\u0000') !== skipKey);
-  }
-
   private emitChangedPaths(primary: readonly string[] | null, extra: readonly (readonly string[])[]): void {
     if (primary) this.emitScopeChange(primary);
+    const primaryKey = primary ? pathKey(primary) : undefined;
     for (const p of extra) {
+      if (primaryKey !== undefined && pathKey(p) === primaryKey) continue;
       this.emitScopeChange(p);
     }
   }

@@ -28,7 +28,8 @@ function reportOf(problems: ValidationProblem[]): DataQualityReport {
 
 describe('problem-index', () => {
   it('computes unambiguous path keys and ancestor scope checks', () => {
-    expect(pathKey(['a', 'b'])).toBe('a\u0000b');
+    expect(pathKey(['a', 'b'])).toBe(JSON.stringify(['a', 'b']));
+    expect(pathKey(['a\u0000b', 'c'])).not.toBe(pathKey(['a', 'b\u0000c']));
     expect(isScopeAncestorOrSelf(['element'], ['element', 'field'])).toBe(true);
     expect(isScopeAncestorOrSelf(['element', 'field'], ['element', 'field'])).toBe(true);
     expect(isScopeAncestorOrSelf(['element', 'field', 'deep'], ['element', 'field'])).toBe(false);
@@ -66,5 +67,12 @@ describe('problem-index', () => {
 
     const removed = reportOf([problem(['c'], { message: 'Added problem' })]);
     expect(diffChangedProblemPaths(changed, removed)).toEqual([['a'], ['b']]);
+
+    // Deeply equal fresh object values do not trigger spurious path diffs.
+    const objA = reportOf([problem(['attr'], { value: { key: 'k', value: 'v' } })]);
+    const objB = reportOf([problem(['attr'], { value: { key: 'k', value: 'v' } })]);
+    const objC = reportOf([problem(['attr'], { value: { key: 'k2', value: 'v' } })]);
+    expect(diffChangedProblemPaths(objA, objB)).toEqual([]);
+    expect(diffChangedProblemPaths(objA, objC)).toEqual([['attr']]);
   });
 });

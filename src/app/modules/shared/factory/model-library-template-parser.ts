@@ -186,10 +186,10 @@ export class ModelLibraryTemplateParser implements TemplateParser {
       // `JsonNode` is the library's name for a parsed JSON object, and differs
       // from `object` only in declaring the index signature that makes it one.
       .readFromObject(withoutCheckedDefaults(templateJson as JsonNode));
-    restoreDeclaredDefaults(result.template, templateJson as JsonNode);
+    const restored = restoreDeclaredDefaults(result.template, templateJson as JsonNode);
 
     ModelLibraryTemplateParser.report(result.parsingResult.getBlueprintComparisonErrors(), handlerContext);
-    ModelLibraryTemplateParser.mapParsedTemplate(result.template, template);
+    ModelLibraryTemplateParser.mapParsedTemplate(restored, template);
     template.stored = templateJson as JsonNode;
 
     if (!template.isBasedOn) {

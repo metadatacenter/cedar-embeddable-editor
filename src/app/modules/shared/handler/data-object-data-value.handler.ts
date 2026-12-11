@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { TextPolicy } from 'cedar-model-typescript-library';
 import { MultiInstanceObjectInfo } from '../models/info/multi-instance-object-info.model';
 import { CedarComponent } from '../models/component/cedar-component.model';
@@ -255,7 +256,7 @@ export class DataObjectDataValueHandler {
       !isInstanceArray(dataObject) &&
       isInstanceObject(parentDataObject)
     ) {
-      dataObject = new InstanceDataContainer();
+      dataObject = ModelDrafts.create(() => new InstanceDataContainer());
       parentDataObject.setValue(key, dataObject);
     }
     if (component instanceof MultiElementComponent && isInstanceArray(dataObject)) {
@@ -267,7 +268,7 @@ export class DataObjectDataValueHandler {
         !isInstanceObject(dataObject[index]) &&
         !isInstanceArray(dataObject[index])
       ) {
-        dataObject[index] = new InstanceDataContainer();
+        dataObject[index] = ModelDrafts.create(() => new InstanceDataContainer());
       }
     }
     if (path.length === 0) {

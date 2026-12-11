@@ -43,8 +43,8 @@ function childOf(format: string, artifact: Artifact, deployment: Deployment = {}
     deploymentBuilder.withDescription(deployment.description);
   }
 
-  const template = CedarBuilders.templateBuilder().withAtId('urn:test:display').withSchemaName('Display').build();
-  template.addChild(field, deploymentBuilder.build());
+  let template = CedarBuilders.templateBuilder().withAtId('urn:test:display').withSchemaName('Display').build();
+  template = template.withChild(field, deploymentBuilder.build());
 
   const document =
     format === 'JSON'
@@ -269,8 +269,8 @@ for (const format of ['JSON', 'YAML']) {
         deploymentBuilder.withLabel(deployment.label);
       }
 
-      const template = CedarBuilders.templateBuilder().withAtId('urn:test:display').withSchemaName('Display').build();
-      template.addChild(element, deploymentBuilder.build());
+      let template = CedarBuilders.templateBuilder().withAtId('urn:test:display').withSchemaName('Display').build();
+      template = template.withChild(element, deploymentBuilder.build());
 
       const document =
         format === 'JSON'

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, Input, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  Input,
+  ViewEncapsulation,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { languageTag, textLanguageOf, uiLanguageOf } from '../../a11y/language-tag';
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
@@ -44,6 +54,16 @@ export class CedarSpecBoxComponent {
   private readonly resources = inject(ResourceDescriptionService, { optional: true });
   private readonly translate = inject(TranslateService, { optional: true });
   private readonly globalSettings = inject(GlobalSettingsContextService, { optional: true });
+  private readonly cdr = inject(ChangeDetectorRef, { optional: true });
+  private readonly destroyRef = inject(DestroyRef, { optional: true });
+
+  constructor() {
+    if (this.translate && this.cdr && this.destroyRef) {
+      merge(this.translate.onLangChange, this.translate.onTranslationChange, this.translate.onFallbackLangChange)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.cdr?.markForCheck());
+    }
+  }
 
   @Input({ required: true }) fieldToDescribe!: FieldComponent;
 

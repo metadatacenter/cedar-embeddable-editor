@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * Which findings a form carried into an edited template may keep, and how a finding it may
  * not keep is repaired.
@@ -34,8 +35,7 @@ const builderOf = (reader: Reader) => reader.coordinator.state.handlerContext.da
 const finding = (path: string[], code: string, occurrences: number[] = []): ValidationProblem =>
   new ValidationProblem(path, path[path.length - 1], null, code, '', null, occurrences);
 
-const report = (...problems: ValidationProblem[]): DataQualityReport =>
-  ({ problems }) as unknown as DataQualityReport;
+const report = (...problems: ValidationProblem[]): DataQualityReport => ({ problems }) as unknown as DataQualityReport;
 
 const literals = (node: InstanceNode | undefined): Array<string | null | undefined> =>
   (node as InstanceNode[]).map((entry) => InstanceValueNode.literal(entry));
@@ -281,8 +281,12 @@ describe('repairing a finding the carrying caused', () => {
   it('leaves a selection alone that is wrong for another reason than the finding names', () => {
     const reader = reading([{ kind: 'checkbox', key: 'colours', options: ['red', 'green'] }]);
     const form = formOf(reader);
-    const misplaced = new InstanceDataContainer();
-    rootOf(form).setValue('colours', [misplaced, new InstanceDataStringAtom('blue'), new InstanceDataStringAtom('red')]);
+    const misplaced = ModelDrafts.create(() => new InstanceDataContainer());
+    rootOf(form).setValue('colours', [
+      misplaced,
+      new InstanceDataStringAtom('blue'),
+      new InstanceDataStringAtom('red'),
+    ]);
     const stray = finding(['colours'], ValidationCode.choiceMembership);
     expect(validation(form).repair(form, stray, builderOf(reader))).toBe(true);
     const held = rootOf(form).values['colours'] as InstanceNode[];

@@ -1,3 +1,4 @@
+import { ModelCopies } from 'cedar-model-typescript-library';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { InstanceDataStringAtom } from 'cedar-model-typescript-library';
 import { CedarFieldProblemsComponent } from './cedar-field-problems.component';
@@ -57,7 +58,7 @@ describe('field report notice visibility', () => {
 
   describe('a quoted stored value', () => {
     const tagged = (language: string | null): InstanceDataStringAtom =>
-      Object.assign(new InstanceDataStringAtom('Maybe'), { language });
+      ModelCopies.withChanges(new InstanceDataStringAtom('Maybe'), { language });
 
     it('is marked with the tag the stored value carries', () => {
       const { component, field } = setup('choiceMembership', 'radio', tagged('de'));

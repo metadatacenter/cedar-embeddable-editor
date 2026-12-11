@@ -223,11 +223,13 @@ export abstract class AbstractAuthorityInputComponent
       }
       if (this.selectedData !== null) {
         this.setCurrentValue(this.selectedData);
+        this.cdr.markForCheck();
       } else if (selectionWasInProgress) {
         // The blur caused by the press was deliberately ignored. With no
         // prior selection to restore, finish that deferred reconciliation now
         // or the unstored query remains visible after the user has left.
         this.reconcileWithSelection();
+        this.cdr.markForCheck();
       }
     });
   }

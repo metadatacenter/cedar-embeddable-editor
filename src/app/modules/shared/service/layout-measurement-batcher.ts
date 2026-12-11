@@ -49,8 +49,10 @@ export class LayoutMeasurementBatcher implements OnDestroy {
     options?: { fontsReadyDoc?: Document | null },
   ): boolean {
     const previous = this.ownerTargets.get(owner);
-    this.ownerTasks.set(owner, task);
+    const doc = options?.fontsReadyDoc ?? null;
     if (previous && arraysEqual(previous, targets)) {
+      this.ownerTasks.set(owner, task);
+      this.updateFontOwner(doc, owner, task);
       return false;
     }
 
@@ -62,31 +64,38 @@ export class LayoutMeasurementBatcher implements OnDestroy {
 
     if (targets.length === 0) {
       this.ownerTargets.delete(owner);
+      this.ownerTasks.delete(owner);
       this.pendingFrameTasks.delete(owner);
       this.removeFontOwner(owner);
       return previous !== undefined && previous.length > 0;
     }
 
-    this.ownerTargets.set(owner, targets);
+    this.ownerTasks.set(owner, task);
+    const ownedTargets = [...targets];
+    this.ownerTargets.set(owner, ownedTargets);
     if (typeof ResizeObserver === 'undefined') {
+      this.updateFontOwner(doc, owner, task);
       this.flushTask(task);
       return true;
     }
 
     const observer = this.ensureObserver();
-    for (const el of targets) {
+    let needsInitialMeasure = false;
+    for (const el of ownedTargets) {
       let owners = this.targetOwners.get(el);
       if (!owners) {
         owners = new Set();
         this.targetOwners.set(el, owners);
         observer.observe(el);
+      } else {
+        needsInitialMeasure = true;
       }
       owners.add(owner);
     }
 
-    const doc = options?.fontsReadyDoc;
-    if (doc) {
-      this.registerFontsReady(doc, owner, task);
+    this.updateFontOwner(doc, owner, task);
+    if (needsInitialMeasure) {
+      this.schedule(owner, task);
     }
     return true;
   }
@@ -95,7 +104,6 @@ export class LayoutMeasurementBatcher implements OnDestroy {
    * Queue a batched `read` -> `write` pass on the next animation frame outside Angular's zone.
    */
   schedule(owner: object, task: LayoutMeasurementTask): void {
-    this.ownerTasks.set(owner, task);
     if (typeof requestAnimationFrame === 'undefined') {
       this.flushTask(task);
       return;
@@ -112,7 +120,7 @@ export class LayoutMeasurementBatcher implements OnDestroy {
         }
         const batch = Array.from(this.pendingFrameTasks.entries());
         this.pendingFrameTasks.clear();
-        this.flushPairs(batch);
+        this.flushPairs(batch, false);
       });
     };
     if (this.ngZone) {
@@ -154,26 +162,28 @@ export class LayoutMeasurementBatcher implements OnDestroy {
 
   private ensureObserver(): ResizeObserver {
     if (!this.sharedObserver) {
-      this.sharedObserver = new ResizeObserver((entries) => {
-        const batch: Array<[object, LayoutMeasurementTask]> = [];
-        const seen = new Set<object>();
-        for (const entry of entries) {
-          const owners = this.targetOwners.get(entry.target);
-          if (!owners) continue;
-          for (const owner of owners) {
-            if (seen.has(owner)) continue;
-            seen.add(owner);
-            this.pendingFrameTasks.delete(owner);
-            const task = this.ownerTasks.get(owner);
-            if (task) {
-              batch.push([owner, task]);
+      const create = () =>
+        new ResizeObserver((entries) => {
+          const batch: Array<[object, LayoutMeasurementTask]> = [];
+          const seen = new Set<object>();
+          for (const entry of entries) {
+            const owners = this.targetOwners.get(entry.target);
+            if (!owners) continue;
+            for (const owner of owners) {
+              if (seen.has(owner)) continue;
+              seen.add(owner);
+              this.pendingFrameTasks.delete(owner);
+              const task = this.ownerTasks.get(owner);
+              if (task) {
+                batch.push([owner, task]);
+              }
             }
           }
-        }
-        if (batch.length > 0) {
-          this.flushPairs(batch);
-        }
-      });
+          if (batch.length > 0) {
+            this.flushPairs(batch, true);
+          }
+        });
+      this.sharedObserver = this.ngZone ? this.ngZone.runOutsideAngular(create) : create();
     }
     return this.sharedObserver;
   }
@@ -188,49 +198,94 @@ export class LayoutMeasurementBatcher implements OnDestroy {
     }
   }
 
+  private updateFontOwner(doc: Document | null, owner: object, task: LayoutMeasurementTask): void {
+    this.removeFontOwner(owner, doc ?? undefined);
+    if (doc) {
+      this.registerFontsReady(doc, owner, task);
+    }
+  }
+
   private registerFontsReady(doc: Document, owner: object, task: LayoutMeasurementTask): void {
+    if (!doc.fonts?.ready) {
+      return;
+    }
+    if (this.observedFontsDocs.has(doc) && doc.fonts.status !== 'loading') {
+      return;
+    }
     let owners = this.fontsOwners.get(doc);
     if (!owners) {
       owners = new Map();
       this.fontsOwners.set(doc, owners);
     }
     owners.set(owner, task);
-    if (this.observedFontsDocs.has(doc) || !doc.fonts?.ready) {
+    if (this.observedFontsDocs.has(doc)) {
       return;
     }
     this.observedFontsDocs.add(doc);
-    void doc.fonts.ready.then(() => {
-      const registered = this.fontsOwners.get(doc);
-      if (!registered || registered.size === 0) {
-        return;
-      }
-      this.flushPairs(Array.from(registered.entries()));
-    });
+    const attach = () => {
+      void doc.fonts.ready.then(() => {
+        const registered = this.fontsOwners.get(doc);
+        if (doc.fonts.status !== 'loading') {
+          this.fontsOwners.delete(doc);
+        }
+        if (!registered || registered.size === 0) {
+          return;
+        }
+        this.flushPairs(Array.from(registered.entries()), true);
+      });
+    };
+    if (this.ngZone) {
+      this.ngZone.runOutsideAngular(attach);
+    } else {
+      attach();
+    }
   }
 
-  private removeFontOwner(owner: object): void {
-    for (const owners of this.fontsOwners.values()) {
+  private removeFontOwner(owner: object, keepDoc?: Document): void {
+    for (const [doc, owners] of this.fontsOwners.entries()) {
+      if (doc === keepDoc) continue;
       owners.delete(owner);
+      if (owners.size === 0) {
+        this.fontsOwners.delete(doc);
+      }
     }
   }
 
   private flushTask<T>(task: LayoutMeasurementTask<T>): void {
-    const result = task.read();
-    if (result !== undefined) {
-      task.write(result);
+    try {
+      const result = task.read();
+      if (result !== undefined) {
+        task.write(result);
+      }
+    } catch {
+      // Fault isolation: one owner's DOM measurement error must not abort others.
     }
   }
 
-  private flushPairs(batch: Array<[object, LayoutMeasurementTask]>): void {
-    const writes: Array<[LayoutMeasurementTask, unknown]> = [];
-    for (const [, task] of batch) {
-      const measurement = task.read();
-      if (measurement !== undefined) {
-        writes.push([task, measurement]);
+  private flushPairs(batch: Array<[object, LayoutMeasurementTask]>, requireObserved: boolean): void {
+    const writes: Array<[object, LayoutMeasurementTask, unknown]> = [];
+    for (const [owner, task] of batch) {
+      if (requireObserved && !this.ownerTasks.has(owner)) {
+        continue;
+      }
+      try {
+        const measurement = task.read();
+        if (measurement !== undefined) {
+          writes.push([owner, task, measurement]);
+        }
+      } catch {
+        // Isolate read failures across sibling owners.
       }
     }
-    for (const [task, measurement] of writes) {
-      task.write(measurement);
+    for (const [owner, task, measurement] of writes) {
+      if (requireObserved && !this.ownerTasks.has(owner)) {
+        continue;
+      }
+      try {
+        task.write(measurement);
+      } catch {
+        // Isolate write failures across sibling owners.
+      }
     }
   }
 }

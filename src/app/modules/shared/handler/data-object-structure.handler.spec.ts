@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * Adding, copying and deleting an occurrence when the instance is not shaped the
  * way the template says it should be.
@@ -38,7 +39,7 @@ const sparseInstance = (): Fixture => {
   const template = new CedarTemplate();
   template.children = [field];
 
-  const root = new InstanceDataContainer();
+  const root = ModelDrafts.create(() => new InstanceDataContainer());
 
   const dataContext = new DataContext();
   dataContext.templateRepresentation = template;

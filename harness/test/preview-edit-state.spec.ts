@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * Which parts of a form the user has changed, as the editor tracks it.
  *
@@ -13,7 +14,7 @@ import type { InstanceNode } from '@cee/models/instance-node.model';
 
 const text = (value: string | null) => new InstanceDataStringAtom(value);
 const element = (children: Record<string, InstanceNode>) => {
-  const container = new InstanceDataContainer();
+  const container = ModelDrafts.create(() => new InstanceDataContainer());
   for (const [key, child] of Object.entries(children)) container.setValue(key, child);
   return container;
 };

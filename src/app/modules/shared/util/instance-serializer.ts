@@ -130,8 +130,9 @@ export class InstanceSerializer {
     if (!InstanceSerializer.isWritable(instance) || InstanceSerializer.namesTemplate(instance)) {
       return InstanceSerializer.toJson(instance, template);
     }
-    const named: TemplateInstance = Object.assign(Object.create(Object.getPrototypeOf(instance)), instance);
-    named.schema_isBasedOn = CedarArtifactId.forValue(InstanceSerializer.STAND_IN_TEMPLATE);
+    const named = instance.withChanges({
+      schema_isBasedOn: CedarArtifactId.forValue(InstanceSerializer.STAND_IN_TEMPLATE),
+    });
     return InstanceSerializer.toJson(named, template);
   }
 

@@ -1,4 +1,4 @@
-import { JsonSourcePolicy } from 'cedar-model-typescript-library';
+import { JsonSourcePolicy, ModelCopies } from 'cedar-model-typescript-library';
 import {
   NumericPolicy,
   ExactDecimal,
@@ -56,29 +56,57 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   visit(copy);
   return copy;
 }
-export function restoreDeclaredDefaults(model: Template | TemplateElement | TemplateField, source: JsonNode): void {
+export function restoreDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(
+  model: T,
+  source: JsonNode,
+): T;
+export function restoreDeclaredDefaults(
+  model: Template | TemplateElement | TemplateField,
+  source: JsonNode,
+): Template | TemplateElement | TemplateField {
   const definition = (source['items'] ?? source) as JsonNode;
   if (model instanceof Template || model instanceof TemplateElement) {
     const properties = definition['properties'] as JsonNode | undefined;
     for (const child of model.getChildrenInfo().children) {
-      const artifact = model.getChild(child.name);
+      const artifact: TemplateElement | TemplateField | null = model.getChild(child.name);
       const original = properties?.[child.name];
-      if (artifact && original)
-        restoreDeclaredDefaults(artifact as TemplateElement | TemplateField, original as JsonNode);
+      if (artifact && original) {
+        const restored: TemplateElement | TemplateField = restoreDeclaredDefaults(artifact, original as JsonNode);
+        if (restored !== artifact) model = model.withChild(restored, child);
+      }
     }
   } else {
     const value = deferredDefault(definition);
     const type = (definition['_ui'] as JsonNode | undefined)?.['inputType'];
-    if ((type === 'link' || (typeof type === 'string' && type.startsWith('ext-'))) && typeof value === 'string')
-      (model as LinkField).valueConstraints.defaultValue = new Iri(value);
-    if (value !== undefined && typeof value === 'object')
-      (model as ControlledTermField).valueConstraints.defaultValue = new ControlledTermDefaultValueBuilder()
-        .withTermUri(new Iri(value.termUri))
-        .withRdfsLabel(value.label)
-        .build();
-    if (model.cedarFieldType === CedarFieldType.NUMERIC && (typeof value === 'number' || typeof value === 'string'))
-      (model as NumericField).valueConstraints.defaultValue = NumericPolicy.value(value);
-    if (model.cedarFieldType === CedarFieldType.TEMPORAL && typeof value === 'string')
-      (model as TemporalField).valueConstraints.defaultValue = value;
+    if ((type === 'link' || (typeof type === 'string' && type.startsWith('ext-'))) && typeof value === 'string') {
+      const field = model as LinkField;
+      return ModelCopies.withChanges(field, {
+        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: new Iri(value) }),
+      });
+    }
+    if (value !== undefined && typeof value === 'object') {
+      const field = model as ControlledTermField;
+      return ModelCopies.withChanges(field, {
+        valueConstraints: ModelCopies.withChanges(field.valueConstraints, {
+          defaultValue: new ControlledTermDefaultValueBuilder()
+            .withTermUri(new Iri(value.termUri))
+            .withRdfsLabel(value.label)
+            .build(),
+        }),
+      });
+    }
+    if (model.cedarFieldType === CedarFieldType.NUMERIC && (typeof value === 'number' || typeof value === 'string')) {
+      const field = model as NumericField;
+      return ModelCopies.withChanges(field, {
+        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: NumericPolicy.value(value) }),
+      });
+    }
+    if (model.cedarFieldType === CedarFieldType.TEMPORAL && typeof value === 'string') {
+      const field = model as TemporalField;
+      return ModelCopies.withChanges(field, {
+        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: value }),
+      });
+    }
   }
+  return model;
 }

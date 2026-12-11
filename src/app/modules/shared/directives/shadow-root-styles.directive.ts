@@ -1,7 +1,7 @@
 import { CSP_NONCE, Directive, ElementRef, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CssVarNamespacer } from '@angular/platform-browser';
-import { hasAdoptableStyleSheets, tryCreateConstructableStyleSheet } from '../service/adopted-stylesheets';
+import { isAdoptableShadowRoot, tryCreateConstructableStyleSheet } from '../service/adopted-stylesheets';
 import { SHADOW_ROOT_CSS } from './shadow-root-css';
 
 interface CachedShadowRootSheet {
@@ -9,19 +9,24 @@ interface CachedShadowRootSheet {
   sheet: CSSStyleSheet;
 }
 
-const compiledShadowRootSheets = new Map<string, CachedShadowRootSheet>();
+const compiledShadowRootSheets = new WeakMap<Document, Map<string, CachedShadowRootSheet>>();
 
-function getOrCreateShadowRootSheet(prefix: string): CSSStyleSheet | null {
-  const cached = compiledShadowRootSheets.get(prefix);
+function getOrCreateShadowRootSheet(doc: Document, prefix: string): CSSStyleSheet | null {
+  let byPrefix = compiledShadowRootSheets.get(doc);
+  const cached = byPrefix?.get(prefix);
   if (cached && cached.source === SHADOW_ROOT_CSS) {
     return cached.sheet;
   }
   const resolvedCss = SHADOW_ROOT_CSS.replace(/%NS%/g, prefix);
-  const sheet = tryCreateConstructableStyleSheet(resolvedCss);
+  const sheet = tryCreateConstructableStyleSheet(resolvedCss, doc);
   if (!sheet) {
     return null;
   }
-  compiledShadowRootSheets.set(prefix, { source: SHADOW_ROOT_CSS, sheet });
+  if (!byPrefix) {
+    byPrefix = new Map();
+    compiledShadowRootSheets.set(doc, byPrefix);
+  }
+  byPrefix.set(prefix, { source: SHADOW_ROOT_CSS, sheet });
   return sheet;
 }
 
@@ -51,17 +56,22 @@ export class ShadowRootStyles {
     // The compiled stylesheet marks each custom property's namespace with `%NS%`, as Angular's
     // compiler does, and Angular's renderer replaces it with the namespace's prefix.
     const prefix = inject(CssVarNamespacer).namespace('--').slice('--'.length);
-    if (hasAdoptableStyleSheets(root)) {
-      const sheet = getOrCreateShadowRootSheet(prefix);
+    const doc = root.ownerDocument ?? inject(DOCUMENT);
+    if (isAdoptableShadowRoot(root)) {
+      const sheet = getOrCreateShadowRootSheet(doc, prefix);
       if (sheet) {
-        const current = Array.from(root.adoptedStyleSheets);
-        if (!current.includes(sheet)) {
-          root.adoptedStyleSheets = [sheet, ...current];
+        try {
+          const current = Array.from(root.adoptedStyleSheets);
+          if (!current.includes(sheet)) {
+            root.adoptedStyleSheets = [sheet, ...current];
+          }
+          return;
+        } catch {
+          // Cross-realm or restricted shadow root; fall back to inline <style>.
         }
-        return;
       }
     }
-    const style = inject(DOCUMENT).createElement('style');
+    const style = doc.createElement('style');
     const nonce = inject(CSP_NONCE, { optional: true });
     if (nonce) style.setAttribute('nonce', nonce);
     style.textContent = SHADOW_ROOT_CSS.replace(/%NS%/g, prefix);

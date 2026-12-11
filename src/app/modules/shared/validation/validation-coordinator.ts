@@ -51,7 +51,9 @@ export class ValidationCoordinator {
     if (this.terminologyBaseUrl === terminologyBaseUrl && this.bridgeBaseUrl === bridgeBaseUrl) return;
     this.terminologyBaseUrl = terminologyBaseUrl;
     this.bridgeBaseUrl = bridgeBaseUrl;
-    this.validate();
+    for (const path of this.validate()) {
+      this.context.emitScopeChange(path);
+    }
   }
 
   collectSemantic(
@@ -101,7 +103,11 @@ export class ValidationCoordinator {
 
   /** Host report/save reads retry expired semantic evidence without rebuilding every fresh report. */
   refreshSemantic(): void {
-    if (!this.disposed && this.semantic.hasExpired()) this.validate();
+    if (!this.disposed && this.semantic.hasExpired()) {
+      for (const path of this.validate()) {
+        this.context.emitScopeChange(path);
+      }
+    }
   }
 
   async settled(): Promise<void> {
@@ -331,7 +337,6 @@ export class ValidationCoordinator {
       report.canSave = false;
     }
     data.dataQualityReport = report;
-    data.bumpRevision();
     return diffChangedProblemPaths(previousReport, report);
   }
 }

@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { TemplateComponent } from '../models/template/template-component.model';
 import { CedarComponent } from '../models/component/cedar-component.model';
 import { SingleElementComponent } from '../models/element/single-element-component.model';
@@ -76,7 +77,7 @@ export class DataObjectBuilderHandler {
    * or a template holds. Both used to be built inline, a few lines apart.
    */
   public buildOccurrence(component: AbstractElementComponent): InstanceObject {
-    const occurrence = new InstanceDataContainer();
+    const occurrence = ModelDrafts.create(() => new InstanceDataContainer());
     DataObjectBuilderHandler.addPropertyIris(component, occurrence);
     for (const childComponent of component.children) {
       this.buildRecursively(childComponent, occurrence);
@@ -103,7 +104,7 @@ export class DataObjectBuilderHandler {
 
   /** What a new instance holds for this child, in any container that holds it. */
   public buildChild(component: CedarComponent): InstanceNode | null {
-    const holder = new InstanceDataContainer();
+    const holder = ModelDrafts.create(() => new InstanceDataContainer());
     this.buildRecursively(component, holder);
     return holder.values[component.name] ?? null;
   }
@@ -145,7 +146,7 @@ export class DataObjectBuilderHandler {
     const templateName = template?.labelInfo?.label;
     builder.withSchemaName(templateName ? `${templateName} metadata` : 'metadata');
     builder.withSchemaDescription('');
-    const instance = builder.build();
+    const instance = ModelDrafts.copyOf(builder.build());
     this.buildNewByIterating(template, instance.dataContainer);
     return instance;
   }

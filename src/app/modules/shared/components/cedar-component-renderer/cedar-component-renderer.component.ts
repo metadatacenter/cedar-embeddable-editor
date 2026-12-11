@@ -13,7 +13,6 @@ import {
   SimpleChanges,
   ViewEncapsulation,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { ElementComponent } from '../../models/component/element-component.model';
 import { MultiElementComponent } from '../../models/element/multi-element-component.model';
@@ -27,7 +26,6 @@ import { FieldRevealService, RevealTarget } from '../../service/field-reveal.ser
 import { ShortenedName } from '../cedar-component-header/cedar-component-header.component';
 import { LayoutMeasurementBatcher } from '../../service/layout-measurement-batcher';
 import { createStackedPagerTask } from '../../util/pager-layout';
-import { isScopeAncestorOrSelf } from '../../util/problem-index';
 
 @Component({
   selector: 'app-cedar-component-renderer',
@@ -49,6 +47,7 @@ export class CedarComponentRendererComponent implements OnInit, OnChanges, After
   private cachedPager: HTMLElement | null = null;
   private pagerLayoutTargets: Element[] = [];
   private pagerObserved = false;
+  private scopeUnsubscribe: (() => void) | null = null;
 
   /*
    * Both optional, and null by default, because a renderer is also built by hand to
@@ -63,12 +62,18 @@ export class CedarComponentRendererComponent implements OnInit, OnChanges, After
   ) {}
 
   ngOnInit(): void {
-    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
-      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.shown && isScopeAncestorOrSelf(scope, this.shown.path))) {
-          this.cdr?.markForCheck();
-        }
-      });
+    this.resubscribeScope();
+    this.destroyRef?.onDestroy(() => {
+      this.scopeUnsubscribe?.();
+      this.scopeUnsubscribe = null;
+    });
+  }
+
+  private resubscribeScope(): void {
+    this.scopeUnsubscribe?.();
+    this.scopeUnsubscribe = null;
+    if (this.handlerContext?.subscribeScope && this.cdr && this.shown) {
+      this.scopeUnsubscribe = this.handlerContext.subscribeScope(this.shown.path, () => this.cdr?.markForCheck());
     }
   }
 
@@ -94,6 +99,7 @@ export class CedarComponentRendererComponent implements OnInit, OnChanges, After
     }
     this.shown = componentToRender;
     this.reveal?.registerTarget(componentToRender, this);
+    this.resubscribeScope();
   }
 
   ngOnDestroy(): void {

@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { ComponentDataService } from '../../service/component-data.service';
@@ -98,7 +99,9 @@ export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, Aft
 
   ngOnInit(): void {
     if (this.translate && this.cdr && this.destroyRef) {
-      this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr?.markForCheck());
+      merge(this.translate.onLangChange, this.translate.onTranslationChange, this.translate.onFallbackLangChange)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.cdr?.markForCheck());
     }
   }
 
@@ -206,6 +209,13 @@ export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, Aft
 
   @Input({ required: true }) set componentToRender(componentToRender: CedarComponent) {
     this.component = componentToRender;
+    this.cachedDescriptionEl = null;
+    if (this.batcherObserved && this.titleLabel?.nativeElement) {
+      LayoutMeasurementBatcher.resolve(this.layoutBatcher, this.zone).schedule(
+        this,
+        this.createNameMeasureTask(this.titleLabel.nativeElement),
+      );
+    }
     this.fieldToDescribe =
       componentToRender instanceof SingleFieldComponent || componentToRender instanceof MultiFieldComponent
         ? (componentToRender as FieldComponent)

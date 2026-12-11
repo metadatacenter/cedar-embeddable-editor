@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * What CEE shows for a value, which is not the same as what a value is.
  *
@@ -205,13 +206,13 @@ describe('the language a text value carries', () => {
 
 describe('what a node holds, asked of the node alone', () => {
   it('treats an element and a list as holders of values rather than values', () => {
-    expect(InstanceValueNode.isValue(new InstanceDataContainer())).toBe(false);
+    expect(InstanceValueNode.isValue(ModelDrafts.create(() => new InstanceDataContainer()))).toBe(false);
     expect(InstanceValueNode.isValue([])).toBe(false);
     expect(InstanceValueNode.isValue(new InstanceDataStringAtom('x'))).toBe(true);
   });
 
   it('reads no IRI from an element, even one that carries its own identifier', () => {
-    const element = new InstanceDataContainer();
+    const element = ModelDrafts.create(() => new InstanceDataContainer());
     element.id = 'https://example.org/element/1';
     expect(InstanceValueNode.iri(element)).toBeUndefined();
   });

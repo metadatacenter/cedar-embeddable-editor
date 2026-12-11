@@ -9,7 +9,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { merge, Subscription } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { MultiElementComponent } from '../../models/element/multi-element-component.model';
 import { SingleElementComponent } from '../../models/element/single-element-component.model';
@@ -44,7 +44,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   standalone: false,
 })
 export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
-  private static INNER_VERSION = '2026-12-10 02:08';
+  private static INNER_VERSION = '2026-12-10 22:53';
 
   dataContext: DataContext | null = null;
   handlerContext: HandlerContext | null = null;
@@ -159,7 +159,11 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
       this.userPreferencesService.readOnlyMode$
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.cdr?.markForCheck());
-      this.translate?.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr?.markForCheck());
+      if (this.translate) {
+        merge(this.translate.onLangChange, this.translate.onTranslationChange, this.translate.onFallbackLangChange)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => this.cdr?.markForCheck());
+      }
     }
   }
 
@@ -252,6 +256,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
       const widgets = this.widgetConfig.apply(value, this.readOnlyMode);
       this.bridgeBaseUrl = widgets.bridgeBaseUrl;
       this.readOnlyMode = widgets.readOnlyMode;
+      this.cdr?.markForCheck();
     }
   }
 

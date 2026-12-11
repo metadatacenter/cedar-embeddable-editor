@@ -9,8 +9,6 @@ import {
   Optional,
   ViewEncapsulation,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isScopeAncestorOrSelf } from '../../util/problem-index';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { InputType } from '../../models/input-type.model';
@@ -47,29 +45,43 @@ export class CedarFieldWidgetComponent implements OnInit, DoCheck {
 
   @Input({ required: true }) handlerContext!: HandlerContext;
 
+  private scopeUnsubscribe: (() => void) | null = null;
+
   constructor(
     @Optional() private readonly cdr: ChangeDetectorRef | null = null,
     @Optional() private readonly destroyRef: DestroyRef | null = null,
   ) {}
 
   ngOnInit(): void {
-    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
-      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.activeComponent && isScopeAncestorOrSelf(scope, this.activeComponent.path))) {
-          this.cdr?.markForCheck();
-        }
-      });
+    this.resubscribeScope();
+    this.destroyRef?.onDestroy(() => {
+      this.scopeUnsubscribe?.();
+      this.scopeUnsubscribe = null;
+    });
+  }
+
+  private resubscribeScope(): void {
+    this.scopeUnsubscribe?.();
+    this.scopeUnsubscribe = null;
+    if (this.handlerContext?.subscribeScope && this.cdr && this.activeComponent) {
+      this.scopeUnsubscribe = this.handlerContext.subscribeScope(this.activeComponent.path, () =>
+        this.cdr?.markForCheck(),
+      );
     }
   }
 
   @Input({ required: true }) set componentToRender(componentToRender: CedarComponent) {
     this.activeComponent = componentToRender;
     this.widgetDecision = decideFieldWidget(componentToRender);
+    this.resubscribeScope();
   }
 
   ngDoCheck(): void {
-    this.showsSpecification =
-      this.widgetDecision.kind === 'field' && this.showSpecInsteadOfControl(this.widgetDecision.component);
+    const next = this.widgetDecision.kind === 'field' && this.showSpecInsteadOfControl(this.widgetDecision.component);
+    if (next !== this.showsSpecification) {
+      this.showsSpecification = next;
+      this.cdr?.markForCheck();
+    }
   }
 
   /**

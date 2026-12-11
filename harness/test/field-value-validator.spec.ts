@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * What `FieldValueValidator` says about one stored node, asked directly.
  *
@@ -101,8 +102,18 @@ describe('the shape a field requires', () => {
   });
 
   it('refuses an element where a value belongs, without echoing the element', () => {
-    expect(findings(TEXT, new InstanceDataContainer())).toEqual([['valueShape', null]]);
-    expect(findings(CONTROLLED, new InstanceDataContainer())).toEqual([['valueShape', null]]);
+    expect(
+      findings(
+        TEXT,
+        ModelDrafts.create(() => new InstanceDataContainer()),
+      ),
+    ).toEqual([['valueShape', null]]);
+    expect(
+      findings(
+        CONTROLLED,
+        ModelDrafts.create(() => new InstanceDataContainer()),
+      ),
+    ).toEqual([['valueShape', null]]);
   });
 
   it('counts a lone label in a link or authority field as an unfilled slot', () => {

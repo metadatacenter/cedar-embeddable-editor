@@ -11,7 +11,6 @@ import {
   OnInit,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { Translatable } from '../../models/ui/translatable.model';
 import { HandlerContext } from '../../util/handler-context';
@@ -26,7 +25,7 @@ import { MultiFieldComponent } from '../../models/field/multi-field-component.mo
 import { InstanceNode, isInstanceArray } from '../../models/instance-node.model';
 import { ValidationProblem } from '../../validation/validation-problem.model';
 import { InstanceValueNode } from '../../util/instance-value-node';
-import { isScopeAncestorOrSelf, problemsForPath } from '../../util/problem-index';
+import { problemsForPath } from '../../util/problem-index';
 
 /**
  * A stored value a notice quotes inside CEE's sentence, with the language it is in, and the
@@ -77,19 +76,37 @@ export class CedarFieldProblemsComponent implements OnInit, AfterViewChecked, On
   private readonly destroyRef = inject(DestroyRef, { optional: true });
   private readonly described = new DescriptionLink();
 
-  @Input({ required: true }) componentToShow!: CedarComponent;
+  private scopeUnsubscribe: (() => void) | null = null;
+  private _componentToShow!: CedarComponent;
+
+  @Input({ required: true })
+  get componentToShow(): CedarComponent {
+    return this._componentToShow;
+  }
+  set componentToShow(component: CedarComponent) {
+    this._componentToShow = component;
+    this.resubscribeScope();
+  }
   @Input({ required: true }) handlerContext!: HandlerContext;
   // Optional, because a lone `cedar-embeddable-field` shows a field without a form to
   // be taken around.
   private readonly reveal = inject(FieldRevealService, { optional: true });
 
   ngOnInit(): void {
-    if (this.handlerContext?.scopeChanges$ && this.cdr && this.destroyRef) {
-      this.handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.componentToShow && isScopeAncestorOrSelf(scope, this.componentToShow.path))) {
-          this.cdr?.markForCheck();
-        }
-      });
+    this.resubscribeScope();
+    this.destroyRef?.onDestroy(() => {
+      this.scopeUnsubscribe?.();
+      this.scopeUnsubscribe = null;
+    });
+  }
+
+  private resubscribeScope(): void {
+    this.scopeUnsubscribe?.();
+    this.scopeUnsubscribe = null;
+    if (this.handlerContext?.subscribeScope && this.cdr && this._componentToShow) {
+      this.scopeUnsubscribe = this.handlerContext.subscribeScope(this._componentToShow.path, () =>
+        this.cdr?.markForCheck(),
+      );
     }
   }
 

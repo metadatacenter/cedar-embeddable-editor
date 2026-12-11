@@ -1,4 +1,4 @@
-import { Directive, ElementRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Directive, DoCheck, ElementRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 
 /**
@@ -14,12 +14,32 @@ export const LINE_VALUE_CLASS = 'cee-line-value';
  * are measured again when the density changes, since that changes the line they are set in.
  */
 @Directive({ selector: 'textarea[cdkTextareaAutosize]', standalone: true })
-export class ControlDensityDirective implements OnInit, OnDestroy {
+export class ControlDensityDirective implements OnInit, DoCheck, OnDestroy {
   private readonly element = inject<ElementRef<HTMLTextAreaElement>>(ElementRef).nativeElement;
   private readonly autosize = inject(CdkTextareaAutosize);
   private observer?: MutationObserver;
   private sizeObserver?: ResizeObserver;
+  private attached = false;
+
   ngOnInit(): void {
+    this.syncAttachment();
+  }
+
+  ngDoCheck(): void {
+    this.syncAttachment();
+  }
+
+  private syncAttachment(): void {
+    if (!this.autosize.enabled) {
+      if (this.attached) {
+        this.disconnectObservers();
+      }
+      return;
+    }
+    if (this.attached) {
+      return;
+    }
+    this.attached = true;
     const root = this.element.getRootNode();
     const host = root instanceof ShadowRoot ? root.host : null;
     const lineValue = this.element.classList.contains(LINE_VALUE_CLASS);
@@ -30,6 +50,7 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
       }
     };
     const apply = () => {
+      if (!this.autosize.enabled) return;
       applyMinRows();
       this.autosize.resizeToFitContent(true);
     };
@@ -37,13 +58,6 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
       this.observer = new MutationObserver(apply);
       this.observer.observe(host, { attributes: true, attributeFilter: ['density', 'style'] });
     }
-    // Hosts can build the editor under display:none while loading saved metadata.
-    // CDK cannot measure there, and revealing the host does not trigger change detection.
-    // Measure when the box gains width, and when a container changes its available width.
-    // Ignore height-only notifications caused by the autosize operation itself.
-    // Wait until initial ResizeObserver notification confirms initial width: when already
-    // visible on mount (width > 0), CdkTextareaAutosize.ngAfterViewInit already measured once
-    // with `minRows` applied here; only re-measure if revealed from 0 width or resized later.
     if (typeof ResizeObserver !== 'undefined') {
       applyMinRows();
       let width: number | null = null;
@@ -64,9 +78,16 @@ export class ControlDensityDirective implements OnInit, OnDestroy {
       apply();
     }
   }
-  ngOnDestroy(): void {
+
+  private disconnectObservers(): void {
+    this.attached = false;
     this.observer?.disconnect();
+    this.observer = undefined;
     this.sizeObserver?.disconnect();
     this.sizeObserver = undefined;
+  }
+
+  ngOnDestroy(): void {
+    this.disconnectObservers();
   }
 }

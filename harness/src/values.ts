@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 /**
  * Reading a value out of an instance without naming a serialization key.
  *
@@ -183,7 +184,7 @@ export const containerValue = (
   children: Record<string, InstanceDataAtomType>,
   id: string | null = null,
 ): InstanceDataAtomType => {
-  const container = new InstanceDataContainer();
+  const container = ModelDrafts.create(() => new InstanceDataContainer());
   Object.entries(children).forEach(([key, atom]) => container.setValue(key, atom));
   if (id !== null) {
     container.id = id;
@@ -192,8 +193,7 @@ export const containerValue = (
 };
 
 /** The occurrences of a multi child, in order. */
-export const listValue = (...occurrences: InstanceDataAtomType[]): InstanceDataAtomType =>
-  occurrences;
+export const listValue = (...occurrences: InstanceDataAtomType[]): InstanceDataAtomType => occurrences;
 
 /**
  * What a node holds, as plain data, whichever side of the boundary it came from.

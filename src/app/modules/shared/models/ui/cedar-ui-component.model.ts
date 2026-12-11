@@ -3,6 +3,7 @@ import { ErrorStateMatcher } from '@angular/material/core';
 import { EditedFieldErrorStateMatcher } from '../../../input-types/edited-field-error-state-matcher';
 import { ChangeDetectorRef, DestroyRef, Directive, inject, OnDestroy, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { UserPreferencesService } from '../../service/user-preferences.service';
 import { ActiveComponentRegistryService } from '../../service/active-component-registry.service';
@@ -12,7 +13,6 @@ import { languageTag, textLanguageOf, uiLanguageOf } from '../../a11y/language-t
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
 import { renderingLabelOf } from '../../service/component-data.service';
 import type { HandlerContext } from '../../util/handler-context';
-import { isScopeAncestorOrSelf } from '../../util/problem-index';
 
 @Directive()
 export abstract class CedarUIDirective implements OnInit, OnDestroy {
@@ -136,15 +136,14 @@ export abstract class CedarUIDirective implements OnInit, OnDestroy {
       this.onReadOnlyModeChange(mode);
     });
     const handlerContext = (this as { handlerContext?: HandlerContext }).handlerContext;
-    if (handlerContext?.scopeChanges$) {
-      handlerContext.scopeChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((scope) => {
-        if (scope === 'all' || (this.component && isScopeAncestorOrSelf(scope, this.component.path))) {
-          this.cdr.markForCheck();
-        }
-      });
+    if (handlerContext?.subscribeScope && this.component) {
+      const unsubscribe = handlerContext.subscribeScope(this.component.path, () => this.cdr.markForCheck());
+      this.destroyRef.onDestroy(unsubscribe);
     }
     if (this.translate) {
-      this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
+      merge(this.translate.onLangChange, this.translate.onTranslationChange, this.translate.onFallbackLangChange)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.cdr.markForCheck());
     }
   }
   ngOnDestroy(): void {

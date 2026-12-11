@@ -1,3 +1,4 @@
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { CedarInputTemplate } from '../models/cedar-input-template.model';
 import { TemplateComponent } from '../models/template/template-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
@@ -18,12 +19,7 @@ export class DataContext {
   /** The instance CEE is editing. A model, not the document it will be written as. */
   instanceFullData: TemplateInstance | null = null;
   dataQualityReport: DataQualityReport | null = null;
-  revision = 0;
   instanceRevision = 0;
-
-  bumpRevision(): number {
-    return ++this.revision;
-  }
   /** Null until a template is saved, and reset to null when one is replaced. */
   savedTemplateID: string | null = null;
 
@@ -61,7 +57,6 @@ export class DataContext {
   invalidateDerivedViews(): void {
     this.derivedExtract = null;
     this.instanceRevision++;
-    this.revision++;
   }
 
   setInputTemplate(
@@ -110,7 +105,7 @@ export class DataContext {
         // template in hand says what this document is an instance of. Filling
         // that exact IRI is a deterministic repair and turns the common legacy
         // six-warning envelope into a saveable five-warning pre-save envelope.
-        this.instanceFullData.schema_isBasedOn = CedarArtifactId.forValue(templateId);
+        ModelDrafts.assign(this.instanceFullData, { schema_isBasedOn: CedarArtifactId.forValue(templateId) });
       } else if (templateId !== null && instanceTemplateId !== null && instanceTemplateId !== templateId) {
         // Unlike an absent link, a different link is not safe to rewrite. The
         // host paired an instance and template that disagree, so surface it
