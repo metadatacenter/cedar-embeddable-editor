@@ -179,6 +179,8 @@ it.each(cases)('$order mutation=$mutate pairs=$pairs $precision.name $mode stale
       widget.ngOnInit();
       const delivered: AuthorityTerm[][] = [];
       widget.filteredOptions.subscribe((terms) => delivered.push(terms));
+      // The person reaches the field before typing; a field sends nothing until then.
+      widget.activateLookup();
       widget.inputValueControl.setValue('old');
       vi.advanceTimersByTime(400);
       const old = requests[0];

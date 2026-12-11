@@ -64,11 +64,12 @@ different destinations worth having.
         [errorStateMatcher]="errorStateMatcher"
         [matAutocomplete]="auto"
         (input)="inputChanged($event)"
+        (focus)="activateLookup()"
         (blur)="onInputBlur()"
         [readonly]="readOnlyMode"
         [attr.aria-labelledby]="boxName.id"
       />
-      <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption>
+      <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption (opened)="activateLookup()">
         <!--
           Resolved once. A second `| async` on this binding subscribes the pipeline
           again, and each subscription carries its own lookup delay and `switchMap`,

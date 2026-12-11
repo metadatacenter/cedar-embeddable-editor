@@ -93,6 +93,7 @@ describe('CedarInputControlledComponent model-to-view sync', () => {
     const setCurrentValue = vi.spyOn(component, 'setCurrentValue');
     component.selectedData = { iri: 'https://example.org/id', label: 'Selected' };
     const subscription = component.filteredOptions.subscribe();
+    component.activateLookup();
     component.inputValueControl.setValue('pending search');
     component.inputValueControl.setValue('edited selection', { emitEvent: false });
     component.onInputBlur();
@@ -142,6 +143,7 @@ describe('CedarInputControlledComponent model-to-view sync', () => {
     component.ngOnInit();
 
     const subscription = component.filteredOptions.subscribe();
+    component.activateLookup();
     component.inputValueControl.setValue('started search');
     vi.advanceTimersByTime(401);
     expect(getData).toHaveBeenCalledOnce();

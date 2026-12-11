@@ -33,8 +33,18 @@ import { HandlerContext } from '../../../shared/util/handler-context';
 import { catchLookupFailure } from '../../../shared/util/lookup-failure';
 import { WidgetMessage } from '../../../shared/a11y/message-links';
 import { ErrorStateMatcher, MatOptionSelectionChange } from '@angular/material/core';
-import { combineLatest, fromEvent, merge, NEVER, Observable, of, timer } from 'rxjs';
-import { distinctUntilChanged, filter, map, scan, startWith, switchMap, finalize, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, fromEvent, merge, NEVER, Observable, of, Subject, timer } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  scan,
+  startWith,
+  switchMap,
+  finalize,
+  take,
+  takeUntil,
+} from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { isAuthorityTerm } from '../../../shared/models/authority/authority-term.guard';
@@ -137,11 +147,8 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // control this line replaces — see `input-control-binding.spec.ts`.
     this.options = this.fb.group({ inputValue: this.inputValueControl });
 
-    // Full-page navigation does not destroy Angular components before the browser
-    // aborts their requests. Unsubscribe while the page still owns the transport;
-    // this is cancellation, not a failed search. Keep the query stream alive if
-    // navigation is cancelled, and re-read the current query on a bfcache return.
-    const departing = typeof window === 'undefined' ? NEVER : fromEvent(window, 'beforeunload');
+    // Unsubscribe while a hidden page cannot use the transport, and re-read the current query on a
+    // bfcache return.
     const active =
       typeof window === 'undefined'
         ? of(true)
@@ -152,50 +159,97 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
               map(() => true),
             ),
           ).pipe(startWith(true));
+    // A field searches only once the person reaches it. Searching at render sent one request per
+    // controlled field on the form, all at once, and a field whose request failed in that burst
+    // opened on "Search failed".
+    const reached = this.activation.pipe(
+      filter((activated) => activated),
+      take(1),
+    );
     this.filteredOptions = combineLatest([
       this.userPreferencesService.readOnlyMode$.pipe(distinctUntilChanged()),
       active,
     ]).pipe(
       switchMap(([readOnly, pageActive]) =>
-        readOnly || !pageActive
-          ? of<AuthorityTerm[]>([])
-          : this.inputValueControl.valueChanges.pipe(
-              startWith(this.inputValueControl.value ?? ''),
-              // Identical text can belong to a different occurrence or template.
-              // A model-to-view assignment starts a new lookup lifetime too.
-              map((query) => ({ query, revision: this.valueRevision, scope: this.scopeRevision })),
-              distinctUntilChanged(
-                (before, after) => before.query === after.query && before.revision === after.revision,
-              ),
-              scan((previous, next) => ({ ...next, clear: previous.scope !== next.scope }), {
-                query: '' as string | null,
-                revision: -1,
-                scope: -1,
-                clear: true,
-              }),
-              // Cancel the previous request immediately; debounce only the new request.
-              switchMap(({ query: val, clear }) => {
-                this.lookupFailed = false;
-                this.loading = true;
-                const lookup = timer(400).pipe(
-                  switchMap(() => this.filter(val || '')),
-                  takeUntil(departing),
-                  catchLookupFailure<AuthorityTerm>((error) => {
-                    this.lookupFailed = true;
-                    this.messageHandlerService.errorObject(`terminology lookup failed for "${val}"`, error as object);
-                  }),
-                  finalize(() => {
-                    this.loading = false;
-                    this.cdr.markForCheck();
-                  }),
-                );
-                return clear ? lookup.pipe(startWith<AuthorityTerm[]>([])) : lookup;
-              }),
-            ),
+        readOnly || !pageActive ? of<AuthorityTerm[]>([]) : reached.pipe(switchMap(() => this.lookups())),
       ),
       takeUntilDestroyed(this.destroyRef),
     );
   }
+
+  /** Whether the person has focused this field or opened its list in editable mode. */
+  private readonly activation = new BehaviorSubject(false);
+  /** Asks the current query again after a failure, when the list reopens. */
+  private readonly retries = new Subject<void>();
+  private retryRevision = 0;
+
+  /**
+   * Bound to the box's focus and to its list opening.
+   *
+   * The first call starts the field's lookups. A later call asks again when the last lookup
+   * failed, so a reopened list does not keep showing a failure nobody has retried.
+   */
+  activateLookup(): void {
+    if (this.readOnlyMode) return;
+    if (!this.activation.value) {
+      this.activation.next(true);
+    } else if (this.lookupFailed && !this.loading) {
+      this.retryRevision++;
+      this.retries.next();
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** One lookup for each distinct query the box holds from now on. */
+  private lookups(): Observable<AuthorityTerm[]> {
+    // Full-page navigation does not destroy Angular components before the browser
+    // aborts their requests. Unsubscribe while the page still owns the transport;
+    // this is cancellation, not a failed search. Keep the query stream alive if
+    // navigation is cancelled.
+    const departing = typeof window === 'undefined' ? NEVER : fromEvent(window, 'beforeunload');
+    const retried = this.retries.pipe(map(() => this.inputValueControl.value));
+    return merge(this.inputValueControl.valueChanges, retried).pipe(
+      startWith(this.inputValueControl.value ?? ''),
+      // Identical text can belong to a different occurrence or template.
+      // A model-to-view assignment starts a new lookup lifetime too, and so does a retry.
+      map((query) => ({
+        query,
+        revision: this.valueRevision,
+        retry: this.retryRevision,
+        scope: this.scopeRevision,
+      })),
+      distinctUntilChanged(
+        (before, after) =>
+          before.query === after.query && before.revision === after.revision && before.retry === after.retry,
+      ),
+      scan((previous, next) => ({ ...next, clear: previous.scope !== next.scope }), {
+        query: '' as string | null,
+        revision: -1,
+        retry: -1,
+        scope: -1,
+        clear: true,
+      }),
+      // Cancel the previous request immediately; debounce only the new request.
+      switchMap(({ query: val, clear }) => {
+        this.lookupFailed = false;
+        this.loading = true;
+        const lookup = timer(400).pipe(
+          switchMap(() => this.filter(val || '')),
+          takeUntil(departing),
+          catchLookupFailure<AuthorityTerm>((error) => {
+            this.lookupFailed = true;
+            this.messageHandlerService.errorObject(`terminology lookup failed for "${val}"`, error as object);
+          }),
+          finalize(() => {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }),
+        );
+        return clear ? lookup.pipe(startWith<AuthorityTerm[]>([])) : lookup;
+      }),
+    );
+  }
+
   ngAfterViewChecked(): void {
     const notice = this.trigger?.panelOpen ? (this.lookupNotices?.first?.nativeElement ?? null) : null;
     this.lookupMessage.check(notice, this.lookupBox ? [this.lookupBox.nativeElement] : []);
