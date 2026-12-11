@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.46] - 2026-12-10
+
+Aligns with `cedar-model-typescript-library@1.0.38`.
+
+### Changed
+
+- Bundles `cedar-model-typescript-library@1.0.38`, whose immutable models keep a saved instance from changing while an author goes on editing.
+- Refreshes notices, lookup panels and field descriptions as soon as their content changes, and keeps screen-reader descriptions attached when a field's input is replaced.
+
+### Fixed
+
+- Keeps measurements and styles correct when the editor moves between pages or documents, and clears stale pager state in read-only mode.
+
 ## [2.0.45] - 2026-12-10
 
 Aligns with `cedar-model-typescript-library@1.0.36`.
