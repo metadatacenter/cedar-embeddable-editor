@@ -149,4 +149,75 @@ describe('LayoutMeasurementBatcher', () => {
     batcher.unobserve(owner2);
     batcher.ngOnDestroy();
   });
+
+  describe('a later font-loading window', () => {
+    const settle = async () => {
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    };
+    const pending = () => {
+      let resolve!: () => void;
+      const ready = new Promise<void>((done) => (resolve = done));
+      return { ready, resolve };
+    };
+
+    it('re-measures an owner that registers while fonts load again', async () => {
+      globalThis.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+      const fonts = { status: 'loaded', ready: Promise.resolve() as Promise<unknown> };
+      const doc = { fonts } as unknown as Document;
+      const batcher = new LayoutMeasurementBatcher();
+      let readsA = 0;
+      let readsB = 0;
+      batcher.observe(
+        {},
+        [document.createElement('div')],
+        { read: () => void readsA++, write() {} },
+        { fontsReadyDoc: doc },
+      );
+      await settle();
+      expect(readsA).toBe(1);
+
+      const later = pending();
+      fonts.status = 'loading';
+      fonts.ready = later.ready;
+      batcher.observe(
+        {},
+        [document.createElement('div')],
+        { read: () => void readsB++, write() {} },
+        { fontsReadyDoc: doc },
+      );
+      fonts.status = 'loaded';
+      later.resolve();
+      await settle();
+
+      expect(readsB).toBe(1);
+      expect(readsA).toBe(1);
+      batcher.ngOnDestroy();
+    });
+
+    it('waits for fonts that start loading before the first ready promise is read', async () => {
+      globalThis.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+      const fonts = { status: 'loaded', ready: Promise.resolve() as Promise<unknown> };
+      const doc = { fonts } as unknown as Document;
+      const batcher = new LayoutMeasurementBatcher();
+      let reads = 0;
+      batcher.observe(
+        {},
+        [document.createElement('div')],
+        { read: () => void reads++, write() {} },
+        { fontsReadyDoc: doc },
+      );
+      const later = pending();
+      fonts.status = 'loading';
+      fonts.ready = later.ready;
+      await settle();
+      const beforeLoad = reads;
+
+      fonts.status = 'loaded';
+      later.resolve();
+      await settle();
+
+      expect(reads).toBe(beforeLoad + 1);
+      batcher.ngOnDestroy();
+    });
+  });
 });
