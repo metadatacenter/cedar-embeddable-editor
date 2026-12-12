@@ -85,26 +85,47 @@ export class ControlledFieldDataService {
     );
   }
 
-  /**
-   * The results, or an empty list and a report of what came back instead.
-   *
-   * The endpoint answers an error with a payload carrying no collection at all,
-   * which is why the check is for the property rather than for its length. The
-   * widget used to make it, and reported the same way.
-   */
+  /** A malformed success must reach the widget's failure handler. Only a real empty page means no hits. */
   private toTerms(response: IntegratedSearchResponse | null, query: string): AuthorityTerm[] {
-    if (response == null) {
-      return [];
-    }
-    if (!Array.isArray(response.collection)) {
-      this.messageHandlerService.errorObject(query || 'empty string', response);
-      return [];
-    }
-    return response.collection.map((item) => ({
-      iri: item['@id'],
-      label: item.prefLabel ?? '',
-      ...(item.links ? { links: item.links } : {}),
-      ...(Array.isArray(item.matchedSynonyms) ? { matchedNames: item.matchedSynonyms } : {}),
-    }));
+    if (!Array.isArray(response?.collection)) throw new Error('Invalid terminology search collection');
+    const identifier = query.trim().toLowerCase();
+    return response.collection.map((item) => {
+      if (
+        typeof item?.['@id'] !== 'string' ||
+        !item['@id'].trim() ||
+        (item.prefLabel != null && typeof item.prefLabel !== 'string') ||
+        (item.matchedSynonyms != null &&
+          (!Array.isArray(item.matchedSynonyms) || item.matchedSynonyms.some((name) => typeof name !== 'string')))
+      ) {
+        throw new Error('Invalid terminology search result');
+      }
+      const iri = item['@id'];
+      let matchedNames = item.matchedSynonyms;
+      if (
+        identifier &&
+        !matchedNames?.some((name) => name.toLowerCase() === identifier) &&
+        (matchesIdentifier(iri, identifier) || (typeof item.id === 'string' && matchesIdentifier(item.id, identifier)))
+      ) {
+        matchedNames = [...(matchedNames ?? []), query];
+      }
+      return {
+        iri,
+        label: item.prefLabel ?? '',
+        ...(item.links ? { links: item.links } : {}),
+        ...(matchedNames ? { matchedNames } : {}),
+      };
+    });
   }
+}
+
+/** Integrated search does not include an identifier hit in matchedSynonyms.
+ * Accept exact local IDs and compact forms of /NCBITAXON/9606 and /obo/NCBITaxon_9606. */
+function matchesIdentifier(value: string, query: string): boolean {
+  const id = value.toLowerCase();
+  if (id === query) return true;
+  const parts = id.split(/[/#]/);
+  const local = parts.at(-1) ?? '';
+  if (local === query || (parts.length > 1 && parts.at(-2) + ':' + local === query)) return true;
+  const split = local.indexOf('_');
+  return split > 0 && (local.slice(split + 1) === query || local.replace('_', ':') === query);
 }
