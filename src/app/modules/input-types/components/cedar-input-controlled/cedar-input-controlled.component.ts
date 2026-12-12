@@ -1,4 +1,4 @@
-import { LookupContext } from '../../../shared/util/lookup-context';
+import { LookupContext, retireOptions } from '../../../shared/util/lookup-context';
 import {
   AfterViewChecked,
   AfterViewInit,
@@ -222,7 +222,7 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
         (before, after) =>
           before.query === after.query && before.revision === after.revision && before.retry === after.retry,
       ),
-      scan((previous, next) => ({ ...next, clear: previous.scope !== next.scope }), {
+      scan((previous, next) => ({ ...next, clear: retireOptions(previous, next) }), {
         query: '' as string | null,
         revision: -1,
         retry: -1,
@@ -350,6 +350,8 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     }
     this.dismissNotices();
     this.selectionInProgress = false;
+    // Material writes the chosen label to the control before the model echoes the selection.
+    this.valueRevision++;
     // `|| null` because a term arriving without a label is a state this component
     // already handles — `filter` drops such items from the list — and null is what
     // the model holds for a term whose label is unknown, rather than an empty string.

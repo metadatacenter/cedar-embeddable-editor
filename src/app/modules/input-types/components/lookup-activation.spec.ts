@@ -110,6 +110,28 @@ it('typing after activation still debounces and cancels the previous lookup', ()
   }
 });
 
+it('retires the previous answers before the next debounce and while waiting for the new reply', () => {
+  vi.useFakeTimers();
+  const { component, injector, requests, delivered } = mount();
+  try {
+    component.activateLookup();
+    component.inputValueControl.setValue('Homo');
+    vi.advanceTimersByTime(400);
+    const human = { iri: 'urn:9606', label: 'Homo sapiens' };
+    requests[0].response.next([human]);
+    expect(delivered.at(-1)).toEqual([human]);
+    component.inputValueControl.setValue('Mus');
+    expect(delivered.at(-1)).toEqual([]);
+    vi.advanceTimersByTime(520);
+    expect(delivered.at(-1)).toEqual([]);
+    const mouse = { iri: 'urn:10090', label: 'Mus musculus' };
+    requests[1].response.next([mouse]);
+    expect(delivered.at(-1)).toEqual([mouse]);
+  } finally {
+    injector.destroy();
+  }
+});
+
 it('a failed first lookup is asked again when the panel reopens', () => {
   vi.useFakeTimers();
   const { component, injector, requests, delivered } = mount();

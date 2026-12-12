@@ -503,6 +503,23 @@ describe('AbstractAuthorityInputComponent', () => {
       expect(found).toEqual([]);
     });
 
+    it('retires the previous authority result as soon as the search text changes', () => {
+      vi.useFakeTimers();
+      const { component } = makeComponent({ results: [TERM] });
+      let visible: unknown[] = [];
+      const subscription = component.filteredOptions.subscribe((terms) => (visible = terms));
+      try {
+        component.inputValueControl.setValue('Bisphen');
+        vi.advanceTimersByTime(400);
+        expect(visible).toEqual([TERM]);
+        component.inputValueControl.setValue('Other');
+        expect(visible).toEqual([]);
+      } finally {
+        subscription.unsubscribe();
+        vi.useRealTimers();
+      }
+    });
+
     it('searches by name for anything else, keeping the words the query names', () => {
       const harness = makeComponent({
         results: [
