@@ -2641,6 +2641,29 @@ test.describe('external authority endpoints', { tag: WIDTH_INDEPENDENT }, () => 
 });
 
 test.describe('controlled terminology selection', () => {
+  test('Enter cannot select an answer to the preceding query', async ({ page }) => {
+    const id = 'http://purl.obolibrary.org/obo/NCBITaxon_9606';
+    await page.route('http://127.0.0.1:47888/unused/bioportal/integrated-search', async (route) => {
+      if (route.request().postDataJSON()?.inputText === 'Mus') return;
+      await route.fulfill({ json: { collection: [{ id, '@id': id, prefLabel: 'Homo sapiens' }] } });
+    });
+    await open(page, '04-controlled-terms');
+    const field = fieldBox(page, 'organism');
+    await field.fill('Homo');
+    const old = page.locator('mat-option').filter({ hasText: 'Homo sapiens' });
+    await expect(old).toBeVisible();
+    const requested = page.waitForRequest(
+      (request) => request.url().endsWith('/integrated-search') && request.postDataJSON()?.inputText === 'Mus',
+    );
+    await field.fill('Mus');
+    await field.press('Enter');
+    await expect(field).toHaveValue('Mus');
+    await requested;
+    await expect(old).toHaveCount(0);
+    await field.press('Enter');
+    expect(termOf(await currentMetadata(page), '_organism').iri).toBeFalsy();
+  });
+
   test('a returned term can be selected and reaches the host metadata', async ({ page }) => {
     const id = 'http://purl.obolibrary.org/obo/NCBITaxon_9606';
     const label = 'Homo sapiens';

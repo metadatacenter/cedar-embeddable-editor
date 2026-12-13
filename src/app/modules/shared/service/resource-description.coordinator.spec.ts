@@ -61,6 +61,33 @@ describe('resource descriptions on reopening', () => {
     TestBed.inject(HttpTestingController).expectNone((req) => req.url.endsWith('/resources/description'));
   });
 
+  it('settles with more references on screen than a bounded cache would hold', () => {
+    TestBed.inject(GlobalSettingsContextService).terminologyBaseUrl = 'https://terms.example/';
+    const service = TestBed.inject(ResourceDescriptionService);
+    const controller = TestBed.inject(HttpTestingController);
+    const refs: ConstraintReference[] = Array.from({ length: 600 }, (_, i) => ({
+      type: 'class',
+      sourceAcronym: 'ONT',
+      termIri: `https://example.org/term/${i}`,
+    }));
+    // A view reads every reference on screen again whenever a description arrives.
+    const render = () => refs.filter((each) => service.describe(each) === null).length;
+    render();
+    let posts = 0;
+    for (let round = 0; round < 10; round++) {
+      const pending = controller.match((req) => req.url.endsWith('/resources/description'));
+      if (pending.length === 0) break;
+      for (const request of pending) {
+        posts++;
+        request.flush({ constraint: request.request.body, links: { landingPage: 'https://example.org/page' } });
+        render();
+      }
+    }
+    expect(posts).toBe(600);
+    expect(render()).toBe(0);
+    controller.expectNone((req) => req.url.endsWith('/resources/description'));
+  });
+
   it('tolerates a failed lookup without a request loop', () => {
     TestBed.inject(GlobalSettingsContextService).terminologyBaseUrl = 'https://terms.example/';
     const service = TestBed.inject(ResourceDescriptionService);

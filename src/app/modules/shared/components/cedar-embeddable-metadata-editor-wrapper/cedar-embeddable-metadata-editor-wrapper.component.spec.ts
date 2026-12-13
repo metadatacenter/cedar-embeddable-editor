@@ -4,7 +4,8 @@ import {
   CedarEmbeddableMetadataEditorWrapperComponent,
   emptyDataQualityReport,
 } from './cedar-embeddable-metadata-editor-wrapper.component';
-import { ElementRef, Injector } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, Injector, runInInjectionContext } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../../service/controlled-field-data.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
 import { ActiveComponentRegistryService } from '../../service/active-component-registry.service';
@@ -29,11 +30,16 @@ import { CeeConfig } from '../../util/config-reader';
 import { CeeChangeDetail, CeeJsonObject } from '../../../../cee-public-api';
 import inputTypesTemplate from '../../../../../../visual/fixtures/01-input-types.json';
 import nestedTemplate from '../../../../../../visual/fixtures/03-nested-multi.json';
+import choicesFixture from '../../../../../../visual/fixtures/02-choices.json';
 import { InstanceSerializer } from '../../util/instance-serializer';
 import { FieldComponent } from '../../models/component/field-component.model';
+import { CedarInputSelectComponent } from '../../../input-types/components/cedar-input-select/cedar-input-select.component';
+import { ComponentDataService } from '../../service/component-data.service';
+import { UserPreferencesService } from '../../service/user-preferences.service';
 import { JsonSourcePolicy } from 'cedar-model-typescript-library';
 
 const validTemplate = inputTypesTemplate as unknown as CeeJsonObject;
+const choicesTemplate = choicesFixture as unknown as CeeJsonObject;
 
 describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
   interface Mocks {
@@ -351,6 +357,62 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(changes[0].composed).toBe(false);
     expect(metadataEvents[0].detail.value).toBe('edited');
     expect(changes[0].detail.value).toBe('edited');
+  });
+
+  it('gives every host payload its own copy of a multi-select value', () => {
+    const { component, mocks } = make();
+    // A host that edits what it is handed: one sorts, one truncates, one empties the list.
+    mocks.host.addEventListener('metadataChange', (event) =>
+      ((event as CustomEvent<CeeChangeDetail>).detail.value as string[]).sort().reverse(),
+    );
+    mocks.host.addEventListener('change', (event) => {
+      (event as CustomEvent<CeeChangeDetail>).detail.value = 'replaced';
+    });
+    mocks.host.addEventListener('change', (event) => {
+      const value = (event as CustomEvent<CeeChangeDetail>).detail.value;
+      if (Array.isArray(value)) value.length = 1;
+    });
+    mocks.valueChanged.mockImplementation((_path: string[], value: unknown) => {
+      if (Array.isArray(value)) value.splice(0);
+    });
+    component.ngOnInit();
+    component.templateObject = choicesTemplate;
+    const field = component.dataContext.templateRepresentation!.children.find(
+      (child) => child.name === '_bounded_list',
+    ) as FieldComponent;
+    const registry = { registerComponent: vi.fn(), unregisterComponent: vi.fn() };
+    const injector = Injector.create({
+      providers: [
+        { provide: ActiveComponentRegistryService, useValue: registry },
+        { provide: UserPreferencesService, useValue: new UserPreferencesService() },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn() } },
+      ],
+    });
+    const select = runInInjectionContext(
+      injector,
+      () =>
+        new CedarInputSelectComponent(
+          registry as unknown as ActiveComponentRegistryService,
+          {} as ComponentDataService,
+          new FormBuilder(),
+        ),
+    );
+    select.componentToRender = field;
+    select.handlerContext = component.handlerContext;
+    select.ngOnInit();
+    expect(select.maxSelections).toBe(2);
+
+    select.inputValueControl.setValue(['Up', 'Down']);
+    select.inputChanged();
+    expect(mocks.valueChanged).toHaveBeenCalledOnce();
+    // A pick over the bound puts back what the person chose, whatever the host did to its copies.
+    select.inputValueControl.setValue(['Up', 'Down', 'Sideways']);
+    select.inputChanged();
+
+    expect(select.inputValueControl.value).toEqual(['Up', 'Down']);
+    expect(select.selections).toEqual(['Up', 'Down']);
+    injector.destroy();
+    component.ngOnDestroy();
   });
 
   it('publishes actual model mutations once and suppresses no-op writes', () => {

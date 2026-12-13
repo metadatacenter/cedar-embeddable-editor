@@ -1,4 +1,4 @@
-import { LookupContext } from '../../../shared/util/lookup-context';
+import { LookupContext, retireOptions } from '../../../shared/util/lookup-context';
 import {
   AfterViewChecked,
   AfterViewInit,
@@ -155,7 +155,7 @@ export abstract class AbstractAuthorityInputComponent
               distinctUntilChanged(
                 (before, after) => before.query === after.query && before.revision === after.revision,
               ),
-              scan((previous, next) => ({ ...next, clear: previous.scope !== next.scope }), {
+              scan((previous, next) => ({ ...next, clear: retireOptions(previous, next) }), {
                 query: '',
                 revision: -1,
                 scope: -1,
@@ -259,6 +259,8 @@ export abstract class AbstractAuthorityInputComponent
     }
     this.dismissNotices();
     this.selectionInProgress = false;
+    // Material writes the chosen label to the control before the model echoes the selection.
+    this.valueRevision++;
     this.selectedData = option;
     this.handlerContext.changeControlledValue(this.component, option.iri || null, option.label || null);
   }

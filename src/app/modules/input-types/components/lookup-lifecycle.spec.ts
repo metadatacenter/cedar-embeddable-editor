@@ -62,6 +62,8 @@ const mountLookup = (kind: 'controlled' | 'authority') => {
   component.ngOnInit();
   const delivered: AuthorityTerm[][] = [];
   const subscription = component.filteredOptions.subscribe((terms) => delivered.push(terms));
+  // A controlled field searches once the person reaches it. An authority field has no such step.
+  if (component instanceof CedarInputControlledComponent) component.activateLookup();
   return { component, injector, preferences, requests, delivered, subscription };
 };
 

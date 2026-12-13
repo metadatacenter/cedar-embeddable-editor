@@ -49,12 +49,10 @@ export class ResourceDescriptionService {
       .subscribe({
         next: (description) => {
           this.inFlight.delete(key);
-          this.descriptions.update((old) => {
-            const next = new Map(old);
-            if (next.size > 512) next.delete(next.keys().next().value!);
-            next.set(key, description);
-            return next;
-          });
+          // Unbounded on purpose. Each editor provides its own service, so the cache holds only the
+          // references that editor's template names and goes when the editor does. A bound evicted
+          // descriptions still on screen, and the view asked for them again without end.
+          this.descriptions.update((old) => new Map(old).set(key, description));
         },
         // A missing description leaves the stored name readable. Do not change the selected value.
         error: () => {

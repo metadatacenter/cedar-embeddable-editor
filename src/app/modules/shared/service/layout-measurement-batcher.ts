@@ -8,8 +8,9 @@ export interface LayoutMeasurementTask<T = unknown> {
 
 /**
  * Coordinates `ResizeObserver` and post-CD geometry checks across fields and headers using one
- * shared `ResizeObserver`, one `document.fonts.ready` listener, and a strict read-then-write
- * batch so N components trigger at most one browser layout instead of N interleaved reflows.
+ * shared `ResizeObserver`, one `fonts.ready` wait per font-loading window, and a strict
+ * read-then-write batch so N components trigger at most one browser layout instead of N
+ * interleaved reflows.
  */
 @Injectable({ providedIn: 'root' })
 export class LayoutMeasurementBatcher implements OnDestroy {
@@ -30,7 +31,11 @@ export class LayoutMeasurementBatcher implements OnDestroy {
   private readonly targetOwners = new Map<Element, Set<object>>();
   private readonly pendingFrameTasks = new Map<object, LayoutMeasurementTask>();
   private readonly fontsOwners = new Map<Document, Map<object, LayoutMeasurementTask>>();
-  private readonly observedFontsDocs = new WeakSet<Document>();
+  /**
+   * The `fonts.ready` promise each document's flush waits on. A document that starts loading
+   * fonts again replaces its promise, so a wait is tracked per promise rather than per document.
+   */
+  private readonly fontsWaits = new WeakMap<Document, Promise<unknown>>();
   private rafId: number | null = null;
 
   constructor(@Optional() private readonly ngZone: NgZone | null = null) {}
@@ -209,7 +214,8 @@ export class LayoutMeasurementBatcher implements OnDestroy {
     if (!doc.fonts?.ready) {
       return;
     }
-    if (this.observedFontsDocs.has(doc) && doc.fonts.status !== 'loading') {
+    // Once a document's fonts have settled, only a new loading window can change a measurement.
+    if (this.fontsWaits.has(doc) && doc.fonts.status !== 'loading') {
       return;
     }
     let owners = this.fontsOwners.get(doc);
@@ -218,14 +224,25 @@ export class LayoutMeasurementBatcher implements OnDestroy {
       this.fontsOwners.set(doc, owners);
     }
     owners.set(owner, task);
-    if (this.observedFontsDocs.has(doc)) {
+    this.awaitFonts(doc);
+  }
+
+  /** Flush the document's font owners when its current `fonts.ready` promise resolves. */
+  private awaitFonts(doc: Document): void {
+    const ready = doc.fonts.ready;
+    if (this.fontsWaits.get(doc) === ready) {
       return;
     }
-    this.observedFontsDocs.add(doc);
+    this.fontsWaits.set(doc, ready);
     const attach = () => {
-      void doc.fonts.ready.then(() => {
+      void ready.then(() => {
         const registered = this.fontsOwners.get(doc);
-        if (doc.fonts.status !== 'loading') {
+        // Fonts that began loading after this promise was read have a promise of their own. The
+        // owners stay registered for it, so they are measured again when those fonts arrive.
+        const loadingAgain = doc.fonts.status === 'loading' && doc.fonts.ready !== ready;
+        if (loadingAgain) {
+          this.awaitFonts(doc);
+        } else {
           this.fontsOwners.delete(doc);
         }
         if (!registered || registered.size === 0) {

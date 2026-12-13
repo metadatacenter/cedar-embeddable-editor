@@ -1,3 +1,4 @@
+@use '@org.metadatacenter/cedar-design-tokens/base';
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/patterns';
 @use '@org.metadatacenter/cedar-design-tokens/icon-contract';
@@ -603,20 +604,6 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
 }
 
-mat-icon.cedar-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  width: tokens.$icon-size-default;
-  height: tokens.$icon-size-default;
-  font-family: inherit;
-}
-
-mat-icon.cedar-icon > svg {
-  display: block;
-}
-
 :host .mat-mdc-menu-content {
   padding: tokens.$space-1;
 }
@@ -634,11 +621,8 @@ mat-icon.cedar-icon > svg {
   justify-content: center;
 }
 
-/* Manual field resizing is forbidden; automatic content sizing remains available. */
-textarea,
-textarea.mat-mdc-input-element {
-  resize: none;
-}
+@include base.no-monospace;
+@include base.no-textarea-resize;
 
 /*
  * A read-only line of text is drawn in a growing box, so that a long value wraps. Material centres
