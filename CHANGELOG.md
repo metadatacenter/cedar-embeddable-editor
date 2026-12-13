@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.47] - 2026-12-12
+
+Aligns with `cedar-model-typescript-library@1.0.38`.
+
+### Changed
+
+- Adopts the shared document resets and the icon-contract icon geometry from the design tokens.
+- Searches a controlled-term field only once the person reaches it, and no longer requests term descriptions again on forms with many term links.
+
+### Fixed
+
+- Keeps exact terminology identifier matches, and distinguishes a malformed reply from an empty result.
+- Retires autocomplete options as soon as the person types, while still allowing a repeated pick.
+- Keeps a host's edits to change payloads out of multi-select state.
+- Measures element headers again when fonts finish loading a second time.
+
 ## [2.0.46] - 2026-12-10
 
 Aligns with `cedar-model-typescript-library@1.0.38`.
