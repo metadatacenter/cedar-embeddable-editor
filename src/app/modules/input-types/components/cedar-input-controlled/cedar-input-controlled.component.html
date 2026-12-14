@@ -69,7 +69,11 @@ different destinations worth having.
         [readonly]="readOnlyMode"
         [attr.aria-labelledby]="boxName.id"
       />
-      <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption (opened)="activateLookup()">
+      <mat-autocomplete
+        #auto="matAutocomplete"
+        [autoActiveFirstOption]="!contextualSuggestionsActive"
+        (opened)="activateLookup()"
+      >
         <!--
           Resolved once. A second `| async` on this binding subscribes the pipeline
           again, and each subscription carries its own lookup delay and `switchMap`,
@@ -103,23 +107,68 @@ different destinations worth having.
           case, still here for this one. A branch whose root its ontology has stopped
           serving reaches this, and said nothing at all.
         -->
-        @if (!readOnlyMode && !loading && !lookupFailed && terms !== null && terms.length === 0) {
+        @if (
+          !readOnlyMode &&
+          !loading &&
+          !lookupFailed &&
+          terms !== null &&
+          terms.length === 0 &&
+          contextualSuggestions.length === 0
+        ) {
           <mat-option #lookupNotice [id]="lookupMessage.id" disabled>
             {{ (hasQuery ? 'Error.NoResults' : 'Error.NoTermsAvailable') | translate }}
           </mat-option>
         }
-        @for (option of terms; track option) {
-          <!--
-            `mousedown` precedes the blur it causes: see `selectionStarting`. `$event`
-            goes along because this output also carries the deselection of the
-            previous option; see `onSelectionChange`.
-          -->
-          <mat-option
-            [value]="option.label"
-            (mousedown)="selectionStarting()"
-            (onSelectionChange)="onSelectionChange(option, $event)"
-            >{{ option.label }}</mat-option
-          >
+        @if (contextualSuggestions.length > 0 && !readOnlyMode && !loading && !lookupFailed) {
+          <mat-optgroup class="cee-contextual-group" [label]="'ContextualSuggestion.GroupLabel' | translate">
+            @for (suggestion of contextualSuggestions; track suggestion.term.iri) {
+              <mat-option
+                class="cee-contextual-option"
+                [value]="suggestion.term.label"
+                (mousedown)="selectionStarting()"
+                (onSelectionChange)="onSelectionChange(suggestion.term, $event)"
+              >
+                <span class="cee-contextual-option-content">
+                  <span class="cee-contextual-option-label">{{ suggestion.term.label }}</span>
+                  <span class="cdk-visually-hidden"> — </span>
+                  <span class="cee-contextual-option-reason">
+                    @if (suggestion.reason.kind === 'custom') {
+                      {{ suggestion.reason.text }}
+                    } @else {
+                      {{ suggestion.reason.key | translate: suggestion.reason.params }}
+                    }
+                  </span>
+                </span>
+              </mat-option>
+            }
+          </mat-optgroup>
+          @let remaining = ordinaryOptions(terms);
+          @if (remaining.length > 0) {
+            <mat-optgroup class="cee-ordinary-group" [label]="'ContextualSuggestion.AllOptionsGroupLabel' | translate">
+              @for (option of remaining; track option) {
+                <mat-option
+                  [value]="option.label"
+                  (mousedown)="selectionStarting()"
+                  (onSelectionChange)="onSelectionChange(option, $event)"
+                  >{{ option.label }}</mat-option
+                >
+              }
+            </mat-optgroup>
+          }
+        } @else {
+          @for (option of terms; track option) {
+            <!--
+              `mousedown` precedes the blur it causes: see `selectionStarting`. `$event`
+              goes along because this output also carries the deselection of the
+              previous option; see `onSelectionChange`.
+            -->
+            <mat-option
+              [value]="option.label"
+              (mousedown)="selectionStarting()"
+              (onSelectionChange)="onSelectionChange(option, $event)"
+              >{{ option.label }}</mat-option
+            >
+          }
         }
       </mat-autocomplete>
       @if (authorityPageLink) {

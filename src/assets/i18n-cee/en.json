@@ -99,6 +99,13 @@
     "NoResults": "No results found",
     "NoTermsAvailable": "No terms available"
   },
+  "ContextualSuggestion": {
+    "GroupLabel": "Suggested",
+    "AllOptionsGroupLabel": "All options",
+    "BasedOn": "Based on {{context}}",
+    "BasedOnTwo": "Based on {{first}} and {{second}}",
+    "SuggestedForContext": "Suggested from related fields"
+  },
   "Extra": {
     "SampleTemplate": {
       "Title": "Sample templates",

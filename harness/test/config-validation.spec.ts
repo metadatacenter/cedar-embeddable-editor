@@ -192,6 +192,20 @@ describe('endpoint and language-map URL normalization', () => {
     expect(fieldResult.problems).toHaveLength(4);
     expect(fieldResult.problems.every((p) => p.includes('<cedar-embeddable-editor>'))).toBe(true);
     expect(fieldResult.usable).toEqual({});
+
+    const contextualOnField = checkCeeConfig({ contextualSuggestions: { rules: [] } }, CEF_CONFIG_SCHEMA);
+    expect(contextualOnField.problems).toEqual([
+      'Configuration key "contextualSuggestions" applies only to <cedar-embeddable-editor>. It has no effect here.',
+    ]);
+    expect(contextualOnField.usable).toEqual({});
+  });
+
+  it('validates contextualSuggestions on CEE_CONFIG_SCHEMA and drops invalid payloads without dropping valid sibling keys', () => {
+    expect(problemsFor({ contextualSuggestions: { rules: [] } })).toEqual([]);
+    expect(oneProblem({ contextualSuggestions: 'bad' })).toContain('expects an object, but was string');
+    expect(oneProblem({ contextualSuggestions: null })).toContain('expects an object, but was null');
+    expect(oneProblem({ contextualSuggestions: [] })).toContain('expects an object, but was array');
+    expect(usableFor({ contextualSuggestions: {}, defaultLanguage: 'hu' })).toEqual({ defaultLanguage: 'hu' });
   });
 });
 

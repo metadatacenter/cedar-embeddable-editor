@@ -83,4 +83,63 @@ describe('terminology alias matches reach the controlled-term picker', () => {
     expect(body).not.toHaveProperty('page');
     expect(body).not.toHaveProperty('pageSize');
   });
+
+  it('lookupExactTerm sends bounded exact-IRI requests with no context and fails closed on obsolete, foreign, labelless, or unsafe responses', async () => {
+    const targetIri = 'http://purl.obolibrary.org/obo/CL_0002063';
+    const post = vi.fn((_url: string, _body: unknown) =>
+      of({
+        collection: [
+          { '@id': 'http://purl.obolibrary.org/obo/CL_00020630', prefLabel: 'prefix decoy' },
+          {
+            '@id': targetIri,
+            prefLabel: 'type II pneumocyte',
+            links: { landingPage: 'https://bioportal.bioontology.org/ontologies/CL', icon: 'javascript:alert(1)' },
+          },
+        ],
+      }),
+    );
+    const service = new ControlledFieldDataService({ post } as unknown as HttpClient, {} as MessageHandlerService);
+    const field = {
+      controlledInfo: {
+        branches: [{ uri: 'http://purl.obolibrary.org/obo/CL_0000000', acronym: 'CL' }],
+        classes: [],
+        ontologies: [],
+        valueSets: [],
+        actions: [],
+      },
+    } as unknown as FieldComponent;
+
+    // Unconfigured returns null silently with zero HTTP calls.
+    expect(await firstValueFrom(service.lookupExactTerm(targetIri, field))).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+
+    service.setIntegratedSearchUrl('https://terminology.example/bioportal/integrated-search');
+    const verified = await firstValueFrom(service.lookupExactTerm(targetIri, field));
+    expect(verified).toEqual({
+      iri: targetIri,
+      label: 'type II pneumocyte',
+      links: { landingPage: 'https://bioportal.bioontology.org/ontologies/CL' },
+    });
+    const sentBody = post.mock.calls[0][1] as Record<string, unknown>;
+    expect(sentBody['inputText']).toBe(targetIri);
+    expect(sentBody['limit']).toBe(10);
+    expect(sentBody['offset']).toBe(0);
+    expect(Object.keys(sentBody).sort()).toEqual(['inputText', 'limit', 'offset', 'valueConstraints']);
+
+    // Obsolete, labelless, foreign, and malformed payloads fail closed to null.
+    for (const badResponse of [
+      null,
+      { collection: [{ '@id': targetIri, prefLabel: 'old', obsolete: true }] },
+      { collection: [{ '@id': targetIri, prefLabel: 'old', deprecated: true }] },
+      { collection: [{ '@id': targetIri, prefLabel: '   ' }] },
+      { collection: [{ '@id': 'http://other.example/CL_0002063', prefLabel: 'type II pneumocyte' }] },
+    ]) {
+      const badService = new ControlledFieldDataService(
+        { post: () => of(badResponse) } as unknown as HttpClient,
+        {} as MessageHandlerService,
+      );
+      badService.setIntegratedSearchUrl('https://terminology.example/bioportal/integrated-search');
+      expect(await firstValueFrom(badService.lookupExactTerm(targetIri, field))).toBeNull();
+    }
+  });
 });

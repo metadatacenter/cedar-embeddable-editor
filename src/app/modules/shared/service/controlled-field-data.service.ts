@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { IntegratedSearchResponse } from '../models/rest/integrated-search/integrated-search-response';
 import { IntegratedSearchRequest } from '../models/rest/integrated-search/integrated-search-request';
 import { FieldComponent } from '../models/component/field-component.model';
 import { AuthorityTerm } from '../models/authority/authority-search-response.model';
 import { HttpClient } from '@angular/common/http';
 import { MessageHandlerService } from './message-handler.service';
-import { map, timeout } from 'rxjs/operators';
+import { catchError, map, timeout } from 'rxjs/operators';
+import { sanitizeLinks } from '../util/contextual-suggestion-binding';
 
 /**
  * The terminology server's search route, under whatever base a host names.
@@ -69,6 +70,36 @@ export class ControlledFieldDataService {
   }
 
   /**
+   * Bounded exact-IRI lookup against the configured terminology host for contextual
+   * candidate verification. Sends only the candidate IRI and the field's declared
+   * `_valueConstraints` — never sibling context, free text, or user identifiers.
+   *
+   * Fails closed and silently on missing configuration, errors, malformed payloads,
+   * obsolete items, missing preferred labels, or non-exact `@id` matches.
+   */
+  lookupExactTerm(iri: string, component: FieldComponent, timeoutMs = 5_000): Observable<AuthorityTerm | null> {
+    const searchUrl = this.integratedSearchUrl;
+    const trimmed = iri.trim();
+    if (searchUrl === null || !trimmed) {
+      return of(null);
+    }
+    const postData = new IntegratedSearchRequest();
+    postData.inputText = trimmed;
+    postData.offset = 0;
+    postData.limit = 10;
+    postData.valueConstraints.branches = component.controlledInfo.branches;
+    postData.valueConstraints.classes = component.controlledInfo.classes;
+    postData.valueConstraints.ontologies = component.controlledInfo.ontologies;
+    postData.valueConstraints.valueSets = component.controlledInfo.valueSets;
+    postData.valueConstraints.actions = component.controlledInfo.actions;
+    return this.http.post<IntegratedSearchResponse>(searchUrl, postData).pipe(
+      timeout(timeoutMs),
+      map((response) => this.findExactTerm(response, trimmed)),
+      catchError(() => of(null)),
+    );
+  }
+
+  /**
    * Say once that controlled-term search is off, and why.
    *
    * Once per editor, not once per keystroke: a form of controlled fields would
@@ -115,6 +146,28 @@ export class ControlledFieldDataService {
         ...(matchedNames ? { matchedNames } : {}),
       };
     });
+  }
+
+  private findExactTerm(response: IntegratedSearchResponse | null, expectedIri: string): AuthorityTerm | null {
+    if (!Array.isArray(response?.collection)) return null;
+    for (const item of response.collection) {
+      if (!item || typeof item !== 'object') continue;
+      if (item['@id'] !== expectedIri) continue;
+      const flags = item as unknown as Record<string, unknown>;
+      if (flags['obsolete'] === true || flags['deprecated'] === true || flags['isObsolete'] === true) {
+        return null;
+      }
+      if (typeof item.prefLabel !== 'string' || !item.prefLabel.trim()) {
+        return null;
+      }
+      const links = sanitizeLinks(item.links);
+      return {
+        iri: item['@id'],
+        label: item.prefLabel.trim(),
+        ...(links ? { links } : {}),
+      };
+    }
+    return null;
   }
 }
 

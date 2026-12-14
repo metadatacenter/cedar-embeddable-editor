@@ -33,6 +33,7 @@ export interface InstanceMutation {
 export class HandlerContext {
   readonly previewEdits = new PreviewEditState();
   readonly scopeChanges$ = new Subject<readonly string[] | 'all'>();
+  readonly mutations$ = new Subject<InstanceMutation>();
   private readonly scopeBuckets = new Map<string, Set<() => void>>();
   private readonly allScopeListeners = new Set<() => void>();
   private validationListener: (() => void) | null = null;
@@ -164,7 +165,9 @@ export class HandlerContext {
     component: FieldComponent | MultiComponent,
     value: unknown,
   ): void {
-    this.mutationListener?.({ operation, path: [...component.path], value });
+    const mutation: InstanceMutation = { operation, path: [...component.path], value };
+    this.mutations$.next(mutation);
+    this.mutationListener?.(mutation);
   }
 
   /**
