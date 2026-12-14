@@ -491,6 +491,13 @@ test.describe('CEE contextual shortlist browser integration', () => {
     const suggestedLabels = await suggestedGroup.locator('.cee-contextual-option-label').allTextContents();
     expect(suggestedLabels).toEqual(['type II pneumocyte', 'alveolar macrophage', 'endothelial cell']);
 
+    const explanation = suggestedGroup.locator('.cee-contextual-option-reason').first();
+    await expect(explanation).toHaveCSS('font-family', /CEDAR Roboto/);
+    await editor.evaluate((el) => {
+      (el as HTMLElement).style.setProperty('--cedar-font-size-small', '13px');
+    });
+    await expect(explanation).toHaveCSS('font-size', '13px');
+    await editor.evaluate((el) => (el as HTMLElement).style.removeProperty('--cedar-font-size-small'));
     const reasons = await suggestedGroup.locator('.cee-contextual-option-reason').allTextContents();
     expect(reasons.map((r) => r.trim())).toEqual(['Based on Tissue', 'Based on Tissue', 'Based on Tissue']);
     expect(await suggestedGroup.textContent()).not.toContain('42');

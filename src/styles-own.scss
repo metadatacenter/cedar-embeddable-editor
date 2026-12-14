@@ -678,7 +678,7 @@ textarea.cee-line-value {
  * into `.cdk-overlay-container`, outside the controlled widget's emulated scope.
  */
 .cee-contextual-group:has(+ .cee-ordinary-group) {
-  border-bottom: 1px solid tokens.$border-rule;
+  border-bottom: 1px solid var(--cedar-border-rule, #{tokens.$border-rule});
 }
 
 .cee-contextual-option-content {
@@ -694,9 +694,9 @@ textarea.cee-line-value {
 }
 
 .cee-contextual-option-reason {
-  font-size: tokens.$font-size-small;
-  line-height: tokens.$control-line-height-authoring;
-  color: tokens.$text-muted;
+  font-size: var(--cedar-font-size-small, #{tokens.$font-size-small});
+  line-height: var(--cedar-control-line-height-authoring, #{tokens.$control-line-height-authoring});
+  color: var(--cedar-text-muted, #{tokens.$text-muted});
   white-space: normal;
   overflow-wrap: anywhere;
 }
