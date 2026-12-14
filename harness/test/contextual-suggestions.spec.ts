@@ -1,3 +1,4 @@
+import { CEE_CONFIG_KEY, configObject } from '@cee/util/config-reader';
 import { describe, expect, it, vi } from 'vitest';
 import { componentsAlong } from '@cee/util/component-location';
 import { MultiComponent } from '@cee/models/component/multi-component.model';
@@ -1442,5 +1443,76 @@ describe('ContextualSuggestionCoordinator end-to-end verification and lifecycle'
     slowCoord.resetArtifact();
     slowCoord.syncContext('https://terms.example/', 'ctx');
     expect(slowCoord.isConfigured).toBe(false);
+  });
+});
+
+describe('contextual host boundaries', () => {
+  it('requires own object configuration and ignores inherited or scalar values', () => {
+    const key = CEE_CONFIG_KEY.contextualSuggestions;
+    const rules = checkContextualSuggestionsConfig({ rules: [makeRule()] }).normalized;
+    expect(configObject({ [key]: rules }, key)).toBe(rules);
+    expect(configObject(Object.create({ [key]: rules }), key)).toBeNull();
+    for (const value of [null, 1, 'enabled', [], undefined]) {
+      expect(configObject({ [key]: value }, key)).toBeNull();
+    }
+  });
+
+  it('abandons queued checks at logout and does not reuse a late result after signing in', async () => {
+    const driver = new CeeDriver(buildSyntheticTemplate());
+    const target = driver.findOrThrow(['_cell_type']);
+    driver.handlerContext.changeControlledValue(driver.findOrThrow(['_tissue']), UBERON_LUNG, 'lung');
+    const input = { handlerContext: driver.handlerContext, target, ordinaryOptions: [], signal: new AbortController().signal };
+    let release!: () => void;
+    const blocked = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const lookup = vi.fn(async (iri: string) => {
+      await blocked;
+      return { iri, label: 'Verified' };
+    });
+    const coordinator = new ContextualSuggestionCoordinator(lookup);
+    coordinator.configure(checkContextualSuggestionsConfig({
+      rules: [makeRule()],
+      maxConcurrentVerifications: 1,
+      timeoutMs: 2000,
+    }).normalized);
+    coordinator.syncContext('https://terminology.example', 'session-a');
+    const pending = coordinator.evaluate(input);
+    await vi.waitFor(() => expect(lookup).toHaveBeenCalledTimes(1));
+    coordinator.syncContext(null, null);
+    release();
+    expect(await pending).toEqual([]);
+    expect(lookup).toHaveBeenCalledTimes(1);
+    coordinator.syncContext('https://terminology.example', 'session-b');
+    expect((await coordinator.evaluate(input)).map((s) => s.term.iri)).toEqual([CL_TYPE_II, CL_TYPE_I]);
+    expect(lookup).toHaveBeenCalledTimes(3);
+    coordinator.dispose();
+  });
+
+  it('withholds explicit terms on verifier outage even when listed by ordinary search', async () => {
+    const driver = new CeeDriver(buildSyntheticTemplate());
+    const target = driver.findOrThrow(['_cell_type']);
+    driver.handlerContext.changeControlledValue(driver.findOrThrow(['_tissue']), UBERON_LUNG, 'lung');
+    const input = {
+      handlerContext: driver.handlerContext,
+      target,
+      ordinaryOptions: [{ iri: CL_EXPLICIT_CLASS, label: 'Saved class' }],
+      signal: new AbortController().signal,
+    };
+    const verify = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(true);
+    const config = checkContextualSuggestionsConfig({
+      rules: [makeRule({ candidates: [{ iri: CL_EXPLICIT_CLASS, support: 20 }] })],
+    }).normalized;
+    for (const verifier of [undefined, verify]) {
+      const coordinator = new ContextualSuggestionCoordinator(null, null, Date.now, verifier);
+      coordinator.configure(config);
+      coordinator.syncContext('https://terminology.example', 'session');
+      expect(await coordinator.evaluate(input)).toEqual([]);
+      if (verifier) {
+        expect((await coordinator.evaluate(input))[0].term.iri).toBe(CL_EXPLICIT_CLASS);
+        expect(verify).toHaveBeenCalledTimes(2);
+      }
+      coordinator.dispose();
+    }
   });
 });
