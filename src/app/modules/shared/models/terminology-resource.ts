@@ -42,6 +42,71 @@ export interface BatchResourceDescriptionResponse {
   readonly results: readonly BatchResourceDescriptionResult[];
 }
 
+/**
+ * Media type of the revision extension of `POST /resources/describe`. Listing it in `Accept` asks
+ * for a validator with each description and the revision of each source. Sending it as the request
+ * content type lets each item carry the validator the client holds.
+ */
+export const RESOURCE_REVISION_MEDIA_TYPE = 'application/vnd.cedar.resource-revision+json';
+
+/**
+ * `Accept` header of every batch request. A server with the extension answers in its media type; an
+ * older server answers in plain JSON, which the header also accepts.
+ */
+export const RESOURCE_REVISION_ACCEPT = `${RESOURCE_REVISION_MEDIA_TYPE}, application/json;q=0.9`;
+
+const REVISION_TOKEN = /^[A-Za-z0-9._-]{1,64}$/;
+
+/** Whether a value has the shape of a validator or source revision a server issues. */
+export function isRevisionToken(value: unknown): value is string {
+  return typeof value === 'string' && REVISION_TOKEN.test(value);
+}
+
+/** A batch item in a revalidation request. */
+export interface BatchResourceRevalidationItem extends BatchResourceDescriptionItem {
+  /** Validator of the description the client holds for this reference. */
+  readonly ifNoneMatch?: string;
+}
+
+export interface BatchResourceRevalidationRequest {
+  readonly items: readonly BatchResourceRevalidationItem[];
+}
+
+/** One outcome of the revision extension: a description, a confirmation that it is unchanged, or an error. */
+export interface BatchResourceRevisionResult extends BatchResourceDescriptionResult {
+  /** True when the reference resolved again to exactly the description the sent validator names. */
+  readonly unchanged?: true;
+  /** Validator of the current description for this reference. */
+  readonly validator?: string;
+}
+
+export interface BatchResourceRevisionResponse {
+  readonly results: readonly BatchResourceRevisionResult[];
+  /** Source acronym to opaque source revision, for the sources the request named. */
+  readonly sources: Readonly<Record<string, string>>;
+}
+
+/** The answer to `GET /resources/revision`. */
+export interface ResourceRevisionSignal {
+  readonly sources: Readonly<Record<string, string>>;
+}
+
+/**
+ * Reads the source revisions a server reported for the acronyms a request named. A value that is not
+ * a well-formed token is ignored, so a malformed revision never stands for a source.
+ */
+export function readSourceRevisions(raw: unknown, requested: Iterable<string>): Map<string, string> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const sources = raw as Record<string, unknown>;
+  const out = new Map<string, string>();
+  for (const acronym of requested) {
+    if (!Object.prototype.hasOwnProperty.call(sources, acronym)) continue;
+    const revision = sources[acronym];
+    if (isRevisionToken(revision)) out.set(acronym, revision);
+  }
+  return out;
+}
+
 const VALID_TYPES = new Set(['class', 'property', 'branch', 'valueSet', 'ontology']);
 
 const nonBlank = (value: unknown): string | null =>
@@ -132,6 +197,16 @@ export function canonicalReferenceKey(ref: ConstraintReference): string {
     termBaseIri,
     versionIdentity,
   ]);
+}
+
+/** The source acronym of a key {@link canonicalReferenceKey} produced, or null for any other string. */
+export function referenceKeyAcronym(key: string): string | null {
+  try {
+    const parts: unknown = JSON.parse(key);
+    return Array.isArray(parts) && parts.length === 7 && typeof parts[2] === 'string' ? parts[2] : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Validates an incoming descriptor payload and strips unsafe or malformed links. */
