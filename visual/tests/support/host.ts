@@ -15,6 +15,21 @@ export const BUNDLE_VERSION = String(fs.statSync(BUNDLE_PATH).mtimeMs);
 /** CEE seeds temporal controls from the current time, so tests pin one instant. */
 export const FROZEN = new Date('2026-01-01T09:30:00Z');
 
+const describeStubReference = (p: Record<string, unknown>) => {
+  const acronym = typeof p['sourceAcronym'] === 'string' ? p['sourceAcronym'] : '';
+  const kind = typeof p['type'] === 'string' ? p['type'] : '';
+  const term =
+    typeof p['termIri'] === 'string' ? p['termIri'] : typeof p['termBaseIri'] === 'string' ? p['termBaseIri'] : '';
+  const href =
+    'https://bioportal.bioontology.org/ontologies/' +
+    encodeURIComponent(acronym) +
+    (['class', 'branch'].includes(kind) ? '?p=classes&conceptid=' + encodeURIComponent(term) : '');
+  return {
+    constraint: p,
+    links: { landingPage: href, icon: 'https://terms.example/resources/icons/bioportal.png' },
+  };
+};
+
 const descriptionStubs = new WeakSet<Page>();
 const stubDescriptions = async (page: Page): Promise<void> => {
   if (descriptionStubs.has(page)) return;
@@ -26,21 +41,22 @@ const stubDescriptions = async (page: Page): Promise<void> => {
     }),
   );
   // Public descriptions are supplied by the terminology service, not inferred by the widget.
-  await page.route('**/unused/resources/description', (route) => {
-    const p = route.request().postDataJSON();
-    const acronym = p.sourceAcronym ?? '';
-    const kind = p.type;
-    const href =
-      'https://bioportal.bioontology.org/ontologies/' +
-      encodeURIComponent(acronym) +
-      (['class', 'branch'].includes(kind ?? '')
-        ? '?p=classes&conceptid=' + encodeURIComponent(p.termIri ?? p.termBaseIri ?? '')
-        : '');
+  await page.route('**/unused/resources/describe', (route) => {
+    const body = route.request().postDataJSON() as { items?: { key: string; reference: Record<string, unknown> }[] };
+    const items = Array.isArray(body?.items) ? body.items : [];
     return route.fulfill({
       json: {
-        constraint: p,
-        links: { landingPage: href, icon: 'https://terms.example/resources/icons/bioportal.png' },
+        results: items.map((item) => ({
+          key: item.key,
+          description: describeStubReference(item.reference ?? {}),
+        })),
       },
+    });
+  });
+  await page.route('**/unused/resources/description', (route) => {
+    const p = route.request().postDataJSON() as Record<string, unknown>;
+    return route.fulfill({
+      json: describeStubReference(p ?? {}),
     });
   });
 };

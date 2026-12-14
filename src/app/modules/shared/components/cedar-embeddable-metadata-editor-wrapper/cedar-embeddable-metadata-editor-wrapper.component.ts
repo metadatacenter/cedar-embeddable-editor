@@ -248,6 +248,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     private fieldReveal: FieldRevealService,
     @Optional() private readonly validationView: ChangeDetectorRef | null = null,
     @Optional() private readonly zone: NgZone | null = null,
+    @Optional() private readonly resourceDescriptions: ResourceDescriptionService | null = null,
   ) {
     this.artifacts = new ArtifactInputCoordinator(this.messageHandlerService);
     this.configuration = new WrapperConfigCoordinator(
@@ -491,6 +492,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
 
   private installArtifactState(): void {
     const state = this.artifacts.state;
+    this.resourceDescriptions?.cancelPending();
     this.activeComponentRegistry.clear();
     this.fieldReveal.clear?.();
     this.dataContext = state.dataContext;
@@ -590,6 +592,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   }
 
   ngOnDestroy(): void {
+    this.resourceDescriptions?.dispose();
     this.handlerContext.validation.dispose();
     this.activeComponentRegistry.clear();
   }
@@ -637,6 +640,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       return;
     }
     this.configuration.apply(this.handlerContext);
+    this.resourceDescriptions?.syncContext();
   }
 
   /**
