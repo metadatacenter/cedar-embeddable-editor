@@ -21,10 +21,9 @@
  */
 
 import { CEE_CONFIG_KEY } from './config-reader';
-import { checkContextualSuggestionsConfig } from './contextual-suggestion.model';
 
 /** What a key's value has to be. */
-export type ExpectedConfigType = 'boolean' | 'string' | 'object';
+export type ExpectedConfigType = 'boolean' | 'string';
 
 /** Shared configuration keys accepted by both `<cedar-embeddable-editor>` and `<cedar-embeddable-field>`. */
 export const CEE_COMMON_CONFIG_SCHEMA: Readonly<Record<string, ExpectedConfigType>> = {
@@ -46,7 +45,6 @@ export const CEE_CONFIG_SCHEMA: Readonly<Record<string, ExpectedConfigType>> = {
   [CEE_CONFIG_KEY.wrapFieldNames]: 'boolean',
   [CEE_CONFIG_KEY.showDownloadMenu]: 'boolean',
   [CEE_CONFIG_KEY.showExpandCollapseAll]: 'boolean',
-  [CEE_CONFIG_KEY.contextualSuggestions]: 'object',
 };
 
 /** Configuration keys accepted by `<cedar-embeddable-field>`. */
@@ -180,21 +178,7 @@ export const checkCeeConfig = (
       continue;
     }
 
-    if (expected === 'object') {
-      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-        problems.push(`Configuration key "${key}" expects an object, but was ${describe(value)}. ${IGNORED}`);
-        continue;
-      }
-      if (key === CEE_CONFIG_KEY.contextualSuggestions) {
-        const checked = checkContextualSuggestionsConfig(value);
-        if (checked.normalized === null) {
-          problems.push(...checked.problems);
-          continue;
-        }
-        usable[key] = checked.normalized;
-        continue;
-      }
-    } else if (typeof value !== expected) {
+    if (typeof value !== expected) {
       problems.push(`Configuration key "${key}" expects a ${expected}, but was ${describe(value)}. ${IGNORED}`);
       continue;
     }

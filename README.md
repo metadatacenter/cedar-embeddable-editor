@@ -141,6 +141,10 @@ them as properties rather than as attributes. Waiting for
 the form is built, and assign `templateObject` last, which renders it. The two
 service URLs are needed only for controlled-term and external-authority lookups.
 
+When upgrading from 2.0.48, remove `contextualSuggestions` from the host configuration.
+The editor reports it as an unknown key and ignores it. Controlled-term search
+continues to use the field's constraints.
+
 Read the record back from `currentMetadata` as CEDAR JSON-LD, or from
 `currentMetadataYaml` as YAML. The CEE neither submits nor stores it. The host
 decides when and where a record is saved. `currentMetadataYaml` is the empty
@@ -232,107 +236,6 @@ pattern, the completed report identifies it; a failed or unfinished check never 
 or removes its containing section. Replacing or destroying the editor cancels obsolete checks.
 
 Terminology membership and server-side validation remain the host's responsibility.
-
-## Contextual Suggestions
-
-A host may optionally pass `config.contextualSuggestions` to `<cedar-embeddable-editor>` to surface
-up to three verified, explained suggestions inside the existing autocomplete panel when an author
-focuses an empty controlled-term field. Leaving the key unset preserves complete legacy behavior
-with zero extra work or network requests.
-
-Rules and local providers are bound explicitly to the template `@id` plus its exact `pav:version`
-and/or target-field constraint `bindingDigest`, require `model.status === 'approved'`, enforce a
-minimum cohort support floor of at least 5 (never displaying raw counts), and read only
-already-populated single coded IRIs from declared sibling controlled fields in the same repeated
-parent occurrence. Free text, user identifiers, instance bodies, and the target field itself are
-never read, persisted, tracked, or sent in terminology requests.
-
-Every candidate is checked against the live field's eligibility, constraints, release pins, branch
-depth, delete/move actions, existing selections, and deduplication. CEE uses ordinary empty-focus
-options and saved labels where possible, with bounded exact-IRI `bioportal/integrated-search`
-lookups for other candidates. Explicit classes also require a positive `bioportal/validate-term`
-verdict. Only the configured terminology host receives these requests. They exclude sibling context. Exact branch roots omitted by the
-picker, pinned classes absent from their pinned release, deleted or obsolete terms, foreign
-identifiers, and unknown constraint semantics fail closed. Suggestions appear on empty focus only,
-do not hold up ordinary search or typing, do not auto-insert or change `Enter` until a user
-deliberately selects one, and retire immediately on typing, blur, sibling edits, row or template
-changes, selection, endpoint or access-context changes, or page departure.
-
-```typescript
-import type { CeeConfig, CeeContextualSuggestionRule, CeeJsonObject } from 'cedar-embeddable-editor';
-
-const rules: readonly CeeContextualSuggestionRule[] = [
-  {
-    id: 'lung-cell-types-v1',
-    binding: {
-      templateId: 'https://example.org/templates/biosample-demo',
-      templateVersion: '1.0.0',
-    },
-    model: {
-      modelId: 'synthetic-cooccurrence',
-      modelVersion: '1.0.0',
-      status: 'approved',
-      minSupport: 5,
-    },
-    targetPath: ['_samples', '_cell_type'],
-    allowedContextPaths: [['_samples', '_tissue']],
-    when: [{ path: ['_samples', '_tissue'], iri: 'http://purl.obolibrary.org/obo/UBERON_0002048' }],
-    support: 42,
-    candidates: [
-      { iri: 'http://purl.obolibrary.org/obo/CL_0002063', score: 0.9, support: 24 },
-      { iri: 'http://purl.obolibrary.org/obo/CL_0002062', score: 0.7, support: 18 },
-    ],
-  },
-];
-
-export function mountWithContextualSuggestions(template: CeeJsonObject): void {
-  const editor = document.querySelector('cedar-embeddable-editor');
-  if (!editor) return;
-  const config: CeeConfig = {
-    terminologyBaseUrl: 'https://terminology.metadatacenter.org/',
-    contextualSuggestions: { rules },
-  };
-  editor.config = config;
-  editor.templateObject = template;
-}
-```
-
-A host that evaluates approved models in memory with its own logic may supply `provider` with
-explicit `scopes` instead of `rules`:
-
-```typescript
-import type { CeeConfig, CeeContextualSuggestionProvider, CeeContextualProviderScope } from 'cedar-embeddable-editor';
-
-const scopes: readonly CeeContextualProviderScope[] = [
-  {
-    binding: {
-      templateId: 'https://example.org/templates/biosample-demo',
-      templateVersion: '1.0.0',
-    },
-    targetPath: ['_cell_type'],
-    allowedContextPaths: [['_tissue']],
-  },
-];
-
-const provider: CeeContextualSuggestionProvider = (query, signal) => {
-  if (signal.aborted) return null;
-  const tissue = query.context.find((entry) => entry.path.join('/') === '_tissue');
-  if (tissue?.iri !== 'http://purl.obolibrary.org/obo/UBERON_0002048') return null;
-  return {
-    model: { modelId: 'local-reference', modelVersion: '1.0.0', status: 'approved' },
-    binding: { templateId: query.templateId, templateVersion: query.templateVersion ?? undefined },
-    targetPath: query.targetPath,
-    matchedContextPaths: [['_tissue']],
-    support: 25,
-    candidates: [{ iri: 'http://purl.obolibrary.org/obo/CL_0002063', score: 1, support: 25 }],
-  };
-};
-
-export const providerConfig: CeeConfig = {
-  terminologyBaseUrl: 'https://terminology.metadatacenter.org/',
-  contextualSuggestions: { provider, scopes },
-};
-```
 
 ## Embedding a Single Field
 

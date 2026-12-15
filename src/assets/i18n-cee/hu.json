@@ -99,13 +99,6 @@
     "NoResults": "Nincs találat",
     "NoTermsAvailable": "Nincs elérhető fogalom"
   },
-  "ContextualSuggestion": {
-    "GroupLabel": "Javasolt",
-    "AllOptionsGroupLabel": "Összes lehetőség",
-    "BasedOn": "Ezen alapul: {{context}}",
-    "BasedOnTwo": "Ezen alapul: {{first}} és {{second}}",
-    "SuggestedForContext": "Kapcsolódó mezők alapján javasolt"
-  },
   "Extra": {
     "SampleTemplate": {
       "Title": "Mintasablonok",

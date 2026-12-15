@@ -33,18 +33,7 @@ import { HandlerContext } from '../../../shared/util/handler-context';
 import { catchLookupFailure } from '../../../shared/util/lookup-failure';
 import { WidgetMessage } from '../../../shared/a11y/message-links';
 import { ErrorStateMatcher, MatOptionSelectionChange } from '@angular/material/core';
-import {
-  BehaviorSubject,
-  combineLatest,
-  fromEvent,
-  merge,
-  NEVER,
-  Observable,
-  of,
-  Subject,
-  Subscription,
-  timer,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, merge, NEVER, Observable, of, Subject, timer } from 'rxjs';
 import {
   distinctUntilChanged,
   filter,
@@ -52,7 +41,6 @@ import {
   scan,
   startWith,
   switchMap,
-  tap,
   finalize,
   take,
   takeUntil,
@@ -60,8 +48,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { isAuthorityTerm } from '../../../shared/models/authority/authority-term.guard';
-import { ContextualSuggestionService } from '../../../shared/service/contextual-suggestion.service';
-import { VerifiedContextualSuggestion } from '../../../shared/util/contextual-suggestion.model';
 import { ControlledFieldDataService } from '../../../shared/service/controlled-field-data.service';
 import { MessageHandlerService } from '../../../shared/service/message-handler.service';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -90,7 +76,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
    */
   @ViewChild('autoCompleteInput', { static: false, read: MatAutocompleteTrigger }) trigger?: MatAutocompleteTrigger;
   private readonly resources = inject(ResourceDescriptionService, { optional: true });
-  private readonly contextualService = inject(ContextualSuggestionService, { optional: true });
   /**
    * What the lookup came to when it found nothing or failed, while the list shows it.
    *
@@ -124,20 +109,7 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   options!: FormGroup;
   inputValueControl = new FormControl<string | null>(null, null);
   errorStateMatcher = this.previewMatcher(new TextFieldErrorStateMatcher());
-  private _handlerContext!: HandlerContext;
-  private handlerContextSub: Subscription | null = null;
-
-  @Input({ required: true })
-  get handlerContext(): HandlerContext {
-    return this._handlerContext;
-  }
-  set handlerContext(value: HandlerContext) {
-    if (this._handlerContext === value) return;
-    this._handlerContext = value;
-    this.retireContextualSuggestions();
-    this.lastEmptyOrdinaryOptions = null;
-    this.bindHandlerContext(value);
-  }
+  @Input({ required: true }) handlerContext!: HandlerContext;
   model: AuthorityTerm | null = null;
   /**
    * An empty list until `ngOnInit` builds the search pipeline, and for good in
@@ -148,15 +120,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   loading = false;
   /** Whether the last lookup failed, as opposed to matching nothing. */
   lookupFailed = false;
-  /** Up to three verified, explained contextual suggestions shown only on empty focus. */
-  contextualSuggestions: readonly VerifiedContextualSuggestion[] = [];
-  private contextualPending = false;
-  private focused = false;
-  private lastEmptyOrdinaryOptions: readonly AuthorityTerm[] | null = null;
-  private lastEmptyOrdinaryScope = -1;
-  private contextualAbort: AbortController | null = null;
-  private contextualRequestSeq = 0;
-  private activeContextualKey: string | null = null;
 
   constructor(
     private readonly fb: FormBuilder,
@@ -183,32 +146,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // Beside the control it holds. Built in the constructor, the group kept the
     // control this line replaces — see `input-control-binding.spec.ts`.
     this.options = this.fb.group({ inputValue: this.inputValueControl });
-    this.inputValueControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
-      if ((value ?? '').length > 0) {
-        this.retireContextualSuggestions();
-        this.cdr.markForCheck();
-      }
-    });
-    this.contextualService?.invalidated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.lastEmptyOrdinaryOptions = null;
-      this.retireContextualSuggestions();
-      this.cdr.markForCheck();
-    });
-    if (typeof window !== 'undefined') {
-      fromEvent(window, 'beforeunload')
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.retireContextualSuggestions();
-          this.cdr.markForCheck();
-        });
-    }
-    this.destroyRef.onDestroy(() => {
-      this.handlerContextSub?.unsubscribe();
-      this.handlerContextSub = null;
-      this.focused = false;
-      this.lastEmptyOrdinaryOptions = null;
-      this.retireContextualSuggestions();
-    });
 
     // Unsubscribe while a hidden page cannot use the transport, and re-read the current query on a
     // bfcache return.
@@ -233,112 +170,11 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
       this.userPreferencesService.readOnlyMode$.pipe(distinctUntilChanged()),
       active,
     ]).pipe(
-      switchMap(([readOnly, pageActive]) => {
-        if (readOnly || !pageActive) {
-          this.focused = false;
-          this.lastEmptyOrdinaryOptions = null;
-          this.retireContextualSuggestions();
-          return of<AuthorityTerm[]>([]);
-        }
-        return reached.pipe(switchMap(() => this.lookups()));
-      }),
+      switchMap(([readOnly, pageActive]) =>
+        readOnly || !pageActive ? of<AuthorityTerm[]>([]) : reached.pipe(switchMap(() => this.lookups())),
+      ),
       takeUntilDestroyed(this.destroyRef),
     );
-  }
-
-  /** Whether contextual suggestions are active or settling, preventing accidental Enter insertion. */
-  get contextualSuggestionsActive(): boolean {
-    return this.contextualSuggestions.length > 0 || this.contextualPending;
-  }
-
-  /** Ordinary options with promoted contextual suggestions deduplicated while keeping order intact. */
-  ordinaryOptions(terms: readonly AuthorityTerm[] | null): readonly AuthorityTerm[] {
-    if (!terms || terms.length === 0) return [];
-    if (this.contextualSuggestions.length === 0) return terms;
-    const promoted = new Set(this.contextualSuggestions.map((entry) => entry.term.iri));
-    return terms.filter((option) => !promoted.has(option.iri));
-  }
-
-  private bindHandlerContext(context: HandlerContext | null | undefined): void {
-    this.handlerContextSub?.unsubscribe();
-    this.handlerContextSub = null;
-    if (!context) return;
-    const sources: Observable<unknown>[] = [];
-    if (typeof context.mutations$?.subscribe === 'function') sources.push(context.mutations$);
-    if (typeof context.scopeChanges$?.subscribe === 'function') sources.push(context.scopeChanges$);
-    if (sources.length === 0) return;
-    this.handlerContextSub = merge(...sources).subscribe(() => {
-      if (this.contextualSuggestions.length > 0 || this.contextualPending || this.activeContextualKey !== null) {
-        this.retireContextualSuggestions();
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  private canOfferContextualSuggestions(): boolean {
-    if (!this.focused || this.readOnlyMode || this.lookupFailed || this.loading) return false;
-    if (this.selectedData !== null) return false;
-    if ((this.inputValueControl.value ?? '').length > 0) return false;
-    if (!this.component || !this._handlerContext || !this.contextualService) return false;
-    return this.contextualService.hasApplicableContext(this._handlerContext, this.component);
-  }
-
-  private contextualEvaluationKey(): string {
-    const rev = this._handlerContext?.dataContext?.instanceRevision ?? 0;
-    return `${this.scopeRevision}:${this.valueRevision}:${rev}`;
-  }
-
-  private requestContextualSuggestions(ordinaryTerms: readonly AuthorityTerm[]): void {
-    if (!this.canOfferContextualSuggestions() || !this.contextualService) {
-      this.retireContextualSuggestions();
-      return;
-    }
-    const key = this.contextualEvaluationKey();
-    if (this.activeContextualKey === key && (this.contextualPending || this.contextualSuggestions.length > 0)) {
-      return;
-    }
-    this.contextualAbort?.abort();
-    const controller = new AbortController();
-    this.contextualAbort = controller;
-    const requestSeq = ++this.contextualRequestSeq;
-    this.activeContextualKey = key;
-    this.contextualPending = true;
-    this.cdr.markForCheck();
-
-    void this.contextualService
-      .suggest(this._handlerContext, this.component, ordinaryTerms, controller.signal)
-      .then((suggestions) => {
-        if (
-          controller.signal.aborted ||
-          requestSeq !== this.contextualRequestSeq ||
-          !this.canOfferContextualSuggestions()
-        ) {
-          return;
-        }
-        this.contextualPending = false;
-        this.contextualSuggestions = suggestions;
-        this.cdr.markForCheck();
-      })
-      .catch(() => {
-        if (requestSeq === this.contextualRequestSeq) {
-          this.contextualPending = false;
-          this.contextualSuggestions = [];
-          this.cdr.markForCheck();
-        }
-      });
-  }
-
-  private retireContextualSuggestions(): void {
-    this.contextualRequestSeq++;
-    this.activeContextualKey = null;
-    if (this.contextualAbort) {
-      this.contextualAbort.abort();
-      this.contextualAbort = null;
-    }
-    this.contextualPending = false;
-    if (this.contextualSuggestions.length > 0) {
-      this.contextualSuggestions = [];
-    }
   }
 
   /** Whether the person has focused this field or opened its list in editable mode. */
@@ -355,19 +191,11 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
    */
   activateLookup(): void {
     if (this.readOnlyMode) return;
-    this.focused = true;
     if (!this.activation.value) {
       this.activation.next(true);
     } else if (this.lookupFailed && !this.loading) {
       this.retryRevision++;
       this.retries.next();
-    } else if (
-      !this.loading &&
-      !this.lookupFailed &&
-      this.lastEmptyOrdinaryOptions !== null &&
-      this.lastEmptyOrdinaryScope === this.scopeRevision
-    ) {
-      this.requestContextualSuggestions(this.lastEmptyOrdinaryOptions);
     }
     this.cdr.markForCheck();
   }
@@ -378,10 +206,7 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // aborts their requests. Unsubscribe while the page still owns the transport;
     // this is cancellation, not a failed search. Keep the query stream alive if
     // navigation is cancelled.
-    const departing =
-      typeof window === 'undefined'
-        ? NEVER
-        : fromEvent(window, 'beforeunload').pipe(tap(() => this.retireContextualSuggestions()));
+    const departing = typeof window === 'undefined' ? NEVER : fromEvent(window, 'beforeunload');
     const retried = this.retries.pipe(map(() => this.inputValueControl.value));
     return merge(this.inputValueControl.valueChanges, retried).pipe(
       startWith(this.inputValueControl.value ?? ''),
@@ -405,28 +230,14 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
         clear: true,
       }),
       // Cancel the previous request immediately; debounce only the new request.
-      switchMap(({ query: val, clear, scope }) => {
+      switchMap(({ query: val, clear }) => {
         this.lookupFailed = false;
         this.loading = true;
-        this.retireContextualSuggestions();
-        const isEmptyQuery = (val ?? '') === '';
         const lookup = timer(400).pipe(
           switchMap(() => this.filter(val || '')),
           takeUntil(departing),
-          tap((terms) => {
-            this.loading = false;
-            if (isEmptyQuery && !this.readOnlyMode && this.selectedData === null && scope === this.scopeRevision) {
-              this.lastEmptyOrdinaryOptions = terms;
-              this.lastEmptyOrdinaryScope = scope;
-              this.requestContextualSuggestions(terms);
-            } else {
-              this.retireContextualSuggestions();
-            }
-          }),
           catchLookupFailure<AuthorityTerm>((error) => {
             this.lookupFailed = true;
-            this.lastEmptyOrdinaryOptions = null;
-            this.retireContextualSuggestions();
             this.messageHandlerService.errorObject(`terminology lookup failed for "${val}"`, error as object);
           }),
           finalize(() => {
@@ -445,11 +256,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   }
 
   override ngOnDestroy(): void {
-    this.focused = false;
-    this.lastEmptyOrdinaryOptions = null;
-    this.retireContextualSuggestions();
-    this.handlerContextSub?.unsubscribe();
-    this.handlerContextSub = null;
     super.ngOnDestroy();
     this.lookupMessage.clear();
   }
@@ -471,7 +277,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
       if (event?.source) {
         return;
       }
-      this.retireContextualSuggestions();
       if (this.selectedData !== null) {
         this.setCurrentValue(this.selectedData);
         this.cdr.markForCheck();
@@ -480,8 +285,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
         // back. Complete that reconciliation here so an unstored query does
         // not remain in an empty field after the user has left it.
         this.onInputBlur();
-        this.cdr.markForCheck();
-      } else {
         this.cdr.markForCheck();
       }
     });
@@ -501,10 +304,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   }
 
   @Input({ required: true }) set componentToRender(componentToRender: FieldComponent) {
-    if (this.component !== componentToRender) {
-      this.retireContextualSuggestions();
-      this.lastEmptyOrdinaryOptions = null;
-    }
     this.component = componentToRender;
     this.activeComponentRegistry.registerComponent(this.component, this);
   }
@@ -550,7 +349,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
       return;
     }
     this.dismissNotices();
-    this.retireContextualSuggestions();
     this.selectionInProgress = false;
     // Material writes the chosen label to the control before the model echoes the selection.
     this.valueRevision++;
@@ -564,7 +362,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
   }
   inputChanged(event: Event): void {
     this.dismissNotices();
-    this.retireContextualSuggestions();
     if (!(event.target as HTMLTextAreaElement).value) {
       this.clearValue();
     }
@@ -586,8 +383,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     if (this.readOnlyMode || this.selectionInProgress) {
       return;
     }
-    this.focused = false;
-    this.retireContextualSuggestions();
     const outcome = AuthoritySearchControl.reconcileOnBlur(
       this.inputValueControl,
       this.editableTermDisplay(this.selectedData),
@@ -621,10 +416,8 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
 
   setCurrentValue(currentValue: unknown): void {
     this.valueRevision++;
-    this.retireContextualSuggestions();
     if (this.lookupContext.changed(this.handlerContext, this.component)) {
       this.scopeRevision++;
-      this.lastEmptyOrdinaryOptions = null;
       // A notice about the last edit belongs to the occurrence it was made in.
       this.dismissNotices();
     }
@@ -707,7 +500,6 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
 
   clearValue(): void {
     this.dismissNotices();
-    this.retireContextualSuggestions();
     this.selectedData = null;
     this.inputValueControl.setValue(null);
     this.handlerContext.changeControlledValue(this.component, null, null);

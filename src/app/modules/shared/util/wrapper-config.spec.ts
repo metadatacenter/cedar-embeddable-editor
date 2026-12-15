@@ -148,25 +148,7 @@ describe('WrapperConfigCoordinator', () => {
     expect(normalized.globals.languageMapPathPrefix).toBe('/maps/');
   });
 
-  it('safely traces contextualSuggestions provider functions and handles circular configs without throwing', () => {
-    const providerRun = make();
-    const provider = vi.fn(() => null);
-    expect(
-      providerRun.coordinator.accept({
-        contextualSuggestions: {
-          provider,
-          scopes: [
-            {
-              binding: { templateId: 'https://example.org/t/1', templateVersion: '1.0.0' },
-              targetPath: ['_cell'],
-              allowedContextPaths: [['_tissue']],
-            },
-          ],
-        },
-      }),
-    ).toBe(true);
-    expect(providerRun.error).not.toHaveBeenCalled();
-
+  it('handles circular configs without throwing', () => {
     const cyclic: Record<string, unknown> = { defaultLanguage: 'en' };
     cyclic['self'] = cyclic;
     const cyclicRun = make();
