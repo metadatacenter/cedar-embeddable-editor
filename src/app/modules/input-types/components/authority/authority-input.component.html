@@ -41,6 +41,9 @@ Authority-specific labels, placeholders, error keys, and link metadata come from
       <input
         spellcheck="false"
         autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        writingsuggestions="false"
         matInput
         type="text"
         [placeholder]="readOnlyMode ? '' : (descriptor.placeholderKey | translate)"
