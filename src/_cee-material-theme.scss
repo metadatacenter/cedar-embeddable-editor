@@ -68,8 +68,10 @@ $_colors: (
   neutral-variant20: tokens.$text-muted,
 );
 
+// No `mat.elevation-classes()`: nothing inside CEE's shadow root carries a
+// `mat-elevation-z*` class, and a host cannot add one there, so its 5.6 KB of
+// utilities could never match.
 @mixin core() {
-  @include mat.elevation-classes();
   @include mat.app-background();
 }
 
