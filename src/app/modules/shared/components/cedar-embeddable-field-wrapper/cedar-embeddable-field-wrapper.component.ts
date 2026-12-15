@@ -6,6 +6,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  Optional,
   ViewEncapsulation,
 } from '@angular/core';
 import { Overlay, OverlayContainer, OverlayPositionBuilder } from '@angular/cdk/overlay';
@@ -179,6 +180,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     private readonly translateService: TranslateService,
     private readonly translateLoader: TranslateLoader,
     private readonly userPreferencesService: UserPreferencesService,
+    @Optional() private readonly resourceDescriptions: ResourceDescriptionService | null = null,
   ) {
     this.handlerContext = new HandlerContext(this.dataContext, this.messageHandlerService);
     this.configuration = new WrapperConfigCoordinator(
@@ -207,6 +209,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.resourceDescriptions?.dispose();
     this.runtime?.handlerContext.validation.dispose();
     if (this.handlerContext !== this.runtime?.handlerContext) {
       this.handlerContext.validation.dispose();
@@ -371,6 +374,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   }
 
   private install(runtime: FieldRuntime): void {
+    this.resourceDescriptions?.cancelPending();
     this.activeComponentRegistry.clear();
     this.runtime?.handlerContext.validation.dispose();
     this.runtime = runtime;
@@ -434,6 +438,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     }
     const config = this.configuration.config ?? {};
     this.configuration.apply(this.handlerContext);
+    this.resourceDescriptions?.syncContext();
     this.showHeader = !(this.handlerContext.readOnlyMode && configFlag(config, CEE_CONFIG_KEY.previewMode, false));
     this.showFieldType = !this.showHeader && configFlag(config, CEE_CONFIG_KEY.showFieldType, false);
     this.widgetConfig.apply(config, this.handlerContext.readOnlyMode);

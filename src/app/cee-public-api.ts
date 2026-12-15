@@ -131,6 +131,140 @@ export interface CeeConfig extends CeeCommonConfig {
    * still opens and closes on its own header.
    */
   showExpandCollapseAll?: boolean;
+
+  /**
+   * Optional in-memory contextual suggestion rules or local provider for empty
+   * controlled-term fields.
+   *
+   * Omitted by default, preserving complete legacy behavior with zero extra work
+   * or terminology requests. When supplied, CEE shows at most three verified,
+   * explained suggestions inside the existing autocomplete on empty focus, reading
+   * only already-populated coded IRIs from declared sibling fields in the same
+   * repeated parent occurrence.
+   */
+  contextualSuggestions?: CeeContextualSuggestionsConfig;
+}
+
+/** Exact template/revision and optional target-field constraint digest binding for contextual rules. */
+export interface CeeContextualTemplateBinding {
+  /** Exact template `@id` (`schema:isBasedOn`). */
+  readonly templateId: string;
+  /** Exact template revision (`pav:version`). Omit only when binding by `bindingDigest`. */
+  readonly templateVersion?: string;
+  /** Optional SHA-256 hex digest of the template, target field identity, and controlled constraints. */
+  readonly bindingDigest?: string;
+}
+
+/** Governance metadata for a contextual suggestion rule set or provider output. */
+export interface CeeContextualModelMetadata {
+  readonly modelId: string;
+  readonly modelVersion: string;
+  /** Only `'approved'` models take effect; all other statuses fail closed. */
+  readonly status: 'approved' | 'draft' | 'shadow' | 'revoked';
+  /** Optional model-level minimum cohort support floor (clamped to at least 5). */
+  readonly minSupport?: number;
+}
+
+/** One candidate controlled term returned by a contextual rule or local provider. */
+export interface CeeContextualSuggestionCandidate {
+  /** Exact candidate term IRI. Membership and display label come strictly from field/terminology evidence. */
+  readonly iri: string;
+  /** Optional candidate-level cohort support for threshold gating; never displayed in the UI. */
+  readonly support?: number;
+  /** Optional deterministic ranking score (higher ranks earlier; ties break by exact IRI). */
+  readonly score?: number;
+  /** Optional short plain-text explanation screened for privacy, counts, URLs, and markup. */
+  readonly reason?: string;
+}
+
+/** One exact coded sibling predicate in a contextual suggestion rule. */
+export interface CeeContextualContextPredicate {
+  /** Sibling controlled-field path within the same enclosing container (never the target field). */
+  readonly path: readonly string[];
+  /** Exact coded IRI (`@id`) held by that sibling field. */
+  readonly iri: string;
+}
+
+/** An approved in-memory contextual suggestion rule evaluated by CEE's built-in reference provider. */
+export interface CeeContextualSuggestionRule {
+  readonly id: string;
+  readonly binding: CeeContextualTemplateBinding;
+  readonly model: CeeContextualModelMetadata;
+  /** Exact target controlled-field path from the template root. */
+  readonly targetPath: readonly string[];
+  /** Optional exact target field `@id` IRI. */
+  readonly targetFieldId?: string;
+  /** Declared sibling predictor paths within the same parent container (never `targetPath`). */
+  readonly allowedContextPaths: readonly (readonly string[])[];
+  /** Non-empty coded sibling predicates (all must match in the same repeated parent occurrence). */
+  readonly when: readonly CeeContextualContextPredicate[];
+  /** Cohort support count for internal threshold gating (>= 5); never displayed in the UI. */
+  readonly support: number;
+  /** Ranked candidate IRIs (at most three verified options are displayed). */
+  readonly candidates: readonly CeeContextualSuggestionCandidate[];
+}
+
+/** One unambiguous coded sibling value passed to a local suggestion provider. */
+export interface CeeContextualContextValue {
+  readonly path: readonly string[];
+  readonly fieldId: string | null;
+  readonly iri: string;
+}
+
+/** Privacy-preserving coded query passed to a host-supplied local suggestion provider. */
+export interface CeeContextualSuggestionQuery {
+  readonly templateId: string;
+  readonly templateVersion: string | null;
+  readonly targetPath: readonly string[];
+  readonly targetFieldId: string | null;
+  readonly targetBindingDigest: string;
+  /** Already-populated single coded IRIs from declared sibling fields in the same parent occurrence. */
+  readonly context: readonly CeeContextualContextValue[];
+}
+
+/** Result returned by a host-supplied local suggestion provider. */
+export interface CeeContextualSuggestionResult {
+  readonly model: CeeContextualModelMetadata;
+  readonly binding: CeeContextualTemplateBinding;
+  readonly targetPath: readonly string[];
+  readonly targetFieldId?: string;
+  /** Subset of supplied `query.context` sibling paths that produced the suggestions. */
+  readonly matchedContextPaths: readonly (readonly string[])[];
+  /** Cohort support count for internal threshold gating (>= 5); never displayed in the UI. */
+  readonly support: number;
+  readonly candidates: readonly CeeContextualSuggestionCandidate[];
+}
+
+/** Host-supplied in-memory local suggestion provider receiving only narrow coded context. */
+export type CeeContextualSuggestionProvider = (
+  query: CeeContextualSuggestionQuery,
+  signal: AbortSignal,
+) => CeeContextualSuggestionResult | null | undefined | Promise<CeeContextualSuggestionResult | null | undefined>;
+
+/** Declared scope restricting which templates, target fields, and sibling paths a local provider may read. */
+export interface CeeContextualProviderScope {
+  readonly binding: CeeContextualTemplateBinding;
+  readonly targetPath: readonly string[];
+  readonly targetFieldId?: string;
+  readonly allowedContextPaths: readonly (readonly string[])[];
+}
+
+/** Host configuration for optional in-memory contextual suggestions on empty controlled fields. */
+export interface CeeContextualSuggestionsConfig {
+  /** Approved in-memory rules evaluated by CEE's built-in reference provider. Mutually exclusive with `provider`. */
+  readonly rules?: readonly CeeContextualSuggestionRule[];
+  /** Optional host-supplied local in-memory provider. Requires `scopes`; mutually exclusive with `rules`. */
+  readonly provider?: CeeContextualSuggestionProvider;
+  /** Declared bindings and allowed sibling paths for `provider`. */
+  readonly scopes?: readonly CeeContextualProviderScope[];
+  /** Maximum displayed contextual suggestions (clamped to 1..3; defaults to 3). */
+  readonly maxSuggestions?: number;
+  /** Minimum cohort support required before suggesting (clamped to >= 5; defaults to 5). */
+  readonly minSupport?: number;
+  /** Time budget in ms for local provider and candidate verification (clamped to 100..5000; defaults to 1500). */
+  readonly timeoutMs?: number;
+  /** Maximum concurrent exact candidate verifications per editor (clamped to 1..3; defaults to 2). */
+  readonly maxConcurrentVerifications?: number;
 }
 
 /** Supported values of the host `density` HTML attribute on CEE and CEF. */

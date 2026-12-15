@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.48] - 2026-12-14
+
+Aligns with `cedar-model-typescript-library@1.0.38`.
+
+### Added
+
+- Offers opt-in contextual term choices, verified within a time limit, and falls back to the ordinary term search when verification is unavailable.
+
+### Changed
+
+- Loads and revalidates terminology links in batches, with a bounded fallback to the earlier lookup, so forms with many term links open faster.
+- Gives the term suggestion overlay the shared CEDAR typography, colors and spacing, and adopts the newest design tokens.
+- Browsers no longer offer their own autocomplete suggestions in CEDAR search fields.
+
+### Fixed
+
+- Keeps term suggestions isolated when the person logs in again, when settings are inherited and when the verifier is unavailable.
+- Stops Material's elevation classes from leaking into the editor's shadow-root styles.
+
 ## [2.0.47] - 2026-12-12
 
 Aligns with `cedar-model-typescript-library@1.0.38`.

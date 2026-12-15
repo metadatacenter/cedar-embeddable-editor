@@ -14,6 +14,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { ControlledFieldDataService } from '../../service/controlled-field-data.service';
+import { ContextualSuggestionService } from '../../service/contextual-suggestion.service';
 import { ResourceDescriptionService } from '../../service/resource-description.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
 import {
@@ -191,6 +192,7 @@ export function formatQualityReport(context: DataContext, translateService: Tran
     Overlay,
     ActiveComponentRegistryService,
     ControlledFieldDataService,
+    ContextualSuggestionService,
     ResourceDescriptionService,
     ExternalAuthorityLookupService,
     FieldRevealService,
@@ -248,6 +250,8 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     private fieldReveal: FieldRevealService,
     @Optional() private readonly validationView: ChangeDetectorRef | null = null,
     @Optional() private readonly zone: NgZone | null = null,
+    @Optional() private readonly resourceDescriptions: ResourceDescriptionService | null = null,
+    @Optional() private readonly contextualSuggestions: ContextualSuggestionService | null = null,
   ) {
     this.artifacts = new ArtifactInputCoordinator(this.messageHandlerService);
     this.configuration = new WrapperConfigCoordinator(
@@ -491,6 +495,8 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
 
   private installArtifactState(): void {
     const state = this.artifacts.state;
+    this.resourceDescriptions?.cancelPending();
+    this.contextualSuggestions?.resetArtifact();
     this.activeComponentRegistry.clear();
     this.fieldReveal.clear?.();
     this.dataContext = state.dataContext;
@@ -590,6 +596,8 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   }
 
   ngOnDestroy(): void {
+    this.resourceDescriptions?.dispose();
+    this.contextualSuggestions?.dispose();
     this.handlerContext.validation.dispose();
     this.activeComponentRegistry.clear();
   }
@@ -637,6 +645,8 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       return;
     }
     this.configuration.apply(this.handlerContext);
+    this.resourceDescriptions?.syncContext();
+    this.contextualSuggestions?.syncContext();
   }
 
   /**

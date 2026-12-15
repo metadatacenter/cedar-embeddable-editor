@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { landingLink, sourceReference, termReference, ConstraintLinks } from '@cee/models/terminology-resource';
+import {
+  canonicalReferenceKey,
+  isPinnedConstraintReference,
+  landingLink,
+  normalizeConstraintReference,
+  sanitizeResourceDescription,
+  sourceReference,
+  termReference,
+  ConstraintLinks,
+  ConstraintReference,
+} from '@cee/models/terminology-resource';
 import { ControlledInfo } from '@cee/models/info/controlled-info.model';
 
 const page = (href: string): ConstraintLinks => ({ landingPage: href });
@@ -76,11 +86,96 @@ describe('generic terminology descriptions', () => {
     });
     expect(termReference(controlled, 'urn:term:3')).toBeNull();
   });
+  it('stays ambiguous when a field mixes an identified source with an unidentified one', () => {
+    const controlled = Object.assign(new ControlledInfo(), {
+      ontologies: [{ acronym: 'DOID' }],
+      valueSets: [{ name: 'Unidentified local list', uri: 'urn:local:set' }],
+    });
+    expect(termReference(controlled, 'urn:term:3')).toBeNull();
+  });
   it('uses an explicit class source ahead of an ambiguous field-wide source', () => {
     const controlled = Object.assign(new ControlledInfo(), {
       classes: [{ uri: 'urn:term:3', source: 'X' }],
       ontologies: [{ acronym: 'Y' }],
     });
     expect(termReference(controlled, 'urn:term:3')?.sourceAcronym).toBe('X');
+  });
+  it('deduplicates differently ordered references while separating pins, aliases, and reference kinds', () => {
+    const orderedA: ConstraintReference = {
+      type: 'class',
+      sourceSystem: 'bioportal',
+      sourceAcronym: 'DOID',
+      sourceIri: 'http://purl.obolibrary.org/obo/doid',
+      termIri: 'http://purl.obolibrary.org/obo/DOID_4',
+      version: { id: 'hash-1', declaredVersion: '2025-01-01' },
+    };
+    const orderedB = {
+      version: { id: 'hash-1' },
+      termIri: 'http://purl.obolibrary.org/obo/DOID_4',
+      sourceIri: 'http://purl.obolibrary.org/obo/doid',
+      sourceAcronym: 'DOID',
+      sourceSystem: 'bioportal',
+      type: 'class',
+    } as ConstraintReference;
+    const differentPin: ConstraintReference = { ...orderedA, version: { id: 'hash-2' } };
+    const latestAlias: ConstraintReference = { ...orderedA, version: 'latest' };
+    const omittedVersion: ConstraintReference = {
+      type: 'class',
+      sourceSystem: 'bioportal',
+      sourceAcronym: 'DOID',
+      sourceIri: 'http://purl.obolibrary.org/obo/doid',
+      termIri: 'http://purl.obolibrary.org/obo/DOID_4',
+    };
+    const branchSameIri: ConstraintReference = {
+      type: 'branch',
+      sourceSystem: 'bioportal',
+      sourceAcronym: 'DOID',
+      sourceIri: 'http://purl.obolibrary.org/obo/doid',
+      termBaseIri: 'http://purl.obolibrary.org/obo/DOID_4',
+      version: { id: 'hash-1' },
+    };
+
+    expect(canonicalReferenceKey(orderedA)).toBe(canonicalReferenceKey(orderedB));
+    expect(canonicalReferenceKey(latestAlias)).toBe(canonicalReferenceKey(omittedVersion));
+    expect(canonicalReferenceKey(orderedA)).not.toBe(canonicalReferenceKey(differentPin));
+    expect(canonicalReferenceKey(orderedA)).not.toBe(canonicalReferenceKey(latestAlias));
+    expect(canonicalReferenceKey(orderedA)).not.toBe(canonicalReferenceKey(branchSameIri));
+    expect(isPinnedConstraintReference(orderedA)).toBe(true);
+    expect(isPinnedConstraintReference(latestAlias)).toBe(false);
+    expect(isPinnedConstraintReference(omittedVersion)).toBe(false);
+    expect(isPinnedConstraintReference({ ...orderedA, version: { id: 'latest' } })).toBe(false);
+  });
+  it('rejects blank pins on normalization and strips unsafe or malformed links on sanitization', () => {
+    expect(
+      normalizeConstraintReference({
+        type: 'ontology',
+        sourceAcronym: 'DOID',
+        version: { id: '   ' },
+      }),
+    ).toBeNull();
+    const expected: ConstraintReference = {
+      type: 'class',
+      sourceSystem: 'bioportal',
+      sourceAcronym: 'DOID',
+      termIri: 'urn:term:1',
+    };
+    expect(
+      sanitizeResourceDescription(
+        {
+          constraint: expected,
+          links: { landingPage: 'javascript:alert(1)', error: 'nope' },
+        },
+        expected,
+      ),
+    ).toEqual({ constraint: expected });
+    expect(
+      sanitizeResourceDescription(
+        {
+          constraint: { type: 'branch', sourceAcronym: 'DOID', termBaseIri: 'urn:term:1' },
+          links: { landingPage: 'https://example.org/ok' },
+        },
+        expected,
+      ),
+    ).toBeNull();
   });
 });

@@ -671,3 +671,32 @@ textarea.cee-line-value {
   --_cedar-error: var(--cedar-status-warning-text, #{tokens.$status-warning-text});
   @include theme.warning-controls();
 }
+
+/*
+ * Contextual shortlist rows inside the controlled-term autocomplete overlay.
+ * Global for the same reason as `.lookup-failed`: Material renders autocomplete panels
+ * into `.cdk-overlay-container`, outside the controlled widget's emulated scope.
+ */
+.cee-contextual-group:has(+ .cee-ordinary-group) {
+  border-bottom: 1px solid var(--cedar-border-rule, #{tokens.$border-rule});
+}
+
+.cee-contextual-option-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cee-contextual-option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cee-contextual-option-reason {
+  font-size: var(--cedar-font-size-small, #{tokens.$font-size-small});
+  line-height: var(--cedar-control-line-height-authoring, #{tokens.$control-line-height-authoring});
+  color: var(--cedar-text-muted, #{tokens.$text-muted});
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

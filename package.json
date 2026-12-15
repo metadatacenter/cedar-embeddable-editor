@@ -2,7 +2,7 @@
   "name": "cedar-embeddable-editor",
   "description": "A reusable Web Component for creating and editing CEDAR metadata instances.",
   "license": "BSD-2-Clause",
-  "version": "2.0.47",
+  "version": "2.0.48",
   "engines": {
     "node": "^24.15.0"
   },
@@ -42,13 +42,13 @@
     "msgpackr-extract@3.0.6": true
   },
   "dependencies": {
-    "@angular/cdk": "22.3.0",
+    "@angular/cdk": "22.3.3",
     "@angular/common": "~22.3.0",
     "@angular/compiler": "~22.3.0",
     "@angular/core": "~22.3.0",
     "@angular/elements": "^22.3.0",
     "@angular/forms": "~22.3.0",
-    "@angular/material": "22.3.0",
+    "@angular/material": "22.3.3",
     "@angular/platform-browser": "~22.3.0",
     "@ngx-translate/core": "~18.1.0",
     "cedar-model-typescript-library": "1.0.38",
@@ -60,11 +60,11 @@
     "zone.js": "~0.16.3"
   },
   "devDependencies": {
-    "@angular/build": "22.3.0",
-    "@angular/cli": "22.3.0",
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
     "@angular/compiler-cli": "~22.3.0",
     "@eslint/js": "^10.0.1",
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261212.2117dc01",
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261214.66119c48",
     "@types/jsonld": "^1.5.15",
     "@types/n3": "^1.26.4",
     "@types/node": "^24.9.2",

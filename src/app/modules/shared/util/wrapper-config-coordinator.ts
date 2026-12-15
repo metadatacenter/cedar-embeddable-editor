@@ -38,7 +38,7 @@ export class WrapperConfigCoordinator {
       );
       return false;
     }
-    this.messages.trace('CEDAR Embeddable Editor config set to:' + JSON.stringify(value));
+    this.messages.trace('CEDAR Embeddable Editor config set to:' + this.describeConfigForTrace(value));
     const { problems, usable } = checkCeeConfig(value, this.schema);
     problems.forEach((problem) => this.messages.error(problem));
     if (usable === null) {
@@ -95,5 +95,13 @@ export class WrapperConfigCoordinator {
     languagesLoadedBefore.forEach((language) =>
       this.loader.getTranslation(language).subscribe((map) => this.translate.setTranslation(language, map)),
     );
+  }
+
+  private describeConfigForTrace(value: unknown): string {
+    try {
+      return JSON.stringify(value, (_key, entry) => (typeof entry === 'function' ? '[function]' : entry));
+    } catch {
+      return '[unserializable config]';
+    }
   }
 }

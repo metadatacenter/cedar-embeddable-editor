@@ -1,0 +1,1294 @@
+{
+  "fixture" : "cedar-resource-revision-exchange/1",
+  "mediaType" : "application/vnd.cedar.resource-revision+json",
+  "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+  "regenerate" : "./mvnw -o -B -ntp test -pl cedar-terminology-server-application -am -Dtest=ResourceRevisionLoopbackIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false -Dcedar.test.updateRevisionFixture=true",
+  "references" : {
+    "doidLatest" : {
+      "type" : "class",
+      "sourceSystem" : "bioportal",
+      "sourceAcronym" : "DOID",
+      "termIri" : "http://purl.obolibrary.org/obo/DOID_9351"
+    },
+    "doidPinV1" : {
+      "type" : "class",
+      "sourceSystem" : "bioportal",
+      "sourceAcronym" : "DOID",
+      "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+      "version" : {
+        "id" : "doid-v1"
+      }
+    },
+    "doidPinV2" : {
+      "type" : "class",
+      "sourceSystem" : "bioportal",
+      "sourceAcronym" : "DOID",
+      "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+      "version" : {
+        "id" : "doid-v2"
+      }
+    },
+    "doidOntology" : {
+      "type" : "ontology",
+      "sourceSystem" : "bioportal",
+      "sourceAcronym" : "DOID"
+    },
+    "epaSetLatest" : {
+      "type" : "valueSet",
+      "sourceSystem" : "epa",
+      "sourceAcronym" : "EPA-PFAS",
+      "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
+      "version" : "latest"
+    },
+    "epaChemicalPin" : {
+      "type" : "class",
+      "sourceSystem" : "epa",
+      "sourceAcronym" : "EPA-PFAS",
+      "termIri" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865",
+      "version" : {
+        "id" : "epa-v1"
+      }
+    },
+    "doidMissingPin" : {
+      "type" : "class",
+      "sourceSystem" : "bioportal",
+      "sourceAcronym" : "DOID",
+      "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+      "version" : {
+        "id" : "doid-v0"
+      }
+    },
+    "doidWrongAuthority" : {
+      "type" : "class",
+      "sourceSystem" : "ols",
+      "sourceAcronym" : "DOID",
+      "termIri" : "http://purl.obolibrary.org/obo/DOID_9351"
+    }
+  },
+  "states" : [ {
+    "name" : "initial",
+    "change" : "DOID holds doid-v1 and doid-v2 with latest at doid-v1; EPA-PFAS holds epa-v1; HP holds hp-v1",
+    "sources" : {
+      "DOID" : "s1-fixture000000000000000",
+      "EPA-PFAS" : "s1-fixture000000000000001"
+    },
+    "answers" : {
+      "doidLatest" : {
+        "validator" : "v1-fixture000000000000000",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV1" : {
+        "validator" : "v1-fixture000000000000001",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV2" : {
+        "validator" : "v1-fixture000000000000002",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_4"
+          }
+        }
+      },
+      "doidOntology" : {
+        "validator" : "v1-fixture000000000000003",
+        "description" : {
+          "constraint" : {
+            "type" : "ontology",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID"
+          }
+        }
+      },
+      "epaSetLatest" : {
+        "validator" : "v1-fixture000000000000004",
+        "description" : {
+          "constraint" : {
+            "type" : "valueSet",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477"
+          }
+        }
+      },
+      "epaChemicalPin" : {
+        "validator" : "v1-fixture000000000000005",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termIri" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865"
+          }
+        }
+      },
+      "doidMissingPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidWrongAuthority" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source identity does not match",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      }
+    }
+  }, {
+    "name" : "latestMoved",
+    "change" : "DOID latest moves to doid-v2",
+    "sources" : {
+      "DOID" : "s1-fixture000000000000002",
+      "EPA-PFAS" : "s1-fixture000000000000001"
+    },
+    "answers" : {
+      "doidLatest" : {
+        "validator" : "v1-fixture000000000000006",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV1" : {
+        "validator" : "v1-fixture000000000000001",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV2" : {
+        "validator" : "v1-fixture000000000000002",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_4"
+          }
+        }
+      },
+      "doidOntology" : {
+        "validator" : "v1-fixture000000000000007",
+        "description" : {
+          "constraint" : {
+            "type" : "ontology",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID"
+          }
+        }
+      },
+      "epaSetLatest" : {
+        "validator" : "v1-fixture000000000000004",
+        "description" : {
+          "constraint" : {
+            "type" : "valueSet",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477"
+          }
+        }
+      },
+      "epaChemicalPin" : {
+        "validator" : "v1-fixture000000000000005",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termIri" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865"
+          }
+        }
+      },
+      "doidMissingPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidWrongAuthority" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source identity does not match",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      }
+    }
+  }, {
+    "name" : "linkCorrected",
+    "change" : "The EPA-PFAS value-set link is corrected in epa-v1 without a new release",
+    "sources" : {
+      "DOID" : "s1-fixture000000000000002",
+      "EPA-PFAS" : "s1-fixture000000000000003"
+    },
+    "answers" : {
+      "doidLatest" : {
+        "validator" : "v1-fixture000000000000006",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV1" : {
+        "validator" : "v1-fixture000000000000001",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV2" : {
+        "validator" : "v1-fixture000000000000002",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_4"
+          }
+        }
+      },
+      "doidOntology" : {
+        "validator" : "v1-fixture000000000000007",
+        "description" : {
+          "constraint" : {
+            "type" : "ontology",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID"
+          }
+        }
+      },
+      "epaSetLatest" : {
+        "validator" : "v1-fixture000000000000008",
+        "description" : {
+          "constraint" : {
+            "type" : "valueSet",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477?corrected"
+          }
+        }
+      },
+      "epaChemicalPin" : {
+        "validator" : "v1-fixture000000000000005",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termIri" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865"
+          }
+        }
+      },
+      "doidMissingPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidWrongAuthority" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source identity does not match",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      }
+    }
+  }, {
+    "name" : "unrelatedRelease",
+    "change" : "HP adds hp-v2 and latest moves to it",
+    "sources" : {
+      "DOID" : "s1-fixture000000000000002",
+      "EPA-PFAS" : "s1-fixture000000000000003"
+    },
+    "answers" : {
+      "doidLatest" : {
+        "validator" : "v1-fixture000000000000006",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV1" : {
+        "validator" : "v1-fixture000000000000001",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV2" : {
+        "validator" : "v1-fixture000000000000002",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_4"
+          }
+        }
+      },
+      "doidOntology" : {
+        "validator" : "v1-fixture000000000000007",
+        "description" : {
+          "constraint" : {
+            "type" : "ontology",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID"
+          }
+        }
+      },
+      "epaSetLatest" : {
+        "validator" : "v1-fixture000000000000008",
+        "description" : {
+          "constraint" : {
+            "type" : "valueSet",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477?corrected"
+          }
+        }
+      },
+      "epaChemicalPin" : {
+        "validator" : "v1-fixture000000000000005",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "epa",
+            "sourceAcronym" : "EPA-PFAS",
+            "termIri" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865",
+            "version" : {
+              "id" : "epa-v1",
+              "effectiveDate" : "2026-10-27",
+              "declaredVersion" : "2026-10"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8031865"
+          }
+        }
+      },
+      "doidMissingPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidWrongAuthority" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source identity does not match",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      }
+    }
+  }, {
+    "name" : "sourceWithdrawn",
+    "change" : "EPA-PFAS stops being served",
+    "sources" : {
+      "DOID" : "s1-fixture000000000000002",
+      "EPA-PFAS" : "s1-fixture000000000000004"
+    },
+    "answers" : {
+      "doidLatest" : {
+        "validator" : "v1-fixture000000000000006",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV1" : {
+        "validator" : "v1-fixture000000000000001",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_9351",
+            "version" : {
+              "id" : "doid-v1",
+              "effectiveDate" : "2025-05-02",
+              "declaredVersion" : "2025-05-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID?p=classes&conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_9351"
+          }
+        }
+      },
+      "doidPinV2" : {
+        "validator" : "v1-fixture000000000000002",
+        "description" : {
+          "constraint" : {
+            "type" : "class",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "termIri" : "http://purl.obolibrary.org/obo/DOID_4",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID/releases/doid-v2?conceptid=http%3A%2F%2Fpurl.obolibrary.org%2Fobo%2FDOID_4"
+          }
+        }
+      },
+      "doidOntology" : {
+        "validator" : "v1-fixture000000000000007",
+        "description" : {
+          "constraint" : {
+            "type" : "ontology",
+            "sourceSystem" : "bioportal",
+            "sourceAcronym" : "DOID",
+            "version" : {
+              "id" : "doid-v2",
+              "effectiveDate" : "2026-07-02",
+              "declaredVersion" : "2026-07-01"
+            }
+          },
+          "links" : {
+            "landingPage" : "https://bioportal.bioontology.org/ontologies/DOID"
+          }
+        }
+      },
+      "epaSetLatest" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source is not served",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "epaChemicalPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidMissingPin" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The requested version is not held",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      },
+      "doidWrongAuthority" : {
+        "error" : {
+          "status" : "NOT_FOUND",
+          "statusCode" : 404,
+          "errorKey" : null,
+          "errorReasonKey" : null,
+          "errorType" : null,
+          "message" : "The source identity does not match",
+          "parameters" : { },
+          "objects" : { },
+          "entities" : { },
+          "suggestedAction" : "none",
+          "operation" : null,
+          "errorId" : null
+        }
+      }
+    }
+  } ],
+  "exchanges" : [ {
+    "state" : "initial",
+    "purpose" : "cold",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "doidLatest"
+      }, {
+        "ref" : "doidPinV1"
+      }, {
+        "ref" : "doidPinV2"
+      }, {
+        "ref" : "doidOntology"
+      }, {
+        "ref" : "epaSetLatest"
+      }, {
+        "ref" : "epaChemicalPin"
+      }, {
+        "ref" : "doidMissingPin"
+      }, {
+        "ref" : "doidWrongAuthority"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "doidLatest" : "description",
+        "doidPinV1" : "description",
+        "doidPinV2" : "description",
+        "doidOntology" : "description",
+        "epaSetLatest" : "description",
+        "epaChemicalPin" : "description",
+        "doidMissingPin" : "error",
+        "doidWrongAuthority" : "error"
+      },
+      "sources" : {
+        "DOID" : "s1-fixture000000000000000",
+        "EPA-PFAS" : "s1-fixture000000000000001"
+      }
+    },
+    "bytesSent" : 1307,
+    "bytesReceived" : 3087
+  }, {
+    "state" : "initial",
+    "purpose" : "legacyClient",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/json",
+      "accept" : "application/json, text/plain, */*",
+      "items" : [ {
+        "ref" : "doidLatest"
+      }, {
+        "ref" : "doidPinV1"
+      }, {
+        "ref" : "doidPinV2"
+      }, {
+        "ref" : "doidOntology"
+      }, {
+        "ref" : "epaSetLatest"
+      }, {
+        "ref" : "epaChemicalPin"
+      }, {
+        "ref" : "doidMissingPin"
+      }, {
+        "ref" : "doidWrongAuthority"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/json",
+      "outcomes" : {
+        "doidLatest" : "description",
+        "doidPinV1" : "description",
+        "doidPinV2" : "description",
+        "doidOntology" : "description",
+        "epaSetLatest" : "description",
+        "epaChemicalPin" : "description",
+        "doidMissingPin" : "error",
+        "doidWrongAuthority" : "error"
+      }
+    },
+    "bytesSent" : 1307,
+    "bytesReceived" : 2761
+  }, {
+    "state" : "initial",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/json",
+      "etag" : "e1-fixture000000000000000",
+      "sources" : {
+        "DOID" : "s1-fixture000000000000000",
+        "EPA-PFAS" : "s1-fixture000000000000001"
+      }
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 87
+  }, {
+    "state" : "initial",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "ifNoneMatch" : "e1-fixture000000000000000",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 304,
+      "etag" : "e1-fixture000000000000000"
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 0
+  }, {
+    "state" : "initial",
+    "purpose" : "revalidate",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "doidLatest",
+        "ifNoneMatch" : "v1-fixture000000000000000"
+      }, {
+        "ref" : "doidPinV1",
+        "ifNoneMatch" : "v1-fixture000000000000001"
+      }, {
+        "ref" : "doidPinV2",
+        "ifNoneMatch" : "v1-fixture000000000000002"
+      }, {
+        "ref" : "doidOntology",
+        "ifNoneMatch" : "v1-fixture000000000000003"
+      }, {
+        "ref" : "epaSetLatest",
+        "ifNoneMatch" : "v1-fixture000000000000004"
+      }, {
+        "ref" : "epaChemicalPin",
+        "ifNoneMatch" : "v1-fixture000000000000005"
+      }, {
+        "ref" : "doidMissingPin"
+      }, {
+        "ref" : "doidWrongAuthority"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "doidLatest" : "unchanged",
+        "doidPinV1" : "unchanged",
+        "doidPinV2" : "unchanged",
+        "doidOntology" : "unchanged",
+        "epaSetLatest" : "unchanged",
+        "epaChemicalPin" : "unchanged",
+        "doidMissingPin" : "error",
+        "doidWrongAuthority" : "error"
+      },
+      "sources" : {
+        "DOID" : "s1-fixture000000000000000",
+        "EPA-PFAS" : "s1-fixture000000000000001"
+      }
+    },
+    "bytesSent" : 1559,
+    "bytesReceived" : 1044
+  }, {
+    "state" : "latestMoved",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "ifNoneMatch" : "e1-fixture000000000000000",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/json",
+      "etag" : "e1-fixture000000000000001",
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002",
+        "EPA-PFAS" : "s1-fixture000000000000001"
+      }
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 87
+  }, {
+    "state" : "latestMoved",
+    "purpose" : "revalidate",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "doidLatest",
+        "ifNoneMatch" : "v1-fixture000000000000000"
+      }, {
+        "ref" : "doidPinV1",
+        "ifNoneMatch" : "v1-fixture000000000000001"
+      }, {
+        "ref" : "doidPinV2",
+        "ifNoneMatch" : "v1-fixture000000000000002"
+      }, {
+        "ref" : "doidOntology",
+        "ifNoneMatch" : "v1-fixture000000000000003"
+      }, {
+        "ref" : "doidMissingPin"
+      }, {
+        "ref" : "doidWrongAuthority"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "doidLatest" : "description",
+        "doidPinV1" : "unchanged",
+        "doidPinV2" : "unchanged",
+        "doidOntology" : "description",
+        "doidMissingPin" : "error",
+        "doidWrongAuthority" : "error"
+      },
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002"
+      }
+    },
+    "bytesSent" : 1071,
+    "bytesReceived" : 1483
+  }, {
+    "state" : "linkCorrected",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "ifNoneMatch" : "e1-fixture000000000000001",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/json",
+      "etag" : "e1-fixture000000000000002",
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002",
+        "EPA-PFAS" : "s1-fixture000000000000003"
+      }
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 87
+  }, {
+    "state" : "linkCorrected",
+    "purpose" : "revalidate",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "epaSetLatest",
+        "ifNoneMatch" : "v1-fixture000000000000004"
+      }, {
+        "ref" : "epaChemicalPin",
+        "ifNoneMatch" : "v1-fixture000000000000005"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "epaSetLatest" : "description",
+        "epaChemicalPin" : "unchanged"
+      },
+      "sources" : {
+        "EPA-PFAS" : "s1-fixture000000000000003"
+      }
+    },
+    "bytesSent" : 499,
+    "bytesReceived" : 585
+  }, {
+    "state" : "unrelatedRelease",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "ifNoneMatch" : "e1-fixture000000000000002",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 304,
+      "etag" : "e1-fixture000000000000002"
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 0
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "poll",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "ifNoneMatch" : "e1-fixture000000000000002",
+      "sources" : [ "DOID", "EPA-PFAS" ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/json",
+      "etag" : "e1-fixture000000000000003",
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002",
+        "EPA-PFAS" : "s1-fixture000000000000004"
+      }
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 87
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "revalidate",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "epaSetLatest",
+        "ifNoneMatch" : "v1-fixture000000000000008"
+      }, {
+        "ref" : "epaChemicalPin",
+        "ifNoneMatch" : "v1-fixture000000000000005"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "epaSetLatest" : "error",
+        "epaChemicalPin" : "error"
+      },
+      "sources" : {
+        "EPA-PFAS" : "s1-fixture000000000000004"
+      }
+    },
+    "bytesSent" : 499,
+    "bytesReceived" : 579
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "malformedValidator",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "doidPinV1",
+        "ifNoneMatch" : "not a validator!"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "doidPinV1" : "description"
+      },
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002"
+      }
+    },
+    "bytesSent" : 216,
+    "bytesReceived" : 496
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "foreignValidator",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ {
+        "ref" : "doidPinV1",
+        "ifNoneMatch" : "v1-fixture000000000000009"
+      } ]
+    },
+    "response" : {
+      "status" : 200,
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "outcomes" : {
+        "doidPinV1" : "description"
+      },
+      "sources" : {
+        "DOID" : "s1-fixture000000000000002"
+      }
+    },
+    "bytesSent" : 225,
+    "bytesReceived" : 496
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "duplicateKeys",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/describe",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ ]
+    },
+    "response" : {
+      "status" : 400,
+      "contentType" : "application/json",
+      "errorStatusCode" : 400
+    },
+    "bytesSent" : 205,
+    "bytesReceived" : 251
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "unsupportedRoute",
+    "request" : {
+      "method" : "POST",
+      "path" : "/resources/description",
+      "contentType" : "application/vnd.cedar.resource-revision+json",
+      "accept" : "application/vnd.cedar.resource-revision+json, application/json;q=0.9",
+      "items" : [ ]
+    },
+    "response" : {
+      "status" : 415,
+      "contentType" : "application/json",
+      "errorStatusCode" : 415
+    },
+    "bytesSent" : 69,
+    "bytesReceived" : 222
+  }, {
+    "state" : "sourceWithdrawn",
+    "purpose" : "tooManySources",
+    "request" : {
+      "method" : "GET",
+      "path" : "/resources/revision",
+      "sources" : [ ]
+    },
+    "response" : {
+      "status" : 400,
+      "contentType" : "application/json",
+      "errorStatusCode" : 400
+    },
+    "bytesSent" : 0,
+    "bytesReceived" : 241
+  } ],
+  "totals" : {
+    "unconditionalCalls" : 1,
+    "revalidationCalls" : 4,
+    "revalidatedItems" : 14,
+    "unchangedItems" : 9,
+    "refreshedItems" : 3,
+    "polls" : 6,
+    "notModifiedPolls" : 2,
+    "bytesSent" : 4935,
+    "bytesReceived" : 7126
+  }
+}

@@ -1,5 +1,6 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { GlobalSettingsContextService } from '../../../shared/service/global-settings-context.service';
+import { ResourceDescriptionService } from '../../../shared/service/resource-description.service';
 import { vi } from 'vitest';
 import { ControlledInfo } from '../../../shared/models/info/controlled-info.model';
 import { TestBed } from '@angular/core/testing';
@@ -31,29 +32,40 @@ describe('terminology sources in read-only controlled fields', () => {
   });
 
   const declaredPages = new Map<string, string>();
+  const describeReference = (p: Record<string, unknown>) => {
+    const iri = String(p['termIri'] ?? p['termBaseIri'] ?? '');
+    const acronym = String(p['sourceAcronym'] ?? '');
+    const kind = String(p['type'] ?? '');
+    const epa = p['sourceSystem'] === 'epa';
+    const href =
+      declaredPages.get(iri) ??
+      (epa
+        ? iri
+        : 'https://bioportal.bioontology.org/ontologies/' +
+          encodeURIComponent(acronym) +
+          (['class', 'branch'].includes(kind) ? '?p=classes&conceptid=' + encodeURIComponent(iri) : ''));
+    return {
+      constraint: p,
+      links: {
+        landingPage: href,
+        ...(epa ? {} : { icon: 'https://terms.example/resources/icons/bioportal.png' }),
+      },
+    };
+  };
   const answerDescriptions = () => {
-    for (const request of TestBed.inject(HttpTestingController).match((req) =>
-      req.url.endsWith('/resources/description'),
-    )) {
-      const p = request.request.body;
-      const iri = p.termIri ?? p.termBaseIri ?? '';
-      const acronym = p.sourceAcronym ?? '';
-      const kind = p.type;
-      const epa = p.sourceSystem === 'epa';
-      const href =
-        declaredPages.get(iri) ??
-        (epa
-          ? iri
-          : 'https://bioportal.bioontology.org/ontologies/' +
-            encodeURIComponent(acronym) +
-            (['class', 'branch'].includes(kind ?? '') ? '?p=classes&conceptid=' + encodeURIComponent(iri) : ''));
+    TestBed.inject(ResourceDescriptionService).flush();
+    const controller = TestBed.inject(HttpTestingController);
+    for (const request of controller.match((req) => req.url.endsWith('/resources/describe'))) {
+      const items = (request.request.body?.items ?? []) as { key: string; reference: Record<string, unknown> }[];
       request.flush({
-        constraint: p,
-        links: {
-          landingPage: href,
-          ...(epa ? {} : { icon: 'https://terms.example/resources/icons/bioportal.png' }),
-        },
+        results: items.map((item) => ({
+          key: item.key,
+          description: describeReference(item.reference),
+        })),
       });
+    }
+    for (const request of controller.match((req) => req.url.endsWith('/resources/description'))) {
+      request.flush(describeReference(request.request.body));
     }
   };
 

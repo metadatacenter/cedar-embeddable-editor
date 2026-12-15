@@ -5,6 +5,8 @@ import { Injectable } from '@angular/core';
 })
 export class GlobalSettingsContextService {
   public terminologyBaseUrl: string | null = null;
+  /** Optional access/session discriminator supplied by an embedding host; defaults to anonymous public access. */
+  public accessContext: string | null = null;
   public static DEFAULT_LANGUAGE = 'en';
   public languageMapPathPrefix: string | null = null;
   /** The language each loaded map is written in, keyed by the language it was loaded for. */

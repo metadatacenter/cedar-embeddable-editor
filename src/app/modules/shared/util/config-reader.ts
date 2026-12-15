@@ -19,6 +19,7 @@ export const CEE_CONFIG_KEY = {
   trustTemplateRichText: 'trustTemplateRichText',
   showDownloadMenu: 'showDownloadMenu',
   showExpandCollapseAll: 'showExpandCollapseAll',
+  contextualSuggestions: 'contextualSuggestions',
   terminologyBaseUrl: 'terminologyBaseUrl',
   bridgeBaseUrl: 'bridgeBaseUrl',
   defaultLanguage: 'defaultLanguage',
@@ -32,6 +33,12 @@ export function configFlag(config: CeeConfig, key: string, current: boolean): bo
 
 export function configText(config: CeeConfig, key: string, current: string): string {
   return config != null && Object.hasOwn(config, key) ? String(config[key]) : current;
+}
+
+export function configObject<T>(config: CeeConfig, key: string): T | null {
+  if (config == null || !Object.hasOwn(config, key)) return null;
+  const value = config[key];
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as T) : null;
 }
 
 /**
