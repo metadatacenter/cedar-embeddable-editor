@@ -29,9 +29,7 @@ import { version as packageVersion } from 'package.json';
 import { DOWNLOAD_ITEMS, DownloadItemId } from '../../models/ui/download-item.model';
 import { downloadContentFor, downloadFilenameFor } from '../../util/download-content';
 import { triggerDownload } from '../../util/trigger-download';
-import { CEE_CONFIG_KEY, CeeConfig, configFlag, configObject } from '../../util/config-reader';
-import { ContextualSuggestionService } from '../../service/contextual-suggestion.service';
-import { NormalizedContextualSuggestionsConfig } from '../../util/contextual-suggestion.model';
+import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
@@ -149,7 +147,6 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     @Optional() private readonly cdr: ChangeDetectorRef | null = null,
     @Optional() private readonly destroyRef: DestroyRef | null = null,
     @Optional() private readonly translate: TranslateService | null = null,
-    @Optional() private readonly contextualSuggestions: ContextualSuggestionService | null = null,
   ) {
     this.widgetConfig = new WidgetConfigCoordinator(
       this.externalAuthorityLookupService,
@@ -250,9 +247,6 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
         value,
         CEE_CONFIG_KEY.showTemplateDescription,
         this.showTemplateDescription,
-      );
-      this.contextualSuggestions?.configure(
-        configObject<NormalizedContextualSuggestionsConfig>(value, CEE_CONFIG_KEY.contextualSuggestions),
       );
 
       /*

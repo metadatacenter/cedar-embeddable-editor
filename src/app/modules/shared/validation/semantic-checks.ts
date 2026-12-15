@@ -67,7 +67,7 @@ export class SemanticChecks {
       expiresAt: Number.POSITIVE_INFINITY,
     };
     this.entries.set(key, entry);
-    entry.promise = SemanticChecks.request(url, body, iri, controller.signal).then((answer) => {
+    entry.promise = this.request(url, body, iri, controller.signal).then((answer) => {
       if (this.disposed || controller.signal.aborted || this.entries.get(key) !== entry) return;
       entry.answer = answer;
       entry.pending = false;
@@ -77,7 +77,7 @@ export class SemanticChecks {
     return entry.answer;
   }
 
-  static async request(
+  private async request(
     url: string,
     body: Record<string, unknown>,
     iri: string,
