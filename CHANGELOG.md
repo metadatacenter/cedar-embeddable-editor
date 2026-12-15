@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.49] - 2026-12-15
+
+Aligns with `cedar-model-typescript-library@1.0.38`.
+
+### Removed
+
+- Removes the opt-in contextual term choices added in 2.0.48. Controlled-term search continues to use the field's constraints. A host that still passes `contextualSuggestions` sees it reported as an unknown configuration key, and the editor ignores it.
+
 ## [2.0.48] - 2026-12-14
 
 Aligns with `cedar-model-typescript-library@1.0.38`.
