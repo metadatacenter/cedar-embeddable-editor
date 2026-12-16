@@ -41,10 +41,10 @@ const flatten = async (entry) => {
     entryPoints: [entry],
     bundle: true,
     format: 'iife',
-    // Flattening introduces new local bindings and disambiguates names across chunks.
-    // Shorten those identifiers while retaining property names and Angular's syntax.
-    minifyIdentifiers: true,
-    minifyWhitespace: true,
+    // Flattening introduces bindings and wrapper code after Angular's minification.
+    // Minify the combined program at the app's JS target, keeping public property names.
+    target: 'es2022',
+    minify: true,
     write: false,
     logLevel: 'silent',
     platform: 'browser',
