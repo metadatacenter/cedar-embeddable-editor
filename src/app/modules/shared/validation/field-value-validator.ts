@@ -38,6 +38,9 @@ export class FieldValueValidator {
     if (v.maxLength !== null && v.maxLength !== undefined) constraints['maxLength'] = v.maxLength;
     if (v.regex !== null && v.regex !== undefined) constraints['regex'] = v.regex;
     if (v.temporalType !== null && v.temporalType !== undefined) constraints['temporalType'] = v.temporalType;
+    for (const [key, value] of Object.entries(v.duration ?? {})) {
+      if (value != null) constraints[key] = value;
+    }
     const n = component.numberInfo;
     if (n) {
       if (n.numberType !== null && n.numberType !== undefined) constraints['numberType'] = n.numberType;
@@ -46,7 +49,7 @@ export class FieldValueValidator {
       if (n.decimalPlace !== null && n.decimalPlace !== undefined) constraints['decimalPlace'] = n.decimalPlace;
     }
     const choices = component.choiceInfo?.choices;
-    if (choices !== null && choices !== undefined) constraints['literals'] = choices;
+    if (!v.duration && choices !== null && choices !== undefined) constraints['literals'] = choices;
 
     const result: ValidationField = {
       ...(component.basicInfo.inputType === InputType.controlled && !plainValue
@@ -58,8 +61,12 @@ export class FieldValueValidator {
           plainValue && component.basicInfo.inputType === InputType.controlled
             ? 'textfield'
             : (component.basicInfo.inputType ?? undefined),
-        temporalGranularity: component.basicInfo.temporalGranularity,
-        timezoneEnabled: component.basicInfo.timezoneEnabled,
+        ...(component.basicInfo.inputType === InputType.temporal
+          ? {
+              temporalGranularity: component.basicInfo.temporalGranularity,
+              timezoneEnabled: component.basicInfo.timezoneEnabled,
+            }
+          : {}),
       },
       _valueConstraints: constraints as ValidationField['_valueConstraints'],
     };

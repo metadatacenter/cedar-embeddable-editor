@@ -53,6 +53,12 @@
               [handlerContext]="handlerContext"
             ></app-cedar-input-multiple-choice>
           }
+          @case ('duration') {
+            <app-cedar-input-duration
+              [componentToRender]="fieldComponent"
+              [handlerContext]="handlerContext"
+            ></app-cedar-input-duration>
+          }
           @case ('datetime') {
             <app-cedar-input-datetime
               [componentToRender]="fieldComponent"

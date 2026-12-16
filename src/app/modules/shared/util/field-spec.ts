@@ -1,3 +1,4 @@
+import { durationBoxes } from './duration-entry';
 import type { ConstraintLinks } from 'cedar-model-typescript-library';
 import { FieldComponent } from '../models/component/field-component.model';
 import { countKey } from './count-key';
@@ -37,6 +38,12 @@ import {
 
 /** The translation keys a fact can carry. Named so a typo is a compile error rather than a blank. */
 export const SpecFactKey = {
+  year: 'Duration.year',
+  month: 'Duration.month',
+  day: 'Duration.day',
+  hour: 'Duration.hour',
+  minute: 'Duration.minute',
+  second: 'Duration.second',
   decimalPlaces: 'Spec.DecimalPlaces',
   decimalPlacesOne: 'Spec.DecimalPlacesOne',
   defaultValue: 'Spec.DefaultValue',
@@ -57,7 +64,7 @@ export const SpecFactKey = {
   notationSecond: 'Spec.Notation.second',
   notationDecimalSecond: 'Spec.Notation.decimalSecond',
   temporalTimeFormat: 'Spec.TemporalTimeFormat',
-  temporalZoneRequired: 'Spec.TemporalZoneRequired',
+  temporalZoneOptional: 'Spec.TemporalZoneOptional',
   unitOfMeasure: 'Spec.UnitOfMeasure',
 } as const;
 
@@ -80,7 +87,7 @@ export type SpecFact = {
  * heading row italicized nothing at all.
  *
  * A fact with no entry is a phrase rather than a labelled value — `YYYY-MM-DD`, `time zone
- * required`, `2 decimal places` — and has nothing to set apart.
+ * optional`, `2 decimal places` — and has nothing to set apart.
  */
 const SPEC_FACT_KEYWORD: Partial<Record<SpecFactKeyValue, string>> = {
   [SpecFactKey.minLength]: 'Spec.Keyword.Min',
@@ -193,7 +200,7 @@ const TIME_NOTATION: Readonly<Record<string, SpecFactKeyValue>> = {
  * show: the same controls appear whether the template asks for a day or a decimal second.
  *
  * The clock format and the time zone are stated only when a time is actually recorded. A date to the
- * day has no clock to be twelve-hour and no zone to require, so saying either would state a setting
+ * day has no clock to be twelve-hour and no zone to enable, so saying either would state a setting
  * that cannot apply — which is how a specification stops being read.
  */
 function temporalFacts(field: FieldComponent): SpecFact[] {
@@ -218,7 +225,7 @@ function temporalFacts(field: FieldComponent): SpecFact[] {
       facts.push(fact(SpecFactKey.temporalTimeFormat, { inputTimeFormat }));
     }
     if (timezoneEnabled) {
-      facts.push(fact(SpecFactKey.temporalZoneRequired));
+      facts.push(fact(SpecFactKey.temporalZoneOptional));
     }
   }
   return facts;
@@ -246,6 +253,7 @@ export function specHeaderFactsOf(field: FieldComponent): ReadonlyArray<SpecFact
     inputType === InputType.phoneNumber ||
     inputType === InputType.controlled ||
     inputType === InputType.list ||
+    inputType === InputType.duration ||
     inputType === InputType.temporal ||
     EXTERNAL_AUTHORITY_INPUT_TYPES.has(inputType as InputType);
 
@@ -301,6 +309,7 @@ export function specDefaultIsText(field: FieldComponent): boolean {
     typeof declared !== 'number' &&
     typeof declared !== 'boolean' &&
     inputType !== InputType.numeric &&
+    inputType !== InputType.duration &&
     inputType !== InputType.temporal &&
     inputType !== InputType.link
   );
@@ -322,6 +331,14 @@ export function specValueFactsOf(field: FieldComponent): SpecFact[] {
     case InputType.numeric:
       facts.push(...numericFacts(field));
       break;
+    case InputType.duration: {
+      const rules = field.valueInfo.duration;
+      if (!rules) break;
+      for (const box of durationBoxes(rules)) facts.push(fact(SpecFactKey[box.unit]));
+      if (rules.minValue) facts.push(fact(SpecFactKey.minValue, { minValue: rules.minValue }));
+      if (rules.maxValue) facts.push(fact(SpecFactKey.maxValue, { maxValue: rules.maxValue }));
+      break;
+    }
     case InputType.temporal:
       facts.push(...temporalFacts(field));
       break;

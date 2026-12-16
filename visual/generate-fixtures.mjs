@@ -1458,3 +1458,29 @@ const writeRaw = (name, document) => {
   json.properties._taille['@context']['@language'] = 'it';
   writeRaw('28-template-language', json);
 }
+
+// Native duration entry, including a verified, pinned minutes-only snapshot.
+{
+  const minutes = CedarBuilders.valueConstraintBuilder()
+    .withAtId('https://repo.metadatacenter.org/value-constraints/40000000-0000-4000-8000-000000000042')
+    .withSchemaName('Minutes')
+    .withSchemaDescription('Whole minutes')
+    .withVersion('1.2.2')
+    .withStatus(cedar.BiboStatus.PUBLISHED)
+    .withDatatype('xsd:duration')
+    .withCoarsestGranularity('minute')
+    .withFinestGranularity('minute')
+    .build();
+  let template = common(CedarBuilders.templateBuilder(), 'Duration', 'templates');
+  for (const [name, configure] of [
+    ['procedure', (b) => b.withCoarsestGranularity('day').withFinestGranularity('minute').withMinValue('PT0S')],
+    ['elapsed', (b) => b.withBoundValueConstraint(minutes)],
+    ['offset', (b) => b],
+    ['short', (b) => b.withCoarsestGranularity('hour').withFinestGranularity('minute')],
+    ['whole', (b) => b.withFinestGranularity('minute')],
+  ]) {
+    const f = field(name, () => CedarBuilders.durationFieldBuilder(), configure);
+    template = template.addChild(f, deploy(f, name));
+  }
+  write('duration', template.build());
+}

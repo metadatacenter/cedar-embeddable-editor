@@ -79,6 +79,7 @@ const withOntology = (builder: any) =>
 export const FIELD_KINDS: FieldKind[] = [
   f('text', 'textfield', () => CedarBuilders.textFieldBuilder(), 'some text'),
   f('textarea', 'textarea', () => CedarBuilders.textAreaBuilder(), 'a longer\nblock of text'),
+  f('duration', 'duration', () => CedarBuilders.durationFieldBuilder(), 'P1DT2H'),
   f('numeric', 'numeric', () => CedarBuilders.numericFieldBuilder(), '42'),
   f('email', 'email', () => CedarBuilders.emailFieldBuilder(), 'someone@example.org'),
   f('phone', 'phone-number', () => CedarBuilders.phoneNumberFieldBuilder(), '+1-650-555-0100'),

@@ -17,6 +17,7 @@ export class InputType {
   static list = 'list';
   static checkbox = 'checkbox';
   static radio = 'radio';
+  static duration = 'duration';
   static temporal = 'temporal';
   static image = 'image';
   static youtube = 'youtube';

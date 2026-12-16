@@ -77,6 +77,7 @@ export function readFieldValue(component: FieldComponent, handlerContext: Handle
       return { kind: 'none' };
     }
   }
+  if (component.basicInfo.inputType === InputType.duration) return { kind: 'duration', value: literal };
   if (component.basicInfo.inputType === InputType.temporal) {
     return { kind: 'temporal', value: literal };
   }
@@ -164,13 +165,19 @@ export function writeFieldValue(
   }
 
   /*
-   * Which of the three literal kinds this field is written in, worked out once. Each
+   * Which of the literal kinds this field is written in, worked out once. Each
    * branch below refuses with it rather than with its own guess, which is what a
    * temporal value offered to a number field was getting wrong: it was told the field
    * takes a literal, and the field takes a number.
    */
   const literalKind =
-    inputType === InputType.numeric ? '"number"' : inputType === InputType.temporal ? '"temporal"' : '"literal"';
+    inputType === InputType.duration
+      ? '"duration"'
+      : inputType === InputType.numeric
+        ? '"number"'
+        : inputType === InputType.temporal
+          ? '"temporal"'
+          : '"literal"';
 
   switch (value.kind) {
     case 'literal':
@@ -181,8 +188,9 @@ export function writeFieldValue(
       return inputType === InputType.numeric
         ? (handlerContext.changeValue(component, String(value.value), null, 'host'), null)
         : refusal(value, inputType, literalKind);
+    case 'duration':
     case 'temporal':
-      return inputType === InputType.temporal
+      return inputType === value.kind
         ? (handlerContext.changeValue(component, value.value, null, 'host'), null)
         : refusal(value, inputType, literalKind);
     default:
@@ -212,8 +220,9 @@ export function sameFieldValue(left: CedarEmbeddableFieldValue, right: CedarEmbe
       return right.kind === 'literal' && right.value === left.value;
     case 'number':
       return right.kind === 'number' && right.value === left.value;
+    case 'duration':
     case 'temporal':
-      return right.kind === 'temporal' && right.value === left.value;
+      return right.kind === left.kind && right.value === left.value;
     case 'iri':
       return right.kind === 'iri' && right.iri === left.iri && right.label === left.label;
     case 'literals':
@@ -256,6 +265,7 @@ export function isCedarFieldValue(value: unknown): value is CedarEmbeddableField
     case 'none':
       return true;
     case 'literal':
+    case 'duration':
     case 'temporal':
       return typeof candidate['value'] === 'string';
     case 'number':

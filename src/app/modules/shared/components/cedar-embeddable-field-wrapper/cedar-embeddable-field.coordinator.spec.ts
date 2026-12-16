@@ -663,3 +663,93 @@ describe('runtime host value validation', () => {
     expect(fixture.componentInstance.currentValueValid).toBe(true);
   });
 });
+
+describe('Duration in CEF', () => {
+  const minutes = () =>
+    artifactOf(
+      CedarBuilders.durationFieldBuilder()
+        .withSchemaName('Elapsed')
+        .withTitle('Elapsed')
+        .withDescription('Elapsed time')
+        .withCoarsestGranularity('minute')
+        .withFinestGranularity('minute')
+        .build(),
+    );
+  for (const readOnlyMode of [true, false]) {
+    it('shows an equivalent amount without changing the host literal, readOnly=' + readOnlyMode, async () => {
+      const m = await mount(minutes(), { readOnlyMode });
+      m.element.value = { kind: 'duration', value: 'PT1H30M' };
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+      m.fixture.detectChanges();
+      const parts = m.fixture.debugElement.queryAll(By.css('input[data-unit]'));
+      expect(parts).toHaveLength(1);
+      const input = parts[0].nativeElement as HTMLInputElement;
+      expect(input.value).toBe('90');
+      expect(input.readOnly).toBe(readOnlyMode);
+      expect(m.element.currentValue).toEqual({ kind: 'duration', value: 'PT1H30M' });
+
+      m.element.value = { kind: 'duration', value: 'PT30S' };
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+      m.fixture.detectChanges();
+      expect(m.fixture.debugElement.query(By.css('input[data-unit]')).nativeElement.value).toBe('');
+      expect(m.fixture.debugElement.query(By.css('bdi')).nativeElement.textContent).toBe('PT30S');
+      expect(m.element.currentValue).toEqual({ kind: 'duration', value: 'PT30S' });
+      expect(m.element.dataQualityReport).toMatchObject({ valid: false, canSave: true });
+      expect(m.changes).toEqual([]);
+    });
+  }
+  it('preserves inexact answers until correction, separates zero from clearing and blocks fractions', async () => {
+    const m = await mount(minutes());
+    m.element.value = { kind: 'duration', value: 'PT30S' };
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    m.fixture.detectChanges();
+    expect(m.fixture.debugElement.query(By.css('bdi')).nativeElement.textContent).toBe('PT30S');
+    expect(m.element.currentValue).toEqual({ kind: 'duration', value: 'PT30S' });
+    expect(m.element.dataQualityReport).toMatchObject({ valid: false, canSave: true });
+    const input = m.fixture.debugElement.query(By.css('input[data-unit]')).nativeElement as HTMLInputElement;
+    for (const [text, value] of [
+      ['1', 'PT1M'],
+      ['0', 'PT0S'],
+      ['1.5', null],
+      ['', ''],
+    ] as const) {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+      if (value === null) expect(m.element.dataQualityReport).toMatchObject({ valid: false, canSave: false });
+      else expect(m.element.currentValue).toEqual(value ? { kind: 'duration', value } : { kind: 'none' });
+    }
+  });
+
+  it('groups signed components under the field label and keeps decimal seconds exact', async () => {
+    const m = await mount(
+      artifactOf(CedarBuilders.durationFieldBuilder().withTitle('Offset').withSchemaName('Offset').build()),
+    );
+    const root = m.fixture.debugElement.query(By.css('fieldset'));
+    expect(root.nativeElement.getAttribute('aria-label')).toBe('Offset');
+    const boxes = root.queryAll(By.css('input[data-unit]')).map((el) => el.nativeElement as HTMLInputElement);
+    expect(boxes.map((box) => box.dataset['unit'])).toEqual(['year', 'month', 'day', 'hour', 'minute', 'second']);
+    expect(root.queryAll(By.css('select,mat-select'))).toHaveLength(0);
+    const sign = root.query(By.css('input[type=checkbox]')).nativeElement as HTMLInputElement;
+    sign.click();
+    m.fixture.detectChanges();
+    expect(m.element.currentValue).toEqual({ kind: 'none' });
+    for (const [i, digits] of [
+      [2, '1'],
+      [3, '2'],
+      [4, '30'],
+      [5, '0,00000000000000001'],
+    ] as const) {
+      boxes[i].value = digits;
+      boxes[i].dispatchEvent(new Event('input'));
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+    }
+    expect(m.element.currentValue).toEqual({ kind: 'duration', value: '-P1DT2H30M0.00000000000000001S' });
+    expect(m.element.dataQualityReport.canSave).toBe(true);
+  });
+});

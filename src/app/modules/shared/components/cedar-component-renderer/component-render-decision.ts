@@ -20,6 +20,7 @@ export type FieldRendererKind =
   | 'select'
   | 'attribute-value'
   | 'multiple-choice'
+  | 'duration'
   | 'datetime'
   | 'link'
   | 'orcid'
@@ -55,6 +56,7 @@ export const FIELD_RENDERER_ROUTES = [
   { inputType: InputType.list, renderer: 'select' },
   { inputType: InputType.attributeValue, renderer: 'attribute-value' },
   { inputType: InputType.radio, renderer: 'multiple-choice' },
+  { inputType: InputType.duration, renderer: 'duration' },
   { inputType: InputType.temporal, renderer: 'datetime' },
   { inputType: InputType.link, renderer: 'link' },
   { inputType: InputType.orcid, renderer: 'orcid' },

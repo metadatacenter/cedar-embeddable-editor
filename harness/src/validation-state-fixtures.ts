@@ -5,18 +5,20 @@ const { CedarBuilders, CedarWriters, TemporalType, TemporalGranularity } = (
 ) as typeof Model;
 
 /** Model-built fixtures shared by real Angular and browser transition tests. No test runtime dependencies. */
-export function draftTemplate(depth: number, type: 'temporal' | 'attrValue' | 'text'): object {
+export function draftTemplate(depth: number, type: 'duration' | 'temporal' | 'attrValue' | 'text'): object {
   const field =
-    type === 'temporal'
-      ? CedarBuilders.temporalFieldBuilder()
-          .withSchemaName('f')
-          .withTitle('f')
-          .withTemporalType(TemporalType.DATETIME)
-          .withTemporalGranularity(TemporalGranularity.MINUTE)
-          .build()
-      : type === 'text'
-        ? CedarBuilders.textFieldBuilder().withSchemaName('f').withTitle('f').build()
-        : CedarBuilders.attributeValueFieldBuilder().withSchemaName('f').withTitle('f').build();
+    type === 'duration'
+      ? CedarBuilders.durationFieldBuilder().withSchemaName('f').withTitle('f').build()
+      : type === 'temporal'
+        ? CedarBuilders.temporalFieldBuilder()
+            .withSchemaName('f')
+            .withTitle('f')
+            .withTemporalType(TemporalType.DATETIME)
+            .withTemporalGranularity(TemporalGranularity.MINUTE)
+            .build()
+        : type === 'text'
+          ? CedarBuilders.textFieldBuilder().withSchemaName('f').withTitle('f').build()
+          : CedarBuilders.attributeValueFieldBuilder().withSchemaName('f').withTitle('f').build();
   let element: TemplateElement | null = null;
   for (let level = depth - 1; level >= 0; level--) {
     const builder = CedarBuilders.templateElementBuilder().withSchemaName(`level${level}`).withTitle(`level${level}`);

@@ -14,7 +14,7 @@ export class DataObjectUtil {
    * Which slot depends only on what kind of field it is, and the parsed
    * component already says: an IRI-valued field gets `{}`, because its value
    * will be an `@id` and there is no `@value` to be null; a controlled term
-   * likewise; everything else gets `{'@value': null}`. Numeric and temporal
+   * likewise; everything else gets `{'@value': null}`. Numeric, duration and temporal
    * fields carry their `@type` alongside in the full copy.
    *
    * These used to be answered by re-reading the field's own slice of the raw
@@ -96,7 +96,7 @@ export class DataObjectUtil {
   }
 
   /**
-   * The XSD type a numeric or temporal value carries alongside itself in the
+   * The XSD type a numeric, duration or temporal value carries alongside itself in the
    * full copy, or null for every other field.
    *
    * Public because it is needed in two places that must agree: the initial
@@ -107,7 +107,12 @@ export class DataObjectUtil {
    * just made fails and the value is lost.
    */
   static xsdTypeForFullCopy(component: FieldComponent): string | null {
-    return component?.numberInfo?.numberType ?? component?.valueInfo?.temporalType ?? null;
+    return (
+      component?.numberInfo?.numberType ??
+      component?.valueInfo?.temporalType ??
+      component?.valueInfo?.duration?.durationType ??
+      null
+    );
   }
 
   static arraysEqual(arr1: unknown[], arr2: unknown[]): boolean {

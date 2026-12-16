@@ -41,14 +41,9 @@ const flatten = async (entry) => {
     entryPoints: [entry],
     bundle: true,
     format: 'iife',
-    /*
-     * Whitespace only. The input is already minified, downleveled and
-     * tree-shaken by Angular, so re-mangling names or rewriting syntax would add
-     * risk for nothing — but esbuild re-prints what it parses, and printing
-     * minified input with default formatting inflated the artifact by 543,029
-     * bytes, past its own size ceiling. This undoes that formatting and touches
-     * nothing else.
-     */
+    // Flattening introduces new local bindings and disambiguates names across chunks.
+    // Shorten those identifiers while retaining property names and Angular's syntax.
+    minifyIdentifiers: true,
     minifyWhitespace: true,
     write: false,
     logLevel: 'silent',

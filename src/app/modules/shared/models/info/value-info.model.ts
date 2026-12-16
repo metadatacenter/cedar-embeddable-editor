@@ -1,3 +1,4 @@
+import type { DurationRules } from 'cedar-model-typescript-library';
 import { AuthorityTerm } from '../authority/authority-search-response.model';
 
 /**
@@ -19,6 +20,7 @@ export class ValueInfo {
   defaultValue: string | number | boolean | AuthorityTerm | null = null;
   minLength: number | null = null;
   maxLength: number | null = null;
+  duration: (DurationRules & { durationType: string }) | null = null;
   temporalType: string | null = null;
   /**
    * `_valueConstraints.regex`. Present in templates — 150 occurrences across the

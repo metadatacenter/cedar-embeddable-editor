@@ -333,6 +333,14 @@ Malformed runtime payloads are also rejected, including assignments made before 
 field arrives. Accepted values and artifacts are copied; host mutation after an
 assignment does not change the editor. Getters and events return detached values.
 
+A Duration field accepts and returns one signed XSD literal such as
+`{ kind: 'duration', value: 'P1DT2H' }`. The permitted units come from the field's
+effective constraints. For example, a minutes-only field shows `PT1H30M` as 90
+minutes and returns the original spelling until edited. An amount it cannot show
+exactly, such as `PT30S`, remains visible and savable with a constraint finding.
+Malformed input blocks saving. Check validity before using a value as a default.
+Clearing all boxes returns `{ kind: 'none' }`. Entering zero returns `PT0S`.
+
 A numeric value has the shape `{ kind: 'number', value: number | string }`.
 Ordinary numbers remain numbers. When converting to a JavaScript number would lose
 significant digits, exceed its range, or produce an integer outside its safe range,

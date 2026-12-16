@@ -1,0 +1,24 @@
+@use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
+
+:host {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: tokens.$space-2;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+mat-form-field {
+  width: 8em;
+  max-width: 100%;
+  min-width: 0;
+}

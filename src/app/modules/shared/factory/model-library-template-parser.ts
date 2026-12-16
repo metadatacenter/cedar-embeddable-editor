@@ -22,6 +22,7 @@ import {
   JsonNode,
   ChildDeploymentInfo,
   MultipleChoiceListField,
+  DurationField,
   NumericField,
   RadioField,
   SingleChoiceListField,
@@ -423,6 +424,15 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     // parsed field.
     fc.valueInfo.requiredValue = childInfo.requiredValue;
 
+    if (fieldType === CedarFieldType.DURATION) {
+      const { durationType, minValue, maxValue, coarsestGranularity, finestGranularity, defaultValue } = (
+        field as DurationField
+      ).valueConstraints;
+      fc.valueInfo.duration = { durationType, minValue, maxValue, coarsestGranularity, finestGranularity };
+      fc.valueInfo.defaultValue = defaultValue ?? null;
+    }
+
+    // The model accessors resolve constraint settings and legacy UI settings independently.
     if (isTemporalField(field)) {
       fc.basicInfo.timezoneEnabled = field.timezoneEnabled === true;
       fc.basicInfo.inputTimeFormat = field.inputTimeFormat.getValue();

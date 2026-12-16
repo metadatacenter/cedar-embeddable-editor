@@ -59,6 +59,9 @@ export function carriedValue(before: FieldComponent, after: FieldComponent, answ
 export function compatibleDraft(before: FieldComponent, after: FieldComponent): boolean {
   return (
     before.basicInfo.inputType === after.basicInfo.inputType &&
+    (after.basicInfo.inputType !== InputType.duration ||
+      (before.valueInfo.duration?.coarsestGranularity === after.valueInfo.duration?.coarsestGranularity &&
+        before.valueInfo.duration?.finestGranularity === after.valueInfo.duration?.finestGranularity)) &&
     (after.basicInfo.inputType !== InputType.temporal ||
       deepEqual(temporalConfiguration(before), temporalConfiguration(after)))
   );

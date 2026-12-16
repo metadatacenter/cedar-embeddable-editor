@@ -21,6 +21,7 @@ const FIELD_TYPE_ICONS: Readonly<Record<string, string>> = {
   [InputType.list]: 'field-list',
   [InputType.checkbox]: 'field-checkbox',
   [InputType.radio]: 'field-radio',
+  [InputType.duration]: 'field-duration',
   [InputType.temporal]: 'field-date',
   [InputType.image]: 'field-image',
   [InputType.youtube]: 'field-video',

@@ -97,6 +97,25 @@ exports[`the slot a multi field starts with > doi 1`] = `
 }
 `;
 
+exports[`the slot a multi field starts with > duration 1`] = `
+{
+  "holds": [
+    null,
+    null,
+  ],
+  "written": [
+    {
+      "@type": "xsd:duration",
+      "@value": null,
+    },
+    {
+      "@type": "xsd:duration",
+      "@value": null,
+    },
+  ],
+}
+`;
+
 exports[`the slot a multi field starts with > email 1`] = `
 {
   "holds": [
@@ -362,6 +381,16 @@ exports[`the slot a single field starts with > doi 1`] = `
 {
   "holds": null,
   "written": {},
+}
+`;
+
+exports[`the slot a single field starts with > duration 1`] = `
+{
+  "holds": null,
+  "written": {
+    "@type": "xsd:duration",
+    "@value": null,
+  },
 }
 `;
 

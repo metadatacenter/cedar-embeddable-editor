@@ -32,6 +32,7 @@ import { CedarInputCheckboxComponent } from './components/cedar-input-checkbox/c
 import { CedarInputSelectComponent } from './components/cedar-input-select/cedar-input-select.component';
 import { CedarInputAttributeValueComponent } from './components/cedar-input-attribute-value/cedar-input-attribute-value.component';
 import { CedarInputMultipleChoiceComponent } from './components/cedar-input-multiple-choice/cedar-input-multiple-choice.component';
+import { CedarInputDurationComponent } from './components/cedar-input-duration/cedar-input-duration.component';
 import { CedarInputDatetimeComponent } from './components/cedar-input-datetime/cedar-input-datetime.component';
 import { CedarInputLinkComponent } from './components/cedar-input-link/cedar-input-link.component';
 import { CedarInputNumericComponent } from './components/cedar-input-numeric/cedar-input-numeric.component';
@@ -99,6 +100,7 @@ import { CedarInputDoiComponent } from './components/cedar-input-doi/cedar-input
     CedarInputSelectComponent,
     CedarInputAttributeValueComponent,
     CedarInputMultipleChoiceComponent,
+    CedarInputDurationComponent,
     CedarInputDatetimeComponent,
     CedarInputLinkComponent,
     CedarInputOrcidComponent,
@@ -155,6 +157,7 @@ import { CedarInputDoiComponent } from './components/cedar-input-doi/cedar-input
     CedarInputSelectComponent,
     CedarInputAttributeValueComponent,
     CedarInputMultipleChoiceComponent,
+    CedarInputDurationComponent,
     CedarInputDatetimeComponent,
     CedarInputLinkComponent,
     CedarStaticRichTextComponent,
