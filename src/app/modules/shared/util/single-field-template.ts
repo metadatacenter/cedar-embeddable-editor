@@ -1,11 +1,11 @@
 import {
   AbstractFieldChildDeploymentInfoBuilder,
   BiboStatus,
-  CedarBuilders,
   CedarReaders,
   JsonNode,
   JsonSourcePolicy,
   SchemaVersion,
+  TemplateBuilder,
   TemplateField,
 } from 'cedar-model-typescript-library';
 import { getStrictJsonWriters } from './cedar-writers-cache';
@@ -106,7 +106,7 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
     .getTemplateFieldReader()
     .readFromObject(withStandInName(fieldJson)).field;
   field = restoreStatedName(field, fieldJson);
-  let template = CedarBuilders.templateBuilder()
+  let template = new TemplateBuilder()
     .withAtId(SINGLE_FIELD_TEMPLATE_ID)
     .withSchemaName(SINGLE_FIELD_TEMPLATE_NAME)
     .withSchemaVersion(SchemaVersion.CURRENT)
