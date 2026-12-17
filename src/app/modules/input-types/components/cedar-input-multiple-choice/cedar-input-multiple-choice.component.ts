@@ -56,7 +56,7 @@ export class CedarInputMultipleChoiceComponent extends CedarUIDirective implemen
     this.optionsToRender = this.booleanField
       ? [true, false].map((value) => ({
           value,
-          label: value ? 'Generic.Yes' : 'Generic.No',
+          label: value ? 'Generic.True' : 'Generic.False',
           selectedByDefault: componentToRender.valueInfo.defaultValue === value,
         }))
       : componentToRender.choiceInfo.choices.map((choice) => ({ ...choice, value: choice.label }));

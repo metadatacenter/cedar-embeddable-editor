@@ -177,7 +177,7 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
   await sync();
   expect(
     fixture.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
-  ).toEqual(['Yes', 'No']);
+  ).toEqual(['True', 'False']);
   const answers: unknown[] = [];
   fixture.nativeElement.addEventListener('metadataChange', (e: CustomEvent) => answers.push(e.detail.value));
   const radios = fixture.debugElement.queryAll(By.css('input[type=radio]'));
@@ -205,7 +205,7 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
   restored.detectChanges();
   expect(
     restored.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
-  ).toEqual(['Igen', 'Nem']);
+  ).toEqual(['Igaz', 'Hamis']);
   expect(restored.componentInstance.currentMetadata).toMatchObject({
     Frozen: { '@type': 'xsd:boolean', '@value': false },
   });
