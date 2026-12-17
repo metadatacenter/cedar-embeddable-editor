@@ -150,16 +150,6 @@ export interface CeeJsonObject {
   [key: string]: CeeJsonValue;
 }
 
-/** Opaque JSON recovery state, including unfinished controls; never submit it as an artifact. */
-export interface CeeRecoveryDraft {
-  format: 'cedar-cee-draft';
-  version: 2;
-  /** Opaque exact-JSON payload serialized via JsonSourcePolicy; safe for JSON.stringify and Web Storage. */
-  state: string;
-  /** Whether the draft holds unfinished or invalid field input beyond `currentMetadata`. */
-  hasUnfinishedDrafts: boolean;
-}
-
 /** A submitted form and an occurrence-safe acknowledgement of its repository identities. */
 export interface CeeSaveSnapshot {
   readonly metadata: CeeJsonObject;
@@ -503,14 +493,6 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
    * names no template, as one from an unsaved template does, since no repository stores it.
    */
   readonly captureSave: () => CeeSaveSnapshot | null;
-
-  /**
-   * Captures accepted values and unfinished input, independently of validity. Null while no readable
-   * form is loaded, and while the instance names no template, since no metadata can be written for it.
-   */
-  readonly captureDraft: () => CeeRecoveryDraft | null;
-  /** Restore into a fresh, connected element; throws without changing the form if incompatible or malformed. */
-  readonly restoreDraft: (draft: CeeRecoveryDraft) => void;
 
   /**
    * The instance as CEDAR YAML. Read-only. The empty string when no YAML can be written: while the

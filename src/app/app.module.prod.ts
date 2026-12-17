@@ -67,10 +67,6 @@ export class AppModuleProd implements DoBootstrap {
         {
           reveal: () => Promise.resolve(false),
           captureSave: () => null,
-          captureDraft: () => null,
-          restoreDraft: () => {
-            throw new Error(`Connect <${CEDAR_CUSTOM_ELEMENT_NAME}> to the document before calling restoreDraft().`);
-          },
         },
       ),
     );

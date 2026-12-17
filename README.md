@@ -154,15 +154,7 @@ template does. `currentMetadata` is likewise the empty object while the instance
 input is rejected or the instance names no template. The form from an unsaved
 template is shown all the same, so a host that reads an empty `currentMetadata`
 as a refusal assigns only a template that has an identifier. For an instance
-that names no template, `captureDraft()` and `captureSave()` return `null`.
-
-For recovery across reloads, `captureDraft()` returns a JSON-serializable recovery document
-containing the template, accepted metadata and unfinished field input. This is **not** a
-server-saveable artifact. A host can give it to `restoreDraft(draft)` on a fresh element;
-the method returns `false` without consuming the artifact inputs if the format, version or
-input addresses cannot be restored. Restored input participates in ordinary validation.
-The host owns storage, account and deployment scoping, retention and fresh permission/revision
-checks; restoring a draft grants no write permission. Configure the fresh element normally.
+that names no template, `captureSave()` returns `null`.
 
 For repository saves, call `captureSave()` immediately before submitting its `metadata`.
 If `needsElementIds` is true, read the stored instance after a successful write and verify

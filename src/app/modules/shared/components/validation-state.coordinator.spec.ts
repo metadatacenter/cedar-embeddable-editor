@@ -148,7 +148,7 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
   const create = () => TestBed.createComponent(CedarEmbeddableMetadataEditorWrapperComponent);
   const fixture = create();
   const editor = fixture.componentInstance;
-  editor.templateObject = {
+  const template = {
     type: 'template',
     modelVersion: '1.6.0',
     name: 'Specimen study',
@@ -169,6 +169,7 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
       },
     ],
   };
+  editor.templateObject = template;
   const sync = async () => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -189,7 +190,7 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
   expect(editor.currentMetadata).toMatchObject({ Frozen: { '@type': 'xsd:boolean', '@value': false } });
   expect(editor.currentMetadataYaml).toContain('value: false');
   expect(editor.handlerContext.dataContext.dataQualityReport!.problems).toEqual([]);
-  const before = editor.captureDraft()!;
+  const savedInstance = editor.captureSave()!.metadata;
   fixture.debugElement.query(By.css('.choice-clear-button')).nativeElement.click();
   await sync();
   expect(answers).toEqual([true, false, null]);
@@ -197,19 +198,22 @@ it('publishes native Boolean edits, then restores a host snapshot to undo Clear'
   expect(editor.handlerContext.dataContext.dataQualityReport!.problems.map((p) => p.code)).toEqual(['required']);
   expect(editor.handlerContext.dataContext.dataQualityReport!.canSave).toBe(true);
   fixture.destroy();
-  const restored = create();
-  restored.componentInstance.config = { defaultLanguage: 'hu' };
-  restored.componentInstance.restoreDraft(before);
-  restored.detectChanges();
-  await restored.whenStable();
-  restored.detectChanges();
+  const reopened = create();
+  reopened.componentInstance.config = { defaultLanguage: 'hu' };
+  reopened.componentInstance.templateAndInstanceObject = {
+    templateObject: template,
+    instanceObject: savedInstance,
+  };
+  reopened.detectChanges();
+  await reopened.whenStable();
+  reopened.detectChanges();
   expect(
-    restored.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
+    reopened.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
   ).toEqual(['Igaz', 'Hamis']);
-  expect(restored.componentInstance.currentMetadata).toMatchObject({
+  expect(reopened.componentInstance.currentMetadata).toMatchObject({
     Frozen: { '@type': 'xsd:boolean', '@value': false },
   });
-  expect(restored.debugElement.queryAll(By.css('input[type=radio]')).map((r) => r.nativeElement.checked)).toEqual([
+  expect(reopened.debugElement.queryAll(By.css('input[type=radio]')).map((r) => r.nativeElement.checked)).toEqual([
     false,
     true,
   ]);
