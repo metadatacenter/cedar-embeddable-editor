@@ -139,3 +139,78 @@ it('refreshes the same minutes widget when paging between exact and inexact dura
   expect(widget.query(By.css('bdi')).nativeElement.textContent).toBe('PT30S');
   fixture.destroy();
 });
+
+it('publishes native Boolean edits, then restores a host snapshot to undo Clear', async () => {
+  await TestBed.configureTestingModule({
+    imports: [SharedModule],
+    providers: [provideHttpClient(), provideTranslateService()],
+  }).compileComponents();
+  const create = () => TestBed.createComponent(CedarEmbeddableMetadataEditorWrapperComponent);
+  const fixture = create();
+  const editor = fixture.componentInstance;
+  editor.templateObject = {
+    type: 'template',
+    modelVersion: '1.6.0',
+    name: 'Specimen study',
+    description: 'Sample handling',
+    id: 'https://repo.metadatacenter.org/templates/50000000-0000-4000-8000-000000000500',
+    children: [
+      {
+        key: 'Frozen',
+        type: 'boolean-field',
+        modelVersion: '1.6.0',
+        name: 'Frozen',
+        datatype: 'xsd:boolean',
+        description: 'Was the specimen frozen before extraction?',
+        configuration: {
+          required: true,
+          propertyIri: 'https://schema.metadatacenter.org/properties/50000000-0000-4000-8000-000000000710',
+        },
+      },
+    ],
+  };
+  const sync = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  await sync();
+  expect(
+    fixture.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
+  ).toEqual(['Yes', 'No']);
+  const answers: unknown[] = [];
+  fixture.nativeElement.addEventListener('metadataChange', (e: CustomEvent) => answers.push(e.detail.value));
+  const radios = fixture.debugElement.queryAll(By.css('input[type=radio]'));
+  expect(radios.map((r) => r.nativeElement.checked)).toEqual([false, false]);
+  for (const i of [0, 1]) {
+    radios[i].nativeElement.click();
+    await sync();
+  }
+  expect(editor.currentMetadata).toMatchObject({ Frozen: { '@type': 'xsd:boolean', '@value': false } });
+  expect(editor.currentMetadataYaml).toContain('value: false');
+  expect(editor.handlerContext.dataContext.dataQualityReport!.problems).toEqual([]);
+  const before = editor.captureDraft()!;
+  fixture.debugElement.query(By.css('.choice-clear-button')).nativeElement.click();
+  await sync();
+  expect(answers).toEqual([true, false, null]);
+  expect(editor.currentMetadata).toMatchObject({ Frozen: { '@type': 'xsd:boolean', '@value': null } });
+  expect(editor.handlerContext.dataContext.dataQualityReport!.problems.map((p) => p.code)).toEqual(['required']);
+  expect(editor.handlerContext.dataContext.dataQualityReport!.canSave).toBe(true);
+  fixture.destroy();
+  const restored = create();
+  restored.componentInstance.config = { defaultLanguage: 'hu' };
+  restored.componentInstance.restoreDraft(before);
+  restored.detectChanges();
+  await restored.whenStable();
+  restored.detectChanges();
+  expect(
+    restored.debugElement.queryAll(By.css('mat-radio-button')).map((r) => r.nativeElement.textContent.trim()),
+  ).toEqual(['Igen', 'Nem']);
+  expect(restored.componentInstance.currentMetadata).toMatchObject({
+    Frozen: { '@type': 'xsd:boolean', '@value': false },
+  });
+  expect(restored.debugElement.queryAll(By.css('input[type=radio]')).map((r) => r.nativeElement.checked)).toEqual([
+    false,
+    true,
+  ]);
+});

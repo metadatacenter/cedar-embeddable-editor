@@ -36,7 +36,7 @@ function holdsLiteralList(component: FieldComponent): boolean {
  * A union rather than a string, because the distinctions are real ones the model
  * already makes and a host has to make again the moment it writes the value back: a
  * number is a number, a term is an IRI with a label, and a checkbox group holds a set.
- * Flattening all six to text is what leaves a caller parsing its own output.
+ * Flattening them all to text is what leaves a caller parsing its own output.
  *
  * `none` is what an unfilled field reports, and also what a numeric field reports
  * while it holds something that is not a number — `-` on the way to `-3.5`. The
@@ -54,7 +54,7 @@ export function readFieldValue(component: FieldComponent, handlerContext: Handle
     const entries = isInstanceArray(node) ? node : [];
     const values = entries
       .map((entry) => InstanceValueNode.literal(entry))
-      .filter((value): value is string => value !== null && value !== undefined && value !== '');
+      .filter((value): value is string => typeof value === 'string' && value !== '');
     return values.length === 0 ? { kind: 'none' } : { kind: 'literals', values };
   }
   if (isIriValued(component)) {
@@ -66,7 +66,10 @@ export function readFieldValue(component: FieldComponent, handlerContext: Handle
   }
 
   const literal = InstanceValueNode.literal(node);
-  if (literal === null || literal === undefined || literal === '') {
+  if (component.basicInfo.inputType === InputType.boolean) {
+    return typeof literal === 'boolean' ? { kind: 'boolean', value: literal } : { kind: 'none' };
+  }
+  if (typeof literal === 'boolean' || literal === null || literal === undefined || literal === '') {
     return { kind: 'none' };
   }
   if (component.basicInfo.inputType === InputType.numeric) {
@@ -100,7 +103,7 @@ function readAttributes(component: FieldComponent, handlerContext: HandlerContex
   const values: Record<string, string | null> = {};
   for (const slot of slots) {
     if (slot instanceof InstanceDataAttributeValueFieldName && slot.name !== '') {
-      values[slot.name] = InstanceValueNode.literal(parent.values[slot.name]) ?? null;
+      values[slot.name] = InstanceValueNode.text(parent.values[slot.name]);
     }
   }
   return Object.keys(values).length === 0 ? { kind: 'none' } : { kind: 'attributes', values };
@@ -171,13 +174,15 @@ export function writeFieldValue(
    * takes a literal, and the field takes a number.
    */
   const literalKind =
-    inputType === InputType.duration
-      ? '"duration"'
-      : inputType === InputType.numeric
-        ? '"number"'
-        : inputType === InputType.temporal
-          ? '"temporal"'
-          : '"literal"';
+    inputType === InputType.boolean
+      ? '"boolean"'
+      : inputType === InputType.duration
+        ? '"duration"'
+        : inputType === InputType.numeric
+          ? '"number"'
+          : inputType === InputType.temporal
+            ? '"temporal"'
+            : '"literal"';
 
   switch (value.kind) {
     case 'literal':
@@ -188,6 +193,7 @@ export function writeFieldValue(
       return inputType === InputType.numeric
         ? (handlerContext.changeValue(component, String(value.value), null, 'host'), null)
         : refusal(value, inputType, literalKind);
+    case 'boolean':
     case 'duration':
     case 'temporal':
       return inputType === value.kind
@@ -220,6 +226,7 @@ export function sameFieldValue(left: CedarEmbeddableFieldValue, right: CedarEmbe
       return right.kind === 'literal' && right.value === left.value;
     case 'number':
       return right.kind === 'number' && right.value === left.value;
+    case 'boolean':
     case 'duration':
     case 'temporal':
       return right.kind === left.kind && right.value === left.value;
@@ -264,6 +271,8 @@ export function isCedarFieldValue(value: unknown): value is CedarEmbeddableField
   switch (candidate['kind']) {
     case 'none':
       return true;
+    case 'boolean':
+      return typeof candidate['value'] === 'boolean';
     case 'literal':
     case 'duration':
     case 'temporal':

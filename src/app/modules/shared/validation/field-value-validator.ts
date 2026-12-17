@@ -1,4 +1,5 @@
 import {
+  BooleanPolicy,
   TextPolicy,
   FieldValuePolicy,
   ValidationField,
@@ -49,7 +50,8 @@ export class FieldValueValidator {
       if (n.decimalPlace !== null && n.decimalPlace !== undefined) constraints['decimalPlace'] = n.decimalPlace;
     }
     const choices = component.choiceInfo?.choices;
-    if (!v.duration && choices !== null && choices !== undefined) constraints['literals'] = choices;
+    if (component.basicInfo.inputType === InputType.boolean) constraints['booleanType'] = BooleanPolicy.DATATYPE;
+    else if (!v.duration && choices !== null && choices !== undefined) constraints['literals'] = choices;
 
     const result: ValidationField = {
       ...(component.basicInfo.inputType === InputType.controlled && !plainValue
@@ -176,7 +178,12 @@ export class FieldValueValidator {
       return [this.problem(component, path, ValidationCode.iriMalformed, 'The stored IRI is empty.', null)];
     }
     const typed = FieldValuePolicy.validateNode(this.field(component), JsonTemplateInstanceWriter.writeValueNode(node))
-      .filter((finding) => finding.code === 'valueType' || finding.code === 'missingProperty')
+      .filter(
+        (finding) =>
+          (component.basicInfo.inputType === InputType.boolean && finding.code === 'valueShape') ||
+          finding.code === 'valueType' ||
+          finding.code === 'missingProperty',
+      )
       .map((finding) =>
         this.problem(component, path, finding.code, finding.message, JsonTemplateInstanceWriter.writeValueNode(node)),
       );

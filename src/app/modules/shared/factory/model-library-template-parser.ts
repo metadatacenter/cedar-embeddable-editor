@@ -22,6 +22,7 @@ import {
   JsonNode,
   ChildDeploymentInfo,
   MultipleChoiceListField,
+  BooleanField,
   DurationField,
   NumericField,
   RadioField,
@@ -423,6 +424,10 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     // library resolves it onto the child's deployment info rather than the
     // parsed field.
     fc.valueInfo.requiredValue = childInfo.requiredValue;
+
+    if (fieldType === CedarFieldType.BOOLEAN) {
+      fc.valueInfo.defaultValue = (field as BooleanField).valueConstraints.defaultValue;
+    }
 
     if (fieldType === CedarFieldType.DURATION) {
       const { durationType, minValue, maxValue, coarsestGranularity, finestGranularity, defaultValue } = (

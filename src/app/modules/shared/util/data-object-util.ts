@@ -1,4 +1,8 @@
-import { InstanceDataAttributeValueFieldName } from 'cedar-model-typescript-library';
+import {
+  BooleanPolicy,
+  InstanceDataBooleanAtom,
+  InstanceDataAttributeValueFieldName,
+} from 'cedar-model-typescript-library';
 import { InstanceValueNode } from './instance-value-node';
 import { FieldComponent } from '../models/component/field-component.model';
 import { InputType } from '../models/input-type.model';
@@ -14,7 +18,7 @@ export class DataObjectUtil {
    * Which slot depends only on what kind of field it is, and the parsed
    * component already says: an IRI-valued field gets `{}`, because its value
    * will be an `@id` and there is no `@value` to be null; a controlled term
-   * likewise; everything else gets `{'@value': null}`. Numeric, duration and temporal
+   * likewise; everything else gets `{'@value': null}`. Boolean, numeric, duration and temporal
    * fields carry their `@type` alongside in the full copy.
    *
    * These used to be answered by re-reading the field's own slice of the raw
@@ -49,6 +53,9 @@ export class DataObjectUtil {
     }
 
     const declared = component.valueInfo.defaultValue;
+    if (component.basicInfo.inputType === InputType.boolean) {
+      return typeof declared === 'boolean' ? [InstanceDataBooleanAtom.of(declared)] : [];
+    }
     if (isAuthorityTerm(declared)) {
       return [InstanceValueNode.iriValue(declared.iri, declared.label)];
     }
@@ -96,7 +103,7 @@ export class DataObjectUtil {
   }
 
   /**
-   * The XSD type a numeric, duration or temporal value carries alongside itself in the
+   * The XSD type a Boolean, numeric, duration or temporal value carries alongside itself in the
    * full copy, or null for every other field.
    *
    * Public because it is needed in two places that must agree: the initial
@@ -107,6 +114,7 @@ export class DataObjectUtil {
    * just made fails and the value is lost.
    */
   static xsdTypeForFullCopy(component: FieldComponent): string | null {
+    if (component?.basicInfo?.inputType === InputType.boolean) return BooleanPolicy.DATATYPE;
     return (
       component?.numberInfo?.numberType ??
       component?.valueInfo?.temporalType ??

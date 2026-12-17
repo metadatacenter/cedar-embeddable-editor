@@ -5,6 +5,7 @@ import {
   InstanceDataAttributeValueFieldName,
   InstanceDataEmptyAtom,
   InstanceDataStringAtom,
+  InstanceDataBooleanAtom,
   InstanceDataTypedAtom,
 } from 'cedar-model-typescript-library';
 import { FieldComponent } from '../models/component/field-component.model';
@@ -110,7 +111,8 @@ function unchanged(after: FieldComponent, answer: InstanceNode): InstanceNode | 
   if (!InstanceValueNode.isLiteral(answer) || DataObjectUtil.isIriValued(after)) {
     return null;
   }
-  const datatype = answer instanceof InstanceDataTypedAtom ? answer.type : null;
+  const datatype =
+    answer instanceof InstanceDataBooleanAtom || answer instanceof InstanceDataTypedAtom ? answer.type : null;
   return datatype === DataObjectUtil.xsdTypeForFullCopy(after) ? deepClone(answer) : null;
 }
 
@@ -126,7 +128,11 @@ function restate(before: FieldComponent, after: FieldComponent, answer: Instance
     return DataObjectUtil.isIriValued(after) ? deepClone(answer) : null;
   }
   const text = InstanceValueNode.literal(answer);
-  if (text === null || text === undefined || DataObjectUtil.isIriValued(after)) {
+  if (
+    typeof text !== 'string' ||
+    after.basicInfo.inputType === InputType.boolean ||
+    DataObjectUtil.isIriValued(after)
+  ) {
     return null;
   }
   const datatype = DataObjectUtil.xsdTypeForFullCopy(after);

@@ -1,3 +1,4 @@
+import { InputType } from '../models/input-type.model';
 import { ModelDrafts } from 'cedar-model-typescript-library';
 import { TemplateComponent } from '../models/template/template-component.model';
 import { CedarComponent } from '../models/component/cedar-component.model';
@@ -58,7 +59,11 @@ export class DataObjectBuilderHandler {
         // multi field. Then pad to the schema minimum; never replace a declared
         // default and never build fewer slots than `minItems` requires.
         for (let idx = occurrences.length; idx < multiField.multiInfo.getSafeMinItems(); idx++) {
-          occurrences.push(DataObjectUtil.getEmptyValueWrapper(nonIterableComponent));
+          occurrences.push(
+            component.basicInfo.inputType === InputType.boolean
+              ? this.buildAddedOccurrence(component)!
+              : DataObjectUtil.getEmptyValueWrapper(nonIterableComponent),
+          );
         }
       } else {
         const defaults = DataObjectUtil.getDefaultValueWrappers(nonIterableComponent);

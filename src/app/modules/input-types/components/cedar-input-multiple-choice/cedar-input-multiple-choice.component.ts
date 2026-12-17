@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { InputType } from '../../../shared/models/input-type.model';
 import { FieldComponent } from '../../../shared/models/component/field-component.model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { CedarUIDirective } from '../../../shared/models/ui/cedar-ui-component.model';
@@ -18,10 +19,12 @@ import { MatRadioChange } from '@angular/material/radio';
 export class CedarInputMultipleChoiceComponent extends CedarUIDirective implements OnInit {
   component!: FieldComponent;
   options: FormGroup;
-  selectedChoiceInputControl = new FormControl<string | null>(null, null);
+  selectedChoiceInputControl = new FormControl<string | boolean | null>(null, null);
   @Input({ required: true }) handlerContext!: HandlerContext;
   /** The last value pushed in by `setCurrentValue`, which is typed `unknown` there. */
   selected: unknown;
+  booleanField = false;
+  optionsToRender: readonly { label: string; value: string | boolean; selectedByDefault: boolean }[] = [];
 
   constructor(
     fb: FormBuilder,
@@ -49,19 +52,27 @@ export class CedarInputMultipleChoiceComponent extends CedarUIDirective implemen
 
   @Input({ required: true }) set componentToRender(componentToRender: FieldComponent) {
     this.component = componentToRender;
+    this.booleanField = componentToRender.basicInfo.inputType === InputType.boolean;
+    this.optionsToRender = this.booleanField
+      ? [true, false].map((value) => ({
+          value,
+          label: value ? 'Generic.Yes' : 'Generic.No',
+          selectedByDefault: componentToRender.valueInfo.defaultValue === value,
+        }))
+      : componentToRender.choiceInfo.choices.map((choice) => ({ ...choice, value: choice.label }));
     this.activeComponentRegistry.registerComponent(this.component, this);
   }
 
   inputChanged(event: MatRadioChange): void {
     if (this.readOnlyMode) {
-      this.selectedChoiceInputControl.setValue(typeof this.selected === 'string' ? this.selected : null);
+      this.setCurrentValue(this.selected);
       return;
     }
     this.handlerContext.changeValue(this.component, event.value);
   }
 
   clearValue(): void {
-    this.setValueUIAndModel(null);
+    if (!this.readOnlyMode) this.setValueUIAndModel(null);
   }
 
   private setValueUIAndModel(value: string | null): void {
@@ -74,7 +85,15 @@ export class CedarInputMultipleChoiceComponent extends CedarUIDirective implemen
   }
 
   setCurrentValue(currentValue: unknown): void {
-    this.selectedChoiceInputControl.setValue(typeof currentValue === 'string' ? currentValue : null);
+    this.selectedChoiceInputControl.setValue(
+      this.booleanField
+        ? typeof currentValue === 'boolean'
+          ? currentValue
+          : null
+        : typeof currentValue === 'string'
+          ? currentValue
+          : null,
+    );
     this.selected = currentValue;
   }
 }

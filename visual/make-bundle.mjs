@@ -70,7 +70,18 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
     const parts = [];
     if (polyfills) parts.push(await flatten(polyfills));
     parts.push(await flatten(entry));
-    bundle = Buffer.concat(parts);
+    // Give the flattened script one consistent set of short local identifiers.
+    // Angular already optimized the code. Leave its control flow, property names
+    // (including the public Web Component API) and legal comments intact.
+    const { minify } = await import('terser');
+    const { code } = await minify(Buffer.concat(parts).toString('utf8'), {
+      ecma: 2022,
+      compress: false,
+      mangle: true,
+      format: { ascii_only: true, comments: 'some' },
+    });
+    if (!code) throw new Error('Empty Editor bundle');
+    bundle = Buffer.from(code + '\n');
   }
 
   return {

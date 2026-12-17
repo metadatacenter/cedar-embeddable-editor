@@ -86,9 +86,9 @@ export const buildField = (spec: ChildSpec) => {
     } else {
       throw new Error(`${kind.key} cannot declare a literal default`);
     }
-  } else if (typeof spec.defaultValue === 'number') {
+  } else if (typeof spec.defaultValue === 'number' || typeof spec.defaultValue === 'boolean') {
     if (typeof b?.withDefaultValue !== 'function') {
-      throw new Error(`${kind.key} cannot declare a numeric default`);
+      throw new Error(`${kind.key} cannot declare a scalar default`);
     }
     b = b.withDefaultValue(spec.defaultValue);
   } else if (spec.defaultValue) {
@@ -109,7 +109,7 @@ export const buildField = (spec: ChildSpec) => {
 };
 
 export interface ChildSpec {
-  kind: FieldKind;
+  kind: FieldKind<string | boolean>;
   /** Property name in the template (without the leading underscore). */
   name: string;
   cardinality?: Cardinality;
@@ -120,7 +120,7 @@ export interface ChildSpec {
   /** Literal choices, with either per-option or field-level default selection. */
   options?: Array<{ label: string; selectedByDefault?: boolean }>;
   /** The value a newly built instance should start with. */
-  defaultValue?: string | number | { iri: string; label: string };
+  defaultValue?: string | number | boolean | { iri: string; label: string };
   /**
    * `_ui._size`, which only the two sizeable static kinds carry.
    *

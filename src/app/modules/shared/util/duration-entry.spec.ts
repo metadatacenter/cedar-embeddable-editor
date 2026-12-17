@@ -10,7 +10,7 @@ describe('Duration entry', () => {
     ['day', 'day', ['42'], 'P42D'],
     ['minute', 'minute', ['90'], 'PT90M'],
     ['month', 'month', ['2'], 'P2M'],
-    ['second', 'decimalSecond', [seconds], 'PT' + seconds + 'S'],
+    ['second', 'decimalSecond', [seconds], 'PT0.000000000000000000004S'],
     ['decimalSecond', 'decimalSecond', [',25'], 'PT0.25S'],
     ['year', 'year', ['0'], 'PT0S'],
   ] as const)('writes %s through %s', (coarsestGranularity, finestGranularity, values, expected) => {

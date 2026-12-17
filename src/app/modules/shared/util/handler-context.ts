@@ -259,7 +259,7 @@ export class HandlerContext {
         attributeFieldToCopy = component;
         attributeToCopy = {
           name: slot.name,
-          value: InstanceValueNode.literal(parent.values[slot.name]) ?? null,
+          value: InstanceValueNode.text(parent.values[slot.name]),
         };
       }
     }
@@ -431,7 +431,7 @@ export class HandlerContext {
    */
   changeValue(
     component: FieldComponent,
-    value: string | null,
+    value: string | boolean | null,
     draft: FieldDraft | null = null,
     origin: ValueMutationOrigin = 'user',
   ): void {

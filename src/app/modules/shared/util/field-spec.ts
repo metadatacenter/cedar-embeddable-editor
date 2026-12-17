@@ -261,7 +261,8 @@ export function specHeaderFactsOf(field: FieldComponent): ReadonlyArray<SpecFact
     return [];
   }
 
-  const optionsCarryDefault = inputType === InputType.radio || inputType === InputType.checkbox;
+  const optionsCarryDefault =
+    inputType === InputType.boolean || inputType === InputType.radio || inputType === InputType.checkbox;
   return [
     ...(optionsCarryDefault ? [] : specDefaultFactsOf(field)),
     ...specValueFactsOf(field),

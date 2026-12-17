@@ -20,6 +20,7 @@ const FIELD_TYPE_ICONS: Readonly<Record<string, string>> = {
   [InputType.phoneNumber]: 'field-phone',
   [InputType.list]: 'field-list',
   [InputType.checkbox]: 'field-checkbox',
+  [InputType.boolean]: 'field-boolean',
   [InputType.radio]: 'field-radio',
   [InputType.duration]: 'field-duration',
   [InputType.temporal]: 'field-date',

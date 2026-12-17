@@ -558,6 +558,7 @@ export type CedarEmbeddableFieldValue =
   | { kind: 'literal'; value: string }
   /** A numeric field. Exact decimal strings preserve values a JavaScript number would round. */
   | { kind: 'number'; value: number | string }
+  | { kind: 'boolean'; value: boolean }
   /** One signed XSD duration, retaining the original spelling until edited. */
   | { kind: 'duration'; value: string }
   /** A date or time, as the ISO literal its granularity calls for. */

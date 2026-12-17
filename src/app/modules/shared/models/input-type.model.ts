@@ -16,6 +16,7 @@ export class InputType {
   static phoneNumber = 'phone-number';
   static list = 'list';
   static checkbox = 'checkbox';
+  static boolean = 'boolean';
   static radio = 'radio';
   static duration = 'duration';
   static temporal = 'temporal';

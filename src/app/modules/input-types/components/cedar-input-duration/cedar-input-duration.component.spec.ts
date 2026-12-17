@@ -50,6 +50,19 @@ describe('CedarInputDurationComponent', () => {
     expect(changeValue).toHaveBeenCalledWith(field, '-PT91M', null);
   });
 
+  it('preserves fractional seconds until the user edits them', () => {
+    const { component, field, changeValue } = widget({
+      coarsestGranularity: 'second',
+      finestGranularity: 'decimalSecond',
+    });
+    component.setCurrentValue('PT01.500S');
+    expect(component.answer.value).toBe('PT01.500S');
+    expect(changeValue).not.toHaveBeenCalled();
+    component.boxes[0].value = '02,500';
+    component.edit();
+    expect(changeValue).toHaveBeenCalledWith(field, 'PT2.5S', null);
+  });
+
   it('keeps an inexact answer visible until corrected', () => {
     const { component, field, changeValue } = widget(minutes);
     component.setCurrentValue('PT30S');

@@ -333,6 +333,11 @@ Malformed runtime payloads are also rejected, including assignments made before 
 field arrives. Accepted values and artifacts are copied; host mutation after an
 assignment does not change the editor. Getters and events return detached values.
 
+A Boolean field accepts and returns `{ kind: 'boolean', value: true }` for Yes
+and `{ kind: 'boolean', value: false }` for No. Clear returns `{ kind: 'none' }`.
+The full editor emits native Booleans or `null` on `metadataChange`. Both answers
+satisfy a required field. A declared default applies to new occurrences only.
+
 A Duration field accepts and returns one signed XSD literal such as
 `{ kind: 'duration', value: 'P1DT2H' }`. The permitted units come from the field's
 effective constraints. For example, a minutes-only field shows `PT1H30M` as 90

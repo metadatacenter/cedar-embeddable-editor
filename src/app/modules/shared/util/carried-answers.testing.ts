@@ -429,8 +429,8 @@ export class Reader {
 
 function plain(node: InstanceNode | null): string | null {
   if (node instanceof InstanceDataAttributeValueFieldName) return node.name;
-  const literal = InstanceValueNode.literal(node);
-  if (literal !== undefined) return literal;
+  const literal = InstanceValueNode.text(node);
+  if (literal !== null) return literal;
   const iri = InstanceValueNode.iri(node);
   return iri ?? null;
 }

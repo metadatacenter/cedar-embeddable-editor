@@ -16,6 +16,7 @@
     "incomparable": "Az időtartamok nem hasonlíthatók össze. A határérték betartása nem ellenőrizhető."
   },
   "FieldType": {
+    "boolean": "Logikai",
     "duration": "Időtartam",
     "numeric": "Szám",
     "textfield": "Szöveg",
@@ -55,6 +56,8 @@
     "Value": "érték",
     "AttributeName": "Attribútum név",
     "AttributeValue": "Attribútum érték",
+    "Yes": "Igen",
+    "No": "Nem",
     "Clear": "Törlés",
     "SelectDecimalSecondsFor": "{{label}}, törtmásodpercek megadása",
     "SelectUtcOffset": "UTC-eltolás kiválasztása",

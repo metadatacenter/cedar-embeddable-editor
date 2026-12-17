@@ -460,7 +460,7 @@ export class DataObjectDataValueHandler {
     dataContext: DataContext,
     component: FieldComponent,
     multiInstanceObjectService: MultiInstanceObjectHandler,
-    value: string | null,
+    value: string | boolean | null,
   ): void {
     const path = component.path;
     const inputType = component.basicInfo.inputType;
@@ -470,11 +470,12 @@ export class DataObjectDataValueHandler {
     // type in this full-copy tree, the same as the initial build attaches: a
     // numeric or temporal value keeps its `@type`, without which the server
     // rejects the instance on save.
-    const valueObject = iriValued
-      ? value === null
-        ? InstanceValueNode.emptySlot(true)
-        : InstanceValueNode.iriValue(value)
-      : InstanceValueNode.literalValue(value, DataObjectUtil.xsdTypeForFullCopy(component));
+    const valueObject =
+      iriValued && typeof value !== 'boolean'
+        ? value === null
+          ? InstanceValueNode.emptySlot(true)
+          : InstanceValueNode.iriValue(value)
+        : InstanceValueNode.literalValue(value, DataObjectUtil.xsdTypeForFullCopy(component));
     const representation = dataContext.templateRepresentation;
     if (representation === null) {
       return;

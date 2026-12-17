@@ -753,3 +753,75 @@ describe('Duration in CEF', () => {
     expect(m.element.dataQualityReport.canSave).toBe(true);
   });
 });
+
+describe('Boolean in CEF', () => {
+  const question = () =>
+    artifactOf(
+      CedarBuilders.booleanFieldBuilder()
+        .withSchemaName('Frozen')
+        .withTitle('Frozen')
+        .withDescription('Frozen sample')
+        .build(),
+    );
+  it('reports native answers and returns focus to the cleared radio', async () => {
+    const m = await mount(question());
+    const radios = m.fixture.debugElement
+      .queryAll(By.css('input[type=radio]'))
+      .map((el) => el.nativeElement as HTMLInputElement);
+    expect(radios.map((r) => r.checked)).toEqual([false, false]);
+    expect(m.element.currentValue).toEqual({ kind: 'none' });
+    for (const index of [1, 0, 1]) {
+      radios[index].click();
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+      expect(m.changes.at(-1)?.value).toEqual({ kind: 'boolean', value: index === 0 });
+      expect(m.element.currentValue).toEqual({ kind: 'boolean', value: index === 0 });
+    }
+    const clear = m.fixture.debugElement.query(By.css('.choice-clear-button')).nativeElement as HTMLButtonElement;
+    clear.click();
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    expect(radios.map((r) => r.checked)).toEqual([false, false]);
+    expect(m.changes.at(-1)?.value).toEqual({ kind: 'none' });
+    expect(radios[1].matches(':focus')).toBe(true);
+    expect(m.fixture.debugElement.query(By.css('.choice-clear-button'))).toBeNull();
+  });
+  it('retains a false default on rejected host writes and respects an explicit blank', async () => {
+    const m = await mount(
+      artifactOf(
+        CedarBuilders.booleanFieldBuilder()
+          .withSchemaName('Frozen')
+          .withTitle('Frozen')
+          .withDescription('Frozen sample')
+          .withDefaultValue(false)
+          .build(),
+      ),
+    );
+    expect(m.element.currentValue).toEqual({ kind: 'boolean', value: false });
+    for (const value of [
+      { kind: 'literal', value: 'false' },
+      { kind: 'boolean', value: 0 },
+      { kind: 'boolean', value: 'true' },
+    ]) {
+      m.element.value = value as CedarEmbeddableFieldValue;
+      expect(m.element.currentValue).toEqual({ kind: 'boolean', value: false });
+    }
+    expect(m.errors).toHaveBeenCalledTimes(3);
+    m.element.value = { kind: 'none' };
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    expect(m.element.currentValue).toEqual({ kind: 'none' });
+    expect(m.changes).toEqual([]);
+  });
+  it('shows a host No read-only without publishing or exposing Clear', async () => {
+    const m = await mount(question(), { readOnlyMode: true });
+    m.element.value = { kind: 'boolean', value: false };
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    m.fixture.detectChanges();
+    const radios = m.fixture.debugElement.queryAll(By.css('input[type=radio]'));
+    expect(radios.map((r) => r.nativeElement.checked)).toEqual([false, true]);
+    expect(m.fixture.debugElement.query(By.css('.choice-clear-button'))).toBeNull();
+    expect(m.changes).toEqual([]);
+  });
+});

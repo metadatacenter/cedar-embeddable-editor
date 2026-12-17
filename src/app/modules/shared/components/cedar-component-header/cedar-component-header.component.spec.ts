@@ -88,6 +88,7 @@ describe('CedarComponentHeaderComponent', () => {
       [InputType.list, 'field-list'],
       [InputType.checkbox, 'field-checkbox'],
       [InputType.radio, 'field-radio'],
+      [InputType.boolean, 'field-boolean'],
       [InputType.duration, 'field-duration'],
       [InputType.temporal, 'field-date'],
       [InputType.attributeValue, 'field-attribute-value'],
