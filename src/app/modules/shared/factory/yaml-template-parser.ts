@@ -1,9 +1,29 @@
-import { CedarReaders, JsonNode } from 'cedar-model-typescript-library';
+import {
+  AbstractContainerArtifact,
+  CedarReaders,
+  JsonNode,
+  TemplateElement,
+  TemplateField,
+} from 'cedar-model-typescript-library';
 import { getStrictJsonWriters } from '../util/cedar-writers-cache';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { ModelLibraryTemplateParser } from './model-library-template-parser';
 import { TemplateParser } from './template-parser';
+
+function firstUnresolvedBoundField(container: AbstractContainerArtifact): string | null {
+  for (const info of container.getChildrenInfo().children) {
+    const child = container.getChild(info.name);
+    if (!child) continue;
+    if (child instanceof TemplateElement) {
+      const nested = firstUnresolvedBoundField(child);
+      if (nested !== null) return nested;
+    } else if (child instanceof TemplateField && child.isUnresolvedValueConstraint()) {
+      return child.schema_name || info.name;
+    }
+  }
+  return null;
+}
 
 /**
  * Build CEE's component tree from a template that arrived as YAML.
@@ -29,6 +49,12 @@ export class YamlTemplateParser implements TemplateParser {
       .getStrict()
       .getTemplateReader()
       .readFromObject(templateYaml as JsonNode);
+    const unresolved = firstUnresolvedBoundField(result.template);
+    if (unresolved !== null) {
+      throw new Error(
+        `Field "${unresolved}" references an unresolved value constraint in YAML. Supply the resolved CEDAR JSON template instead.`,
+      );
+    }
     ModelLibraryTemplateParser.mapParsedTemplate(result.template, template);
     try {
       template.stored = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(result.template);
