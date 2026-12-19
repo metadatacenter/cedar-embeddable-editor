@@ -33,6 +33,11 @@ export interface BranchConstraint {
   acronym?: string;
   name?: string;
   maxDepth?: number;
+  /**
+   * How the branch selects from its subtree: `is-a`, `descendant-of` or `descendant-leaf`. Absent
+   * on a branch that states none, which the terminology server reads as `is-a`.
+   */
+  operator?: string;
 }
 
 export interface ClassConstraint {
@@ -84,4 +89,17 @@ export class ControlledInfo {
   branches: BranchConstraint[] = [];
   /** The author's arrangement of the offered values, empty for a field with none. */
   actions: ActionConstraint[] = [];
+  /**
+   * True when the field admits inactive (obsolete or retired) terms. Absent rather than false on
+   * every other field, because the search request carries the key only when it is true.
+   */
+  includeInactive?: boolean;
+  /**
+   * The composed rules of a field bound to a value constraint, as the library writes them in
+   * `_valueConstraints.values`: atomic entries, intersections and references with their resolved
+   * snapshots. Such a field leaves the four source arrays empty. Absent on a field without them.
+   */
+  values?: Array<object>;
+  /** The entries a composed field removes from everything `values` admits. Absent when it removes none. */
+  exclude?: Array<object>;
 }

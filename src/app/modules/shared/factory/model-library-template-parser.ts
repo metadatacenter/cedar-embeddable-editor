@@ -508,7 +508,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.choiceInfo.multipleChoice = isListField(field) && field.multipleChoice === true;
 
     if (isControlledTermField(field)) {
-      ModelLibraryTemplateParser.extractControlledInfo(field.valueConstraints, fc);
+      ModelLibraryTemplateParser.extractControlledInfo(field, fc);
     }
   }
 
@@ -522,8 +522,12 @@ export class ModelLibraryTemplateParser implements TemplateParser {
    * JSON, so they get the optional keys right — `numTerms`, for one, is present
    * on only some ontologies, and inventing `numTerms: null` for the rest would
    * change the request body.
+   *
+   * `includeInactive` is set only when true, and `values` and `exclude` only on a
+   * composed field, so a flat field's constraints keep the five keys they had.
    */
-  private static extractControlledInfo(vc: ControlledConstraints, fc: FieldComponent): void {
+  private static extractControlledInfo(field: ControlledTermField, fc: FieldComponent): void {
+    const vc: ControlledConstraints = field.valueConstraints;
     const writers = getStrictJsonWriters();
     const asJson = (list: readonly ControlledConstraintEntry[]): object[] =>
       list.map((entry) => writers.getWriterForValueConstraint(entry).getAsJsonNode(entry));
@@ -534,6 +538,13 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.controlledInfo.branches = asJson(vc.branches);
     fc.controlledInfo.actions = asJson(vc.actions.filter(ModelLibraryTemplateParser.isServableAction));
 
+    if (vc.includeInactive) {
+      fc.controlledInfo.includeInactive = true;
+    }
+    if (vc.isComposed) {
+      ModelLibraryTemplateParser.extractComposedRules(field, fc);
+    }
+
     if (vc.defaultValue != null) {
       fc.valueInfo.defaultValue = {
         iri: vc.defaultValue.termUri.getValue(),
@@ -543,6 +554,28 @@ export class ModelLibraryTemplateParser implements TemplateParser {
       // Null, not undefined: a field with no declared default holds nothing, and
       // `ValueInfo.defaultValue` says `string | number | boolean | AuthorityTerm | null`.
       fc.valueInfo.defaultValue = null;
+    }
+  }
+
+  /**
+   * Copy a composed field's `values` and `exclude` as the library writes them.
+   *
+   * The library exports no writer for a single composed entry, so the field is
+   * written whole and the two lists are taken from its `_valueConstraints`. That
+   * keeps every key, nested `intersection` and `reference.resolved` snapshot
+   * exactly as the template stores them, which is the form the terminology
+   * server reads.
+   */
+  private static extractComposedRules(field: ControlledTermField, fc: FieldComponent): void {
+    const written = getStrictJsonWriters().getFieldWriterForField(field).getAsJsonNode(field);
+    const rules = written['_valueConstraints'] as JsonNode | undefined;
+    const values = rules?.['values'];
+    const exclude = rules?.['exclude'];
+    if (Array.isArray(values) && values.length > 0) {
+      fc.controlledInfo.values = values as object[];
+    }
+    if (Array.isArray(exclude) && exclude.length > 0) {
+      fc.controlledInfo.exclude = exclude as object[];
     }
   }
 

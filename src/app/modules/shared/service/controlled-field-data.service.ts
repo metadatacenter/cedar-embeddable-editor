@@ -55,6 +55,20 @@ export class ControlledFieldDataService {
     // was lost — the field's own specification, dropped between the template and the
     // search that is supposed to honour it.
     postData.valueConstraints.actions = component.controlledInfo.actions;
+    // The optional keys are set only when they say something. The endpoint rejects a key it does not
+    // declare, and a flat field's request keeps the exact shape it had before these keys existed.
+    const { includeInactive, values, exclude } = component.controlledInfo;
+    if (includeInactive === true) {
+      postData.valueConstraints.includeInactive = true;
+    }
+    // A composed field's rules, forwarded verbatim: intersections and references with their resolved
+    // snapshots are evaluated by the terminology server, not here.
+    if (values?.length) {
+      postData.valueConstraints.values = values;
+    }
+    if (exclude?.length) {
+      postData.valueConstraints.exclude = exclude;
+    }
     // Widgets already debounce keystrokes; send directly with a bounded timeout.
     const searchUrl = this.integratedSearchUrl;
     if (searchUrl === null) {
