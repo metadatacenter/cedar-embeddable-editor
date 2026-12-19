@@ -9,8 +9,9 @@ import type { ConstraintLinks } from 'cedar-model-typescript-library';
  * distinction matters here rather than being flattened into one shape.
  *
  * Optional throughout: these come from template JSON that CEE does not author, and
- * a constraint may name a branch without a `maxDepth`, or a value set without an
- * acronym. Only `uri` is reliably present on all four.
+ * a constraint may name a branch without a `maxDepth`, a value set without an
+ * acronym, or an ontology without a legacy `uri` (identified by `acronym`/`iri`
+ * and optional `sourceSystem`).
  */
 export interface OntologyConstraint {
   links?: ConstraintLinks;

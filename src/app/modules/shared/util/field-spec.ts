@@ -411,7 +411,7 @@ const ontologySource = (ontology: OntologyConstraint): SpecTermSource => ({
   ...(ontology.sourceSystem ? { sourceSystem: ontology.sourceSystem } : {}),
   ...(ontology.iri ? { sourceIri: ontology.iri } : {}),
   ...(typeof ontology.version === 'object' ? { versionId: ontology.version.id } : {}),
-  name: sourceName(ontology.name, ontology.uri),
+  name: sourceName(ontology.name, ontology.uri, ontology.iri, ontology.acronym),
   container: null,
   acronym: ontology.acronym ?? null,
   uri: ontology.uri ?? null,
