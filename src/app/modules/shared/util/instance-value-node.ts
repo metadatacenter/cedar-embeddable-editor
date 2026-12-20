@@ -1,4 +1,6 @@
 import {
+  BooleanPolicy,
+  InstanceDataBooleanAtom,
   InstanceDataAtomType,
   InstanceDataContainer,
   InstanceDataControlledAtom,
@@ -71,11 +73,17 @@ export class InstanceValueNode {
    * as a literal of `''` or `null` — both of which are values a field can
    * legitimately hold and which a widget has to be shown.
    */
-  static literal(node: InstanceNode | null | undefined): string | null | undefined {
+  static literal(node: InstanceNode | null | undefined): string | boolean | null | undefined {
+    if (node instanceof InstanceDataBooleanAtom) return node.value;
     if (node instanceof InstanceDataStringAtom || node instanceof InstanceDataTypedAtom) {
       return node.value;
     }
     return undefined;
+  }
+
+  static text(node: InstanceNode | null | undefined): string | null {
+    const value = InstanceValueNode.literal(node);
+    return typeof value === 'string' ? value : null;
   }
 
   /**
@@ -95,7 +103,11 @@ export class InstanceValueNode {
 
   /** True when this node holds a literal, however empty. */
   static isLiteral(node: InstanceNode | null | undefined): boolean {
-    return node instanceof InstanceDataStringAtom || node instanceof InstanceDataTypedAtom;
+    return (
+      node instanceof InstanceDataBooleanAtom ||
+      node instanceof InstanceDataStringAtom ||
+      node instanceof InstanceDataTypedAtom
+    );
   }
 
   /** True when this node carries an IRI — a link or a controlled term. */
@@ -138,7 +150,8 @@ export class InstanceValueNode {
    * looked up and was not there — so a controlled term that arrived without one
    * reported as unfilled and could not satisfy a requirement.
    */
-  static plainValue(node: InstanceNode | null | undefined, iriValued: boolean): string | null {
+  static plainValue(node: InstanceNode | null | undefined, iriValued: boolean): string | boolean | null {
+    if (node instanceof InstanceDataBooleanAtom) return node.value;
     if (node instanceof InstanceDataStringAtom || node instanceof InstanceDataTypedAtom) {
       return InstanceValueNode.emptyToNull(node.value);
     }
@@ -162,7 +175,12 @@ export class InstanceValueNode {
    * down is the library's, and the two met here only because CEE's tree was a
    * document.
    */
-  static literalValue(value: string | null, xsdType: string | null = null): InstanceDataAtomType {
+  static literalValue(value: string | boolean | null, xsdType: string | null = null): InstanceDataAtomType {
+    if (xsdType === BooleanPolicy.DATATYPE) {
+      if (typeof value === 'string') throw new TypeError('Expected a Boolean answer');
+      return InstanceDataBooleanAtom.of(value);
+    }
+    if (typeof value === 'boolean') throw new TypeError('Expected a text literal');
     return xsdType === null ? new InstanceDataStringAtom(value) : new InstanceDataTypedAtom(value, xsdType);
   }
 
@@ -188,7 +206,7 @@ export class InstanceValueNode {
   }
 
   /*
-   * Every atom the library hands back exposes `string | null`, so that is what this
+   * Text and IRI atoms expose `string | null`, so that is what this
    * folds an empty string or an absent value into. `undefined` is checked as well as
    * `''` because a missing value and an empty one are both the same unfilled slot.
    */

@@ -17,7 +17,7 @@
       [attr.aria-label]="fieldLabel"
       [attr.lang]="textLanguage"
     >
-      @for (choice of component.choiceInfo.choices; track choice) {
+      @for (choice of optionsToRender; track choice) {
         <div class="choice-option-row">
           <!--
             The declared default is marked on the option that carries it, not stated beside the
@@ -33,19 +33,19 @@
           <mat-radio-button
             #option
             color="primary"
-            [attr.lang]="optionLanguage"
-            [value]="choice.label"
+            [attr.lang]="booleanField ? uiLanguageMark : optionLanguage"
+            [value]="choice.value"
             (change)="inputChanged($event)"
             [tabIndex]="readOnlyMode ? -1 : 0"
             [attr.aria-disabled]="readOnlyMode ? true : null"
-            >{{ choice.label }}
+            >{{ booleanField ? (choice.label | translate) : choice.label }}
             @if (handlerContext.statesSpecification && choice.selectedByDefault) {
               <span class="choice-default-mark" [attr.lang]="uiLanguageMarkInOption">{{
                 'Spec.DefaultMark' | translate
               }}</span>
             }
           </mat-radio-button>
-          @if (choice.label === selectedChoiceInputControl.value && !readOnlyMode) {
+          @if (choice.value === selectedChoiceInputControl.value && !readOnlyMode) {
             <button
               class="choice-clear-button"
               type="button"

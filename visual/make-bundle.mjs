@@ -41,15 +41,10 @@ const flatten = async (entry) => {
     entryPoints: [entry],
     bundle: true,
     format: 'iife',
-    /*
-     * Whitespace only. The input is already minified, downleveled and
-     * tree-shaken by Angular, so re-mangling names or rewriting syntax would add
-     * risk for nothing — but esbuild re-prints what it parses, and printing
-     * minified input with default formatting inflated the artifact by 543,029
-     * bytes, past its own size ceiling. This undoes that formatting and touches
-     * nothing else.
-     */
-    minifyWhitespace: true,
+    // Flattening introduces bindings and wrapper code after Angular's minification.
+    // Minify the combined program at the app's JS target, keeping public property names.
+    target: 'es2022',
+    minify: true,
     write: false,
     logLevel: 'silent',
     platform: 'browser',
@@ -75,7 +70,18 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
     const parts = [];
     if (polyfills) parts.push(await flatten(polyfills));
     parts.push(await flatten(entry));
-    bundle = Buffer.concat(parts);
+    // Give the flattened script one consistent set of short local identifiers.
+    // Angular already optimized the code. Leave its control flow, property names
+    // (including the public Web Component API) and legal comments intact.
+    const { minify } = await import('terser');
+    const { code } = await minify(Buffer.concat(parts).toString('utf8'), {
+      ecma: 2022,
+      compress: false,
+      mangle: true,
+      format: { ascii_only: true, comments: 'some' },
+    });
+    if (!code) throw new Error('Empty Editor bundle');
+    bundle = Buffer.from(code + '\n');
   }
 
   return {

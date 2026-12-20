@@ -24,7 +24,6 @@ import {
   CeeLocation,
   CeeRevealOptions,
   CeeSaveSnapshot,
-  CeeRecoveryDraft,
   CeeTemplateAndInstance,
 } from '../../../../cee-public-api';
 import { HandlerContext, InstanceMutation } from '../../util/handler-context';
@@ -378,42 +377,6 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   get captureSave(): () => CeeSaveSnapshot | null {
     return this.captureSaveSnapshot;
   }
-
-  /**
-   * Null while no readable form is loaded, and while the instance names no
-   * template, since no metadata can be written for one.
-   */
-  readonly captureDraft = (): CeeRecoveryDraft | null => {
-    if (!this.editorDataReady()) return null;
-    const template = this.artifacts.state.templateJson ?? this.artifacts.state.templateAndInstanceJson?.templateObject;
-    const instance = this.dataContext.instanceFullData;
-    const root = instance?.dataContainer;
-    if (!template || !root || !InstanceSerializer.namesTemplate(instance)) return null;
-    const drafts = this.handlerContext.validation.captureDrafts(root);
-    return {
-      format: 'cedar-cee-draft',
-      version: 2,
-      state: JsonSourcePolicy.stringify({
-        template,
-        metadata: this.getHostJsonInternal() as CeeJsonObject,
-        drafts,
-      }),
-      hasUnfinishedDrafts: drafts.length > 0,
-    };
-  };
-
-  readonly restoreDraft = (draft: CeeRecoveryDraft): void => {
-    const restore = (): void => {
-      this.artifacts.acceptRecovery(draft);
-      this.installArtifactState();
-      this.validationView?.markForCheck();
-    };
-    if (this.zone) {
-      this.zone.run(restore);
-    } else {
-      restore();
-    }
-  };
 
   /**
    * Null while no readable form is loaded, and while the instance names no

@@ -463,7 +463,7 @@ function boundAfter(
 function distinct(
   entries: Array<{ node: InstanceNode; origin: number }>,
 ): Array<{ node: InstanceNode; origin: number }> {
-  const seen = new Set<string>();
+  const seen = new Set<string | boolean>();
   return entries.filter((entry) => {
     const label = InstanceValueNode.literal(entry.node) ?? InstanceValueNode.iri(entry.node) ?? '';
     if (seen.has(label)) {

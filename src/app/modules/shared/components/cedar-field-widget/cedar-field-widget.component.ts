@@ -106,6 +106,11 @@ export class CedarFieldWidgetComponent implements OnInit, DoCheck {
       return false;
     }
     const inputType = fieldComponent.basicInfo.inputType;
-    return inputType !== InputType.radio && inputType !== InputType.checkbox && inputType !== InputType.attributeValue;
+    return (
+      inputType !== InputType.boolean &&
+      inputType !== InputType.radio &&
+      inputType !== InputType.checkbox &&
+      inputType !== InputType.attributeValue
+    );
   }
 }

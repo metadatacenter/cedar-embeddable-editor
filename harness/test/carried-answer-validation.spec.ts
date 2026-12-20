@@ -37,7 +37,7 @@ const finding = (path: string[], code: string, occurrences: number[] = []): Vali
 
 const report = (...problems: ValidationProblem[]): DataQualityReport => ({ problems }) as unknown as DataQualityReport;
 
-const literals = (node: InstanceNode | undefined): Array<string | null | undefined> =>
+const literals = (node: InstanceNode | undefined): Array<ReturnType<typeof InstanceValueNode.literal>> =>
   (node as InstanceNode[]).map((entry) => InstanceValueNode.literal(entry));
 
 /** Evidence recorded from a fresh form's report only, as the carrying's second form. */

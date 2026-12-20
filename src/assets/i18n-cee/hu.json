@@ -1,5 +1,23 @@
 {
+  "Duration": {
+    "negative": "Negatív",
+    "year": "Év",
+    "month": "Hónap",
+    "day": "Nap",
+    "hour": "Óra",
+    "minute": "Perc",
+    "second": "Másodperc",
+    "whole": "Csak egész számot adjon meg.",
+    "decimal": "A másodperceket egész vagy tizedes számmal adja meg.",
+    "invalid": "Adjon meg érvényes időtartamot.",
+    "inexact": "A mentett időtartam nem fejezhető ki pontosan ezekben az egységekben.",
+    "minValue": "Az időtartam kisebb a minimumnál.",
+    "maxValue": "Az időtartam meghaladja a maximumot.",
+    "incomparable": "Az időtartamok nem hasonlíthatók össze. A határérték betartása nem ellenőrizhető."
+  },
   "FieldType": {
+    "boolean": "Logikai",
+    "duration": "Időtartam",
     "numeric": "Szám",
     "textfield": "Szöveg",
     "textarea": "Bekezdés",
@@ -38,6 +56,8 @@
     "Value": "érték",
     "AttributeName": "Attribútum név",
     "AttributeValue": "Attribútum érték",
+    "True": "Igaz",
+    "False": "Hamis",
     "Clear": "Törlés",
     "SelectDecimalSecondsFor": "{{label}}, törtmásodpercek megadása",
     "SelectUtcOffset": "UTC-eltolás kiválasztása",
@@ -247,7 +267,7 @@
     "MaxValue": "{{maxValue}}",
     "DecimalPlaces": "{{decimalPlace}} tizedesjegy",
     "TemporalTimeFormat": "{{inputTimeFormat}} órakijelzés",
-    "TemporalZoneRequired": "időzóna szükséges",
+    "TemporalZoneOptional": "időzóna megadása opcionális",
     "PermittedValues": "értékek",
     "Keyword": {
       "Min": "min.",

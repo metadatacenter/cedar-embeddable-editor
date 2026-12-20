@@ -30,7 +30,21 @@ export interface IntegratedSearchResponseItem {
    */
   prefLabel?: string;
   matchedSynonyms?: string[];
-  notation: object;
+  /** The term's SKOS notation, or null when it has none. */
+  notation?: string | null;
   definition: string;
   source: string;
+  /** The system that served the term, such as `bioportal`. Absent when the server does not know it. */
+  sourceSystem?: string;
+  /** The IRI the catalog records for the term's vocabulary. Absent when the server does not know it. */
+  sourceIri?: string;
+  /**
+   * The vocabulary release that answered. Every hit from a locally served source carries it; a hit the
+   * server proxied from BioPortal never does.
+   */
+  version?: {
+    id: string;
+    effectiveDate?: string;
+    declaredVersion?: string;
+  };
 }

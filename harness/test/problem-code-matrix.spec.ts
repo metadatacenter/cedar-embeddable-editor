@@ -40,7 +40,10 @@ function emptyContainer(schema: any): Record<string, unknown> {
         if (child.type === 'array') return [key, []];
         if (!child._ui?.inputType) return [key, emptyContainer(child)];
         if (!child.properties?.['@value']) return [key, {}];
-        const datatype = child._valueConstraints?.numberType ?? child._valueConstraints?.temporalType;
+        const datatype =
+          child._valueConstraints?.numberType ??
+          child._valueConstraints?.temporalType ??
+          child._valueConstraints?.durationType;
         return [key, { '@value': null, ...(datatype ? { '@type': datatype } : {}) }];
       }),
     ),
@@ -134,6 +137,27 @@ const storedValues: Array<{
     repair: '1.23',
   },
   {
+    name: 'duration finer than whole minutes',
+    kind: constrained('duration', (b) => b.withFinestGranularity('minute')),
+    value: { '@value': 'PT30S', '@type': 'xsd:duration' },
+    code: 'durationGranularity',
+    repair: 'PT1M',
+  },
+  {
+    name: 'duration incomparable with a calendar month',
+    kind: constrained('duration', (b) => b.withMaxValue('P1M')),
+    value: { '@value': 'P30D', '@type': 'xsd:duration' },
+    code: 'maxValue',
+    repair: 'P27D',
+  },
+  {
+    name: 'duration with fractional hours',
+    kind: kind('duration'),
+    value: { '@value': 'PT1.5H', '@type': 'xsd:duration' },
+    code: 'durationType',
+    repair: 'PT1H30M',
+  },
+  {
     name: 'a date finer than its granularity',
     kind: constrained('temporal', (b) =>
       b.withTemporalType(TemporalType.DATE).withTemporalGranularity(TemporalGranularity.YEAR),
@@ -197,8 +221,8 @@ describe.each(depths)('stored values that break a constraint, at depth %i', (dep
       expect(problem, JSON.stringify(driver.qualityReport.problems)).toMatchObject({
         path: fixture.path,
         occurrences: fixture.occurrences,
-        severity: ['controlledStructure', 'timezoneOffset'].includes(test.code) ? 'error' : 'warning',
-        blocksSave: ['controlledStructure', 'timezoneOffset'].includes(test.code),
+        severity: ['controlledStructure', 'timezoneOffset', 'durationType'].includes(test.code) ? 'error' : 'warning',
+        blocksSave: ['controlledStructure', 'timezoneOffset', 'durationType'].includes(test.code),
       });
       expect(driver.qualityReport.isValid).toBe(false);
       const initial = driver.qualityReport;

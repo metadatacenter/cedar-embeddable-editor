@@ -112,7 +112,7 @@ export class ActiveComponentRegistryService {
       return false;
     }
     const inputType = component.basicInfo.inputType;
-    if (inputType === InputType.radio || inputType === InputType.checkbox) {
+    if (inputType === InputType.boolean || inputType === InputType.radio || inputType === InputType.checkbox) {
       return false;
     }
     return ActiveComponentRegistryService.holdsDeclaredDefault(component, node);
@@ -210,7 +210,7 @@ export class ActiveComponentRegistryService {
             if (keyName === null || !isInstanceObject(parentDataObject)) {
               return;
             }
-            const value = InstanceValueNode.literal(parentDataObject.values[keyName]);
+            const value = InstanceValueNode.text(parentDataObject.values[keyName]);
             // A widget model, not a node: the name/value pair the attribute
             // widget's two boxes are driven from.
             const obj: Record<string, string | null> = { [keyName]: value ?? null };

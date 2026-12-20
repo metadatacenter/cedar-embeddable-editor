@@ -27,6 +27,8 @@ import { DataObjectUtil } from '../util/data-object-util';
 import { Translatable } from '../models/ui/translatable.model';
 import { valueIsIri } from '../models/ext-auth-categories.model';
 import { InstanceValueNode } from '../util/instance-value-node';
+import { NO_TERM_DETAILS, TermDetails, termValue } from '../util/term-capture';
+import { declaresNotation, storedFieldSchema } from '../util/stored-field-schema';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { InputType } from '../models/input-type.model';
 import { StaticFieldComponent } from '../models/static/static-field-component.model';
@@ -460,7 +462,7 @@ export class DataObjectDataValueHandler {
     dataContext: DataContext,
     component: FieldComponent,
     multiInstanceObjectService: MultiInstanceObjectHandler,
-    value: string | null,
+    value: string | boolean | null,
   ): void {
     const path = component.path;
     const inputType = component.basicInfo.inputType;
@@ -470,11 +472,12 @@ export class DataObjectDataValueHandler {
     // type in this full-copy tree, the same as the initial build attaches: a
     // numeric or temporal value keeps its `@type`, without which the server
     // rejects the instance on save.
-    const valueObject = iriValued
-      ? value === null
-        ? InstanceValueNode.emptySlot(true)
-        : InstanceValueNode.iriValue(value)
-      : InstanceValueNode.literalValue(value, DataObjectUtil.xsdTypeForFullCopy(component));
+    const valueObject =
+      iriValued && typeof value !== 'boolean'
+        ? value === null
+          ? InstanceValueNode.emptySlot(true)
+          : InstanceValueNode.iriValue(value)
+        : InstanceValueNode.literalValue(value, DataObjectUtil.xsdTypeForFullCopy(component));
     const representation = dataContext.templateRepresentation;
     if (representation === null) {
       return;
@@ -610,10 +613,24 @@ export class DataObjectDataValueHandler {
     multiInstanceObjectService: MultiInstanceObjectHandler,
     atId: string | null,
     prefLabel: string | null,
+    details: TermDetails = NO_TERM_DETAILS,
+  ): void {
+    const notationDeclared =
+      details.notation !== undefined && declaresNotation(storedFieldSchema(dataContext, component.path));
+    const valueObject = atId
+      ? termValue(atId, prefLabel, details, notationDeclared)
+      : InstanceValueNode.emptySlot(true);
+    this.writeValueNode(dataContext, component, multiInstanceObjectService, valueObject);
+  }
+
+  /** Put `valueObject` in the field's current occurrence, as it is. */
+  writeValueNode(
+    dataContext: DataContext,
+    component: FieldComponent,
+    multiInstanceObjectService: MultiInstanceObjectHandler,
+    valueObject: InstanceNode,
   ): void {
     const path = component.path;
-    const valueObject = atId ? InstanceValueNode.iriValue(atId, prefLabel) : InstanceValueNode.emptySlot(true);
-
     const representation = dataContext.templateRepresentation;
     if (representation === null) {
       return;

@@ -1,3 +1,4 @@
+import { DurationPolicy } from 'cedar-model-typescript-library';
 import { CedarComponent } from '../models/component/cedar-component.model';
 import { AbstractFieldComponent } from '../models/field/abstract-field-component.model';
 import { MultiInfo } from '../models/info/multi-info.model';
@@ -67,6 +68,8 @@ export function describeValidationProblem(problem: ValidationProblem, component?
     incompleteValue: 'Validation.Report.IncompleteValue',
     templateMismatch: 'Validation.Report.TemplateMismatch',
     missingTemplateIdentifier: 'Validation.Report.MissingTemplateIdentifier',
+    durationType: 'Duration.invalid',
+    durationGranularity: 'Duration.inexact',
     temporalGranularity: 'Validation.Temporal.Granularity',
     timezone: 'Validation.Temporal.UnexpectedTimezone',
     timezoneOffset: 'Validation.Temporal.InvalidTimezoneOffset',
@@ -82,6 +85,12 @@ export function describeValidationProblem(problem: ValidationProblem, component?
       };
     }
     if (problem.code === 'minValue' || problem.code === 'maxValue') {
+      if (field.valueInfo.duration) {
+        const limit = field.valueInfo.duration[problem.code];
+        const incomparable =
+          limit && typeof problem.value === 'string' && DurationPolicy.compare(problem.value, limit) === null;
+        return { key: incomparable ? 'Duration.incomparable' : 'Duration.' + problem.code };
+      }
       const min = problem.code === 'minValue';
       const bound = (min ? field.numberInfo.minValue : field.numberInfo.maxValue) ?? 0;
       return {

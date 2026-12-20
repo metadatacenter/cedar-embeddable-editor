@@ -150,16 +150,6 @@ export interface CeeJsonObject {
   [key: string]: CeeJsonValue;
 }
 
-/** Opaque JSON recovery state, including unfinished controls; never submit it as an artifact. */
-export interface CeeRecoveryDraft {
-  format: 'cedar-cee-draft';
-  version: 2;
-  /** Opaque exact-JSON payload serialized via JsonSourcePolicy; safe for JSON.stringify and Web Storage. */
-  state: string;
-  /** Whether the draft holds unfinished or invalid field input beyond `currentMetadata`. */
-  hasUnfinishedDrafts: boolean;
-}
-
 /** A submitted form and an occurrence-safe acknowledgement of its repository identities. */
 export interface CeeSaveSnapshot {
   readonly metadata: CeeJsonObject;
@@ -505,14 +495,6 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
   readonly captureSave: () => CeeSaveSnapshot | null;
 
   /**
-   * Captures accepted values and unfinished input, independently of validity. Null while no readable
-   * form is loaded, and while the instance names no template, since no metadata can be written for it.
-   */
-  readonly captureDraft: () => CeeRecoveryDraft | null;
-  /** Restore into a fresh, connected element; throws without changing the form if incompatible or malformed. */
-  readonly restoreDraft: (draft: CeeRecoveryDraft) => void;
-
-  /**
    * The instance as CEDAR YAML. Read-only. The empty string when no YAML can be written: while the
    * instance input is rejected, or while the instance names no template or has no name, as one from
    * an unsaved template does.
@@ -558,6 +540,9 @@ export type CedarEmbeddableFieldValue =
   | { kind: 'literal'; value: string }
   /** A numeric field. Exact decimal strings preserve values a JavaScript number would round. */
   | { kind: 'number'; value: number | string }
+  | { kind: 'boolean'; value: boolean }
+  /** One signed XSD duration, retaining the original spelling until edited. */
+  | { kind: 'duration'; value: string }
   /** A date or time, as the ISO literal its granularity calls for. */
   | { kind: 'temporal'; value: string }
   /** A controlled term or an external authority record; a link, whose label is null. */

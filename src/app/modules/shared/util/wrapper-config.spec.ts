@@ -1,7 +1,11 @@
 import { vi } from 'vitest';
 import { of } from 'rxjs';
 import { TranslateLoader, TranslateService } from '@ngx-translate/core';
-import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../service/controlled-field-data.service';
+import {
+  ControlledFieldDataService,
+  CURRENT_VERSION_PATH,
+  INTEGRATED_SEARCH_PATH,
+} from '../service/controlled-field-data.service';
 import { GlobalSettingsContextService } from '../service/global-settings-context.service';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { DataContext } from './data-context';
@@ -14,6 +18,7 @@ const make = (loaded: string[] = []) => {
   const trace = vi.fn();
   const traceGroup = vi.fn();
   const setIntegratedSearchUrl = vi.fn();
+  const setCurrentVersionUrl = vi.fn();
   const setFallbackLang = vi.fn();
   const use = vi.fn();
   const reloadLang = vi.fn();
@@ -22,7 +27,7 @@ const make = (loaded: string[] = []) => {
   const getTranslation = vi.fn((language: string) => of({ Generic: { ExpandAll: 'Expand ' + language } }));
   const globals = { languageMapPathPrefix: null } as GlobalSettingsContextService;
   const coordinator = new WrapperConfigCoordinator(
-    { setIntegratedSearchUrl } as unknown as ControlledFieldDataService,
+    { setIntegratedSearchUrl, setCurrentVersionUrl } as unknown as ControlledFieldDataService,
     { error, trace, traceGroup } as unknown as MessageHandlerService,
     {
       getLangs: () => loaded,
@@ -45,6 +50,7 @@ const make = (loaded: string[] = []) => {
     globals,
     error,
     setIntegratedSearchUrl,
+    setCurrentVersionUrl,
     setFallbackLang,
     use,
     reloadLang,
@@ -83,6 +89,7 @@ describe('WrapperConfigCoordinator', () => {
     r.coordinator.apply(replacement);
 
     expect(r.setIntegratedSearchUrl).toHaveBeenCalledWith('/terminology/' + INTEGRATED_SEARCH_PATH);
+    expect(r.setCurrentVersionUrl).toHaveBeenCalledWith('/terminology/' + CURRENT_VERSION_PATH);
     expect(r.setFallbackLang).toHaveBeenLastCalledWith('fr');
     expect(r.use).toHaveBeenLastCalledWith('hu');
     expect(first.readOnlyMode).toBe(true);

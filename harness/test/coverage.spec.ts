@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { InputType } from '@cee/models/input-type.model';
-import { FIELD_KINDS, UNCOVERED_INPUT_TYPES } from '../src/axes';
+import { BOOLEAN_KIND, FIELD_KINDS, UNCOVERED_INPUT_TYPES } from '../src/axes';
 import { buildTemplate } from '../src/generate';
 import { CeeDriver } from '../src/driver';
 
@@ -20,7 +20,7 @@ const allInputTypes = (): string[] => Object.values(InputType).filter((v): v is 
 
 describe('input type coverage', () => {
   it('accounts for every InputType CEE declares', () => {
-    const covered = new Set(FIELD_KINDS.map((k) => k.inputType));
+    const covered = new Set([BOOLEAN_KIND, ...FIELD_KINDS].map((k) => k.inputType));
     const acknowledged = new Set(UNCOVERED_INPUT_TYPES);
 
     const unaccounted = allInputTypes().filter((t) => !covered.has(t) && !acknowledged.has(t));
@@ -40,14 +40,14 @@ describe('input type coverage', () => {
   });
 
   it('does not list a type as uncovered when a builder now exists', () => {
-    const covered = new Set(FIELD_KINDS.map((k) => k.inputType));
+    const covered = new Set([BOOLEAN_KIND, ...FIELD_KINDS].map((k) => k.inputType));
     const nowCovered = UNCOVERED_INPUT_TYPES.filter((t) => covered.has(t));
     expect(nowCovered, 'These are covered now — remove them from UNCOVERED_INPUT_TYPES').toEqual([]);
   });
 
   it('reports the current coverage ratio', () => {
     const total = allInputTypes().length;
-    const covered = new Set(FIELD_KINDS.map((k) => k.inputType)).size;
+    const covered = new Set([BOOLEAN_KIND, ...FIELD_KINDS].map((k) => k.inputType)).size;
     // Pinned at complete (1): a drop means CEE gained an input type the model
     // library cannot build.
     expect(covered).toBe(total);
@@ -61,7 +61,7 @@ describe('generator fidelity', () => {
    * library to produce. This catches vocabulary drift between the two repos —
    * e.g. the library renaming a `_ui.inputType` value CEE still matches on.
    */
-  it.each(FIELD_KINDS.map((k) => [k.key, k] as const))(
+  it.each([BOOLEAN_KIND, ...FIELD_KINDS].map((k) => [k.key, k] as const))(
     'template built for %s parses in CEE with the expected inputType',
     (_key, kind) => {
       const template = buildTemplate({

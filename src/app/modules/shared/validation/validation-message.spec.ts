@@ -20,6 +20,8 @@ describe('user-facing validation explanations', () => {
       'incompleteValue',
       'templateMismatch',
       'missingTemplateIdentifier',
+      'durationGranularity',
+      'durationType',
       'temporalGranularity',
       'timezone',
       'timezoneOffset',
@@ -46,6 +48,18 @@ describe('user-facing validation explanations', () => {
       expect(translation(en, message.key), code).toEqual(expect.any(String));
       expect(translation(hu, message.key), code).toEqual(expect.any(String));
       expect(diagnostic.message).toBe('technical detail');
+    }
+  });
+  it('distinguishes indeterminate and exceeded duration limits in both languages', () => {
+    const field = new SingleFieldComponent();
+    field.valueInfo.duration = { durationType: 'xsd:duration', maxValue: 'P1M' };
+    for (const [value, expected] of [
+      ['P30D', 'Duration.incomparable'],
+      ['P32D', 'Duration.maxValue'],
+    ]) {
+      const finding = new ValidationProblem(['_field'], '_field', 'duration', 'maxValue', '', value);
+      expect(describeValidationProblem(finding, field).key).toBe(expected);
+      for (const locale of [en, hu]) expect(translation(locale, expected)).toEqual(expect.any(String));
     }
   });
   it('uses the field constraints and singular forms without trying to translate arbitrary regular expressions', () => {

@@ -2,10 +2,13 @@
  * The arrangements an author applied reach the terminology server.
  *
  * `_valueConstraints.actions` is how a template says which of the values a
- * constraint offers should be dropped from the list and which should be moved to
- * a chosen position. The terminology server applies them, and it can only apply
- * what it is sent, so the whole feature depends on CEE carrying the actions from
- * the parsed template into the search request.
+ * constraint offers should be dropped from the list. The terminology server applies
+ * them, and it can only apply what it is sent, so the feature depends on CEE
+ * carrying the deletes from the parsed template into the search request.
+ *
+ * A template can also hold a stored move, which put a term at a chosen position.
+ * The server no longer applies moves, so CEE parses such a template as before but
+ * leaves its moves out of the request.
  *
  * CEE used to drop them at the first step: `ControlledInfo` declared the four
  * source kinds and nothing else, so a field whose author had excluded two terms
@@ -74,15 +77,59 @@ const declaredActions = (node: unknown, found: Record<string, unknown>[] = []): 
   return found;
 };
 
+/** The first `_valueConstraints.actions` array in a template, itself rather than a copy. */
+const firstActions = (template: object): Record<string, unknown>[] => {
+  let found: Record<string, unknown>[] | undefined;
+  const walk = (node: unknown): void => {
+    if (found !== undefined || node === null || typeof node !== 'object') {
+      return;
+    }
+    const constraints = (node as Record<string, unknown>)['_valueConstraints'];
+    const actions = constraints !== null && typeof constraints === 'object'
+      ? (constraints as Record<string, unknown>)['actions'] : undefined;
+    if (Array.isArray(actions) && actions.length > 0) {
+      found = actions as Record<string, unknown>[];
+      return;
+    }
+    Object.values(node as Record<string, unknown>).forEach(walk);
+  };
+  walk(template);
+  if (found === undefined) {
+    throw new Error('the template declares no actions');
+  }
+  return found;
+};
+
 describe('a template that arranges the values a constraint offers', () => {
-  // 030 deletes terms, 036 moves them. Both kinds have to survive the parse, and
-  // the two are the only corpus templates that arrange anything at all.
-  it.each(['030', '036'])('carries every action template-%s declares', (id) => {
-    const template = corpusTemplate(id);
+  // 030 deletes and moves terms, and 036 only moves them; the two are the only
+  // corpus templates that arrange anything at all.
+  it('carries every delete template-030 declares, and none of its moves', () => {
+    const template = corpusTemplate('030');
+    const declared = declaredActions(template);
+    const deletes = declared.filter((action) => action['action'] === 'delete');
+
+    expect(deletes.length).toBeGreaterThan(0);
+    expect(declared.some((action) => action['action'] === 'move')).toBe(true);
+    expect(parsedActions(template)).toEqual(deletes);
+  });
+
+  it('parses template-036, which stores moves, and sends none of them', () => {
+    const template = corpusTemplate('036');
     const declared = declaredActions(template);
 
     expect(declared.length).toBeGreaterThan(0);
-    expect(parsedActions(template)).toEqual(declared);
+    expect(declared.every((action) => action['action'] === 'move')).toBe(true);
+    expect(parsedActions(template)).toEqual([]);
+  });
+
+  it('sends the deletes of a field that also stores moves, and only those', () => {
+    const template = structuredClone(corpusTemplate('036')) as object;
+    const actions = firstActions(template);
+    const deleted: Record<string, unknown> = { ...actions[0], action: 'delete' };
+    delete deleted['to'];
+    actions.push(deleted);
+
+    expect(parsedActions(template)).toEqual([deleted]);
   });
 });
 
@@ -94,29 +141,13 @@ describe('an action the terminology server would reject', () => {
    */
   it('is dropped, and the field keeps its other arrangements', () => {
     const template = structuredClone(corpusTemplate('030')) as object;
-    const declared = declaredActions(template);
-    expect(declared.length).toBeGreaterThan(1);
+    const deletes = declaredActions(template).filter((action) => action['action'] === 'delete');
+    expect(deletes.length).toBeGreaterThan(1);
 
-    delete declared[0]['source'];
+    delete deletes[0]['source'];
 
     const carried = parsedActions(template);
-    expect(carried).toHaveLength(declared.length - 1);
-    expect(carried).toEqual(declared.slice(1));
-  });
-});
-
-describe('a move the terminology server would reject', () => {
-  it.each([
-    ['omits', (action: Record<string, unknown>) => delete action['to']],
-    ['is null', (action: Record<string, unknown>) => (action['to'] = null)],
-  ])('is dropped where the position it moves to %s', (_label, spoil) => {
-    const template = structuredClone(corpusTemplate('036')) as object;
-    const declared = declaredActions(template);
-    expect(declared.length).toBeGreaterThan(1);
-    expect(declared[0]['action']).toBe('move');
-
-    spoil(declared[0]);
-
-    expect(parsedActions(template)).toEqual(declared.slice(1));
+    expect(carried).toHaveLength(deletes.length - 1);
+    expect(carried).toEqual(deletes.slice(1));
   });
 });

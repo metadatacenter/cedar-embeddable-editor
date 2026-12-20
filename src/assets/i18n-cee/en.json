@@ -1,5 +1,23 @@
 {
+  "Duration": {
+    "negative": "Negative",
+    "year": "Years",
+    "month": "Months",
+    "day": "Days",
+    "hour": "Hours",
+    "minute": "Minutes",
+    "second": "Seconds",
+    "whole": "Enter whole numbers only.",
+    "decimal": "Enter seconds as a whole number or decimal.",
+    "invalid": "Enter a valid duration.",
+    "inexact": "The saved duration cannot be expressed exactly in these units.",
+    "minValue": "The duration is below the minimum.",
+    "maxValue": "The duration exceeds the maximum.",
+    "incomparable": "The durations cannot be compared. CEDAR cannot confirm the limit is met."
+  },
   "FieldType": {
+    "boolean": "Boolean",
+    "duration": "Duration",
     "numeric": "Number",
     "textfield": "Text",
     "textarea": "Paragraph",
@@ -38,6 +56,8 @@
     "Value": "value",
     "AttributeName": "Attribute Name",
     "AttributeValue": "Attribute Value",
+    "True": "True",
+    "False": "False",
     "Clear": "Clear",
     "SelectDecimalSecondsFor": "{{label}}, select decimal seconds",
     "SelectUtcOffset": "Timezone unspecified",
@@ -247,7 +267,7 @@
     "MaxValue": "{{maxValue}}",
     "DecimalPlaces": "{{decimalPlace}} decimal places",
     "TemporalTimeFormat": "{{inputTimeFormat}} clock",
-    "TemporalZoneRequired": "time zone required",
+    "TemporalZoneOptional": "time zone optional",
     "PermittedValues": "values",
     "Keyword": {
       "Min": "min",

@@ -5,6 +5,16 @@ import { ControlledFieldDataService } from './controlled-field-data.service';
 import { MessageHandlerService } from './message-handler.service';
 import { FieldComponent } from '../models/component/field-component.model';
 import { narrowByQuery } from '../util/authority-narrowing';
+import {
+  boundComposedField,
+  composedRegistry,
+  flatField,
+  parseJsonField,
+  parseResolvedYamlField,
+  parseYamlField,
+  templateJsonOf,
+  templateYamlOf,
+} from '../../../../testing/controlled-term-templates';
 
 describe('terminology alias matches reach the controlled-term picker', () => {
   afterEach(() => vi.useRealTimers());
@@ -82,5 +92,87 @@ describe('terminology alias matches reach the controlled-term picker', () => {
     expect(body).not.toHaveProperty('parameterObject');
     expect(body).not.toHaveProperty('page');
     expect(body).not.toHaveProperty('pageSize');
+  });
+});
+
+describe('the integrated-search request carries a field’s inactive-term and composed rules', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** The `valueConstraints` of the body `getData` posts for `field`. */
+  async function requestConstraints(field: FieldComponent): Promise<Record<string, unknown>> {
+    vi.useFakeTimers();
+    const post = vi.fn((_url: string, _body: unknown) => of({ collection: [] }));
+    const service = new ControlledFieldDataService({ post } as unknown as HttpClient, {} as MessageHandlerService);
+    service.setIntegratedSearchUrl('https://terminology.example/bioportal/integrated-search');
+    const response = firstValueFrom(service.getData('epithelial', field));
+    await vi.runAllTimersAsync();
+    await response;
+    expect(post).toHaveBeenCalledOnce();
+    // Through JSON, as the request travels, so an undefined key cannot pass for an absent one.
+    const body = JSON.parse(JSON.stringify(post.mock.calls[0][1])) as Record<string, unknown>;
+    return body['valueConstraints'] as Record<string, unknown>;
+  }
+
+  it('sends a flat field that admits no inactive terms with exactly the five grouped keys', async () => {
+    for (const fc of [
+      parseJsonField(templateJsonOf(flatField(false))),
+      parseYamlField(templateYamlOf(flatField(false))),
+    ]) {
+      const constraints = await requestConstraints(fc);
+      expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies', 'valueSets']);
+    }
+  });
+
+  it('sends a flat field’s includeInactive and its branch operator', async () => {
+    const field = flatField(true, 'descendant-leaf');
+    for (const fc of [parseJsonField(templateJsonOf(field)), parseYamlField(templateYamlOf(field))]) {
+      const constraints = await requestConstraints(fc);
+      expect(constraints['includeInactive']).toBe(true);
+      expect(constraints['branches']).toMatchObject([{ acronym: 'CL', operator: 'descendant-leaf' }]);
+      expect(Object.keys(constraints).sort()).toEqual([
+        'actions',
+        'branches',
+        'classes',
+        'includeInactive',
+        'ontologies',
+        'valueSets',
+      ]);
+    }
+  });
+
+  it('forwards a bound composed field’s values, exclude and includeInactive verbatim from JSON and YAML', async () => {
+    const fromJson = parseJsonField(templateJsonOf(boundComposedField()));
+    const fromYaml = parseResolvedYamlField(templateYamlOf(boundComposedField()), composedRegistry());
+    for (const fc of [fromJson, fromYaml]) {
+      const constraints = await requestConstraints(fc);
+      expect(constraints['values']).toEqual(fc.controlledInfo.values);
+      expect(constraints['exclude']).toEqual(fc.controlledInfo.exclude);
+      expect(constraints['includeInactive']).toBe(true);
+      expect(constraints).toMatchObject({ ontologies: [], valueSets: [], classes: [], branches: [], actions: [] });
+      const [intersection] = constraints['values'] as Record<string, unknown>[];
+      expect(intersection['type']).toBe('intersection');
+      expect((intersection['of'] as Record<string, unknown>[])[1]).toHaveProperty('resolved.values');
+      expect((constraints['exclude'] as Record<string, unknown>[])[0]).toHaveProperty(
+        'resolved.includeInactive',
+        false,
+      );
+    }
+  });
+
+  it('omits includeInactive when false and values or exclude when empty', async () => {
+    const field = {
+      controlledInfo: {
+        ontologies: [{ acronym: 'DOID' }],
+        valueSets: [],
+        classes: [],
+        branches: [],
+        actions: [],
+        includeInactive: false,
+        values: [],
+        exclude: [],
+      },
+    } as unknown as FieldComponent;
+    const constraints = await requestConstraints(field);
+    expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies', 'valueSets']);
   });
 });

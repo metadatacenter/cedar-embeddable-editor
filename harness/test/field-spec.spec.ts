@@ -162,7 +162,7 @@ describe('what a temporal field states', () => {
     ]);
   });
 
-  it('states the clock and the required zone once a time is recorded', () => {
+  it('states the clock and the optional zone once a time is recorded', () => {
     const field = temporal('minute', 'xsd:time');
     field.basicInfo.inputTimeFormat = '12h';
     field.basicInfo.timezoneEnabled = true;
@@ -170,7 +170,7 @@ describe('what a temporal field states', () => {
     expect(keysOf(field)).toStrictEqual([
       SpecFactKey.notationMinute,
       SpecFactKey.temporalTimeFormat,
-      SpecFactKey.temporalZoneRequired,
+      SpecFactKey.temporalZoneOptional,
     ]);
   });
 

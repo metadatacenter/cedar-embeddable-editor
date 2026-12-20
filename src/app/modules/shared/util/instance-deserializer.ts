@@ -123,7 +123,13 @@ export class InstanceDeserializer {
           node instanceof InstanceDataControlledAtom
             ? InstanceDataControlledAtom.fromParsedNode(rejected.iri, node.label, node.type)
             : InstanceDataLinkAtom.fromParsedNode(rejected.iri, node.type);
-        const restored = ModelCopies.withChanges(parsed, { language: node.language, notation: node.notation });
+        const restored = ModelCopies.withChanges(parsed, {
+          language: node.language,
+          notation: node.notation,
+          sourceSystem: node.sourceSystem,
+          sourceIri: node.sourceIri,
+          version: node.version,
+        });
         if (Array.isArray(parent)) parent[Number(key)] = restored;
         else if (parent instanceof InstanceDataContainer) parent.setValue(String(key), restored);
       }

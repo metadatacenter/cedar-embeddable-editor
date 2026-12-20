@@ -31,23 +31,23 @@ workflow:
 | Component | Role |
 |---|---|
 | [CEDAR Embeddable Designer (CED)](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-designer/) | Authors templates and reusable elements, defining the fields, structure, constraints, and defaults. Its bundle also includes the standalone Field Designer. |
-| [CEDAR Embeddable Term Picker (CETP)](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-term-picker/) | Searches vocabularies and selects the constraints and default terms used during template authoring. It can also select ontology properties for a host's own workflow. |
+| [CEDAR Embeddable Value Constraint Designer (CEVCD)](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-value-constraint-designer/) | Authors reusable value constraints and exports the sibling `<cedar-embeddable-term-picker>` for searching vocabularies, selecting field constraints, default terms, and ontology properties. |
 | CEDAR Embeddable Editor (CEE) | Renders a template for metadata entry or read-only display and returns the resulting metadata instance. |
 
-An author uses CED to design a template, with CETP helping bind controlled-term
+An author uses CED to design a template, with CEVCD (and its sibling Term Picker) helping author reusable value constraints and bind controlled-term
 fields to shared vocabularies. The host stores the template and supplies the
 chosen version to CEE, which collects the metadata. CEE also provides the form
 preview inside CED, while CEF supplies individual field controls.
 
 For metadata entry alone, the host loads CEE and supplies a template. CEE
 performs its own controlled-term lookup through the configured terminology
-service; CED and CETP are optional authoring components. The three packages are
+service; CED and CEVCD are optional authoring components. The three packages are
 loaded separately, and the host owns authentication, storage, and version choices.
 
 To add authoring to an application, start with
 [Your First Embedded Designer](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-designer/first-designer/).
-For a vocabulary-selection interface on its own, see
-[Your First Embedded Term Picker](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-term-picker/first-picker/).
+For reusable value-constraint authoring and vocabulary selection on their own, see
+[Your First Embedded Value Constraint Designer](https://metadatacenter.readthedocs.io/en/latest/cedar-embeddable-value-constraint-designer/first-designer/).
 
 ## Documentation
 
@@ -154,15 +154,7 @@ template does. `currentMetadata` is likewise the empty object while the instance
 input is rejected or the instance names no template. The form from an unsaved
 template is shown all the same, so a host that reads an empty `currentMetadata`
 as a refusal assigns only a template that has an identifier. For an instance
-that names no template, `captureDraft()` and `captureSave()` return `null`.
-
-For recovery across reloads, `captureDraft()` returns a JSON-serializable recovery document
-containing the template, accepted metadata and unfinished field input. This is **not** a
-server-saveable artifact. A host can give it to `restoreDraft(draft)` on a fresh element;
-the method returns `false` without consuming the artifact inputs if the format, version or
-input addresses cannot be restored. Restored input participates in ordinary validation.
-The host owns storage, account and deployment scoping, retention and fresh permission/revision
-checks; restoring a draft grants no write permission. Configure the fresh element normally.
+that names no template, `captureSave()` returns `null`.
 
 For repository saves, call `captureSave()` immediately before submitting its `metadata`.
 If `needsElementIds` is true, read the stored instance after a successful write and verify
@@ -332,6 +324,19 @@ cannot hold is reported through `eventHandler` and ignored rather than coerced.
 Malformed runtime payloads are also rejected, including assignments made before the
 field arrives. Accepted values and artifacts are copied; host mutation after an
 assignment does not change the editor. Getters and events return detached values.
+
+A Boolean field accepts and returns `{ kind: 'boolean', value: true }` for Yes
+and `{ kind: 'boolean', value: false }` for No. Clear returns `{ kind: 'none' }`.
+The full editor emits native Booleans or `null` on `metadataChange`. Both answers
+satisfy a required field. A declared default applies to new occurrences only.
+
+A Duration field accepts and returns one signed XSD literal such as
+`{ kind: 'duration', value: 'P1DT2H' }`. The permitted units come from the field's
+effective constraints. For example, a minutes-only field shows `PT1H30M` as 90
+minutes and returns the original spelling until edited. An amount it cannot show
+exactly, such as `PT30S`, remains visible and savable with a constraint finding.
+Malformed input blocks saving. Check validity before using a value as a default.
+Clearing all boxes returns `{ kind: 'none' }`. Entering zero returns `PT0S`.
 
 A numeric value has the shape `{ kind: 'number', value: number | string }`.
 Ordinary numbers remain numbers. When converting to a JavaScript number would lose

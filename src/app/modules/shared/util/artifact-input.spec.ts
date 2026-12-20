@@ -256,4 +256,27 @@ describe('host transactions under unexpected dependency failures', () => {
     expect(coordinator.state).toBe(previous);
     expect(coordinator.acceptTemplate(template)).toBe(true);
   });
+
+  it('rejects a YAML template with an unresolved value-constraint reference instead of rendering unconstrained', () => {
+    const { coordinator, error } = make();
+    const boundYaml = {
+      type: 'template',
+      name: 'Bound YAML template',
+      modelVersion: '1.7.0',
+      children: [
+        {
+          type: 'text-field',
+          key: 'code',
+          name: 'Specimen code',
+          modelVersion: '1.7.0',
+          constraint: {
+            id: 'https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000001',
+            version: '1.0.0',
+          },
+        },
+      ],
+    };
+    expect(coordinator.acceptTemplate(boundYaml)).toBe(false);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('unresolved value constraint'));
+  });
 });

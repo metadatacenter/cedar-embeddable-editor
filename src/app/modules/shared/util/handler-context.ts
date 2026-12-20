@@ -13,7 +13,8 @@ import { ValidationCode } from '../validation/validation-problem.model';
 import { InstanceExtractData } from '../models/instance-extract-data.model';
 import { MultiFieldComponent } from '../models/field/multi-field-component.model';
 import { InputType } from '../models/input-type.model';
-import { InstanceDataAttributeValueFieldName } from 'cedar-model-typescript-library';
+import { InstanceDataAttributeValueFieldName, TermProvenances, TermVersion } from 'cedar-model-typescript-library';
+import { NO_TERM_DETAILS, TermDetails } from './term-capture';
 import { InstanceNode, isInstanceArray, isInstanceObject } from '../models/instance-node.model';
 import { PreviewEditState } from './preview-edit-state';
 import { InstanceValueNode } from './instance-value-node';
@@ -259,7 +260,7 @@ export class HandlerContext {
         attributeFieldToCopy = component;
         attributeToCopy = {
           name: slot.name,
-          value: InstanceValueNode.literal(parent.values[slot.name]) ?? null,
+          value: InstanceValueNode.text(parent.values[slot.name]),
         };
       }
     }
@@ -431,7 +432,7 @@ export class HandlerContext {
    */
   changeValue(
     component: FieldComponent,
-    value: string | null,
+    value: string | boolean | null,
     draft: FieldDraft | null = null,
     origin: ValueMutationOrigin = 'user',
   ): void {
@@ -507,11 +508,19 @@ export class HandlerContext {
     this.reportMutation('valueChanged', component, { key, value: null });
   }
 
+  /**
+   * Put a term in a field, or clear it with a null `atId`.
+   *
+   * `details` carries the notation and provenance of the term chosen. The term replaces the whole
+   * value, so choosing another term, or clearing the field, also replaces or clears what was recorded
+   * about the previous one.
+   */
   changeControlledValue(
     component: FieldComponent,
     atId: string | null,
     prefLabel: string | null,
     origin: ValueMutationOrigin = 'user',
+    details: TermDetails = NO_TERM_DETAILS,
   ): void {
     if (this.readOnlyMode && origin === 'user') return;
     const previous = this.getCurrentValueNode(component);
@@ -521,11 +530,36 @@ export class HandlerContext {
       this.multiInstanceObjectService,
       atId,
       prefLabel,
+      details,
     );
     this.previewEdits.write(previous, this.getCurrentValueNode(component), false, origin === 'normalization');
     const extraPaths = this.validation.validate();
     this.emitChangedPaths(origin !== 'user' ? component.path : null, extraPaths);
     this.reportMutation('valueChanged', component, { iri: atId, label: prefLabel });
+  }
+
+  /**
+   * Add the release a chosen term came from, once the terminology server has named it.
+   *
+   * `chosen` is the value the choice wrote. The version is added only while the field still holds
+   * exactly that value: a term changed, cleared or paged away from in the meantime is left alone. The
+   * write is a normalization, so it neither counts as an edit nor reaches the host as one.
+   */
+  supplyTermVersion(component: FieldComponent, chosen: InstanceNode | null, version: TermVersion): void {
+    const current = this.getCurrentValueNode(component);
+    if (current === null || current !== chosen || !TermProvenances.isCarrier(current) || current.version !== null) {
+      return;
+    }
+    const supplied = TermProvenances.withProvenance(current, { ...TermProvenances.of(current), version });
+    this.dataObjectDataValueHandler.writeValueNode(
+      this.dataContext,
+      component,
+      this.multiInstanceObjectService,
+      supplied,
+    );
+    this.previewEdits.write(current, this.getCurrentValueNode(component), false, true);
+    const extraPaths = this.validation.validate();
+    this.emitChangedPaths(component.path, extraPaths);
   }
 
   /** The actual occurrence, independent of whether its field stores one value or a selection. */

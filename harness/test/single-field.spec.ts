@@ -84,6 +84,8 @@ const sampleValue = (kind: FieldKind): CedarEmbeddableFieldValue | null => {
   switch (kind.key) {
     case 'numeric':
       return { kind: 'number', value: 42 };
+    case 'duration':
+      return { kind: 'duration', value: kind.sample };
     case 'temporal':
       return { kind: 'temporal', value: '2026-08-01' };
     case 'controlled':
@@ -306,6 +308,7 @@ describe('the shapes a field will and will not take', () => {
     ['controlled', { kind: 'literal', value: 'Humans' } as CedarEmbeddableFieldValue, '"iri"'],
     ['link', { kind: 'literal', value: 'https://example.org' } as CedarEmbeddableFieldValue, '"iri"'],
     ['numeric', { kind: 'temporal', value: '2026-08-01' } as CedarEmbeddableFieldValue, '"number"'],
+    ['duration', { kind: 'literal', value: 'PT1H' } as CedarEmbeddableFieldValue, '"duration"'],
     ['temporal', { kind: 'literal', value: '2026-08-01' } as CedarEmbeddableFieldValue, '"temporal"'],
     ['text', { kind: 'number', value: 3 } as CedarEmbeddableFieldValue, '"literal"'],
     ['text', { kind: 'temporal', value: '2026-08-01' } as CedarEmbeddableFieldValue, '"literal"'],
@@ -472,6 +475,7 @@ describe('two values of different kinds', () => {
     { kind: 'none' },
     { kind: 'literal', value: '1' },
     { kind: 'number', value: '1' },
+    { kind: 'duration', value: '1' },
     { kind: 'temporal', value: '1' },
     { kind: 'iri', iri: '1', label: null },
     { kind: 'literals', values: ['1'] },

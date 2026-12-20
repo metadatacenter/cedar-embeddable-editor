@@ -87,6 +87,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
       new ElementRef(mocks.host),
       {
         setIntegratedSearchUrl: mocks.setIntegratedSearchUrl,
+        setCurrentVersionUrl: vi.fn(),
       } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: mocks.clearRegistry } as unknown as ActiveComponentRegistryService,
@@ -269,66 +270,6 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(component.editorDataReady()).toBe(true);
     expect(mocks.use).toHaveBeenLastCalledWith('hu');
     expect(component.handlerContext.readOnlyMode).toBe(true);
-  });
-
-  it('round-trips unfinished input independently of accepted metadata and restores validation', () => {
-    const { component } = make();
-    expect(component.captureDraft()).toBeNull();
-    component.ngOnInit();
-    component.templateObject = validTemplate;
-    const field = component.dataContext.templateRepresentation!.children.find(
-      (child): child is FieldComponent => 'basicInfo' in child,
-    )!;
-    component.handlerContext.changeValue(field, 'accepted');
-    component.handlerContext.validation.setDraft(field, {
-      code: 'unfinished',
-      message: 'Finish the input',
-      value: 'partial',
-      state: { text: 'partial' },
-    });
-    const captured = component.captureDraft()!;
-    expect(captured.format).toBe('cedar-cee-draft');
-    expect(captured.version).toBe(2);
-    expect(typeof captured.state).toBe('string');
-    expect(captured.hasUnfinishedDrafts).toBe(true);
-    const wire = JSON.parse(JSON.stringify(captured));
-    const { component: restored } = make();
-    restored.config = { readOnlyMode: true };
-    restored.ngOnInit();
-    expect(() => restored.restoreDraft(wire)).not.toThrow();
-    expect(restored.currentMetadata).toEqual(component.currentMetadata);
-    expect(restored.captureDraft()).toEqual(captured);
-    expect(restored.dataQualityReport).toMatchObject({
-      valid: false,
-      isValid: false,
-      problems: expect.arrayContaining([expect.objectContaining({ code: 'unfinished', value: 'partial' })]),
-    });
-    expect(restored.handlerContext.readOnlyMode).toBe(true);
-    expect(() => restored.restoreDraft(captured), 'must not replace a claimed form').toThrow(
-      /cannot replace an already loaded form/,
-    );
-  });
-
-  it('rejects a corrupt recovery draft without consuming claims or changing the form', () => {
-    const source = make().component;
-    source.templateObject = validTemplate;
-    const draft = source.captureDraft()!;
-    const parsed = JSON.parse(draft.state);
-    const target = make().component;
-    for (const bad of [
-      { ...draft, version: 1 },
-      {
-        ...draft,
-        state: JSON.stringify({ ...parsed, drafts: [{ path: ['missing'], draft: { code: 'x', message: 'x' } }] }),
-      },
-      { ...draft, state: JSON.stringify({ ...parsed, drafts: null }) },
-      { ...draft, state: JSON.stringify({ ...parsed, metadata: { '@id': {} } }) },
-      { ...draft, state: '{bad json' },
-    ]) {
-      expect(() => target.restoreDraft(bad as typeof draft)).toThrow(/recovery draft could not be restored/);
-      expect(target.captureDraft()).toBeNull();
-    }
-    expect(() => target.restoreDraft(draft)).not.toThrow();
   });
 
   it('publishes non-bubbling metadataChange and deprecated change events and suppresses no-op writes', () => {
@@ -557,7 +498,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
     const messaging = { trace: (): void => undefined, traceGroup: (): void => undefined, error: errors };
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: vi.fn() } as unknown as ControlledFieldDataService,
+      { setIntegratedSearchUrl: vi.fn(), setCurrentVersionUrl: vi.fn() } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       {
@@ -795,26 +736,22 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
   });
 
   /**
-   * An instance that names no template has no metadata to recover or to save, so both captures answer
-   * null, as they do before a form is loaded. Once the template has an identifier, both carry the
+   * An instance that names no template has no metadata to save, so captureSave answers
+   * null, as it does before a form is loaded. Once the template has an identifier, it carries the
    * instance, naming its template.
    */
-  it('captures no draft and no save while the template has no identifier', () => {
+  it('captures no save while the template has no identifier', () => {
     const unsaved: CeeJsonObject = { ...validTemplate };
     delete unsaved['@id'];
     const draft = make();
     draft.component.ngOnInit();
     draft.component.templateObject = unsaved;
     expect(draft.component.editorDataReady()).toBe(true);
-    expect(draft.component.captureDraft()).toBeNull();
     expect(draft.component.captureSave()).toBeNull();
 
     const saved = make();
     saved.component.ngOnInit();
     saved.component.templateObject = validTemplate;
-    const savedDraft = saved.component.captureDraft();
-    expect(savedDraft).toMatchObject({ format: 'cedar-cee-draft', version: 2, hasUnfinishedDrafts: false });
-    expect(JSON.parse(savedDraft!.state).metadata['schema:isBasedOn']).toBe(validTemplate['@id']);
     expect(saved.component.captureSave()?.metadata['schema:isBasedOn']).toBe(validTemplate['@id']);
   });
 
@@ -964,7 +901,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent late language configurat
     }).get(TranslateService);
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: vi.fn() } as unknown as ControlledFieldDataService,
+      { setIntegratedSearchUrl: vi.fn(), setCurrentVersionUrl: vi.fn() } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       translate,
@@ -1074,7 +1011,10 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent invalid configuration va
     const globalSettings = new GlobalSettingsContextService();
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: integratedSearchUrls } as unknown as ControlledFieldDataService,
+      {
+        setIntegratedSearchUrl: integratedSearchUrls,
+        setCurrentVersionUrl: vi.fn(),
+      } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       {

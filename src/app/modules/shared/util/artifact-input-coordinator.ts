@@ -1,12 +1,11 @@
 import { JsonSourcePolicy } from 'cedar-model-typescript-library';
-import type { CeeJsonObject, CeeTemplateAndInstance, CeeRecoveryDraft } from '../../../cee-public-api';
+import type { CeeJsonObject, CeeTemplateAndInstance } from '../../../cee-public-api';
 import type { TemplateInstance } from 'cedar-model-typescript-library';
 import { DataContext } from './data-context';
 import { HandlerContext } from './handler-context';
 import { InstanceDeserializer } from './instance-deserializer';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { CedarTemplate } from '../models/template/cedar-template.model';
-import type { CapturedFieldDraft } from '../validation/validation-coordinator';
 import { carryAnswers } from './carried-answers';
 
 type ArtifactClaim = 'template' | 'instance';
@@ -47,61 +46,6 @@ export class ArtifactInputCoordinator {
 
   get instanceInputRejected(): boolean {
     return this._instanceInputRejected;
-  }
-
-  acceptRecovery(value: CeeRecoveryDraft): void {
-    if (!this.claimAvailable('restoreDraft', ['template', 'instance'])) {
-      throw new Error('CEDAR Embeddable Editor: recovery draft cannot replace an already loaded form.');
-    }
-    let candidate: ArtifactEditorState | null = null;
-    try {
-      if (
-        !value ||
-        typeof value !== 'object' ||
-        value.format !== 'cedar-cee-draft' ||
-        value.version !== 2 ||
-        typeof value.state !== 'string'
-      ) {
-        throw new Error('Expected a version 2 cedar-cee-draft with an opaque state string.');
-      }
-      const payload = JsonSourcePolicy.parse(value.state) as {
-        template?: unknown;
-        metadata?: unknown;
-        drafts?: unknown;
-      };
-      if (
-        !payload ||
-        typeof payload !== 'object' ||
-        !ArtifactInputCoordinator.isJsonObject(payload.template) ||
-        !ArtifactInputCoordinator.isJsonObject(payload.metadata)
-      ) {
-        throw new Error('Recovery draft state is missing a readable template or metadata artifact.');
-      }
-      const instance = this.readInstance('restoreDraft', payload.metadata);
-      if (!instance) {
-        throw new Error('Recovery draft metadata could not be parsed.');
-      }
-      candidate = this.buildCandidate('restoreDraft', payload.template, instance, true);
-      if (!candidate) {
-        throw new Error('Recovery draft template could not be parsed.');
-      }
-      candidate.handlerContext.validation.restoreDrafts(instance.dataContainer, payload.drafts as CapturedFieldDraft[]);
-      candidate.handlerContext.buildQualityReport();
-      this.commit(['template', 'instance']);
-      this.acceptedTemplate = payload.template;
-      this.acceptedInstanceJson = payload.metadata;
-      this._instanceInputRejected = false;
-      this._state = this.publish(candidate, null, null, {
-        templateObject: payload.template,
-        instanceObject: payload.metadata,
-      });
-    } catch (error) {
-      candidate?.handlerContext.validation.dispose();
-      const detail = error instanceof Error ? error.message : String(error);
-      const message = `CEDAR Embeddable Editor: recovery draft could not be restored: ${detail}`;
-      this.messages.error(message);
-      throw new Error(message, { cause: error });
-    }
   }
 
   acceptTemplate(template: CeeJsonObject): boolean {

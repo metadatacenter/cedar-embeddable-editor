@@ -22,6 +22,8 @@ import {
   JsonNode,
   ChildDeploymentInfo,
   MultipleChoiceListField,
+  BooleanField,
+  DurationField,
   NumericField,
   RadioField,
   SingleChoiceListField,
@@ -423,6 +425,19 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     // parsed field.
     fc.valueInfo.requiredValue = childInfo.requiredValue;
 
+    if (fieldType === CedarFieldType.BOOLEAN) {
+      fc.valueInfo.defaultValue = (field as BooleanField).valueConstraints.defaultValue;
+    }
+
+    if (fieldType === CedarFieldType.DURATION) {
+      const { durationType, minValue, maxValue, coarsestGranularity, finestGranularity, defaultValue } = (
+        field as DurationField
+      ).valueConstraints;
+      fc.valueInfo.duration = { durationType, minValue, maxValue, coarsestGranularity, finestGranularity };
+      fc.valueInfo.defaultValue = defaultValue ?? null;
+    }
+
+    // The model accessors resolve constraint settings and legacy UI settings independently.
     if (isTemporalField(field)) {
       fc.basicInfo.timezoneEnabled = field.timezoneEnabled === true;
       fc.basicInfo.inputTimeFormat = field.inputTimeFormat.getValue();
@@ -493,7 +508,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.choiceInfo.multipleChoice = isListField(field) && field.multipleChoice === true;
 
     if (isControlledTermField(field)) {
-      ModelLibraryTemplateParser.extractControlledInfo(field.valueConstraints, fc);
+      ModelLibraryTemplateParser.extractControlledInfo(field, fc);
     }
   }
 
@@ -507,8 +522,12 @@ export class ModelLibraryTemplateParser implements TemplateParser {
    * JSON, so they get the optional keys right — `numTerms`, for one, is present
    * on only some ontologies, and inventing `numTerms: null` for the rest would
    * change the request body.
+   *
+   * `includeInactive` is set only when true, and `values` and `exclude` only on a
+   * composed field, so a flat field's constraints keep the five keys they had.
    */
-  private static extractControlledInfo(vc: ControlledConstraints, fc: FieldComponent): void {
+  private static extractControlledInfo(field: ControlledTermField, fc: FieldComponent): void {
+    const vc: ControlledConstraints = field.valueConstraints;
     const writers = getStrictJsonWriters();
     const asJson = (list: readonly ControlledConstraintEntry[]): object[] =>
       list.map((entry) => writers.getWriterForValueConstraint(entry).getAsJsonNode(entry));
@@ -518,6 +537,13 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.controlledInfo.classes = asJson(vc.classes);
     fc.controlledInfo.branches = asJson(vc.branches);
     fc.controlledInfo.actions = asJson(vc.actions.filter(ModelLibraryTemplateParser.isServableAction));
+
+    if (vc.includeInactive) {
+      fc.controlledInfo.includeInactive = true;
+    }
+    if (vc.isComposed) {
+      ModelLibraryTemplateParser.extractComposedRules(field, fc);
+    }
 
     if (vc.defaultValue != null) {
       fc.valueInfo.defaultValue = {
@@ -532,27 +558,47 @@ export class ModelLibraryTemplateParser implements TemplateParser {
   }
 
   /**
-   * Whether the terminology server will accept this arrangement.
+   * Copy a composed field's `values` and `exclude` as the library writes them.
    *
-   * It validates every action it is sent and answers 400 for the whole request when
-   * one of them is incomplete, so a malformed arrangement would cost the field its
-   * autocomplete rather than just its own effect. Incomplete is reachable: the
-   * library reads an absent `action`, `source` or `type` as empty, and an absent
-   * `termUri` as the empty IRI, so a template that stored a partial action parses
-   * into one. Dropping it here leaves the rest of the field's arrangements working.
+   * The library exports no writer for a single composed entry, so the field is
+   * written whole and the two lists are taken from its `_valueConstraints`. That
+   * keeps every key, nested `intersection` and `reference.resolved` snapshot
+   * exactly as the template stores them, which is the form the terminology
+   * server reads.
+   */
+  private static extractComposedRules(field: ControlledTermField, fc: FieldComponent): void {
+    const written = getStrictJsonWriters().getFieldWriterForField(field).getAsJsonNode(field);
+    const rules = written['_valueConstraints'] as JsonNode | undefined;
+    const values = rules?.['values'];
+    const exclude = rules?.['exclude'];
+    if (Array.isArray(values) && values.length > 0) {
+      fc.controlledInfo.values = values as object[];
+    }
+    if (Array.isArray(exclude) && exclude.length > 0) {
+      fc.controlledInfo.exclude = exclude as object[];
+    }
+  }
+
+  /**
+   * Whether this arrangement is sent to the terminology server.
    *
-   * A `move` also has to name the position it moves its term to. The server sorts
-   * the move actions by that position before applying any of them, so one arriving
-   * without it fails the request on a null rather than being ignored.
+   * Only a complete `delete`. The server validates every action it is sent and
+   * answers 400 for the whole request when one of them is incomplete, so a malformed
+   * arrangement would cost the field its autocomplete rather than just its own
+   * effect. Incomplete is reachable: the library reads an absent `action`, `source`
+   * or `type` as empty, and an absent `termUri` as the empty IRI, so a template that
+   * stored a partial action parses into one. Dropping it here leaves the rest of the
+   * field's arrangements working.
+   *
+   * A `move` is not sent. The server no longer applies one, since its position
+   * referred to one query's window of results rather than to the field. Templates
+   * saved with moves still parse; their moves are simply left out of the request.
    */
   private static isServableAction(action: ControlledAction): boolean {
     if (action.termUri.isEmpty() || action.source.length === 0 || action.type.getJsonValue() === null) {
       return false;
     }
-    if (action.action === 'delete') {
-      return true;
-    }
-    return action.action === 'move' && action.to !== null;
+    return action.action === 'delete';
   }
 
   /**

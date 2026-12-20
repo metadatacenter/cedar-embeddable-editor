@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { IntegratedSearchResponse } from '../models/rest/integrated-search/integrated-search-response';
 import { IntegratedSearchRequest } from '../models/rest/integrated-search/integrated-search-request';
 import { FieldComponent } from '../models/component/field-component.model';
 import { AuthorityTerm } from '../models/authority/authority-search-response.model';
 import { HttpClient } from '@angular/common/http';
 import { MessageHandlerService } from './message-handler.service';
-import { map, timeout } from 'rxjs/operators';
+import { catchError, map, shareReplay, timeout } from 'rxjs/operators';
+import { TermVersion } from 'cedar-model-typescript-library';
+import { statedNotation, statedProvenance, termVersion } from '../util/term-capture';
 
 /**
  * The terminology server's search route, under whatever base a host names.
@@ -19,11 +21,19 @@ import { map, timeout } from 'rxjs/operators';
  */
 export const INTEGRATED_SEARCH_PATH = 'bioportal/integrated-search';
 
+/**
+ * The terminology server's route naming the release it currently serves for a source. CEE asks it
+ * only when a chosen term arrived without the release that answered.
+ */
+export const CURRENT_VERSION_PATH = 'versions/current';
+
 @Injectable({
   providedIn: 'root',
 })
 export class ControlledFieldDataService {
   private integratedSearchUrl: string | null = null;
+  private currentVersionUrl: string | null = null;
+  private readonly currentVersions = new Map<string, Observable<TermVersion | null>>();
   private reportedUnconfigured = false;
 
   constructor(
@@ -33,6 +43,39 @@ export class ControlledFieldDataService {
 
   setIntegratedSearchUrl(integratedSearchUrl: string): void {
     this.integratedSearchUrl = integratedSearchUrl;
+  }
+
+  setCurrentVersionUrl(currentVersionUrl: string): void {
+    if (currentVersionUrl !== this.currentVersionUrl) this.currentVersions.clear();
+    this.currentVersionUrl = currentVersionUrl;
+  }
+
+  /**
+   * The release the terminology server currently serves for a term's source, or null when it cannot
+   * say.
+   *
+   * Asked once per source and remembered, answer or not. Every failure reads as null: the route
+   * requires a signed-in user, answers 404 for a source served only by BioPortal, and the term is
+   * already saved without a version, which is what an unknown release is recorded as.
+   */
+  currentVersion(sourceSystem: string, sourceAcronym: string): Observable<TermVersion | null> {
+    if (this.currentVersionUrl === null) return of(null);
+    const key = JSON.stringify([this.currentVersionUrl, sourceSystem, sourceAcronym]);
+    let answer = this.currentVersions.get(key);
+    if (answer === undefined) {
+      answer = this.http
+        .get<unknown>(this.currentVersionUrl, {
+          params: { source_acronym: sourceAcronym, source_system: sourceSystem },
+        })
+        .pipe(
+          timeout(30_000),
+          map((response) => termVersion(response)),
+          catchError(() => of(null)),
+          shareReplay(1),
+        );
+      this.currentVersions.set(key, answer);
+    }
+    return answer;
   }
 
   /**
@@ -55,6 +98,20 @@ export class ControlledFieldDataService {
     // was lost — the field's own specification, dropped between the template and the
     // search that is supposed to honour it.
     postData.valueConstraints.actions = component.controlledInfo.actions;
+    // The optional keys are set only when they say something. The endpoint rejects a key it does not
+    // declare, and a flat field's request keeps the exact shape it had before these keys existed.
+    const { includeInactive, values, exclude } = component.controlledInfo;
+    if (includeInactive === true) {
+      postData.valueConstraints.includeInactive = true;
+    }
+    // A composed field's rules, forwarded verbatim: intersections and references with their resolved
+    // snapshots are evaluated by the terminology server, not here.
+    if (values?.length) {
+      postData.valueConstraints.values = values;
+    }
+    if (exclude?.length) {
+      postData.valueConstraints.exclude = exclude;
+    }
     // Widgets already debounce keystrokes; send directly with a bounded timeout.
     const searchUrl = this.integratedSearchUrl;
     if (searchUrl === null) {
@@ -108,11 +165,16 @@ export class ControlledFieldDataService {
       ) {
         matchedNames = [...(matchedNames ?? []), query];
       }
+      const notation = statedNotation(item.notation);
+      const provenance = statedProvenance(item);
       return {
         iri,
         label: item.prefLabel ?? '',
         ...(item.links ? { links: item.links } : {}),
         ...(matchedNames ? { matchedNames } : {}),
+        ...(notation !== undefined ? { notation } : {}),
+        ...(provenance !== undefined ? { provenance } : {}),
+        ...(typeof item.source === 'string' && item.source.trim() !== '' ? { sourceAcronym: item.source } : {}),
       };
     });
   }

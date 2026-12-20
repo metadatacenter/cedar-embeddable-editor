@@ -21,7 +21,7 @@ import {
 /** How a value gets written into a field of this kind via HandlerContext. */
 export type WriteMode = 'value' | 'controlled' | 'attribute' | 'none';
 
-export interface FieldKind {
+export interface FieldKind<Sample extends string | boolean = string> {
   /** Stable key; also used as the template property name (prefixed with `_`). */
   key: string;
   /** The `_ui.inputType` CEE should end up with. */
@@ -33,7 +33,7 @@ export interface FieldKind {
   /** How the driver should write into it. */
   write: WriteMode;
   /** A value valid for this field type, used by the round-trip oracle. */
-  sample: string;
+  sample: Sample;
   /** Extra builder configuration this field type needs to be well-formed. */
   configure?: (builder: any) => any;
 }
@@ -68,8 +68,18 @@ const withOntology = (builder: any) =>
       .build(),
   );
 
+// String-edit generators supply arbitrary text. Native answers have their own transition matrix.
+export const BOOLEAN_KIND: FieldKind<boolean> = {
+  key: 'boolean',
+  inputType: 'boolean',
+  make: () => CedarBuilders.booleanFieldBuilder(),
+  sample: false,
+  isStatic: false,
+  write: 'value',
+} as const;
+
 /**
- * All CEE input types reachable through the model library's builder facade.
+ * All text-driven CEE input types reachable through the model library's builder facade.
  *
  * `list` appears twice on purpose: CEE collapses single- and multiple-choice
  * lists onto one `inputType`, but the library models them as distinct field
@@ -79,6 +89,7 @@ const withOntology = (builder: any) =>
 export const FIELD_KINDS: FieldKind[] = [
   f('text', 'textfield', () => CedarBuilders.textFieldBuilder(), 'some text'),
   f('textarea', 'textarea', () => CedarBuilders.textAreaBuilder(), 'a longer\nblock of text'),
+  f('duration', 'duration', () => CedarBuilders.durationFieldBuilder(), 'P1DT2H'),
   f('numeric', 'numeric', () => CedarBuilders.numericFieldBuilder(), '42'),
   f('email', 'email', () => CedarBuilders.emailFieldBuilder(), 'someone@example.org'),
   f('phone', 'phone-number', () => CedarBuilders.phoneNumberFieldBuilder(), '+1-650-555-0100'),

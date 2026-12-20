@@ -1,7 +1,11 @@
 import { TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { CEE_CONFIG_KEY, CeeConfig, baseUrl, configFlag, configText } from './config-reader';
 import { CEE_CONFIG_SCHEMA, checkCeeConfig, ExpectedConfigType } from './config-validation';
-import { ControlledFieldDataService, INTEGRATED_SEARCH_PATH } from '../service/controlled-field-data.service';
+import {
+  ControlledFieldDataService,
+  CURRENT_VERSION_PATH,
+  INTEGRATED_SEARCH_PATH,
+} from '../service/controlled-field-data.service';
 import { GlobalSettingsContextService } from '../service/global-settings-context.service';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { HandlerContext } from './handler-context';
@@ -59,6 +63,7 @@ export class WrapperConfigCoordinator {
     handlerContext.validation.configureSemantic(terminologyBaseUrl, baseUrl(config, CEE_CONFIG_KEY.bridgeBaseUrl));
     if (terminologyBaseUrl !== null) {
       this.controlledFields.setIntegratedSearchUrl(terminologyBaseUrl + INTEGRATED_SEARCH_PATH);
+      this.controlledFields.setCurrentVersionUrl(terminologyBaseUrl + CURRENT_VERSION_PATH);
     }
     if (Object.hasOwn(config, CEE_CONFIG_KEY.languageMapPathPrefix)) {
       this.globals.languageMapPathPrefix = baseUrl(config, CEE_CONFIG_KEY.languageMapPathPrefix);
