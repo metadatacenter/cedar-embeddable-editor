@@ -65,13 +65,14 @@ export interface ValueSetConstraint {
 }
 
 /**
- * One entry of `_valueConstraints.actions`: the arrangement an author applied to
- * the values a constraint offers. A `delete` action drops a term from the list, and
- * a `move` action puts one at the position `to` names.
+ * One entry of `_valueConstraints.actions` that CEE sends with a search: a `delete`
+ * action, which drops a term from the values a constraint offers.
  *
- * The terminology server applies these, which is why CEE forwards them rather than
- * filtering the results it gets back. A `delete` action carries no `to`, and the
- * remaining keys are optional for the same reason the four source kinds' are.
+ * The terminology server applies it, which is why CEE forwards it rather than
+ * filtering the results it gets back. A template can also hold a stored `move`,
+ * which the server no longer applies and CEE does not send. `to` is the position a
+ * stored move names; a `delete` carries none. The keys are optional for the same
+ * reason the four source kinds' are.
  */
 export interface ActionConstraint {
   action?: string;

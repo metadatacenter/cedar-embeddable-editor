@@ -580,27 +580,25 @@ export class ModelLibraryTemplateParser implements TemplateParser {
   }
 
   /**
-   * Whether the terminology server will accept this arrangement.
+   * Whether this arrangement is sent to the terminology server.
    *
-   * It validates every action it is sent and answers 400 for the whole request when
-   * one of them is incomplete, so a malformed arrangement would cost the field its
-   * autocomplete rather than just its own effect. Incomplete is reachable: the
-   * library reads an absent `action`, `source` or `type` as empty, and an absent
-   * `termUri` as the empty IRI, so a template that stored a partial action parses
-   * into one. Dropping it here leaves the rest of the field's arrangements working.
+   * Only a complete `delete`. The server validates every action it is sent and
+   * answers 400 for the whole request when one of them is incomplete, so a malformed
+   * arrangement would cost the field its autocomplete rather than just its own
+   * effect. Incomplete is reachable: the library reads an absent `action`, `source`
+   * or `type` as empty, and an absent `termUri` as the empty IRI, so a template that
+   * stored a partial action parses into one. Dropping it here leaves the rest of the
+   * field's arrangements working.
    *
-   * A `move` also has to name the position it moves its term to. The server sorts
-   * the move actions by that position before applying any of them, so one arriving
-   * without it fails the request on a null rather than being ignored.
+   * A `move` is not sent. The server no longer applies one, since its position
+   * referred to one query's window of results rather than to the field. Templates
+   * saved with moves still parse; their moves are simply left out of the request.
    */
   private static isServableAction(action: ControlledAction): boolean {
     if (action.termUri.isEmpty() || action.source.length === 0 || action.type.getJsonValue() === null) {
       return false;
     }
-    if (action.action === 'delete') {
-      return true;
-    }
-    return action.action === 'move' && action.to !== null;
+    return action.action === 'delete';
   }
 
   /**
