@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.50] - 2026-12-20
+
+Aligns with `cedar-model-typescript-library@1.0.39`.
+
+- Save the vocabulary source and release with a selected term.
+- Apply branch operators, inactive-term settings and composed rules when searching controlled terms.
+- Edit Boolean answers while preserving defaults, cleared values and repeated entries.
+- Reject YAML templates with unresolved value-constraint references.
+- Remove the `captureDraft` and `restoreDraft` reload recovery APIs.
+
 ## [2.0.49] - 2026-12-15
 
 Aligns with `cedar-model-typescript-library@1.0.38`.
