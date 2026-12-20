@@ -48,6 +48,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { isAuthorityTerm } from '../../../shared/models/authority/authority-term.guard';
+import { lacksVersion } from '../../../shared/util/term-capture';
 import { ControlledFieldDataService } from '../../../shared/service/controlled-field-data.service';
 import { MessageHandlerService } from '../../../shared/service/message-handler.service';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -355,10 +356,39 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     // `|| null` because a term arriving without a label is a state this component
     // already handles — `filter` drops such items from the list — and null is what
     // the model holds for a term whose label is unknown, rather than an empty string.
-    this.handlerContext.changeControlledValue(this.component, option.iri, option.label || null);
+    this.handlerContext.changeControlledValue(this.component, option.iri, option.label || null, 'user', {
+      ...(option.notation !== undefined ? { notation: option.notation } : {}),
+      ...(option.provenance !== undefined ? { provenance: option.provenance } : {}),
+    });
     if (option) {
       this.selectedData = option;
     }
+    this.supplyMissingVersion(option);
+  }
+
+  /**
+   * Ask the terminology server for the release behind a chosen term that arrived without one.
+   *
+   * A hit from a locally served source names the release that answered it, and a hit the server
+   * proxied from BioPortal does not. The term is saved at once either way. When the server names its
+   * current release for the source, the version is added to the value, provided the field still
+   * holds the term chosen. A failed request leaves the term without a version.
+   */
+  private supplyMissingVersion(option: AuthorityTerm): void {
+    const sourceSystem = option.provenance?.sourceSystem ?? null;
+    if (sourceSystem === null || option.sourceAcronym === undefined) {
+      return;
+    }
+    const chosen = this.handlerContext.getCurrentValueNode(this.component);
+    if (!lacksVersion(chosen)) {
+      return;
+    }
+    this.controlledFieldDataService
+      .currentVersion(sourceSystem, option.sourceAcronym)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((version) => {
+        if (version !== null) this.handlerContext.supplyTermVersion(this.component, chosen, version);
+      });
   }
   inputChanged(event: Event): void {
     this.dismissNotices();

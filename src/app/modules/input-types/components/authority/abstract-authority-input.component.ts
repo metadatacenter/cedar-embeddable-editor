@@ -26,6 +26,7 @@ import { ActiveComponentRegistryService } from '../../../shared/service/active-c
 import { ExternalAuthorityLookupService } from '../../../shared/service/external-authority-lookup.service';
 import { AuthoritySearchControl } from '../../../shared/util/authority-search-control';
 import { AuthorityDescriptor } from '../../../shared/models/authority/authority-descriptor.model';
+import { NO_TERM_DETAILS } from '../../../shared/util/term-capture';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { narrowByQuery } from '../../../shared/util/authority-narrowing';
 import { catchLookupFailure } from '../../../shared/util/lookup-failure';
@@ -262,7 +263,16 @@ export abstract class AbstractAuthorityInputComponent
     // Material writes the chosen label to the control before the model echoes the selection.
     this.valueRevision++;
     this.selectedData = option;
-    this.handlerContext.changeControlledValue(this.component, option.iri || null, option.label || null);
+    // The term is saved with the registry it came from. A term without an IRI is no term, and
+    // carries no provenance either.
+    const { sourceSystem, sourceIri } = this.descriptor;
+    this.handlerContext.changeControlledValue(
+      this.component,
+      option.iri || null,
+      option.label || null,
+      'user',
+      option.iri ? { provenance: { sourceSystem, sourceIri, version: null } } : NO_TERM_DETAILS,
+    );
   }
 
   inputChanged(event: Event): void {

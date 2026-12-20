@@ -14,6 +14,7 @@ import { ValidationCode, ValidationProblem } from './validation-problem.model';
 import { diffChangedProblemPaths } from '../util/problem-index';
 import { InstanceDeserializer } from '../util/instance-deserializer';
 import { componentsAlong } from '../util/component-location';
+import { StoredSchemaNode, storedFieldSchema } from '../util/stored-field-schema';
 import { MultiFieldComponent } from '../models/field/multi-field-component.model';
 
 /** An edit which cannot yet be represented as a stored value. Never part of exported metadata. */
@@ -62,13 +63,7 @@ export class ValidationCoordinator {
     if (!iri || !validAbsoluteFieldIri(iri)) return;
     const authority = authorityDescriptorFor(component.basicInfo.inputType as InputType);
     if (!authority && component.basicInfo.inputType !== InputType.controlled) return;
-    const template = this.context.dataContext.templateRepresentation;
-    let field = ((template instanceof CedarTemplate ? template.stored : null) ??
-      this.context.dataContext.templateInput) as SchemaNode | undefined;
-    for (const part of component.path) {
-      field = field?.properties?.[part];
-      if (field?.type === 'array') field = field.items;
-    }
+    const field = storedFieldSchema(this.context.dataContext, component.path);
     const url = authority
       ? this.bridgeBaseUrl && `${this.bridgeBaseUrl}ext-auth/${authority.detailsPath}/verify`
       : this.terminologyBaseUrl && `${this.terminologyBaseUrl}bioportal/validate-term`;
@@ -191,7 +186,7 @@ export class ValidationCoordinator {
     report.problems.forEach((problem, index) => {
       problemIndex.set(JSON.stringify([problem.path, problem.occurrences, problem.code]), index);
     });
-    const schemaRoot = (template.stored ?? data.templateInput) as SchemaNode | null | undefined;
+    const schemaRoot = (template.stored ?? data.templateInput) as StoredSchemaNode | null | undefined;
     for (const finding of findings) {
       if (finding.category !== 'structural') continue;
       const path: string[] = [];
@@ -293,12 +288,4 @@ export class ValidationCoordinator {
     data.dataQualityReport = report;
     return diffChangedProblemPaths(previousReport, report);
   }
-}
-
-interface SchemaNode {
-  type?: string;
-  properties?: Record<string, SchemaNode>;
-  items?: SchemaNode;
-  _valueConstraints?: object;
-  _ui?: { inputType?: string };
 }

@@ -1,7 +1,7 @@
 import type { JsonLdDocument, Options } from 'jsonld';
 import type { Writer } from 'n3';
 import { loadRdfRuntime } from './rdf-runtime';
-import type { JsonNode } from 'cedar-model-typescript-library';
+import { TermProvenancePolicy, type JsonNode } from 'cedar-model-typescript-library';
 
 /**
  * An instance as RDF, converted by a JSON-LD processor rather than by hand.
@@ -169,6 +169,27 @@ const enterContext = (context: Json, outer: Scope): { context: Json; scope: Scop
   return { context: renamed, scope: { ...outer, prefixes, aliases, definitions } };
 };
 
+/**
+ * One of the keys recording where a term came from: `sourceSystem`, `sourceIri` or `version` beside a
+ * term's `@id`.
+ *
+ * No context maps them, so they are JSON only and state no triple. A context that does define the
+ * key keeps it, as does a value that is not a term. Against a field schema, only an IRI-valued field
+ * holds terms. The Java `RdfConverter` applies the same rule.
+ */
+const isTermProvenance = (
+  key: string,
+  node: JsonObject,
+  schema: Json,
+  definitions: ReadonlyMap<string, Json>,
+): boolean =>
+  TermProvenancePolicy.isKey(key) &&
+  !definitions.has(key) &&
+  typeof node['@id'] === 'string' &&
+  !('@value' in node) &&
+  !('@context' in node) &&
+  (schema === null || TermProvenancePolicy.isIriValuedField(schema));
+
 const convert = (node: Json, outer: Scope, schema: Json): Json => {
   if (Array.isArray(node)) {
     return node.map((item) => convert(item, outer, schema)).filter((item) => !isEmptyField(item));
@@ -195,7 +216,8 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
     }
     if (
       (key === '@id' && value === null) ||
-      isAttributeNameList(key, value, node, scope.definitions, childSchema(schema, key))
+      isAttributeNameList(key, value, node, scope.definitions, childSchema(schema, key)) ||
+      isTermProvenance(key, node, schema, scope.definitions)
     ) {
       continue;
     }
@@ -221,6 +243,7 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
  * - An empty field states nothing. Left in, `{}` would become a triple pointing at a blank node,
  *   asserting a value that does not exist, so empty fields go.
  * - An attribute-value field's name list goes, for the reason `isAttributeNameList` gives.
+ * - A term's provenance keys go, for the reason `isTermProvenance` gives.
  * - A field name JSON-LD would read as an IRI is renamed, for the reason `needsAlias` gives. A term
  *   is only a local name for its IRI, so the renaming changes no triple.
  */

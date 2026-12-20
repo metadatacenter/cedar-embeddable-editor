@@ -87,6 +87,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
       new ElementRef(mocks.host),
       {
         setIntegratedSearchUrl: mocks.setIntegratedSearchUrl,
+        setCurrentVersionUrl: vi.fn(),
       } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: mocks.clearRegistry } as unknown as ActiveComponentRegistryService,
@@ -497,7 +498,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent set-once inputs', () => 
     const messaging = { trace: (): void => undefined, traceGroup: (): void => undefined, error: errors };
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: vi.fn() } as unknown as ControlledFieldDataService,
+      { setIntegratedSearchUrl: vi.fn(), setCurrentVersionUrl: vi.fn() } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       {
@@ -900,7 +901,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent late language configurat
     }).get(TranslateService);
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: vi.fn() } as unknown as ControlledFieldDataService,
+      { setIntegratedSearchUrl: vi.fn(), setCurrentVersionUrl: vi.fn() } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       translate,
@@ -1010,7 +1011,10 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent invalid configuration va
     const globalSettings = new GlobalSettingsContextService();
     const component = new CedarEmbeddableMetadataEditorWrapperComponent(
       new ElementRef(document.createElement('cedar-embeddable-editor')),
-      { setIntegratedSearchUrl: integratedSearchUrls } as unknown as ControlledFieldDataService,
+      {
+        setIntegratedSearchUrl: integratedSearchUrls,
+        setCurrentVersionUrl: vi.fn(),
+      } as unknown as ControlledFieldDataService,
       messaging as unknown as MessageHandlerService,
       { clear: vi.fn() } as unknown as ActiveComponentRegistryService,
       {

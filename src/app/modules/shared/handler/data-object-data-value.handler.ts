@@ -27,6 +27,8 @@ import { DataObjectUtil } from '../util/data-object-util';
 import { Translatable } from '../models/ui/translatable.model';
 import { valueIsIri } from '../models/ext-auth-categories.model';
 import { InstanceValueNode } from '../util/instance-value-node';
+import { NO_TERM_DETAILS, TermDetails, termValue } from '../util/term-capture';
+import { declaresNotation, storedFieldSchema } from '../util/stored-field-schema';
 import { MessageHandlerService } from '../service/message-handler.service';
 import { InputType } from '../models/input-type.model';
 import { StaticFieldComponent } from '../models/static/static-field-component.model';
@@ -611,10 +613,24 @@ export class DataObjectDataValueHandler {
     multiInstanceObjectService: MultiInstanceObjectHandler,
     atId: string | null,
     prefLabel: string | null,
+    details: TermDetails = NO_TERM_DETAILS,
+  ): void {
+    const notationDeclared =
+      details.notation !== undefined && declaresNotation(storedFieldSchema(dataContext, component.path));
+    const valueObject = atId
+      ? termValue(atId, prefLabel, details, notationDeclared)
+      : InstanceValueNode.emptySlot(true);
+    this.writeValueNode(dataContext, component, multiInstanceObjectService, valueObject);
+  }
+
+  /** Put `valueObject` in the field's current occurrence, as it is. */
+  writeValueNode(
+    dataContext: DataContext,
+    component: FieldComponent,
+    multiInstanceObjectService: MultiInstanceObjectHandler,
+    valueObject: InstanceNode,
   ): void {
     const path = component.path;
-    const valueObject = atId ? InstanceValueNode.iriValue(atId, prefLabel) : InstanceValueNode.emptySlot(true);
-
     const representation = dataContext.templateRepresentation;
     if (representation === null) {
       return;

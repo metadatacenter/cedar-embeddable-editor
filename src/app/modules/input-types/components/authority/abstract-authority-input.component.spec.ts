@@ -28,6 +28,8 @@ class TestAuthorityComponent extends AbstractAuthorityInputComponent {
     revertedMessageKey: 'reverted',
     searchPath: 'search',
     detailsPath: 'details',
+    sourceSystem: 'test-authority',
+    sourceIri: 'https://authority.example.org',
     looksLikeIdentifier: () => false,
   };
 
@@ -170,6 +172,8 @@ class ConfigurableAuthorityComponent extends AbstractAuthorityInputComponent {
       revertedMessageKey: 'reverted',
       searchPath: 'search',
       detailsPath: 'details',
+      sourceSystem: 'test-authority',
+      sourceIri: 'https://authority.example.org',
       looksLikeIdentifier: (query: string) => this.identifierPattern(query),
     };
   }
@@ -231,6 +235,30 @@ describe('AbstractAuthorityInputComponent', () => {
   };
 
   const TERM = { iri: 'https://example.org/DTXSID7020182', label: 'Bisphenol A' };
+
+  describe('a chosen term', () => {
+    it('is saved with the registry it came from and no version', () => {
+      const { component } = makeComponent();
+      const changeControlledValue = vi.fn();
+      component.handlerContext = { changeControlledValue } as unknown as HandlerContext;
+
+      component.onSelectionChange(TERM, { isUserInput: true });
+
+      expect(changeControlledValue).toHaveBeenCalledWith(component.component, TERM.iri, TERM.label, 'user', {
+        provenance: { sourceSystem: 'test-authority', sourceIri: 'https://authority.example.org', version: null },
+      });
+    });
+
+    it('records no provenance when it arrived without an IRI', () => {
+      const { component } = makeComponent();
+      const changeControlledValue = vi.fn();
+      component.handlerContext = { changeControlledValue } as unknown as HandlerContext;
+
+      component.onSelectionChange({ iri: '', label: 'Unnamed' }, { isUserInput: true });
+
+      expect(changeControlledValue).toHaveBeenCalledWith(component.component, null, 'Unnamed', 'user', {});
+    });
+  });
 
   describe('a notice about a discarded edit', () => {
     const discarded = (): ConfigurableAuthorityComponent => {

@@ -1,3 +1,4 @@
+import type { TermProvenance } from 'cedar-model-typescript-library';
 import { ConstraintLinks } from '../terminology-resource';
 /**
  * One term from an authority lookup: an IRI and the label it is shown by.
@@ -27,6 +28,21 @@ export interface AuthorityTerm {
   links?: ConstraintLinks;
   /** Query-matching aliases/identifiers from the authority; never saved into the instance. */
   matchedNames?: readonly string[];
+  /**
+   * The term's SKOS notation, such as `DOID:9351`, when the source gave one. Saved only into a field
+   * whose template declares `skos:notation`.
+   */
+  notation?: string;
+  /**
+   * Where the term came from: the system that served it, its vocabulary's IRI and the vocabulary
+   * release. Saved with the term when it is chosen, and cleared with it.
+   */
+  provenance?: TermProvenance;
+  /**
+   * The terminology server's acronym for the term's source, such as `DOID`. Asked about when a term
+   * from a versioned source arrives without its release; never saved into the instance.
+   */
+  sourceAcronym?: string;
 }
 
 export interface AuthoritySearchResponse {

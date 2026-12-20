@@ -12,6 +12,7 @@ import { InputType } from '../../../shared/models/input-type.model';
 import { AuthorityTerm } from '../../../shared/models/authority/authority-search-response.model';
 import { HandlerContext } from '../../../shared/util/handler-context';
 import { CedarInputControlledComponent } from './cedar-input-controlled.component';
+import { InstanceDataControlledAtom, TermProvenances } from 'cedar-model-typescript-library';
 
 // Fake timers end with the test that installed them, even when one of its assertions fails.
 afterEach(() => {
@@ -625,5 +626,109 @@ describe('CedarInputControlledComponent', () => {
       component.inputValueControl.setValue('cancer');
       expect(component.hasQuery).toBe(true);
     });
+  });
+});
+
+describe('CedarInputControlledComponent provenance capture', () => {
+  const build = (currentVersion: ReturnType<typeof vi.fn>, held: unknown) => {
+    const registry = {
+      registerComponent: vi.fn(),
+      unregisterComponent: vi.fn(),
+    } as unknown as ActiveComponentRegistryService;
+    const injector = Injector.create({
+      providers: [
+        { provide: UserPreferencesService, useValue: new UserPreferencesService() },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn() } },
+        { provide: ActiveComponentRegistryService, useValue: registry },
+      ],
+    });
+    const component = runInInjectionContext(
+      injector,
+      () =>
+        new CedarInputControlledComponent(
+          new FormBuilder(),
+          {} as ComponentDataService,
+          registry,
+          { currentVersion } as unknown as ControlledFieldDataService,
+          {} as MessageHandlerService,
+        ),
+    );
+    component.component = {
+      valueInfo: { requiredValue: false },
+      basicInfo: { inputType: InputType.controlled },
+      controlledInfo: {},
+      path: ['term'],
+    } as never;
+    const handlerContext = {
+      changeControlledValue: vi.fn(),
+      getCurrentValueNode: vi.fn(() => held),
+      supplyTermVersion: vi.fn(),
+    };
+    component.handlerContext = handlerContext as unknown as HandlerContext;
+    component.ngOnInit();
+    return { component, handlerContext };
+  };
+  const version = { id: 'abc', effectiveDate: '2026-07-01' };
+  const provenance = { sourceSystem: 'bioportal', sourceIri: 'http://purl.obolibrary.org/obo/doid', version: null };
+  const option: AuthorityTerm = {
+    iri: 'http://purl.obolibrary.org/obo/DOID_9351',
+    label: 'diabetes mellitus',
+    notation: 'DOID:9351',
+    provenance,
+    sourceAcronym: 'DOID',
+  };
+
+  it('saves the notation and provenance the chosen hit states', () => {
+    const { component, handlerContext } = build(vi.fn(), null);
+
+    component.onSelectionChange({ ...option, provenance: { ...provenance, version } }, { isUserInput: true });
+
+    expect(handlerContext.changeControlledValue).toHaveBeenCalledWith(
+      component.component,
+      option.iri,
+      option.label,
+      'user',
+      { notation: 'DOID:9351', provenance: { ...provenance, version } },
+    );
+    expect(handlerContext.supplyTermVersion).not.toHaveBeenCalled();
+  });
+
+  it('asks for the current release when the chosen hit names none, and adds it to the value written', () => {
+    const held = TermProvenances.withProvenance(new InstanceDataControlledAtom(option.iri, option.label), provenance);
+    const currentVersion = vi.fn(() => of(version));
+    const { component, handlerContext } = build(currentVersion, held);
+
+    component.onSelectionChange(option, { isUserInput: true });
+
+    expect(currentVersion).toHaveBeenCalledWith('bioportal', 'DOID');
+    expect(handlerContext.supplyTermVersion).toHaveBeenCalledWith(component.component, held, version);
+  });
+
+  it('leaves the value unversioned when the server names no release', () => {
+    const held = TermProvenances.withProvenance(new InstanceDataControlledAtom(option.iri, option.label), provenance);
+    const { component, handlerContext } = build(
+      vi.fn(() => of(null)),
+      held,
+    );
+
+    component.onSelectionChange(option, { isUserInput: true });
+
+    expect(handlerContext.supplyTermVersion).not.toHaveBeenCalled();
+  });
+
+  it('saves a hit without provenance as a bare term and asks nothing', () => {
+    const currentVersion = vi.fn();
+    const { component, handlerContext } = build(currentVersion, null);
+
+    component.onSelectionChange({ iri: option.iri, label: option.label }, { isUserInput: true });
+
+    expect(handlerContext.changeControlledValue).toHaveBeenCalledWith(
+      component.component,
+      option.iri,
+      option.label,
+      'user',
+      {},
+    );
+    expect(currentVersion).not.toHaveBeenCalled();
   });
 });

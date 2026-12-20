@@ -57,6 +57,14 @@ export interface AuthorityDescriptor {
    */
   readonly searchPath: string;
   readonly detailsPath: string;
+
+  /**
+   * The provenance a term chosen from this authority is saved with: the authority's own system name
+   * and the IRI of its registry. The bridge server only relays the lookup, so it is not the source.
+   * None of these registries is versioned, so a term from one records no version.
+   */
+  readonly sourceSystem: string;
+  readonly sourceIri: string;
 }
 
 /**
@@ -94,6 +102,8 @@ const byPattern =
 export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   {
     inputType: InputType.orcid,
+    sourceSystem: 'orcid',
+    sourceIri: 'https://orcid.org',
     searchPath: 'orcid/search-by-name',
     detailsPath: 'orcid',
     label: 'ORCID',
@@ -104,6 +114,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.ror,
+    sourceSystem: 'ror',
+    sourceIri: 'https://ror.org',
     searchPath: 'ror/search-by-name',
     detailsPath: 'ror',
     label: 'ROR',
@@ -114,6 +126,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.pfas,
+    sourceSystem: 'comptox',
+    sourceIri: 'https://comptox.epa.gov/dashboard',
     searchPath: 'comp-tox/search-by-name',
     detailsPath: 'comp-tox',
     label: 'PFAS',
@@ -124,6 +138,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.pmid,
+    sourceSystem: 'pubmed',
+    sourceIri: 'https://pubmed.ncbi.nlm.nih.gov',
     searchPath: 'pmid/search-by-name',
     detailsPath: 'pmid',
     label: 'PubMed',
@@ -140,6 +156,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.rrid,
+    sourceSystem: 'rrid',
+    sourceIri: 'https://rrid.site',
     searchPath: 'rrid/search-by-name',
     detailsPath: 'rrid',
     label: 'RRID',
@@ -155,6 +173,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.nihGrant,
+    sourceSystem: 'nih-reporter',
+    sourceIri: 'https://reporter.nih.gov',
     searchPath: 'nih-grant/search-by-name',
     detailsPath: 'nih-grant',
     label: 'NIH Grant',
@@ -166,6 +186,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
   },
   {
     inputType: InputType.doi,
+    sourceSystem: 'doi',
+    sourceIri: 'https://doi.org',
     searchPath: 'doi/search-by-name',
     detailsPath: 'doi',
     label: 'DOI',
