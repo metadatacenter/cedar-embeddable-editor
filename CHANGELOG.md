@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.51] - 2026-12-21
+
+Aligns with `cedar-model-typescript-library@1.0.40`.
+
+- Identify unversioned choices in controlled fields and explain geographic and institutional coverage limits.
+- Keep current-only term selections free of invented version pins.
+
 ## [2.0.50] - 2026-12-20
 
 Aligns with `cedar-model-typescript-library@1.0.39`.
