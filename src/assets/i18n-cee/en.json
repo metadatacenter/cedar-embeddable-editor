@@ -44,6 +44,10 @@
     "attribute-value": "Attribute–value pairs"
   },
   "Generic": {
+    "Unversioned": "Unversioned",
+    "ChangingTerms": "Available terms may change after publication.",
+    "GazCoverage": "GAZ branches follow subclasses only. Geographic containment is excluded.",
+    "HhearCoverage": "HHEARVS coverage is partial. Some institutions and parent links are missing.",
     "Searching": "Searching…",
     "SAVE": "SAVE",
     "Infinite": "Infinite",

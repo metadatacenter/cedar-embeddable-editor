@@ -44,6 +44,10 @@
     "attribute-value": "Attribútum–érték párok"
   },
   "Generic": {
+    "Unversioned": "Verzió nélküli",
+    "ChangingTerms": "A választható kifejezések közzététel után változhatnak.",
+    "GazCoverage": "A GAZ ágai csak az alosztályokat követik, a földrajzi elhelyezkedést nem.",
+    "HhearCoverage": "A HHEARVS lefedettsége részleges. Egyes intézmények és szülőkapcsolatok hiányoznak.",
     "Searching": "Keresés…",
     "SAVE": "MENTÉS",
     "Infinite": "Végtelen",

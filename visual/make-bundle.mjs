@@ -70,13 +70,13 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
     const parts = [];
     if (polyfills) parts.push(await flatten(polyfills));
     parts.push(await flatten(entry));
-    // Give the flattened script one consistent set of short local identifiers.
-    // Angular already optimized the code. Leave its control flow, property names
-    // (including the public Web Component API) and legal comments intact.
+    // Keep the polyfills and main entry in their own top-level IIFEs. Nesting
+    // the full program in another closure increased cold-start blocking in CI.
+    // Limit compression to local variables and preserve the host's global scope.
     const { minify } = await import('terser');
     const { code } = await minify(Buffer.concat(parts).toString('utf8'), {
       ecma: 2022,
-      compress: false,
+      compress: { defaults: false, join_vars: true, reduce_vars: true, collapse_vars: true, unused: true },
       mangle: true,
       format: { ascii_only: true, comments: 'some' },
     });

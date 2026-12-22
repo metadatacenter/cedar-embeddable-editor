@@ -376,7 +376,7 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
    */
   private supplyMissingVersion(option: AuthorityTerm): void {
     const sourceSystem = option.provenance?.sourceSystem ?? null;
-    if (sourceSystem === null || option.sourceAcronym === undefined) {
+    if (sourceSystem === 'bioportal-current' || sourceSystem === null || option.sourceAcronym === undefined) {
       return;
     }
     const chosen = this.handlerContext.getCurrentValueNode(this.component);
@@ -486,6 +486,27 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     if (term.label && term.iri) {
       return `${term.label} - ${term.iri}`;
     } else return value as string;
+  }
+
+  get currentSources(): string[] {
+    const sources = new Set<string>();
+    const visit = (value: unknown) => {
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value)) {
+        for (const entry of value) visit(entry);
+        return;
+      }
+      const entry = value as Record<string, unknown>;
+      if (entry['sourceSystem'] === 'bioportal-current') {
+        const acronym = entry['sourceAcronym'] ?? entry['acronym'] ?? entry['source'];
+        if (typeof acronym === 'string') sources.add(acronym.split('/').pop() ?? acronym);
+      }
+      for (const key of ['values', 'exclude', 'of', 'resolved', 'ontologies', 'branches', 'classes']) visit(entry[key]);
+    };
+    visit(this.component?.controlledInfo);
+    if (this.selectedData?.provenance?.sourceSystem === 'bioportal-current' && this.selectedData.sourceAcronym)
+      sources.add(this.selectedData.sourceAcronym);
+    return [...sources].sort();
   }
 
   /**
