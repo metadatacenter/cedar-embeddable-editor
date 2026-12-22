@@ -678,6 +678,16 @@ describe('CedarInputControlledComponent provenance capture', () => {
     sourceAcronym: 'DOID',
   };
 
+  it('keeps a current distribution explicit without requesting or inventing a release', () => {
+    const currentVersion = vi.fn(() => of(version));
+    const { component, handlerContext } = build(currentVersion, null);
+    const current = { sourceSystem: 'bioportal-current', sourceIri: null, version: null };
+    component.onSelectionChange({ ...option, provenance: current, sourceAcronym: 'GAZ' }, { isUserInput: true });
+    expect(component.currentSources).toEqual(['GAZ']);
+    expect(currentVersion).not.toHaveBeenCalled();
+    expect(handlerContext.supplyTermVersion).not.toHaveBeenCalled();
+  });
+
   it('saves the notation and provenance the chosen hit states', () => {
     const { component, handlerContext } = build(vi.fn(), null);
 

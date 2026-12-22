@@ -121,8 +121,11 @@ different destinations worth having.
             [value]="option.label"
             (mousedown)="selectionStarting()"
             (onSelectionChange)="onSelectionChange(option, $event)"
-            >{{ option.label }}</mat-option
-          >
+            >{{ option.label }}
+            @if (option.provenance?.sourceSystem === 'bioportal-current') {
+              · {{ 'Generic.Unversioned' | translate }}
+            }
+          </mat-option>
         }
       </mat-autocomplete>
       @if (authorityPageLink) {
@@ -181,6 +184,19 @@ different destinations worth having.
       <div class="input-warning" role="status">{{ 'Validation.ControlledTermReverted' | translate }}</div>
     }
   </ng-container>
+  @let changing = currentSources;
+  @if (changing.length) {
+    <div class="input-warning" role="status">
+      <strong>{{ 'Generic.Unversioned' | translate }} · {{ changing.join(', ') }}</strong>
+      {{ 'Generic.ChangingTerms' | translate }}
+      @if (changing.includes('GAZ')) {
+        {{ 'Generic.GazCoverage' | translate }}
+      }
+      @if (changing.includes('HHEARVS')) {
+        {{ 'Generic.HhearCoverage' | translate }}
+      }
+    </div>
+  }
 </form>
 
 <!-- The box's name is the field's label, marked with the language the template declares for it. -->
