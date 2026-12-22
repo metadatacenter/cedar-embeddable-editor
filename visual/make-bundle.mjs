@@ -70,19 +70,18 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
     const parts = [];
     if (polyfills) parts.push(await flatten(polyfills));
     parts.push(await flatten(entry));
-    // Run one standard compression pass on the combined program. Keep unsafe
-    // transforms off and preserve public property names and legal comments.
+    // Keep the polyfills and main entry in their own top-level IIFEs. Nesting
+    // the full program in another closure increased cold-start blocking in CI.
+    // Limit compression to local variables and preserve the host's global scope.
     const { minify } = await import('terser');
     const { code } = await minify(Buffer.concat(parts).toString('utf8'), {
       ecma: 2022,
-      compress: { passes: 1, unsafe: false },
+      compress: { defaults: false, join_vars: true, reduce_vars: true, collapse_vars: true, unused: true },
       mangle: true,
       format: { ascii_only: true, comments: 'some' },
     });
     if (!code) throw new Error('Empty Editor bundle');
-    // Compression may inline either entry's IIFE. Keep its locals out of the host page
-    // even when the optimizer removes the original wrappers.
-    bundle = Buffer.from(`(() => {${code}\n})();\n`);
+    bundle = Buffer.from(code + '\n');
   }
 
   return {

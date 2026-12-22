@@ -13,6 +13,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { minify } from 'terser';
 import { produceBundle } from './make-bundle.mjs';
 import { resolveBuildOutput } from './resolve-build-output.mjs';
 
@@ -46,10 +47,7 @@ const esbuildDist = () => {
   const browser = join(dist, 'browser');
   mkdirSync(browser);
   writeFileSync(join(browser, 'chunk-4WYQ2LJ6.js'), 'export const shared = 41;\n');
-  writeFileSync(
-    join(browser, 'main-7BQ3XKZA.js'),
-    'import{shared as s}from"./chunk-4WYQ2LJ6.js";window.__main=s+1;\n',
-  );
+  writeFileSync(join(browser, 'main-7BQ3XKZA.js'), 'import{shared as s}from"./chunk-4WYQ2LJ6.js";window.__main=s+1;\n');
   writeFileSync(join(browser, 'polyfills-FVDXCUW7.js'), 'window.__polyfills=1;\n');
   writeFileSync(join(browser, 'index.html'), '<html></html>');
   return dist;
@@ -157,6 +155,22 @@ describe('produceBundle', () => {
       'a bare top-level declaration means the files share a scope, which is how they clobber each other',
     );
     assert.ok(/^\(\s*\(\s*\)\s*=>|^\(function/.test(text.trimStart()), 'the artifact must be wrapped');
+  });
+
+  it('keeps polyfills and main as separate calls at script scope', async () => {
+    const { bundle } = await produceBundle(esbuildFlatDist());
+    // A second wrapper can pass the scope test but delay cold starts. Inspect
+    // the emitted program without optimizing it again or matching minified names.
+    const { ast } = await minify(bundle.toString(), {
+      compress: false,
+      mangle: false,
+      format: { ast: true, code: false },
+    });
+    assert.equal(ast.body.length, 2);
+    for (const statement of ast.body) {
+      assert.equal(statement.body.TYPE, 'Call');
+      assert.ok(['Arrow', 'Function'].includes(statement.body.expression.TYPE));
+    }
   });
 
   it('produces an esbuild-shaped artifact that actually evaluates', async () => {
