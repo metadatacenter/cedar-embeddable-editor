@@ -205,6 +205,61 @@ describe('resource descriptions on reopening', () => {
     controller.expectNone('https://gated.example/resources/description');
   });
 
+  it('drops the links of the previous access context from every view when a render is first to notice the change', () => {
+    const settings = TestBed.inject(GlobalSettingsContextService);
+    settings.terminologyBaseUrl = 'https://terms.example/';
+    settings.accessContext = 'session-a';
+    const service = TestBed.inject(ResourceDescriptionService);
+    const controller = TestBed.inject(HttpTestingController);
+    const makeField = () => {
+      const field = new SingleFieldComponent();
+      field.basicInfo.inputType = InputType.controlled;
+      Object.assign(field.controlledInfo, {
+        branches: [
+          {
+            sourceSystem: 'bioportal',
+            acronym: 'DOID',
+            version: { id: 'doid-v1' },
+            uri: 'http://purl.obolibrary.org/obo/DOID_4',
+            name: 'disease',
+          },
+        ],
+      });
+      return field;
+    };
+    const fixtures = [0, 1].map(() => {
+      const fixture = TestBed.createComponent(CedarSpecBoxComponent);
+      fixture.componentRef.setInput('fieldToDescribe', makeField());
+      fixture.detectChanges();
+      return fixture;
+    });
+    const detectAll = () => fixtures.forEach((fixture) => fixture.detectChanges());
+    const links = () =>
+      fixtures.map((fixture) => (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a')?.href);
+    const answer = (landingPage: string) => {
+      service.flush();
+      const request = controller.expectOne((req) => req.url.endsWith('/resources/describe'));
+      const items = (request.request.body as BatchResourceDescriptionRequest).items;
+      request.flush({
+        results: items.map((item) => ({
+          key: item.key,
+          description: { constraint: item.reference, links: { landingPage } },
+        })),
+      });
+      detectAll();
+    };
+    answer('https://example.org/session-a');
+    expect(links()).toEqual(['https://example.org/session-a', 'https://example.org/session-a']);
+
+    // Only the first view has a reason of its own to render again.
+    settings.accessContext = 'session-b';
+    fixtures[0].componentRef.setInput('fieldToDescribe', makeField());
+    detectAll();
+    expect(links()).toEqual([undefined, undefined]);
+    answer('https://example.org/session-b');
+    expect(links()).toEqual(['https://example.org/session-b', 'https://example.org/session-b']);
+  });
+
   it('reopens a populated synthetic multi-field form in one batch while showing stored text immediately', async () => {
     TestBed.inject(GlobalSettingsContextService).terminologyBaseUrl = 'https://terms.example/';
     TestBed.inject(UserPreferencesService).setReadOnlyMode(true);

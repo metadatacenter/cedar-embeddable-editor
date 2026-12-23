@@ -988,6 +988,339 @@ describe('ResourceDescriptionService revision extension', () => {
   });
 });
 
+describe('ResourceDescriptionService recovery of lookups that failed or were dropped', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    { failure: 'an unreachable network', answer: (exchange: Exchange) => fail(exchange, 0) },
+    { failure: 'an unavailable service', answer: (exchange: Exchange) => fail(exchange, 503) },
+    { failure: 'a malformed answer', answer: (exchange: Exchange) => reply(exchange, 'not a batch answer') },
+  ])('asks again when the first lookup after a hidden start meets $failure', ({ answer }) => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST, EPA_SET]);
+    vi.advanceTimersByTime(15);
+    doc.setVisible(false);
+    vi.advanceTimersByTime(60_000);
+    doc.setVisible(true);
+    vi.advanceTimersByTime(15);
+    expect(h.http.posts()).toHaveLength(2);
+    answer(h.http.pending()[0]);
+    const failedAt = Date.now();
+
+    h.http.latencyMs = 1;
+    waitFor(() => view.links().every((link) => link !== null), CONFIG.revisionPollMs + 100);
+    expect(h.http.posts()).toHaveLength(3);
+    expect(h.http.posts()[2].sentAt - failedAt).toBeGreaterThanOrEqual(CONFIG.transientErrorTtlMs);
+    h.destroy();
+  });
+
+  it('asks an older server again after its single lookup failed', () => {
+    const h = harness();
+    let available = false;
+    h.server.intercept = (exchange) => {
+      if (exchange.url === BASE + 'resources/describe') fail(exchange, 404);
+      else if (!available) fail(exchange, 503);
+      else reply(exchange, described(LATEST, 'doid-v1', 'https://bioportal.example/latest-v1'));
+      return true;
+    };
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(20);
+    expect(h.http.posts()).toHaveLength(2);
+    expect(h.http.pending()).toHaveLength(0);
+
+    available = true;
+    waitFor(() => view.links()[0] !== null, CONFIG.revisionPollMs + 100);
+    expect(h.http.posts().map((exchange) => exchange.url)).toEqual([
+      BASE + 'resources/describe',
+      BASE + 'resources/description',
+      BASE + 'resources/description',
+    ]);
+    h.destroy();
+  });
+
+  it('backs off its retries while nothing has ever been answered', () => {
+    const h = harness();
+    h.server.intercept = (exchange) => {
+      fail(exchange, 503);
+      return true;
+    };
+    h.view([LATEST, EPA_SET]);
+    vi.advanceTimersByTime(60_000);
+    const posts = h.http.posts();
+    expect(posts.length).toBeGreaterThanOrEqual(5);
+    expect(posts.length).toBeLessThanOrEqual(10);
+    expect(posts[posts.length - 1].sentAt - posts[posts.length - 2].sentAt).toBeGreaterThanOrEqual(
+      CONFIG.maxRevisionPollMs,
+    );
+    expect(h.http.polls()).toHaveLength(0);
+    h.destroy();
+  });
+
+  it.each([
+    { state: 'queued', sent: 0, answer: null },
+    { state: 'refused', sent: 1, answer: (exchange: Exchange) => fail(exchange, 403) },
+    {
+      state: 'answered as not found',
+      sent: 1,
+      answer: (exchange: Exchange) =>
+        reply(exchange, { results: [{ key: itemsOf(exchange)[0].key, error: { statusCode: 404 } }], sources: {} }),
+    },
+  ])('asks again under a new access context when the only lookup was $state', ({ sent, answer }) => {
+    const h = harness({ access: 'session-a' });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(answer === null ? 5 : 15);
+    expect(h.http.posts()).toHaveLength(sent);
+    answer?.(h.http.pending()[0]);
+
+    h.settings.accessContext = 'session-b';
+    h.http.latencyMs = 1;
+    waitFor(() => view.links()[0] !== null, CONFIG.revisionPollMs + 100);
+    expect(h.http.posts()).toHaveLength(sent + 1);
+    expect(itemsOf(h.http.posts()[sent]).map((item) => item.ifNoneMatch)).toEqual([undefined]);
+    h.destroy();
+  });
+
+  it('never shows an answer of the previous access context that arrives after the change', () => {
+    const h = harness({ access: 'session-a' });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(15);
+    const [previous] = h.http.pending();
+
+    h.settings.accessContext = 'session-b';
+    h.http.latencyMs = 1;
+    reply(previous, {
+      results: [
+        {
+          key: itemsOf(previous)[0].key,
+          description: described(LATEST, 'doid-v1', 'https://bioportal.example/session-a'),
+          validator: token('v1', 41),
+        },
+      ],
+      sources: { DOID: token('s1', 41) },
+    });
+    const shown = new Set<string | null>();
+    waitFor(() => {
+      shown.add(view.links()[0]);
+      return view.links()[0] !== null;
+    }, 100);
+    expect([...shown]).toEqual([null, 'https://bioportal.example/latest-v1']);
+    expect(itemsOf(h.http.posts()[1]).map((item) => item.ifNoneMatch)).toEqual([undefined]);
+    h.destroy();
+  });
+});
+
+const PROVIDERS = ['bioportal', 'ols', 'epa', 'cadsr'];
+const LARGE_SOURCES = 12;
+const TERMS_PER_SOURCE = 20;
+const LARGE_HELD = LARGE_SOURCES * (TERMS_PER_SOURCE - 1);
+
+/**
+ * An artifact with 240 references to 12 sources of four providers. Floating and pinned references
+ * alternate, and the last pin of each source is not held.
+ */
+function seedLargeArtifact(server: FakeServer, session = 'session-a'): ConstraintReference[] {
+  const refs: ConstraintReference[] = [];
+  for (let source = 0; source < LARGE_SOURCES; source++) {
+    const sourceSystem = PROVIDERS[source % PROVIDERS.length];
+    const sourceAcronym = `SRC-${String(source).padStart(2, '0')}`;
+    server.sources.set(sourceAcronym, token('s1', source));
+    for (let term = 0; term < TERMS_PER_SOURCE; term++) {
+      const ref: ConstraintReference = {
+        type: 'class',
+        sourceSystem,
+        sourceAcronym,
+        termIri: `https://terms.example/${source}/${term}`,
+        ...(term % 2 === 1 ? { version: { id: 'r1' } } : {}),
+      };
+      refs.push(ref);
+      server.set(
+        ref,
+        term === TERMS_PER_SOURCE - 1
+          ? { error: { statusCode: 404, message: 'The requested version is not held' } }
+          : {
+              validator: token('v1', source * TERMS_PER_SOURCE + term),
+              description: described(ref, 'r1', `https://${sourceSystem}.example/${session}/${source}/${term}`),
+            },
+      );
+    }
+  }
+  return refs;
+}
+
+const linkedCount = (view: View): number => view.links().filter((link) => link !== null).length;
+const batchSizes = (exchanges: readonly Exchange[]): number[] => exchanges.map((exchange) => itemsOf(exchange).length);
+const conditionalCount = (exchanges: readonly Exchange[]): number =>
+  exchanges.flatMap((exchange) => itemsOf(exchange)).filter((item) => item.ifNoneMatch !== undefined).length;
+
+describe('ResourceDescriptionService requests when a large mixed-provider artifact is reopened', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-13T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it('sends nothing within the lifetime, and one poll with one conditional pass after a long hidden spell', () => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    const refs = seedLargeArtifact(h.server);
+    const first = h.view(refs);
+    waitFor(() => linkedCount(first) === LARGE_HELD, 200);
+    expect(batchSizes(h.http.posts())).toEqual([100, 100, 40]);
+    expect(h.http.exchanges).toHaveLength(3);
+    const cold = { ...h.server.counters };
+
+    // The artifact is installed again in the same editor.
+    first.stop();
+    h.service.cancelPending();
+    const view = h.view(refs);
+    const links = first.links();
+    expect(view.links()).toEqual(links);
+    vi.advanceTimersByTime(CONFIG.batchWindowMs + 5);
+    expect(h.http.exchanges).toHaveLength(3);
+
+    // The tab is hidden until every lifetime, that of the missing pins included, has ended.
+    doc.setVisible(false);
+    vi.advanceTimersByTime(CONFIG.validatedTtlMs + CONFIG.revisionPollMs);
+    expect(h.http.exchanges).toHaveLength(3);
+    doc.setVisible(true);
+    waitFor(() => h.server.counters.unchangedItems === LARGE_HELD && h.http.pending().length === 0, 200);
+    const warm = { ...h.server.counters };
+    const revalidations = h.http.posts().slice(3);
+    expect(batchSizes(revalidations)).toEqual([100, 100, 40]);
+    expect(conditionalCount(revalidations)).toBe(LARGE_HELD);
+    expect(warm.refreshedItems).toBe(0);
+    expect(h.http.polls()).toHaveLength(1);
+    expect(h.http.polls()[0].sources).toHaveLength(LARGE_SOURCES);
+    expect(view.links()).toEqual(links);
+    const warmBytes = warm.bytesReceived - cold.bytesReceived;
+    expect(warmBytes).toBeLessThan(cold.bytesReceived / 2);
+
+    // A quiet visible editor then sends one poll per interval, each answered by a 304.
+    vi.advanceTimersByTime(3 * CONFIG.revisionPollMs);
+    expect(h.http.polls()).toHaveLength(4);
+    expect(h.server.counters.notModifiedPolls).toBe(3);
+    expect(h.http.posts()).toHaveLength(6);
+
+    // One source moves: only its references are asked again, its missing pin without a validator.
+    const moved = 3 * TERMS_PER_SOURCE;
+    h.server.sources.set('SRC-03', token('s1', 100));
+    h.server.set(refs[moved], {
+      validator: token('v1', 1_000),
+      description: described(refs[moved], 'r2', 'https://cadsr.example/moved'),
+    });
+    waitFor(() => view.links()[moved] === 'https://cadsr.example/moved', 2 * CONFIG.revisionPollMs);
+    const refresh = h.http.posts().slice(6);
+    expect(batchSizes(refresh)).toEqual([TERMS_PER_SOURCE]);
+    expect(itemsOf(refresh[0]).every((item) => item.reference.sourceAcronym === 'SRC-03')).toBe(true);
+    expect(conditionalCount(refresh)).toBe(TERMS_PER_SOURCE - 1);
+    console.info(
+      '[large-artifact-reopen]',
+      JSON.stringify({
+        references: refs.length,
+        coldPosts: 3,
+        coldBytesSent: cold.bytesSent,
+        coldBytesReceived: cold.bytesReceived,
+        reopenPosts: revalidations.length,
+        reopenBytesSent: warm.bytesSent - cold.bytesSent,
+        reopenBytesReceived: warmBytes,
+      }),
+    );
+    h.destroy();
+  });
+
+  it('asks again for only the batch that failed', () => {
+    const h = harness();
+    const refs = seedLargeArtifact(h.server);
+    h.server.intercept = (exchange) => {
+      if (exchange !== h.http.posts()[1]) return false;
+      fail(exchange, 503);
+      return true;
+    };
+    const view = h.view(refs);
+    vi.advanceTimersByTime(50);
+    expect(batchSizes(h.http.posts())).toEqual([100, 100, 40]);
+    expect(linkedCount(view)).toBe(LARGE_HELD - 95);
+    waitFor(() => linkedCount(view) === LARGE_HELD, 2 * CONFIG.revisionPollMs);
+    const [, failed, , retried] = h.http.posts();
+    expect(h.http.posts()).toHaveLength(4);
+    expect(itemsOf(retried).map((item) => item.reference)).toEqual(itemsOf(failed).map((item) => item.reference));
+    expect(conditionalCount([retried])).toBe(0);
+    h.destroy();
+  });
+
+  it('drops every link and validator when the access context changed while the tab was hidden', () => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc, access: 'session-a' });
+    const refs = seedLargeArtifact(h.server);
+    const view = h.view(refs);
+    waitFor(() => linkedCount(view) === LARGE_HELD, 200);
+    doc.setVisible(false);
+    h.settings.accessContext = 'session-b';
+    seedLargeArtifact(h.server, 'session-b');
+    vi.advanceTimersByTime(60_000);
+    doc.setVisible(true);
+    view.render();
+    expect(linkedCount(view)).toBe(0);
+    waitFor(() => linkedCount(view) === LARGE_HELD, 200);
+    expect(view.links().every((link) => link === null || link.includes('/session-b/'))).toBe(true);
+    const switched = h.http.posts().slice(3);
+    expect(batchSizes(switched)).toEqual([100, 100, 40]);
+    expect(conditionalCount(switched)).toBe(0);
+    expect(h.http.polls()).toHaveLength(0);
+    h.destroy();
+  });
+
+  it('polls once per editor and interval, with the same sources, when several editors show the artifact', () => {
+    const editors = [0, 1, 2].map(() => harness({ access: 'session-a' }));
+    const views = editors.map((h) => h.view(seedLargeArtifact(h.server)));
+    waitFor(() => views.every((view) => linkedCount(view) === LARGE_HELD), 200);
+    vi.advanceTimersByTime(3 * CONFIG.revisionPollMs + 50);
+    expect(editors.map((h) => h.http.posts().length)).toEqual([3, 3, 3]);
+    expect(editors.map((h) => h.http.polls().length)).toEqual([3, 3, 3]);
+    const requested = new Set(editors.flatMap((h) => h.http.polls().map((poll) => poll.sources.join())));
+    expect(requested.size).toBe(1);
+    editors.forEach((h) => h.destroy());
+  });
+
+  it('cancels its concurrent batches and leaves no timer when destroyed', () => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    const refs = seedLargeArtifact(h.server);
+    h.http.latencyMs = null;
+    h.view(refs);
+    vi.advanceTimersByTime(15);
+    h.server.respond(h.http.pending()[0]);
+    const inFlight = h.http.pending();
+    expect(batchSizes(inFlight)).toEqual([100, 40]);
+    h.destroy();
+    expect(inFlight.every((exchange) => exchange.unsubscribed)).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(doc.listenerCount).toBe(0);
+    inFlight.forEach((exchange) => h.server.respond(exchange));
+    expect(refs.every((ref) => h.service.describe(ref) === null)).toBe(true);
+    expect(h.http.exchanges).toHaveLength(3);
+  });
+});
+
 interface RecordedState {
   readonly name: string;
   readonly sources: Readonly<Record<string, string>>;
