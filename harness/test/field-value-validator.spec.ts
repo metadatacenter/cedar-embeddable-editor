@@ -12,6 +12,7 @@ import { ModelDrafts } from 'cedar-model-typescript-library';
 import { describe, expect, it } from 'vitest';
 import {
   InstanceDataAttributeValueFieldName,
+  InstanceDataBooleanAtom,
   InstanceDataContainer,
   InstanceDataControlledAtom,
   InstanceDataEmptyAtom,
@@ -24,7 +25,7 @@ import {
 import { FieldValueValidator } from '@cee/validation/field-value-validator';
 import type { InstanceNode } from '@cee/models/instance-node.model';
 import type { FieldComponent } from '@cee/models/component/field-component.model';
-import { FIELD_KINDS } from '../src/axes';
+import { BOOLEAN_KIND, FIELD_KINDS } from '../src/axes';
 import { buildTemplate } from '../src/generate';
 import { CeeDriver } from '../src/driver';
 
@@ -41,6 +42,9 @@ const LINK = fieldOf('link');
 const ORCID = fieldOf('orcid');
 const CONTROLLED = fieldOf('controlled');
 const ATTRIBUTE = fieldOf('attrValue');
+const BOOLEAN = new CeeDriver(
+  buildTemplate({ name: 'fvv_boolean', children: [{ kind: BOOLEAN_KIND, name: 'f' }] }),
+).findOrThrow(['_f']) as FieldComponent;
 
 /** The code and offending value of each problem, which is what a caller acts on. */
 const findings = (field: FieldComponent, node: InstanceNode) =>
@@ -138,6 +142,19 @@ describe('the shape a field requires', () => {
     expect(findings(NUMERIC, new InstanceDataStringAtom('1'))).toEqual([['valueType', { '@value': '1' }]]);
     expect(findings(NUMERIC, new InstanceDataTypedAtom('1', 'xsd:string'))).toEqual([
       ['valueType', { '@value': '1', '@type': 'xsd:string' }],
+    ]);
+  });
+});
+
+describe('a Boolean answer', () => {
+  it('accepts true, false and an unanswered field', () => {
+    for (const value of [true, false, null]) expect(findings(BOOLEAN, new InstanceDataBooleanAtom(value))).toEqual([]);
+  });
+
+  it('refuses the word for a Boolean, which the server does not store as one', () => {
+    expect(findings(BOOLEAN, new InstanceDataStringAtom('true'))).toEqual([
+      ['valueType', { '@value': 'true' }],
+      ['valueShape', { '@value': 'true' }],
     ]);
   });
 });
