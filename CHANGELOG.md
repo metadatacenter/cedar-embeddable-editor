@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Retry interrupted resource link lookups when the editor becomes visible again while respecting access restrictions and retry delays.
+- Keep the preferred label and every type of a stored term or link when its IRI is malformed.
 ## [2.0.51] - 2026-12-21
 
 Aligns with `cedar-model-typescript-library@1.0.40`.
