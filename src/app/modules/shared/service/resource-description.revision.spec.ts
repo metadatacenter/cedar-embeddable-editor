@@ -831,6 +831,124 @@ describe('ResourceDescriptionService revision extension', () => {
     h.destroy();
   });
 
+  it.each([
+    { stage: 'queued', shownForMs: 5, sent: 0 },
+    { stage: 'in flight', shownForMs: 15, sent: 1 },
+  ])('asks again when shown after being hidden with its first lookup $stage', ({ shownForMs, sent }) => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(shownForMs);
+    expect(h.http.exchanges).toHaveLength(sent);
+
+    doc.setVisible(false);
+    expect(h.http.pending()).toHaveLength(0);
+    vi.advanceTimersByTime(60_000);
+    expect(h.http.exchanges).toHaveLength(sent);
+    expect(view.links()).toEqual([null]);
+
+    h.http.latencyMs = 1;
+    const version = versionOf(h.service);
+    doc.setVisible(true);
+    expect(versionOf(h.service)).toBe(version + 1);
+    waitFor(() => view.links()[0] === 'https://bioportal.example/latest-v1', 100);
+    expect(h.http.exchanges).toHaveLength(sent + 1);
+
+    // Polling continues at its usual interval.
+    vi.advanceTimersByTime(3 * CONFIG.revisionPollMs);
+    expect(h.http.polls()).toHaveLength(3);
+    expect(h.http.posts()).toHaveLength(sent + 1);
+    h.destroy();
+  });
+
+  it('asks only under the current access context when it changed while the first lookup was hidden', () => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc, access: 'session-a' });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(15);
+    const [abandoned] = h.http.pending();
+    doc.setVisible(false);
+    h.settings.accessContext = 'session-b';
+    h.server.set(LATEST, {
+      validator: token('v1', 31),
+      description: described(LATEST, 'doid-v1', 'https://bioportal.example/session-b'),
+    });
+
+    h.http.latencyMs = 1;
+    doc.setVisible(true);
+    // The abandoned answer of the previous session arrives late and is ignored.
+    reply(abandoned, {
+      results: [
+        {
+          key: itemsOf(abandoned)[0].key,
+          description: described(LATEST, 'doid-v1', 'https://bioportal.example/session-a'),
+        },
+      ],
+    });
+    vi.advanceTimersByTime(5);
+    expect(view.links()).toEqual([null]);
+    waitFor(() => view.links()[0] === 'https://bioportal.example/session-b', 100);
+    expect(h.http.posts()).toHaveLength(2);
+    h.destroy();
+  });
+
+  it.each([
+    { hidden: 'briefly', hiddenForMs: 100 },
+    { hidden: 'past the pause', hiddenForMs: 60_000 },
+  ])('keeps the pause after a refused first lookup and recovers when hidden $hidden', ({ hiddenForMs }) => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    seed(h.server);
+    h.http.latencyMs = null;
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(15);
+    fail(h.http.pending()[0], 403);
+    const refusedAt = Date.now();
+    h.http.latencyMs = 1;
+
+    doc.setVisible(false);
+    vi.advanceTimersByTime(hiddenForMs);
+    expect(h.http.exchanges).toHaveLength(1);
+    doc.setVisible(true);
+    waitFor(() => view.links()[0] !== null, CONFIG.authErrorTtlMs + 2 * CONFIG.revisionPollMs);
+    expect(h.http.posts()).toHaveLength(2);
+    expect(h.http.posts()[1].sentAt - refusedAt).toBeGreaterThanOrEqual(CONFIG.authErrorTtlMs);
+    h.destroy();
+  });
+
+  it('defers a first lookup requested while the editor is already hidden', () => {
+    const doc = new FakeDocument();
+    doc.setVisible(false);
+    const h = harness({ document: doc });
+    seed(h.server);
+    const view = h.view([LATEST]);
+    vi.advanceTimersByTime(1_000);
+    expect(h.http.exchanges).toHaveLength(0);
+    expect(view.links()).toEqual([null]);
+    doc.setVisible(true);
+    waitFor(() => view.links()[0] !== null, 100);
+    expect(h.http.posts()).toHaveLength(1);
+    h.destroy();
+  });
+
+  it('does nothing when hidden and shown before anything was asked for', () => {
+    const doc = new FakeDocument();
+    const h = harness({ document: doc });
+    seed(h.server);
+    const version = versionOf(h.service);
+    doc.setVisible(false);
+    doc.setVisible(true);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(60_000);
+    expect(versionOf(h.service)).toBe(version);
+    expect(h.http.exchanges).toHaveLength(0);
+    h.destroy();
+  });
+
   it('stops timers, listeners and in-flight work when the editor is destroyed', () => {
     const doc = new FakeDocument();
     const h = harness({ document: doc });

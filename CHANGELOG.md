@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Retry interrupted resource link lookups when the editor becomes visible again while respecting access restrictions and retry delays.
 ## [2.0.51] - 2026-12-21
 
 Aligns with `cedar-model-typescript-library@1.0.40`.

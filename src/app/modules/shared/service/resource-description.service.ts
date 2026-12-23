@@ -230,6 +230,8 @@ export class ResourceDescriptionService {
   private pollFailures = 0;
   private quietSweeps = 0;
   private changedSinceSweep = false;
+  /** Whether a view must repeat a cancelled or deferred lookup when the page becomes visible. */
+  private interruptedByHiding = false;
   private readonly onVisibilityChange = (): void => this.zoned(() => this.visibilityChanged());
 
   constructor() {
@@ -382,6 +384,10 @@ export class ResourceDescriptionService {
   }
 
   private enqueueMiss(refKey: string, ref: ConstraintReference, isPinned: boolean, now: number): void {
+    if (!this.isVisible()) {
+      this.interruptedByHiding = true;
+      return;
+    }
     const negativeExpiry = this.negativeCache.get(refKey);
     if (negativeExpiry !== undefined) {
       if (negativeExpiry > now) return;
@@ -1138,10 +1144,14 @@ export class ResourceDescriptionService {
     if (this.destroyed) return;
     if (!this.isVisible()) {
       // A hidden editor sends nothing. What it holds is checked again when it is shown.
+      if (this.pending.size > 0 || this.inFlightKeys.size > 0) this.interruptedByHiding = true;
       this.cancelPending();
       return;
     }
-    if (this.cache.size === 0 && this.negativeCache.size === 0) return;
+    // Cancelled first lookups and a refused session leave both caches empty, yet views still wait.
+    const waiting = this.interruptedByHiding || this.accessRetryAt !== 0;
+    this.interruptedByHiding = false;
+    if (this.cache.size === 0 && this.negativeCache.size === 0 && !waiting) return;
     this.syncContext();
     const now = Date.now();
     if (this.usesRevisionSignal() && now >= this.lastPollAt + this.config.revisionPollMs) {
