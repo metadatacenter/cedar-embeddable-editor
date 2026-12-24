@@ -23,9 +23,15 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // 629,899 gzip-9; host fonts 2,239,571 / 537,062. Keep separate ceilings so the
 // host-font entry cannot silently regain embedded fonts. Changes need measured
 // evidence; Angular's initial budget does not measure the final packaged file.
+//
+// 2026-12-23: dependency updates took the standalone file from 2,399,989 to 2,402,509 raw bytes
+// and the host-font file from 2,277,346 to 2,279,866 (+2,520 each). DOMPurify 3.5.2 adds 1,885,
+// ngx-translate 18.2.0 adds 961 and Material 22.3.5 adds 308. Angular 22.3.4 saves 634. The
+// standalone file had 11 bytes left, so both raw ceilings move by 8,000 bytes. The gzip ceilings
+// stay fixed.
 const LIMITS = {
-  standalone: { raw: 2_400_000, gzip: 660_000 },
-  hostFonts: { raw: 2_280_000, gzip: 560_000 },
+  standalone: { raw: 2_408_000, gzip: 660_000 },
+  hostFonts: { raw: 2_288_000, gzip: 560_000 },
 };
 
 const die = (message) => {
