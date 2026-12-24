@@ -118,7 +118,7 @@ depend on the network.
 
 ## Running
 
-Needs Node 24.22.1, which is what the app build uses too — one version for
+Needs Node 24.24.0, which is what the app build uses too — one version for
 everything, since Angular 15 ended the split that required two. See
 [FRONTEND-RUNBOOK.md](../../cedar-development/ops/FRONTEND-RUNBOOK.md#cee).
 

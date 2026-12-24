@@ -141,4 +141,52 @@ describe('repository identity acknowledgement', () => {
     expect(f.first.id).toBe('urn:existing');
     expect(f.second.id).toBeNull();
   });
+
+  it('asks for element identities while any element lacks one', () => {
+    const f = fixture();
+    const needs = () =>
+      captureInstanceSave(
+        f.metadata,
+        f.root,
+        () => f.root,
+        () => {},
+      ).needsElementIds;
+    f.first.id = 'urn:first';
+    f.second.id = 'urn:second';
+    expect(needs()).toBe(true);
+    f.nested.id = 'urn:nested';
+    expect(needs()).toBe(false);
+  });
+
+  it('acknowledges a save once, even when it changes no identity', () => {
+    const f = fixture();
+    f.first.id = 'urn:first';
+    f.second.id = 'urn:second';
+    f.nested.id = 'urn:nested';
+    const invalidate = vi.fn();
+    const snapshot = captureInstanceSave(f.metadata, f.root, () => f.root, invalidate);
+    expect(snapshot.acknowledge(f.stored)).toEqual(f.stored);
+    expect(() => snapshot.acknowledge(f.stored)).toThrow('no longer current');
+    expect(invalidate).toHaveBeenCalledOnce();
+  });
+
+  it('refuses to overwrite an identity an element gained during the save', () => {
+    const f = fixture();
+    f.second.id = 'urn:gained';
+    expect(() => f.snapshot.acknowledge(f.stored)).toThrow('changed during save');
+    expect([f.first.id, f.second.id, f.nested.id]).toEqual([null, 'urn:gained', null]);
+    expect(f.invalidated()).toBe(0);
+  });
+
+  it.each([
+    ['nothing where the elements were', { Entries: null }, 'missing a submitted element'],
+    ['text where the elements were', { Entries: 'gone' }, 'missing a submitted element'],
+    ['text in place of an element', { Entries: ['gone', 'gone'] }, 'invalid element'],
+    ['a list in place of an element', { Entries: [[], []] }, 'invalid element'],
+    ['nothing in place of an element', { Entries: [null, null] }, 'invalid element'],
+  ])('says what is wrong with a stored instance that has %s', (_case, stored, message) => {
+    const f = fixture();
+    expect(() => f.snapshot.acknowledge(stored as CeeJsonObject)).toThrow(message);
+    expect([f.first.id, f.second.id, f.nested.id]).toEqual([null, null, null]);
+  });
 });

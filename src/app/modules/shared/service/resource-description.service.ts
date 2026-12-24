@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, InjectionToken, NgZone, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, InjectionToken, NgZone, signal, untracked } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -179,8 +179,10 @@ const isAuthFailure = (status: number): boolean => status === 401 || status === 
  * description from it due at once, so visible links follow an ingest, a corrected link or a
  * withdrawn source within one poll. A server without the extension keeps the conservative finite TTLs
  * (shorter for floating `latest` than pinned releases), and an expiry sweep with a backing-off
- * interval keeps a quiet editor from showing expired links indefinitely. Host, access-context and
- * editor teardown transitions invalidate everything, validators included, immediately.
+ * interval keeps a quiet editor from showing expired links indefinitely. A failed lookup is asked again
+ * from the same background timer once its pause ends, even when the editor holds no description yet.
+ * Host, access-context and editor teardown transitions invalidate everything, validators included,
+ * immediately.
  */
 @Injectable({ providedIn: 'root' })
 export class ResourceDescriptionService {
@@ -230,6 +232,8 @@ export class ResourceDescriptionService {
   private pollFailures = 0;
   private quietSweeps = 0;
   private changedSinceSweep = false;
+  /** Whether a view must repeat a cancelled or deferred lookup when the page becomes visible. */
+  private interruptedByHiding = false;
   private readonly onVisibilityChange = (): void => this.zoned(() => this.visibilityChanged());
 
   constructor() {
@@ -382,6 +386,10 @@ export class ResourceDescriptionService {
   }
 
   private enqueueMiss(refKey: string, ref: ConstraintReference, isPinned: boolean, now: number): void {
+    if (!this.isVisible()) {
+      this.interruptedByHiding = true;
+      return;
+    }
     const negativeExpiry = this.negativeCache.get(refKey);
     if (negativeExpiry !== undefined) {
       if (negativeExpiry > now) return;
@@ -408,9 +416,19 @@ export class ResourceDescriptionService {
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
       if (this.destroyed) return;
-      this.syncContext();
+      this.syncContextFromTimer();
       this.drainQueue();
     }, this.config.batchWindowMs);
+  }
+
+  /**
+   * Syncs the context outside a render. A change drops queued, failed and refused lookups, which no
+   * view would repeat by itself, so views are told to ask again even when nothing was cached.
+   */
+  private syncContextFromTimer(): void {
+    const previousContextKey = this.activeContextKey;
+    this.syncContext();
+    if (this.activeContextKey !== previousContextKey) this.bumpVersion();
   }
 
   private drainQueue(): void {
@@ -859,6 +877,8 @@ export class ResourceDescriptionService {
 
   private recordNegative(refKey: string, expiry: number, now: number): void {
     this.recordBoundedExpiry(this.negativeCache, refKey, expiry, now);
+    // A failure changes nothing a view shows, so only the timer can bring the view to ask again.
+    this.ensureHeartbeat();
   }
 
   private recordBoundedExpiry(target: Map<string, number>, key: string, expiry: number, now: number): void {
@@ -906,7 +926,9 @@ export class ResourceDescriptionService {
   }
 
   private bumpVersion(): void {
-    this.cacheVersion.update((v) => v + 1);
+    // A template that calls describe() can be the first to notice a context change. Angular refuses a
+    // tracked signal write there, and other views still have to drop the previous context's links.
+    untracked(() => this.cacheVersion.update((v) => v + 1));
   }
 
   /** Whether a held description must be confirmed or fetched again before it is trusted further. */
@@ -1000,7 +1022,7 @@ export class ResourceDescriptionService {
   private beat(): void {
     this.heartbeatTimer = null;
     if (!this.canWorkInBackground()) return;
-    this.syncContext();
+    this.syncContextFromTimer();
     if (!this.canWorkInBackground()) return;
     const now = Date.now();
     if (this.usesRevisionSignal()) {
@@ -1138,10 +1160,14 @@ export class ResourceDescriptionService {
     if (this.destroyed) return;
     if (!this.isVisible()) {
       // A hidden editor sends nothing. What it holds is checked again when it is shown.
+      if (this.pending.size > 0 || this.inFlightKeys.size > 0) this.interruptedByHiding = true;
       this.cancelPending();
       return;
     }
-    if (this.cache.size === 0 && this.negativeCache.size === 0) return;
+    // Cancelled first lookups and a refused session leave both caches empty, yet views still wait.
+    const waiting = this.interruptedByHiding || this.accessRetryAt !== 0;
+    this.interruptedByHiding = false;
+    if (this.cache.size === 0 && this.negativeCache.size === 0 && !waiting) return;
     this.syncContext();
     const now = Date.now();
     if (this.usesRevisionSignal() && now >= this.lastPollAt + this.config.revisionPollMs) {

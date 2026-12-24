@@ -125,7 +125,9 @@ export class InstanceDeserializer {
             : InstanceDataLinkAtom.fromParsedNode(rejected.iri, node.type);
         const restored = ModelCopies.withChanges(parsed, {
           language: node.language,
+          preferredLabel: node.preferredLabel,
           notation: node.notation,
+          typeList: node.typeList,
           sourceSystem: node.sourceSystem,
           sourceIri: node.sourceIri,
           version: node.version,

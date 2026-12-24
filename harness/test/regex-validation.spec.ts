@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Observable } from 'rxjs';
 import { CedarBuilders, RegexChecks } from 'cedar-model-typescript-library';
 import { FIELD_KINDS, FieldKind } from '../src/axes';
 import { carriedValue } from '@cee/util/carried-value';
 import { FieldComponent } from '@cee/models/component/field-component.model';
+import { CedarValidators } from '@cee/validation/cedar-validators';
 import { ValidationProblem } from '@cee/validation/validation-problem.model';
 import { CeeDriver } from '../src/driver';
 import { buildTemplate } from '../src/generate';
@@ -92,5 +94,95 @@ describe('bounded pattern validation', () => {
     driver.handlerContext.validation.dispose();
     await driver.settled();
     expect(completed).not.toHaveBeenCalled();
+  });
+});
+
+describe('the pattern check a widget waits for', () => {
+  type Validated = Parameters<ReturnType<typeof CedarValidators.forComponent>>[0];
+  type Lifetime = NonNullable<Parameters<typeof CedarValidators.regexForComponent>[2]>;
+  const componentWith = (regex: string) => editor(regex).driver.findOrThrow(['_f']) as FieldComponent;
+
+  /** Run the check on one value and keep everything it tells Angular. */
+  const start = (value: string, lifetime?: Lifetime) => {
+    const changed = vi.fn();
+    const validate = CedarValidators.regexForComponent(componentWith('[A-Z]+'), changed, lifetime);
+    if (validate === null) throw new Error('A field with a pattern has a pattern check.');
+    const answers: unknown[] = [];
+    const completed = vi.fn();
+    const result = validate({ value } as Validated) as Observable<unknown>;
+    const subscription = result.subscribe({ next: (answer) => answers.push(answer), complete: completed });
+    return { answers, changed, completed, subscription };
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  it('is absent from a field with no pattern', () => {
+    expect(CedarValidators.regexForComponent(componentWith(''))).toBeNull();
+  });
+
+  it('answers once, when the verdict is in, and says so', async () => {
+    const check = start('lower');
+    expect(check.answers).toEqual([]);
+    expect(check.changed).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(check.completed).toHaveBeenCalledOnce());
+    expect(check.answers).toEqual([expect.objectContaining({ regex: expect.anything() })]);
+    expect(check.changed).toHaveBeenCalledOnce();
+
+    const accepted = start('UPPER');
+    await vi.waitFor(() => expect(accepted.completed).toHaveBeenCalledOnce());
+    expect(accepted.answers).toEqual([null]);
+  });
+
+  it('answers nothing after the value it was checking has changed', async () => {
+    const check = start('lower');
+    check.subscription.unsubscribe();
+    await settle();
+    expect(check.answers).toEqual([]);
+    expect(check.changed).not.toHaveBeenCalled();
+  });
+
+  it('ends without an answer when its widget is destroyed, and lets go of the widget otherwise', async () => {
+    let destroy = () => {};
+    const unregister = vi.fn();
+    const lifetime = {
+      onDestroy: (callback: () => void) => {
+        destroy = callback;
+        return unregister;
+      },
+    } as unknown as Lifetime;
+    const destroyed = start('lower', lifetime);
+    destroy();
+    expect(destroyed.completed).toHaveBeenCalledOnce();
+    await settle();
+    expect(destroyed.answers).toEqual([]);
+    expect(destroyed.changed).not.toHaveBeenCalled();
+
+    unregister.mockClear();
+    const finished = start('lower', lifetime);
+    await vi.waitFor(() => expect(finished.completed).toHaveBeenCalledOnce());
+    expect(unregister).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a pattern whose own check could not run', () => {
+  const component = () => editor('[A-Z]+').driver.findOrThrow(['_f']) as FieldComponent;
+  type Validated = Parameters<ReturnType<typeof CedarValidators.forComponent>>[0];
+  const codes = (value: string, verdict: ReturnType<typeof RegexChecks.inspect>) => {
+    vi.spyOn(RegexChecks, 'inspect').mockImplementation((_pattern, checked) =>
+      checked === null || checked === undefined ? 'unavailable' : verdict,
+    );
+    const errors = CedarValidators.forComponent(component())({ value } as Validated);
+    return errors === null ? null : Object.keys(errors);
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is not reported once the value has a definite verdict', () => {
+    expect(codes('ABC', 'match')).toBeNull();
+    expect(codes('abc', 'mismatch')).toEqual(['regex', 'pattern']);
+  });
+
+  it('is reported while the value has none, or while there is no value', () => {
+    expect(codes('ABC', 'pending')).toEqual(['regexEvaluation']);
+    expect(codes('ABC', 'unavailable')).toEqual(['regexEvaluation']);
+    expect(codes('', 'match')).toEqual(['regexEvaluation']);
   });
 });
