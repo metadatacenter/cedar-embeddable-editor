@@ -29,6 +29,9 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // ngx-translate 18.2.0 adds 961 and Material 22.3.5 adds 308. Angular 22.3.4 saves 634. The
 // standalone file had 11 bytes left, so both raw ceilings move by 8,000 bytes. The gzip ceilings
 // stay fixed.
+// The model library then gained the Java validator's rules for IRIs and schema patterns, which adds
+// 2,993 bytes to each file: 2,405,502 standalone and 2,282,859 with host fonts. Angular's initial
+// budget in angular.json moves from 2.4 MB to 2,408,000 bytes, the standalone ceiling below.
 const LIMITS = {
   standalone: { raw: 2_408_000, gzip: 660_000 },
   hostFonts: { raw: 2_288_000, gzip: 560_000 },
