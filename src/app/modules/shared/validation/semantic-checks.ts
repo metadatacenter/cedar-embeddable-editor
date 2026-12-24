@@ -1,5 +1,8 @@
 import { JsonSourcePolicy, ValidationPolicy } from 'cedar-model-typescript-library';
 import { SemanticVerification } from '../models/data-quality-report.model';
+import { fetchWhenAllowed } from '../util/rate-limit';
+
+const REQUEST_TIMEOUT_MS = 30_000;
 
 export type SemanticAnswer = Pick<SemanticVerification, 'status' | 'code' | 'message' | 'iri'>;
 interface Entry {
@@ -84,12 +87,16 @@ export class SemanticChecks {
     signal: AbortSignal,
   ): Promise<SemanticAnswer> {
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JsonSourcePolicy.stringify(body),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
-      });
+      const response = await fetchWhenAllowed(
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JsonSourcePolicy.stringify(body),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+        },
+        REQUEST_TIMEOUT_MS,
+      );
       if (!response.ok) throw new Error(`Verification service answered ${response.status}.`);
       const answer: unknown = await response.json();
       if (!answer || typeof answer !== 'object') throw new Error('Unreadable verification response.');

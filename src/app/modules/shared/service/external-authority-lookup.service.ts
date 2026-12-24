@@ -9,6 +9,7 @@ import {
   AuthorityTerm,
 } from '../models/authority/authority-search-response.model';
 import { MessageHandlerService } from './message-handler.service';
+import { waitWhenRateLimited } from './rate-limit-http';
 
 /** Where one authority's two endpoints live. Set from the host page's config. */
 interface AuthorityEndpoints {
@@ -82,6 +83,7 @@ export class ExternalAuthorityLookupService {
     }
     const params = new HttpParams().set('q', query);
     return this.http.get<AuthoritySearchPayload>(url, { params }).pipe(
+      waitWhenRateLimited(30_000),
       timeout(30_000),
       map((response) => ({
         found: response?.found,
@@ -99,7 +101,7 @@ export class ExternalAuthorityLookupService {
     if (url === null) {
       return throwError(() => new Error('bridgeBaseUrl is not configured'));
     }
-    return this.http.get<T>(`${url}/${encodeURIComponent(id)}`, {}).pipe(timeout(30_000));
+    return this.http.get<T>(`${url}/${encodeURIComponent(id)}`, {}).pipe(waitWhenRateLimited(30_000), timeout(30_000));
   }
 
   /**
