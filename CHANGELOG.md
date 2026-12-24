@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.52] - 2026-12-24
+
+Aligns with `cedar-model-typescript-library@1.0.41`.
+
+- Retry interrupted resource link lookups when the editor becomes visible again while respecting access restrictions and retry delays.
+- Retry a failed resource link lookup once its delay ends, and look links up again when the signed-in session changes.
+- Keep the preferred label and every type of a stored term or link when its IRI is malformed.
+- Keep a collapsed element closed on Safari 27.3, by moving to Angular Material 22.3.5. Earlier versions could show its contents.
+- Accept and refuse the same IRIs as the CEDAR server when deciding whether an instance can be saved.
+- Move to Angular 22.3.4, ngx-translate 18.2.0 and DOMPurify 3.5.2.
+
 ## [2.0.51] - 2026-12-21
 
 Aligns with `cedar-model-typescript-library@1.0.40`.
