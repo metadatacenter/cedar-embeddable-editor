@@ -13,4 +13,5 @@ export const DOMAIN_OWNED_SPECS = [
   'src/app/modules/shared/util/carried-answers.spec.ts',
   'src/app/modules/shared/util/carried-answers.fuzz.spec.ts',
   'src/app/modules/shared/util/carried-answers.matrix.spec.ts',
+  'src/app/modules/shared/util/rate-limit.spec.ts',
 ];

@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { MessageHandlerService } from './message-handler.service';
 import { catchError, map, shareReplay, timeout } from 'rxjs/operators';
 import { TermVersion } from 'cedar-model-typescript-library';
+import { waitWhenRateLimited } from './rate-limit-http';
 import { statedNotation, statedProvenance, termVersion } from '../util/term-capture';
 
 /**
@@ -120,6 +121,7 @@ export class ControlledFieldDataService {
       return throwError(() => new Error('terminologyBaseUrl is not configured'));
     }
     return this.http.post<IntegratedSearchResponse>(searchUrl, postData).pipe(
+      waitWhenRateLimited(30_000),
       timeout(30_000),
       map((response) => this.toTerms(response, val)),
     );
