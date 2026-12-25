@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- When a terminology or registry lookup is refused with 429, wait the time the server states and send it again, for up to 30 seconds. Opening an instance that holds many terms no longer leaves the later ones unverified.
-
 ## [2.0.52] - 2026-12-24
 
 Aligns with `cedar-model-typescript-library@1.0.41`.
