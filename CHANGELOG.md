@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.53] - 2026-12-25
+
+Aligns with `cedar-model-typescript-library@1.0.41`.
+
+### Fixed
+
+- Terminology and registry lookups retry for up to 30 seconds when the server rate-limits requests, so more terms can be verified when opening large records.
+
 ## [2.0.52] - 2026-12-24
 
 Aligns with `cedar-model-typescript-library@1.0.41`.
