@@ -174,7 +174,7 @@
       "MinLengthOne": "Value should be at least {{constraintMinLength}} char long.",
       "MaxLength": "Value should be at most {{constraintMaxLength}} chars long.",
       "MaxLengthOne": "Value should be at most {{constraintMaxLength}} char long.",
-      "PatternUnavailable": "The pattern could not be checked. Ask the template author to simplify it, or check whether this page permits validation workers."
+      "PatternUnavailable": "The pattern could not be checked. Ask the template author to simplify it."
     },
     "Select": {
       "MaxSelection": "Select up to {{maxSelections}}"
