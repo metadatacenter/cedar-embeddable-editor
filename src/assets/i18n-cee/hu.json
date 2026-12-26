@@ -104,6 +104,7 @@
     "SecondPlaceholder": "MM",
     "DecimalSecondsPlaceholder": "mmm",
     "Required": "kötelező",
+    "Recommended": "ajánlott",
     "OnNpm": "az npm-en",
     "YoutubeVideo": "YouTube-videó"
   },

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A field its template recommends shows the word "recommended" after its name. An empty recommended field still gives no warning.
+
 ## [2.0.53] - 2026-12-25
 
 Aligns with `cedar-model-typescript-library@1.0.41`.

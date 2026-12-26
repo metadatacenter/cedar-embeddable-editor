@@ -104,6 +104,7 @@
     "SecondPlaceholder": "SS",
     "DecimalSecondsPlaceholder": "sss",
     "Required": "required",
+    "Recommended": "recommended",
     "OnNpm": "on npm",
     "YoutubeVideo": "YouTube video"
   },

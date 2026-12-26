@@ -420,10 +420,11 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.basicInfo.inputType =
       fieldType === CedarFieldType.CONTROLLED_TERM ? InputType.controlled : fieldType.getUiInputType().getValue();
 
-    // `requiredValue` lives in the field's own `_valueConstraints`, but the
-    // library resolves it onto the child's deployment info rather than the
-    // parsed field.
+    // `requiredValue` and `recommendedValue` live in the field's own
+    // `_valueConstraints`, but the library resolves them onto the child's
+    // deployment info rather than the parsed field.
     fc.valueInfo.requiredValue = childInfo.requiredValue;
+    fc.valueInfo.recommendedValue = childInfo.recommendedValue;
 
     if (fieldType === CedarFieldType.BOOLEAN) {
       fc.valueInfo.defaultValue = (field as BooleanField).valueConstraints.defaultValue;
