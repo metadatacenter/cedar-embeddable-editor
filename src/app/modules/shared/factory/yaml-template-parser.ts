@@ -10,6 +10,7 @@ import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { ModelLibraryTemplateParser } from './model-library-template-parser';
 import { TemplateParser } from './template-parser';
+import { withoutCheckedDefaults, restoreDeclaredDefaults } from './editable-template-defaults';
 
 function firstUnresolvedBoundField(container: AbstractContainerArtifact): string | null {
   for (const info of container.getChildrenInfo().children) {
@@ -45,19 +46,18 @@ function firstUnresolvedBoundField(container: AbstractContainerArtifact): string
  */
 export class YamlTemplateParser implements TemplateParser {
   parse(templateYaml: object, template: CedarTemplate, handlerContext: HandlerContext): void {
-    const result = CedarReaders.yaml()
-      .getStrict()
-      .getTemplateReader()
-      .readFromObject(templateYaml as JsonNode);
-    const unresolved = firstUnresolvedBoundField(result.template);
+    const source = templateYaml as JsonNode;
+    const read = CedarReaders.yaml().getStrict().getTemplateReader().readFromObject(withoutCheckedDefaults(source));
+    const parsed = restoreDeclaredDefaults(read.template, source);
+    const unresolved = firstUnresolvedBoundField(parsed);
     if (unresolved !== null) {
       throw new Error(
         `Field "${unresolved}" references an unresolved value constraint in YAML. Supply the resolved CEDAR JSON template instead.`,
       );
     }
-    ModelLibraryTemplateParser.mapParsedTemplate(result.template, template);
+    ModelLibraryTemplateParser.mapParsedTemplate(parsed, template);
     try {
-      template.stored = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(result.template);
+      template.stored = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(parsed);
     } catch {
       template.stored = null;
     }

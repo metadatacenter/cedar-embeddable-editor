@@ -1,6 +1,10 @@
 import Ajv from 'ajv-draft-04';
 import addFormats from 'ajv-formats';
-import { CedarReaders, InstanceValidator, JsonNode } from 'cedar-model-typescript-library';
+import { CedarReaders, InstanceValidator, JsonNode, Template } from 'cedar-model-typescript-library';
+import {
+  restoreDeclaredDefaults,
+  withoutCheckedDefaults,
+} from '../../src/app/modules/shared/factory/editable-template-defaults';
 
 export interface ConformanceOutcome {
   count: number;
@@ -9,6 +13,20 @@ export interface ConformanceOutcome {
   /** The save-blocking findings, each as `<code> at <RFC 6901 path>`. */
   structural?: string[];
 }
+
+/**
+ * The model of a stored template, read as CEE reads one: a default that breaks its own field's rules
+ * is held back from the reader, which refuses it, and put back afterwards. The server judges an
+ * instance against such a template without reading it through a model library.
+ */
+export const readStoredTemplate = (template: object): Template => {
+  const source = template as JsonNode;
+  const { template: read } = CedarReaders.json()
+    .getFebruary2024()
+    .getTemplateReader()
+    .readFromObject(withoutCheckedDefaults(source));
+  return restoreDeclaredDefaults(read, source);
+};
 
 /**
  * Validate through the TypeScript model's semantic instance validator.
@@ -26,10 +44,7 @@ export interface ConformanceOutcome {
  * CEE's own save decision reads them there too.
  */
 export const validateWithModel = (template: object, instance: object): ConformanceOutcome => {
-  const parsedTemplate = CedarReaders.json()
-    .getFebruary2024()
-    .getTemplateReader()
-    .readFromObject(template as JsonNode).template;
+  const parsedTemplate = readStoredTemplate(template);
   const parsedInstance = CedarReaders.json()
     .getFebruary2024()
     .getTemplateInstanceReader()

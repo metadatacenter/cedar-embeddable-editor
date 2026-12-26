@@ -21,6 +21,7 @@ import { buildTemplate, sweep } from '../src/generate';
 import { CeeDriver } from '../src/driver';
 import { asSaved, ceeSuiteCases, corpusInstances, corpusTemplates, hubmapTemplates } from '../src/corpus';
 import { instanceWith, templateIdOf } from '../src/values';
+import { readStoredTemplate } from '../src/instance-conformance';
 
 interface State {
   label: string;
@@ -129,10 +130,7 @@ const corpus: State[] = [
 
 /** Whether the server would store `document`: the library reads it and judges it against the stored template. */
 const libraryVerdict = (template: object, document: object) => {
-  const parsedTemplate = CedarReaders.json()
-    .getFebruary2024()
-    .getTemplateReader()
-    .readFromObject(template as JsonNode).template;
+  const parsedTemplate = readStoredTemplate(template);
   const read = CedarReaders.json()
     .getFebruary2024()
     .getTemplateInstanceReader()
