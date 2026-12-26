@@ -359,12 +359,14 @@ describe('text and format constraints', () => {
   it('reports an unparseable template regex instead of silently disabling it', async () => {
     // A broken pattern is the template's problem; it must not make every
     // instance invalid.
-    expect(
-      await settledCodesFor(
-        text((b) => b.withRegex('[unclosed')),
-        'anything',
-      ),
-    ).toEqual(['templateConstraint']);
+    const kind = text((b) => b.withRegex('.*'));
+    const template = buildTemplate({ name: kind.key, children: [{ kind, name: 'f' }] }) as any;
+    // The builder refuses such a pattern, so it is written into the document as a stored template holds it.
+    template.properties._f._valueConstraints.regex = '[unclosed';
+    const driver = new CeeDriver(template);
+    driver.setValue(['_f'], kind, 'anything');
+    await driver.settled();
+    expect(driver.qualityReport.problems.map((p: any) => p.code)).toEqual(['templateConstraint']);
   });
 });
 
