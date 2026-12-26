@@ -32,9 +32,14 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // The model library then gained the Java validator's rules for IRIs and schema patterns, which adds
 // 2,993 bytes to each file: 2,405,502 standalone and 2,282,859 with host fonts. Angular's initial
 // budget in angular.json moves from 2.4 MB to 2,408,000 bytes, the standalone ceiling below.
+// 2026-12-25: the model library's strict readers refuse a text or numeric field whose rules conflict or
+// whose default breaks them, as Java's do, and answer a pattern while reading where that is certain to
+// be quick. With it the standalone file goes from 2,407,598 to 2,412,933 raw bytes and the host-font
+// file from 2,284,955 to 2,290,290 (+5,335 each). Both raw ceilings and Angular's budget rise by 8,000
+// bytes.
 const LIMITS = {
-  standalone: { raw: 2_408_000, gzip: 660_000 },
-  hostFonts: { raw: 2_288_000, gzip: 560_000 },
+  standalone: { raw: 2_416_000, gzip: 660_000 },
+  hostFonts: { raw: 2_296_000, gzip: 560_000 },
 };
 
 const die = (message) => {

@@ -1,5 +1,6 @@
 import { JsonSourcePolicy, ModelCopies } from 'cedar-model-typescript-library';
 import {
+  FieldValuePolicy,
   NumericPolicy,
   ExactDecimal,
   TextPolicy,
@@ -32,6 +33,37 @@ function defaultOutsideOptions(source: JsonNode): string | undefined {
   if (typeof value !== 'string' || !value || !Array.isArray(options) || !options.length) return undefined;
   if (!CHOICE_TYPE.test(String(type))) return undefined;
   return options.some((option: { label?: unknown } | null) => option?.label === value) ? undefined : value;
+}
+
+/** A length or a number of decimal places as the readers accept one, which is a 32-bit integer. */
+const isInt = (value: unknown): value is number => typeof value === 'number' && (value | 0) === value;
+
+/**
+ * The text and numeric rules of a YAML field that its strict reader refuses where they contradict each
+ * other or the default breaks them. A JSON template is opened with the compatibility reader, which reads
+ * them. Bounds that cross and decimal places on an integer are left in place, for every reader to refuse.
+ */
+function refusedRules(source: JsonNode): Record<string, unknown> {
+  const { type, regex, datatype, minValue, maxValue, decimalPlaces } = source as Record<string, unknown>;
+  const held: Record<string, unknown> = {};
+  if (/^(text|text-area|email|phone-number)-field$/.test(String(type))) {
+    if (type === 'text-field' && typeof regex === 'string') held['regex'] = regex;
+    for (const key of ['minLength', 'maxLength']) if (isInt(source[key])) held[key] = source[key];
+  }
+  if (type === 'numeric-field') {
+    const numberType = datatype ?? 'xsd:decimal';
+    const invalid = (rules: object) =>
+      FieldValuePolicy.validateConfiguration({
+        _ui: { inputType: 'numeric' },
+        _valueConstraints: { numberType, ...rules },
+      }).length > 0;
+    if (isInt(decimalPlaces) && !FieldValuePolicy.integerWithDecimalPlaces(numberType, decimalPlaces))
+      held['decimalPlaces'] = decimalPlaces;
+    if (minValue == null || maxValue == null || !invalid({ numberType: 'xsd:decimal', minValue, maxValue }))
+      for (const [key, bound] of Object.entries({ minValue, maxValue }))
+        if ((typeof bound === 'number' || ExactDecimal.isExact(bound)) && invalid({ [key]: bound })) held[key] = bound;
+  }
+  return held;
 }
 
 type DefaultedField = RadioField | LinkField | ControlledTermField | NumericField | TemporalField;
@@ -73,7 +105,7 @@ function deferredDefault(source: JsonNode): number | string | { termUri: string;
   }
   return undefined;
 }
-/** A copy of a JSON or YAML document without the defaults its reader would refuse. */
+/** A copy of a JSON or YAML document without the defaults and rules its reader would refuse. */
 export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
@@ -81,6 +113,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
       delete node['default'];
       delete (node['_valueConstraints'] as JsonNode | undefined)?.['defaultValue'];
     }
+    for (const key of Object.keys(refusedRules(node))) delete node[key];
     for (const child of yamlChildren(node)) if (child && typeof child === 'object') visit(child);
     const properties = node['properties'] as JsonNode | undefined;
     for (const value of Object.values(properties ?? {}))
@@ -90,7 +123,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   visit(copy);
   return copy;
 }
-/** Put back on the model the defaults `withoutCheckedDefaults` held back from the same document. */
+/** Put back on the model the defaults and rules `withoutCheckedDefaults` held back from the same document. */
 export function restoreDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(
   model: T,
   source: JsonNode,
@@ -112,6 +145,12 @@ export function restoreDeclaredDefaults(
       }
     }
   } else {
+    const constraints: object = model.valueConstraints;
+    const rules = Object.entries(refusedRules(definition)).filter(([name]) => name in constraints);
+    if (rules.length)
+      model = ModelCopies.withChanges(model, {
+        valueConstraints: ModelCopies.withChanges(constraints, Object.fromEntries(rules)),
+      } as object);
     const choice = defaultOutsideOptions(definition);
     if (choice !== undefined) return withDefault(model as RadioField, choice);
     const value = deferredDefault(definition);

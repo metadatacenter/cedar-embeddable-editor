@@ -76,3 +76,83 @@ it('reads a default that is an option as the reader does', () => {
   for (const write of [json, yaml])
     expect(defaultsOf(opened(write('radio', 'Green')).stored)).toEqual(['Green', 'Green']);
 });
+
+/**
+ * Text and numeric rules that contradict each other, or that the default breaks. The strict readers refuse
+ * a field that states them. The editor still opens the template with every rule kept.
+ */
+describe('a field whose rules conflict', () => {
+  const YAML_NAMES: Record<string, string> = {
+    defaultValue: 'default',
+    decimalPlace: 'decimalPlaces',
+    numberType: 'datatype',
+  };
+  const fields = {
+    text: () => CedarBuilders.textFieldBuilder(),
+    'text area': () => CedarBuilders.textAreaBuilder(),
+    numeric: () => CedarBuilders.numericFieldBuilder(),
+  };
+  type Settings = Record<string, string | number>;
+
+  function documents(kind: keyof typeof fields, settings: Settings): [string, JsonNode][] {
+    const field = fields[kind]().withSchemaName('F').withSchemaDescription('F').build();
+    const element = CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build();
+    const part = element.withChild(field, field.createDeploymentBuilder('F').build());
+    const template = CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(field, field.createDeploymentBuilder('F').build())
+      .withChild(part, part.createDeploymentBuilder('P').build());
+    const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template));
+    for (const node of [json.properties.F, json.properties.P.properties.F])
+      Object.assign(node._valueConstraints, settings);
+    const yaml = YamlSourcePolicy.parse(
+      CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template),
+    ) as unknown as { children: [JsonNode, { children: [JsonNode] }] };
+    const named = Object.fromEntries(Object.entries(settings).map(([key, value]) => [YAML_NAMES[key] ?? key, value]));
+    for (const node of [yaml.children[0], yaml.children[1].children[0]]) Object.assign(node, named);
+    return [
+      ['JSON', json],
+      ['YAML', yaml as unknown as JsonNode],
+    ];
+  }
+
+  it.each<[string, keyof typeof fields, Settings]>([
+    ['a default shorter than the minimum', 'text', { defaultValue: 'abc', minLength: 5 }],
+    ['a default longer than the maximum', 'text area', { defaultValue: 'abc', maxLength: 1 }],
+    ['a default the pattern does not match', 'text', { defaultValue: 'abc', regex: '[0-9]+' }],
+    ['a pattern that is not one', 'text', { regex: '([' }],
+    ['a minimum length above the maximum', 'text', { minLength: 5, maxLength: 2 }],
+    ['a negative length', 'text area', { minLength: -1 }],
+    ['a default with too many decimal places', 'numeric', { defaultValue: 1.25, decimalPlace: 1 }],
+    ['a negative number of decimal places', 'numeric', { decimalPlace: -1 }],
+    ['a bound with too many decimal places', 'numeric', { minValue: 1.25, decimalPlace: 1 }],
+    ['a bound outside its datatype', 'numeric', { numberType: 'xsd:byte', maxValue: 300 }],
+  ])('opens with %s', (_what, kind, settings) => {
+    for (const [form, source] of documents(kind, settings)) {
+      const before = JSON.stringify(source);
+      // The writer states a numeric default as text, which is the form a YAML template takes when it is stored.
+      const { defaultValue } = settings;
+      const written = form === 'YAML' && defaultValue !== undefined ? { defaultValue: String(defaultValue) } : {};
+      const held = { properties: { F: { _valueConstraints: { ...settings, ...written } } } };
+      expect(opened(source).stored, form).toMatchObject({
+        properties: { ...held.properties, P: held },
+      });
+      expect(JSON.stringify(source)).toBe(before);
+    }
+  });
+
+  it.each<[string, Settings]>([
+    ['bounds that cross', { minValue: 5, maxValue: 2 }],
+    ['decimal places on an integer', { numberType: 'xsd:int', decimalPlace: 2 }],
+  ])('is still refused for %s, as it always has been', (_what, settings) => {
+    for (const [, source] of documents('numeric', settings)) expect(() => opened(source)).toThrow();
+  });
+
+  it('is still refused in YAML for a bound written as text, or a pattern on a field that takes none', () => {
+    const inYaml = (kind: keyof typeof fields, settings: Settings) => documents(kind, settings)[1][1];
+    expect(() => opened(inYaml('numeric', { minValue: '2' }))).toThrow('minValue');
+    expect(() => opened(inYaml('text area', { regex: '[0-9]+' }))).toThrow('regex');
+  });
+});
