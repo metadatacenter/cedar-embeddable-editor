@@ -6,7 +6,7 @@ restyle to accept. The commitments below distinguish the two.
 
 ## Palette and ownership
 
-CEE's Material adapter consumes `cedar-design-tokens`, as do CED and CETP.
+CEE's Material adapter consumes `cedar-design-tokens`, as do CED and CEVCD.
 It maps the shared palette directly to M3 light-theme roles: primary is the
 theme colour (`#0f7686`), secondary is primary 700, and the tertiary roles take
 the primary's, because CEDAR has one theme colour. Pale brand hues supply
@@ -55,7 +55,7 @@ A general appearance API remains separate work in
 
 Shared prose sizes use the package's px scale so a host's root font size cannot
 change them. Explicit icon sizes and component-specific geometry stay local.
-The token package's README describes the policy across CEE, CED and CETP.
+The token package's README describes the policy across CEE, CED and CEVCD.
 
 **`ViewEncapsulation.ShadowDom` isolates the component and its overlays.** Both
 `<cedar-embeddable-editor>` and `<cedar-embeddable-field>` render inside Shadow DOM,

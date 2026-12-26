@@ -12,7 +12,7 @@ export interface CedarEditorBootstrapState {
 /**
  * Resolve the page's CSP nonce for `<style>` tags installed by standalone bundles.
  *
- * Matches CED and CETP: checks `ngCspNonce` on `<body>` or any descendant, then
+ * Matches CED and CEVCD: checks `ngCspNonce` on `<body>` or any descendant, then
  * `<meta name="csp-nonce">`, then the `<script>` element that loaded the bundle.
  */
 export function resolveCspNonce(
