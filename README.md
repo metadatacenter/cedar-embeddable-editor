@@ -208,14 +208,15 @@ needs at least one answer within each such element.
 The report includes unfinished date/time and attribute-name edits, and `change`
 fires when metadata **or the report** changes. Invalid imported field IRIs and
 well-shaped numeric, temporal and IRI defaults remain available for correction.
-Patterns run in a bounded worker, with the same no-flags, whole-value semantics as Java validation.
+Patterns are answered by the matcher the Java validator runs, within the same fixed amount of work, so an
+answer that the editor accepts is one the server accepts.
 While a check is running, `dataQualityReport.pendingValidation` is `true`, `isValid` is `false`,
 and no provisional pattern error is displayed. Listen for the composed `validationChange` event
 (the detail is the updated report) to refresh a host save gate without treating completion as an
 instance edit. CEF's `valueChange` detail carries the same optional `pendingValidation` flag
-and announces completion even when the completed result remains invalid. A timeout, resource limit or unavailable worker is a `regexEvaluation` verification finding;
-`canSave` remains false while checks are pending. Worker execution needs
-`worker-src blob:` in the host CSP. There is no synchronous fallback.
+and announces completion even when the completed result remains invalid. A pattern that takes too much
+work is a `regexEvaluation` verification finding; `canSave` remains false while checks are pending. The host
+needs no worker permission in its CSP.
 
 Populated controlled terms and external-authority values are checked on load, default seeding
 and edits using the configured services. `semanticChecks` records `passed`, `failed`,

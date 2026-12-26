@@ -37,9 +37,12 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // be quick. With it the standalone file goes from 2,407,598 to 2,412,933 raw bytes and the host-font
 // file from 2,284,955 to 2,290,290 (+5,335 each). Both raw ceilings and Angular's budget rise by 8,000
 // bytes.
+// 2026-12-26: the model library answers every pattern with a matcher of its own, the one the Java validator
+// runs, in place of a browser worker. The standalone file goes to 2,417,382 raw bytes and the host-font file
+// to 2,294,739 (+4,449 each). Both raw ceilings and Angular's budget rise by 8,000 bytes.
 const LIMITS = {
-  standalone: { raw: 2_416_000, gzip: 660_000 },
-  hostFonts: { raw: 2_296_000, gzip: 560_000 },
+  standalone: { raw: 2_424_000, gzip: 660_000 },
+  hostFonts: { raw: 2_304_000, gzip: 560_000 },
 };
 
 const die = (message) => {
