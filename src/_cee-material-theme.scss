@@ -140,8 +140,7 @@ $_colors: (
   // in px, including the shorthand used by menus and datepicker overlays. Every
   // level takes CEDAR's sizes and weights, with Roboto's own spacing: Material's
   // per-level tracking made the same font read differently in each control.
-  @each $role, $size, $height,
-    $weight
+  @each $role, $size, $height, $weight
       in (
         (body-large, tokens.$font-size, 24px, tokens.$font-weight-regular),
         (body-medium, tokens.$font-size, 24px, tokens.$font-weight-regular),
@@ -319,13 +318,10 @@ $_colors: (
   );
 }
 
-/** A chip that turns to one entry of a repeating field. The pager's row is placed for this height. */
-$occurrence-chip-height: 26px;
-
 @mixin occurrence-chips() {
   @include mat.chips-overrides(
     (
-      container-height: $occurrence-chip-height,
+      container-height: 26px,
       label-text-size: tokens.$font-size-small,
       label-text-line-height: tokens.$control-line-height-authoring,
     )
