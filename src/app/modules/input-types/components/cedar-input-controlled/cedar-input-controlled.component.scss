@@ -27,3 +27,9 @@
   height: ui-tokens.$icon-size-default;
   object-fit: contain;
 }
+
+.cee-vocabulary-hint {
+  margin: ui-tokens.$space-1 0 0;
+  font-size: var(--cedar-font-size-small, 12px);
+  color: var(--cedar-text-muted);
+}

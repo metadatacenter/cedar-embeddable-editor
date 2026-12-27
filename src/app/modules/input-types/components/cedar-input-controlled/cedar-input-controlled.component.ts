@@ -1,4 +1,5 @@
 import { LookupContext, retireOptions } from '../../../shared/util/lookup-context';
+import { controlledTermAttributionSourcesOf, controlledTermSourcesOf } from '../../../shared/util/field-spec';
 import {
   AfterViewChecked,
   AfterViewInit,
@@ -486,6 +487,27 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     if (term.label && term.iri) {
       return `${term.label} - ${term.iri}`;
     } else return value as string;
+  }
+
+  /** Concise summary of the constraining ontology, branch, or term sources for data-entry orientation. */
+  get vocabularyHint(): string | null {
+    const controlled = this.component?.controlledInfo;
+    if (!controlled) return null;
+    const direct = controlledTermSourcesOf(controlled);
+    const sources = direct.length ? direct : controlledTermAttributionSourcesOf(controlled);
+    if (!sources.length) return null;
+    const labels: string[] = [];
+    for (const source of sources) {
+      const label =
+        source.kind === 'branch' && source.name
+          ? source.acronym && !source.name.includes(`(${source.acronym})`)
+            ? `${source.name} (${source.acronym})`
+            : source.name
+          : source.acronym || source.name;
+      if (label && !labels.includes(label)) labels.push(label);
+    }
+    if (!labels.length) return null;
+    return labels.length <= 3 ? labels.join(', ') : `${labels.slice(0, 3).join(', ')} +${labels.length - 3}`;
   }
 
   get currentSources(): string[] {

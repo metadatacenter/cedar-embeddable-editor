@@ -73,6 +73,7 @@
     "CedarLogo": "CEDAR logó",
     "DecimalSeconds": "törtmásodpercek",
     "Filter": "Kezdjen el írni a szűréshez",
+    "VocabularyHint": "Szótár: {{vocabulary}}",
     "OpenLink": "Hivatkozás megnyitása",
     "PropertyIri": "Tulajdonság IRI: {{iri}}",
     "Description": "Leírás",
@@ -302,7 +303,11 @@
     "TermIn": "ebből: {{container}}",
     "DefaultValue": "{{defaultValue}}",
     "DefaultLabel": "alapérték",
-    "DefaultMark": "(alapérték)"
+    "DefaultMark": "(alapérték)",
+    "Excluding": "{{count}} kizárással",
+    "ExcludingOne": "1 kizárással",
+    "Intersection": "{{count}} metszet",
+    "IntersectionOne": "1 metszet"
   },
   "StaticContent": {
     "ImageNoUrl": "Ehhez a képmezőhöz nincs megadva URL.",

@@ -149,18 +149,25 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
 });
 
 describe('a bound composed field in the specification box and term links', () => {
-  // A composed field states its rules in `values`, which no flat source list can express honestly:
-  // listing the branch of an intersection as a source would admit terms the intersection removes.
-  // The helpers read the empty grouped arrays and settle on no source rather than a wrong one.
-  const controlled = parseJsonField(templateJsonOf(boundComposedField())).controlledInfo;
+  // Direct atomic entries in `values` are surfaced in the specification box without falsely
+  // flattening intersection operands as standalone unrestricted sources; meanwhile term attribution
+  // walks all atomic sources across `values` so selected terms keep their ontology acronym and link.
+  const field = parseJsonField(templateJsonOf(boundComposedField()));
+  const controlled = field.controlledInfo;
   const neuron = 'http://purl.obolibrary.org/obo/CL_0000540';
 
-  it('lists no flat sources', () => {
-    expect(controlledTermSourcesOf(controlled)).toEqual([]);
+  it('lists direct atomic sources without flattening intersections', () => {
+    expect(controlledTermSourcesOf(controlled)).toEqual([
+      expect.objectContaining({ kind: 'class', name: 'neuron', acronym: 'CL', uri: neuron }),
+    ]);
   });
 
-  it('attributes a selected term to no ontology and describes no term reference', () => {
-    expect(termAcronymOf(controlled, neuron)).toBeNull();
-    expect(termReference(controlled, neuron)).toBeNull();
+  it('attributes a selected term to its ontology and describes its term reference', () => {
+    expect(termAcronymOf(controlled, neuron)).toBe('CL');
+    expect(termReference(controlled, neuron)).toEqual({
+      type: 'class',
+      sourceAcronym: 'CL',
+      termIri: neuron,
+    });
   });
 });

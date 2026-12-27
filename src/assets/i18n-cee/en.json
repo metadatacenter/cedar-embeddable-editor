@@ -73,6 +73,7 @@
     "CedarLogo": "Cedar Logo",
     "DecimalSeconds": "decimal seconds",
     "Filter": "Start typing to filter",
+    "VocabularyHint": "Vocabulary: {{vocabulary}}",
     "OpenLink": "Open link",
     "PropertyIri": "Property IRI: {{iri}}",
     "Description": "Description",
@@ -302,7 +303,11 @@
     "TermIn": "of the {{container}}",
     "DefaultValue": "{{defaultValue}}",
     "DefaultLabel": "default",
-    "DefaultMark": "(default)"
+    "DefaultMark": "(default)",
+    "Excluding": "excluding {{count}}",
+    "ExcludingOne": "excluding 1",
+    "Intersection": "{{count}} intersections",
+    "IntersectionOne": "1 intersection"
   },
   "StaticContent": {
     "ImageNoUrl": "This image field has no URL.",

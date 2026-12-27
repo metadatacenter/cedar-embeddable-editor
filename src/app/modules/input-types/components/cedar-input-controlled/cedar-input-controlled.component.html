@@ -177,6 +177,9 @@ different destinations worth having.
         <mat-error class="mat-error align-start">{{ 'Validation.Required' | translate }}</mat-error>
       }
     </mat-form-field>
+    @if (!readOnlyMode && !showsTermAsValue && vocabularyHint) {
+      <p class="cee-vocabulary-hint">{{ 'Generic.VocabularyHint' | translate: { vocabulary: vocabularyHint } }}</p>
+    }
     @if (justCleared) {
       <div class="input-warning" role="status">{{ 'Validation.ControlledTermInvalid' | translate }}</div>
     }
