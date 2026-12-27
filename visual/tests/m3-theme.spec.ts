@@ -122,7 +122,7 @@ for (const host of ['editor', 'field'] as const) {
     await expect.poll(async () => (await box.boundingBox())!.height).toBe(36);
     await element.evaluate((el) => el.setAttribute('density', 'authoring'));
     await expect.poll(async () => (await box.boundingBox())!.height).toBe(32);
-    await expect(input).toHaveCSS('font-size', '12px');
+    await expect(input).toHaveCSS('font-size', '14px');
     await page.evaluate(() => {
       document.body.style.setProperty('--cedar-control-height', '44px');
       document.body.style.setProperty('--cedar-control-font-size', '16px');

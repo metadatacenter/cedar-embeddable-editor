@@ -4,7 +4,6 @@
 @use '@org.metadatacenter/cedar-design-tokens/icon-contract';
 @use '@org.metadatacenter/cedar-design-tokens/controls';
 @use '@org.metadatacenter/cedar-design-tokens/motion';
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 // Brand values come from @org.metadatacenter/cedar-design-tokens, CEE's own card
 // measurements from _cee-layout.scss, and the Material theming API is reached only
 // through _cee-material-theme.scss. Neither emits CSS on its own, so the
@@ -102,11 +101,11 @@
   margin-right: auto;
 
   div {
-    padding-top: ui-tokens.$space-4;
+    padding-top: tokens.$space-4;
 
     /* With no description or notice beneath it, the image keeps the same inset from the bottom edge. */
     &:last-child {
-      padding-bottom: ui-tokens.$space-4;
+      padding-bottom: tokens.$space-4;
     }
 
     img {
@@ -124,13 +123,13 @@
 }
 
 .icon-help {
-  margin-left: ui-tokens.$space-2;
+  margin-left: tokens.$space-2;
   width: tokens.$icon-size-small !important;
   height: tokens.$icon-size-small !important;
 }
 
 .mat-mdc-card {
-  margin-top: ui-tokens.$space-1;
+  margin-top: tokens.$space-1;
 }
 
 .non-iterable-component {
@@ -160,9 +159,9 @@
   flex-wrap: wrap;
   justify-content: right;
   align-items: center;
-  margin-right: ui-tokens.$space-2;
+  margin-right: tokens.$space-2;
   margin-top: -26px;
-  margin-bottom: -(ui-tokens.$space-1);
+  margin-bottom: -(tokens.$space-1);
 }
 
 /*
@@ -177,7 +176,7 @@
 
 // Content can need the narrow placement even in a wide host (long names or many values).
 .non-iterable-component.stacked-editable-pager > app-cedar-multi-pager .pager-container {
-  margin-top: ui-tokens.$space-2;
+  margin-top: tokens.$space-2;
   margin-bottom: 0;
 }
 
@@ -186,8 +185,8 @@
   flex-wrap: wrap;
   justify-content: right;
   align-items: center;
-  margin-right: ui-tokens.$space-2;
-  margin-top: ui-tokens.$space-2;
+  margin-right: tokens.$space-2;
+  margin-top: tokens.$space-2;
 }
 
 /*
@@ -200,7 +199,7 @@
 }
 
 .pager-chips {
-  margin-right: ui-tokens.$space-4;
+  margin-right: tokens.$space-4;
 }
 
 /*
@@ -215,7 +214,7 @@ mat-chip-listbox .mat-mdc-chip-selected {
 .pager-actions {
   display: flex;
   align-items: center;
-  gap: ui-tokens.$space-1;
+  gap: tokens.$space-1;
 }
 
 .pager-action-tooltip {
@@ -227,7 +226,7 @@ mat-chip-listbox .mat-mdc-chip-selected {
   .pager-container,
   .pager-container-ro {
     justify-content: flex-start;
-    margin-top: ui-tokens.$space-2;
+    margin-top: tokens.$space-2;
     margin-right: 0;
     margin-bottom: 0;
   }
@@ -243,13 +242,13 @@ mat-chip-listbox .mat-mdc-chip-selected {
   }
 
   .non-iterable-component > app-cedar-multi-pager .pager-container {
-    margin-top: ui-tokens.$space-2;
+    margin-top: tokens.$space-2;
     @include spacing.apply(margin-right, narrow-field-occurrence-alignment);
     margin-bottom: 0;
   }
 
   .pager-chips {
-    margin-right: ui-tokens.$space-3;
+    margin-right: tokens.$space-3;
   }
 
   .pager-container-ro .pager-chips {
@@ -257,19 +256,19 @@ mat-chip-listbox .mat-mdc-chip-selected {
   }
 
   .inline-readonly-pager > app-cedar-multi-pager .pager-container-ro {
-    margin-top: ui-tokens.$space-2;
+    margin-top: tokens.$space-2;
   }
 }
 
 app-sample-templates {
   .mat-expansion-panel {
     max-width: 90%;
-    margin: ui-tokens.$space-2 auto 0;
+    margin: tokens.$space-2 auto 0;
     background-color: tokens.$surface-subtle;
   }
 
   .mat-expansion-panel-header-title .mat-icon {
-    margin-right: ui-tokens.$space-4;
+    margin-right: tokens.$space-4;
   }
 }
 
@@ -323,7 +322,6 @@ app-cedar-multi-pager .pager-chips .mat-mdc-chip.mat-mdc-standard-chip {
 }
 
 .mat-icon:hover {
-  color: tokens.$color-primary;
   scale: 1.2;
 }
 
@@ -417,19 +415,16 @@ app-cedar-multi-pager .pager-chips .mat-mdc-chip.mat-mdc-standard-chip {
  * 16px when editing, 8px when reading.
  */
 app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer:has(> mat-accordion) {
-  margin-top: ui-tokens.$space-4;
+  margin-top: tokens.$space-4;
 
   .cee-read-only & {
-    margin-top: ui-tokens.$space-2;
+    margin-top: tokens.$space-2;
   }
 }
 
 .mat-mdc-card {
   box-shadow: none !important;
   margin-bottom: 0;
-}
-.tooltip {
-  background-color: tokens.$text-primary;
 }
 
 /**
@@ -479,7 +474,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
    * ties with any two-class rule written here, winning on order — so the tokens emitted by
    * `theme.control-size` are the supported API.
    */
-  @include theme.control-size(ui-tokens.$control-height-default, 6px);
+  @include theme.control-size(tokens.$control-height-default, 6px);
 
   /*
    * A choice option is 28px while editing: a 20px control in 4px of padding,
@@ -523,8 +518,8 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
    * a populated field with a link-out taller than the empty read-only fields around it.
    */
   .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button.mat-mdc-button-base {
-    width: ui-tokens.$control-height-default;
-    height: ui-tokens.$control-height-default;
+    width: tokens.$control-height-default;
+    height: tokens.$control-height-default;
     @include spacing.apply(padding, default-control-icon-inset);
   }
 }
@@ -585,11 +580,11 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   // A suffix can wrap below the identifier: grow down into the box's padding, not up over its link.
   // Compensating margins retain the artwork, wrapping width and row height.
   box-sizing: border-box;
-  padding-bottom: ui-tokens.$space-1;
-  padding-inline-end: ui-tokens.$space-1;
-  margin-bottom: -(ui-tokens.$space-1);
-  margin-inline-start: ui-tokens.$space-1;
-  margin-inline-end: -(ui-tokens.$space-1);
+  padding-bottom: tokens.$space-1;
+  padding-inline-end: tokens.$space-1;
+  margin-bottom: -(tokens.$space-1);
+  margin-inline-start: tokens.$space-1;
+  margin-inline-end: -(tokens.$space-1);
   color: inherit;
   text-decoration: none;
 
@@ -601,7 +596,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
 
 // Interface emphasis uses the shared medium face; authored rich text keeps its own styles.
 .required-mark b {
-  font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
+  font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
 }
 
 :host .mat-mdc-menu-content {

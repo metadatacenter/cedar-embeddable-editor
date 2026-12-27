@@ -6,7 +6,7 @@ for (const host of ['editor', 'field'] as const) {
   for (const [density, height, line, font] of [
     ['comfortable', 48, 21, 14],
     ['compact', 36, 21, 14],
-    ['authoring', 32, 18, 12],
+    ['authoring', 32, 18, 14],
   ] as const) {
     test(`${host} ${density} clock lines preserve control sizes and follow the host`, async ({ page }) => {
       await page.goto(

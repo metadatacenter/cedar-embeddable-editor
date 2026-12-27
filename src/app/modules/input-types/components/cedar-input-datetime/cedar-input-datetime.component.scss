@@ -1,11 +1,10 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
 :host {
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: ui-tokens.$space-2 ui-tokens.$space-3;
+  gap: tokens.$space-2 tokens.$space-3;
   width: 100%;
   min-width: 0;
 }
@@ -26,7 +25,7 @@
 .cee-temporal-time {
   display: inline-flex;
   align-items: flex-start;
-  gap: ui-tokens.$space-1;
+  gap: tokens.$space-1;
   min-width: 0;
 }
 
@@ -43,15 +42,21 @@
  * The colour is the muted text of the shared scale, which is what the time picker's
  * own separator draws. It repeated that value as a literal while no component
  * stylesheet here read a token.
- *
- * `line-height` stays: it centres the glyph on the 48px control row and is layout
- * rather than type.
  */
 .cee-fraction-separator {
-  align-self: flex-start;
   margin-inline: 0 -1px;
   color: tokens.$text-muted;
-  line-height: var(--_cedar-height, var(--cedar-control-height-default));
+}
+
+/*
+ * The decimal point and its box, in a row of their own. The point is centred on the box, so it
+ * follows the field height of every density and of a host. The time picker beside them can grow by
+ * a validation message without moving either.
+ */
+.cee-fraction {
+  display: inline-flex;
+  align-items: center;
+  gap: tokens.$space-1;
 }
 
 .cee-fraction-field {

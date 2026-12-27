@@ -98,9 +98,9 @@ module.
 The default `cedar-embeddable-editor.js` remains self-contained. Hosts that already
 register **CEDAR Roboto 400 and 500** can instead load
 `cedar-embeddable-editor.host-fonts.js`. Both bundles register CEE and CEF with the
-same public API; load only one. The host-font variant retains Material Icons but
-omits embedded text fonts. Without the host's font faces, text falls back to the
-shared system stack.
+same public API; load only one. The host-font variant omits the
+embedded text fonts. Icons are inline SVG in both. Without the host's font faces, text
+falls back to the shared system stack.
 
 Import the token package's `fonts/regular` and `fonts/medium` Sass exports in the
 host's global stylesheet before loading the host-font bundle. These exports are

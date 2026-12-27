@@ -7,9 +7,11 @@ button appears. Precision, formatting and validation are independent of density.
 
 CEE and CEF use this read-only-based sizing by default, independently of
 `config.readOnlyMode`. `density="compact"` remains a supported explicit spelling.
-Use `density="authoring"` for the shared 32px authoring profile (12px text,
-18px line height, the shared 4px corner). CED/CEFD use that profile for settings and embedded
-CEF. Host overrides take precedence in both compact and authoring profiles.
+Use `density="authoring"` for the shared 32px authoring profile (14px text,
+18px line height, the shared 4px corner). It gives an embedded editor the height and type
+size of CED's compact authoring tables. CED and CEFD embed CEF for default values in the
+default profile, and CED's preview sets `density="compact"` on CEE. Host overrides take
+precedence in both compact and authoring profiles.
 Use `density="comfortable"` to request the larger 48px editable sizing. Its resting
 Material outline uses the shared control border and accepts `--cedar-control-border`;
 its sizing, typography, hover, focus and validation states retain the comfortable profile.

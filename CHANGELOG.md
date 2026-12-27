@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A field its template recommends shows the word "recommended" after its name. An empty recommended field still gives no warning.
 
+### Changed
+
+- The compact authoring profile uses the shared 14px base size.
+
+### Fixed
+
+- A `--cedar-*` warning colour set on an ancestor of the editor reaches the warnings about stored values. The component declared the colour itself and hid the page's value.
+- The separator before a time's decimal seconds is centred in its row at every density.
+
 ## [2.0.53] - 2026-12-25
 
 Aligns with `cedar-model-typescript-library@1.0.41`.

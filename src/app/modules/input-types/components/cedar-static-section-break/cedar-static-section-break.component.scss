@@ -1,12 +1,11 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
 .section-break-header {
   box-sizing: border-box;
   background-color: tokens.$surface-subtle;
-  padding: ui-tokens.$space-2 ui-tokens.$space-3;
+  padding: tokens.$space-2 tokens.$space-3;
   border-radius: tokens.$radius;
-  margin: ui-tokens.$space-1 0;
+  margin: tokens.$space-1 0;
 
   /*
    * Read-only, a rule under the words rather than a silver bar. The bar was the loudest thing on a
@@ -15,10 +14,10 @@
    */
   :host-context(.cee-read-only) & {
     background-color: transparent;
-    padding: ui-tokens.$space-2 0 ui-tokens.$space-1;
+    padding: tokens.$space-2 0 tokens.$space-1;
     border-bottom: 1px solid tokens.$border-rule;
     border-radius: 0;
-    margin: ui-tokens.$space-2 0 0;
+    margin: tokens.$space-2 0 0;
   }
   /*
    * The large size, in px from the scale, rather than a rem size.
@@ -30,6 +29,6 @@
    * same size, so a section break inside an element never outranks it.
    */
   font-size: tokens.$font-size-large;
-  font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
+  font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
   line-height: tokens.$line-height-heading;
 }

@@ -1,4 +1,3 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 // Angular Material M3 adapter. Shared values belong to cedar-design-tokens;
 // Material roles and CEE's component metrics belong here. Emit only at the
 // existing call sites so @use cannot reorder the cascade inside either shadow root.
@@ -228,10 +227,10 @@ $_colors: (
   @include mat.form-field-overrides(
     (
       container-height: 48px,
-      container-vertical-padding: ui-tokens.$space-3,
+      container-vertical-padding: tokens.$space-3,
       filled-label-display: none,
-      filled-with-label-container-padding-top: ui-tokens.$space-3,
-      filled-with-label-container-padding-bottom: ui-tokens.$space-3,
+      filled-with-label-container-padding-top: tokens.$space-3,
+      filled-with-label-container-padding-bottom: tokens.$space-3,
     )
   );
   @include mat.radio-overrides(
@@ -268,6 +267,8 @@ $_colors: (
       item-leading-spacing: tokens.$space-3,
       item-trailing-spacing: tokens.$space-3,
       item-hover-state-layer-color: tokens.$surface-selected,
+      // Stronger than the shared menu's subtle focus fill. Material draws no focus ring on
+      // these items, so the fill alone shows where the keyboard is.
       item-focus-state-layer-color: tokens.$surface-selected,
     )
   );
