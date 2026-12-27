@@ -1,4 +1,4 @@
-import { BrowserModule, ɵSharedStylesHost } from '@angular/platform-browser';
+import { BrowserModule, REMOVE_STYLES_ON_COMPONENT_DESTROY, ɵSharedStylesHost } from '@angular/platform-browser';
 import { DoBootstrap, Injector, NgModule, ɵSHARED_STYLES_HOST } from '@angular/core';
 import { createCustomElement } from '@angular/elements';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -28,6 +28,8 @@ import { AdoptedSharedStylesHost } from './modules/shared/service/adopted-shared
   providers: [
     { provide: ɵSHARED_STYLES_HOST, useClass: AdoptedSharedStylesHost },
     { provide: ɵSharedStylesHost, useExisting: ɵSHARED_STYLES_HOST },
+    // A print copy holds fields of pages whose components are gone. See `PrintCopyService`.
+    { provide: REMOVE_STYLES_ON_COMPONENT_DESTROY, useValue: false },
     JsonPipe,
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideTranslateService({

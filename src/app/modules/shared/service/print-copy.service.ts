@@ -26,6 +26,9 @@ export interface PrintSource {
  * copy is shown to anyone.
  *
  * An element the reader has closed is copied once, closed.
+ *
+ * The copy keeps the class names Angular scopes its styles by, so those styles have to outlive the
+ * components that brought them. The application module turns off their removal.
  */
 @Injectable()
 export class PrintCopyService {
@@ -122,7 +125,8 @@ class PrintMarkup {
 
   /** `node` and all it holds, with each node that `replaced` names given as the copies it maps to. */
   static copy(node: Node, replaced: ReadonlyMap<Node, readonly Node[]>): Node {
-    if (node instanceof HTMLTextAreaElement || PrintMarkup.isTextInput(node)) {
+    // A choice keeps its value in a box it never shows, and a copy of that box is as hidden.
+    if ((node instanceof HTMLTextAreaElement || PrintMarkup.isTextInput(node)) && node.style.display !== 'none') {
       return PrintMarkup.copyText(node);
     }
     const copy = node.cloneNode(false);

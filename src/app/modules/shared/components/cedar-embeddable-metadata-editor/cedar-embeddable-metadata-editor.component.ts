@@ -109,6 +109,8 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
 
   /** Where the copy for paper goes, which only a print shows. See `PrintCopyService`. */
   @ViewChild('printCopy') private readonly printCopyHost?: ElementRef<HTMLElement>;
+  /** In preview the template's description opens the form. Otherwise the header states it. */
+  @ViewChild('descriptionInForm') private readonly descriptionInForm?: ElementRef<HTMLElement>;
 
   isElementComponent(component: CedarComponent): boolean {
     return component instanceof SingleElementComponent || component instanceof MultiElementComponent;
@@ -327,7 +329,11 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     if (!this.readOnlyMode || !handlerContext || !paginator || !printCopy || !cdr || !host) {
       return;
     }
-    host.replaceChildren(...printCopy.copy({ handlerContext, paginator, draw: () => cdr.detectChanges() }));
+    const description = this.descriptionInForm?.nativeElement.cloneNode(true);
+    host.replaceChildren(
+      ...(description ? [description] : []),
+      ...printCopy.copy({ handlerContext, paginator, draw: () => cdr.detectChanges() }),
+    );
   }
 
   @HostListener('window:afterprint')

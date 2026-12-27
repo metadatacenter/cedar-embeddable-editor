@@ -1,6 +1,7 @@
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/controls';
 @use '../../../../../styles-common' as common;
+@use '../../../../../cee-material-theme' as theme;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
 /* Angular Material fixes a card avatar at 40px. The name and the version stamp beside it share a
@@ -345,13 +346,26 @@ $identity-text: 72px;
 }
 
 .cee-print-copy ::ng-deep {
+  // A field stays on one sheet. An element may be longer than a sheet, so it can break between fields.
+  app-cedar-component-renderer:not(:has(app-cedar-component-renderer)) {
+    break-inside: avoid;
+  }
   .cee-print-text {
     // The box's own height is one row, or what the entry on screen last needed.
     height: auto !important;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    // Material lets a text area be resized by its class, which this box of text keeps.
+    resize: none;
   }
+  // It stands in for the pager's chips. Their height keeps its row where theirs is, and their
+  // trailing margin keeps it off the chevron.
   .cee-print-entry {
+    display: inline-flex;
+    align-items: center;
+    height: theme.$occurrence-chip-height;
+    margin-block: tokens.$space-1;
+    margin-inline-end: tokens.$space-2;
     font-size: tokens.$font-size-small;
     color: tokens.$text-muted;
   }

@@ -97,7 +97,7 @@
     </div>
     <mat-card-content class="template-content">
       @if (previewMode && showTemplateDescription && dataContext.templateRepresentation?.labelInfo?.description) {
-        <p class="template-description" [attr.lang]="templateTextLanguage">
+        <p #descriptionInForm class="template-description" [attr.lang]="templateTextLanguage">
           {{ dataContext.templateRepresentation?.labelInfo?.description }}
         </p>
       }

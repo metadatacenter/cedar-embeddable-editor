@@ -50,7 +50,10 @@ const setup = ({ answers = ['one', 'two', 'three'], closed = false, statesSpecif
     host.innerHTML = markup;
     reveal.registerTarget(component, { host, open: () => undefined });
   };
-  place(title, '<input type="radio" name="kind" checked><iframe></iframe><p>Title</p>');
+  place(
+    title,
+    '<input type="text" value="Kind" style="display: none"><input type="radio" name="kind" checked><iframe></iframe><p>Title</p>',
+  );
   place(
     rows,
     `<mat-accordion><mat-expansion-panel class="${closed ? '' : 'mat-expanded'}">
@@ -105,6 +108,12 @@ describe('PrintCopyService', () => {
     expect(radio.name).toBe('');
     expect(paper.querySelector('iframe')).toBeNull();
     expect(page.querySelector<HTMLInputElement>('input[type="radio"]')!.checked).toBe(true);
+  });
+
+  it('keeps a control the form hides hidden', () => {
+    const paper = setup().copy();
+    expect(paper.querySelector<HTMLInputElement>('input[type="text"]')!.style.display).toBe('none');
+    expect(texts(paper, '.cee-print-text')).not.toContain('Kind');
   });
 
   it('copies a closed element once', () => {

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A field its template recommends shows the word "recommended" after its name. An empty recommended field still gives no warning.
-- Printing a read-only form prints every page, and every entry of each repeating field and element. A print of the screen held only the entry on show.
+- Printing a read-only form prints every page, and every entry of each repeating field and element. A print of the screen held only the entry on show. No field is split between two sheets.
 
 ### Changed
 
