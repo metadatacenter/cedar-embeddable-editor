@@ -20,6 +20,9 @@ env:
   NPM_CONFIG_STRICT_ALLOW_SCRIPTS: "true"
 
 jobs:
+  rdf:
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@develop
+
   prepare:
     # arm64 Linux, because the visual suite runs inside Playwright's own container
     # and the runner must not emulate it: `visual/run-in-container.sh` asks for
@@ -343,7 +346,7 @@ jobs:
   # latest dev CEE was served a release-time build, and nothing said so.
   publish-dev:
     name: Publish the dev package
-    needs: [prepare, gates, visual, visual-coverage, cee-demos, performance]
+    needs: [prepare, gates, rdf, visual, visual-coverage, cee-demos, performance]
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 10
