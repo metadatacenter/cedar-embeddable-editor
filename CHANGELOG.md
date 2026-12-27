@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A downloaded instance, and its data quality report, take the instance's own name once it has one. Every instance of one template used to get the template's name.
 - The compact authoring profile uses the shared 14px base size.
+- A field's constraints call a single term a "term", as the term picker does. They called it a "class".
 
 ### Fixed
 

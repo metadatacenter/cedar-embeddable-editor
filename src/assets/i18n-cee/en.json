@@ -286,7 +286,7 @@
       "branch": "branch",
       "ontology": "ontology",
       "valueSet": "value set",
-      "class": "class",
+      "class": "term",
       "value": "value"
     },
     "Notation": {
