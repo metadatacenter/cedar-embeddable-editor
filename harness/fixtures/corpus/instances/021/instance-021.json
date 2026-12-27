@@ -30,6 +30,7 @@
     "oslc:modifiedBy": {
       "@type": "@id"
     },
+    "_annotations": "@nest",
     "Untitled": "https://schema.metadatacenter.org/properties/97e1bf28-ebf3-457f-9155-7cdbb48b5860"
   },
   "Untitled": {
@@ -48,7 +49,7 @@
     "https://datacite.com/doi": {
       "@id": "https://doi.org/10.82658/8vc1-abcd"
     },
-    "foo": {
+    "https://example.org/foo": {
       "@value": "bar"
     }
   }

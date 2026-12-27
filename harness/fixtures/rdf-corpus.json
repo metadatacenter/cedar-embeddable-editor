@@ -687,12 +687,11 @@
     "id": "annotations-nest",
     "source": {
       "@context": {
-        "_annotations": "@nest",
-        "note": "https://example.org/p/note"
+        "_annotations": "@nest"
       },
       "@id": "https://example.org/instance",
       "_annotations": {
-        "note": [
+        "https://example.org/p/note": [
           {
             "@value": "reviewed"
           },
@@ -705,6 +704,41 @@
     "expectedNquads": "<https://example.org/instance> <https://example.org/p/note> \"reviewed\" .\n<https://example.org/instance> <https://example.org/p/note> <https://example.org/ref> .\n",
     "expect": "dataset",
     "rationale": ""
+  },
+  {
+    "id": "annotations-without-nest",
+    "source": {
+      "@context": {
+        "note": "https://example.org/p/note"
+      },
+      "@id": "https://example.org/instance",
+      "_annotations": {
+        "https://example.org/p/note": {
+          "@value": "reviewed"
+        }
+      }
+    },
+    "expectedNquads": null,
+    "expect": "reject",
+    "rationale": "Annotations are the node's own properties only where its context maps _annotations to @nest, and the converter adds no mapping of its own."
+  },
+  {
+    "id": "annotation-bare-key",
+    "source": {
+      "@context": {
+        "_annotations": "@nest",
+        "note": "https://example.org/p/note"
+      },
+      "@id": "https://example.org/instance",
+      "_annotations": {
+        "note": {
+          "@value": "reviewed"
+        }
+      }
+    },
+    "expectedNquads": null,
+    "expect": "reject",
+    "rationale": "An annotation key is an absolute IRI, even where the context happens to map the bare name as a term."
   },
   {
     "id": "controlled-term-labels",
@@ -1166,12 +1200,11 @@
     "id": "annotation-language",
     "source": {
       "@context": {
-        "_annotations": "@nest",
-        "note": "https://example.org/p/note"
+        "_annotations": "@nest"
       },
       "@id": "https://example.org/instance",
       "_annotations": {
-        "note": {
+        "https://example.org/p/note": {
           "@value": "bonjour",
           "@language": "fr"
         }
@@ -1450,5 +1483,246 @@
     "expectedNquads": "<https://example.org/instance> <https://example.org/p/A> <https://example.org/p/value> .\n",
     "expect": "dataset",
     "rationale": ""
+  },
+  {
+    "id": "term-provenance-is-json-only",
+    "source": {
+      "@context": {
+        "Disease": "https://example.org/p/disease",
+        "Name": "https://example.org/p/name"
+      },
+      "@id": "https://example.org/instance",
+      "Disease": [
+        {
+          "@id": "http://purl.obolibrary.org/obo/DOID_9351",
+          "sourceSystem": "bioportal",
+          "sourceIri": "http://purl.obolibrary.org/obo/doid",
+          "version": {
+            "id": "63ef56df1a",
+            "effectiveDate": "2026-07-01",
+            "declaredVersion": "2026-06-30"
+          }
+        },
+        {
+          "@id": "https://orcid.org/0000-0002-1825-0097",
+          "sourceSystem": "orcid",
+          "sourceIri": "https://orcid.org/"
+        }
+      ],
+      "Name": {
+        "@value": "x"
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/disease> <http://purl.obolibrary.org/obo/DOID_9351> .\n<https://example.org/instance> <https://example.org/p/disease> <https://orcid.org/0000-0002-1825-0097> .\n<https://example.org/instance> <https://example.org/p/name> \"x\" .\n",
+    "expect": "dataset",
+    "rationale": "Vocabulary provenance on a term value has no context mapping by design, so it is left out of the graph rather than refused as an undefined term."
+  },
+  {
+    "id": "term-provenance-on-a-literal-is-refused",
+    "source": {
+      "@context": {
+        "Name": "https://example.org/p/name"
+      },
+      "@id": "https://example.org/instance",
+      "Name": {
+        "@value": "x",
+        "sourceSystem": "bioportal"
+      }
+    },
+    "expect": "reject",
+    "rationale": "Provenance belongs only on a term value; on a literal it is an undefined term."
+  },
+  {
+    "id": "a-defined-version-term-is-kept",
+    "source": {
+      "@context": {
+        "Disease": "https://example.org/p/disease",
+        "version": "https://example.org/p/version"
+      },
+      "@id": "https://example.org/instance",
+      "Disease": {
+        "@id": "https://example.org/t",
+        "version": "2"
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/disease> <https://example.org/t> .\n<https://example.org/t> <https://example.org/p/version> \"2\" .\n",
+    "expect": "dataset",
+    "rationale": "A key the active context defines is an ordinary term, not provenance."
+  },
+  {
+    "id": "annotation-field-and-provenance-name-collisions",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest",
+        "urn:cedar:note": "https://example.org/p/field",
+        "rdfs:custom": "https://example.org/p/custom",
+        "A/B": "https://example.org/p/ab",
+        "sourceSystem": "https://example.org/p/source",
+        "version": "https://example.org/p/version",
+        "sourceIri": "https://example.org/p/iri"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "urn:cedar:note": {
+          "@value": "same"
+        }
+      },
+      "urn:cedar:note": {
+        "@value": "same"
+      },
+      "rdfs:custom": {
+        "@value": "other"
+      },
+      "A/B": {
+        "@id": "https://example.org/t",
+        "sourceSystem": "bioportal",
+        "sourceIri": "https://example.org/s",
+        "version": {
+          "id": "v1"
+        }
+      },
+      "sourceSystem": {
+        "@value": "text"
+      }
+    },
+    "expectedNquads": "<https://example.org/i> <urn:cedar:note> \"same\" .\n<https://example.org/i> <https://example.org/p/field> \"same\" .\n<https://example.org/i> <https://example.org/p/custom> \"other\" .\n<https://example.org/i> <https://example.org/p/ab> <https://example.org/t> .\n<https://example.org/i> <https://example.org/p/source> \"text\" .\n",
+    "expect": "dataset",
+    "rationale": "Aliases affect only child keys. A sibling mapping cannot turn term provenance into data."
+  },
+  {
+    "id": "annotation-compact-predicate",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "rdfs:comment": {
+          "@value": "test"
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-unknown-prefix",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "ex:note": {
+          "@value": "test"
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-relative-object",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "urn:note": {
+          "@id": "relative"
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-two-values",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "urn:note": {
+          "@id": "urn:x",
+          "@value": "x"
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-null-value",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": {
+        "urn:note": {
+          "@value": null
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-array",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": []
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-name-list",
+    "source": {
+      "@context": {
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "_annotations": "@nest"
+      },
+      "@id": "https://example.org/i",
+      "_annotations": [
+        "one"
+      ]
+    },
+    "expect": "reject",
+    "rationale": "Refuse malformed annotations before expansion."
+  },
+  {
+    "id": "annotation-inherited-nesting",
+    "source": {
+      "@context": {
+        "_annotations": "@nest",
+        "Child": "https://example.org/child"
+      },
+      "@id": "https://example.org/i",
+      "Child": {
+        "@context": {},
+        "@id": "https://example.org/c",
+        "_annotations": {
+          "urn:note": {
+            "@value": "x"
+          }
+        }
+      }
+    },
+    "expect": "reject",
+    "rationale": "Each annotated node must declare its own nesting term."
   }
 ]

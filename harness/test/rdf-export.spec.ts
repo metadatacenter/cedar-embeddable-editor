@@ -13,7 +13,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import jsonld from 'jsonld';
 import { Parser, Writer, type Quad } from 'n3';
-import { toNQuads, toTurtle } from '@cee/util/rdf-export';
+import { schemaAnnotationGraph, toNQuads, toTurtle } from '@cee/util/rdf-export';
 import { InstanceSerializer } from '@cee/util/instance-serializer';
 import { CedarTemplate } from '@cee/models/template/cedar-template.model';
 import { CeeDriver } from '../src/driver';
@@ -462,6 +462,45 @@ describe('the IRIs RDF can state, at the edges of each character range', () => {
     ['a plane 16 noncharacter in a query', 'https://example.org/?q=\u{10ffff}'],
   ])('refuses %s', async (_label, iri) => {
     await expect(toNQuads(linking(iri))).rejects.toThrow();
+  });
+});
+
+describe('annotation export from schema definitions', () => {
+  const context = { _annotations: '@nest' };
+
+  it('keeps an anonymous child as one subject and ignores annotation declarations and empty containers', async () => {
+    const graph = schemaAnnotationGraph({
+      _annotations: {},
+      properties: {
+        _annotations: { type: 'object' },
+        Repeated: {
+          type: 'array',
+          items: {
+            '@context': context,
+            _annotations: { 'urn:note': { '@value': 'reviewed' }, 'urn:link': { '@id': 'urn:target' } },
+            properties: {
+              Field: { '@context': context, '@id': 'urn:field', _annotations: { 'urn:note': { '@value': 'nested' } } },
+            },
+          },
+        },
+      },
+    });
+    const expected = await canonical(
+      fromNQuads(
+        '_:child <urn:note> "reviewed" .\n_:child <urn:link> <urn:target> .\n<urn:field> <urn:note> "nested" .',
+      ),
+    );
+    expect(await canonical(fromNQuads(await toNQuads(graph)))).toBe(expected);
+    expect(await canonical(fromTurtle(await toTurtle(graph)))).toBe(expected);
+    expect(schemaAnnotationGraph({ properties: { _annotations: { type: 'object' } } })).toEqual({});
+  });
+
+  it('requires a local nesting context and rejects malformed members of a repeated annotation', () => {
+    const element = { _annotations: { 'urn:note': { '@value': 'original' } } };
+    expect(() => schemaAnnotationGraph({ '@context': context, properties: { Element: element } })).toThrow(/@nest/);
+    expect(() =>
+      schemaAnnotationGraph({ '@context': context, _annotations: { 'urn:note': [{ '@value': 'ok' }, 'bad'] } }),
+    ).toThrow(/absolute @id or string @value/);
   });
 });
 
