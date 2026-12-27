@@ -3,9 +3,12 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   Input,
   OnDestroy,
   Optional,
+  ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,6 +36,7 @@ import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader'
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
+import { PrintCopyService } from '../../service/print-copy.service';
 import { textLanguageOf } from '../../a11y/language-tag';
 
 @Component({
@@ -103,6 +107,9 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   private pageSub: Subscription | null = null;
   private scopeSub: Subscription | null = null;
 
+  /** Where the copy for paper goes, which only a print shows. See `PrintCopyService`. */
+  @ViewChild('printCopy') private readonly printCopyHost?: ElementRef<HTMLElement>;
+
   isElementComponent(component: CedarComponent): boolean {
     return component instanceof SingleElementComponent || component instanceof MultiElementComponent;
   }
@@ -147,6 +154,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     @Optional() private readonly cdr: ChangeDetectorRef | null = null,
     @Optional() private readonly destroyRef: DestroyRef | null = null,
     @Optional() private readonly translate: TranslateService | null = null,
+    @Optional() private readonly printCopy: PrintCopyService | null = null,
   ) {
     this.widgetConfig = new WidgetConfigCoordinator(
       this.externalAuthorityLookupService,
@@ -304,6 +312,27 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
       this.handlerContext != null &&
       this.handlerContext.multiInstanceObjectService.isInitialized()
     );
+  }
+
+  /**
+   * Lay out every page and every entry before the browser takes its print.
+   *
+   * Reading only. Turning an editable form through its entries would disturb what the user is
+   * typing, and an unfinished form is not what anyone keeps on paper.
+   */
+  @HostListener('window:beforeprint')
+  preparePrint(): void {
+    const { handlerContext, pageBreakPaginatorService: paginator, printCopy, cdr } = this;
+    const host = this.printCopyHost?.nativeElement;
+    if (!this.readOnlyMode || !handlerContext || !paginator || !printCopy || !cdr || !host) {
+      return;
+    }
+    host.replaceChildren(...printCopy.copy({ handlerContext, paginator, draw: () => cdr.detectChanges() }));
+  }
+
+  @HostListener('window:afterprint')
+  finishPrint(): void {
+    this.printCopyHost?.nativeElement.replaceChildren();
   }
 
   openAll(): void {

@@ -68,6 +68,11 @@ export class FieldRevealService {
     }
   }
 
+  /** The element a component is drawn in, or null while it is not on screen. */
+  hostOf(component: CedarComponent): HTMLElement | null {
+    return this.targets.get(component)?.host ?? null;
+  }
+
   /** Forget previously revealed locations when a new template or instance is installed. */
   clear(): void {
     this.revealed.clear();

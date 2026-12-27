@@ -3043,14 +3043,14 @@ test.describe('what a host page reads back', { tag: WIDTH_INDEPENDENT }, () => {
     await open(page, '11-choice-default', undefined, '11-choice-default-instance', undefined, '&f=showDownloadMenu');
 
     const turtle = await takeDownload(page, 'instanceTurtle');
-    expect(turtle.filename).toBe('ChoiceDefault-instance.ttl');
+    expect(turtle.filename).toBe('ChoiceDefault-instance-instance.ttl');
     expect(turtle.body).toContain('@prefix schema: <http://schema.org/>.');
     expect(turtle.body).toContain('<https://example.org/instances/choice-default-1>');
     expect(turtle.body).toContain('"Private"');
     expect(turtle.body, 'a JSON-LD processor must not have been skipped').not.toContain('"@context"');
 
     const nquads = await takeDownload(page, 'instanceNQuads');
-    expect(nquads.filename).toBe('ChoiceDefault-instance.nq');
+    expect(nquads.filename).toBe('ChoiceDefault-instance-instance.nq');
     expect(nquads.body).toContain('"Private"');
     const lines = nquads.body.trim().split('\n');
     expect(lines.length).toBeGreaterThan(0);
@@ -3098,7 +3098,7 @@ test.describe('what a host page reads back', { tag: WIDTH_INDEPENDENT }, () => {
 
     const { filename, body } = await takeDownload(page, 'instanceYamlCompact');
 
-    expect(filename).toBe('ChoiceDefault-instance-compact.yaml');
+    expect(filename).toBe('ChoiceDefault-instance-instance-compact.yaml');
     expect(body).toContain('Private');
     expect(body).toContain('isBasedOn:');
     expect(body).toContain('id: "https://example.org/instances/choice-default-1"');

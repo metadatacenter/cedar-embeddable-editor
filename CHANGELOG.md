@@ -10,13 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A field its template recommends shows the word "recommended" after its name. An empty recommended field still gives no warning.
+- Printing a read-only form prints every page, and every entry of each repeating field and element. A print of the screen held only the entry on show.
 
 ### Changed
 
+- A downloaded instance, and its data quality report, take the instance's own name once it has one. Every instance of one template used to get the template's name.
 - The compact authoring profile uses the shared 14px base size.
 
 ### Fixed
 
+- Downloaded files keep accented letters and the letters of every script in their names. They were replaced with dashes.
 - A `--cedar-*` warning colour set on an ancestor of the editor reaches the warnings about stored values. The component declared the colour itself and hid the page's value.
 - The separator before a time's decimal seconds is centred in its row at every density.
 

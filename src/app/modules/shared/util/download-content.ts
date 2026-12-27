@@ -1,8 +1,9 @@
 import { JsonSourcePolicy, Template } from 'cedar-model-typescript-library';
 import { getStrictJsonWriters, getStrictYamlWriters } from './cedar-writers-cache';
 import { CedarTemplate } from '../models/template/cedar-template.model';
-import { DOWNLOAD_ITEMS, DownloadItemId } from '../models/ui/download-item.model';
+import { DOWNLOAD_ITEMS, DownloadItemId, isInstanceDownload } from '../models/ui/download-item.model';
 import { DataContext } from './data-context';
+import { defaultInstanceName } from './default-instance-name';
 import { InstanceSerializer } from './instance-serializer';
 import { toNQuads, toTurtle } from './rdf-export';
 
@@ -76,29 +77,37 @@ export const downloadContentFor = async (id: DownloadItemId, dataContext: DataCo
  *
  * `SampleLoaded-instance.yaml` tells a developer with several forms open which
  * one they just saved; `instance.yaml` does not, and a second download would land
- * as `instance (1).yaml`. Falls back to `cedar` when the template has no name,
- * which the model allows.
+ * as `instance (1).yaml`. A file that holds the metadata takes the metadata's own
+ * name, since everything filled in from one form shares the form's. Falls back to
+ * `cedar` when the template has no name, which the model allows.
  */
 export const downloadFilenameFor = (id: DownloadItemId, dataContext: DataContext): string => {
   const item = DOWNLOAD_ITEMS.find((candidate) => candidate.id === id);
   if (item === undefined) {
     return 'cedar.json';
   }
-  const name = templateModel(dataContext)?.schema_name ?? null;
-  const stem = typeof name === 'string' && name.trim() !== '' ? safeStem(name) : 'cedar';
-  return `${stem}-${item.suffix}.${item.extension}`;
+  const templateName = nameOf(templateModel(dataContext));
+  const instanceName = isInstanceDownload(id) ? nameOf(dataContext.instanceFullData) : '';
+  const named = instanceName !== '' && instanceName !== defaultInstanceName(templateName);
+  return `${safeStem(named ? instanceName : templateName)}-${item.suffix}.${item.extension}`;
 };
 
+const nameOf = (artifact: { readonly schema_name: string | null } | null): string =>
+  artifact?.schema_name?.trim() ?? '';
+
 /**
- * A template's name is authored text, and it becomes a file name here.
+ * An artifact's name is authored text, and it becomes a file name here.
  *
  * Anything that is not a letter, digit, dash or underscore becomes a dash, so a
  * name carrying a slash, a quote or a control character cannot shape the path a
- * browser writes to.
+ * browser writes to. Letters and digits of every script stay, accents included.
  */
 const safeStem = (name: string): string =>
-  name
-    .trim()
-    .replace(/[^\w-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || 'cedar';
+  [
+    ...name
+      .normalize('NFC')
+      .replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-')
+      .replace(/^-+|-+$/g, ''),
+  ]
+    .slice(0, 80)
+    .join('') || 'cedar';

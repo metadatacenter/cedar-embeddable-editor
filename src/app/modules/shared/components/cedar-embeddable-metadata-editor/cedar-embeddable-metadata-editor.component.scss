@@ -192,7 +192,8 @@ $identity-text: 72px;
   @include spacing.apply(margin-inline-end, form-action-alignment);
 }
 
-.template-content {
+.template-content,
+.cee-print-copy {
   display: grid;
   gap: 0;
   min-width: 0;
@@ -305,7 +306,8 @@ $identity-text: 72px;
       border: 0;
     }
   }
-  .template-content {
+  .template-content,
+  .cee-print-copy {
     padding: 0;
   }
 }
@@ -321,5 +323,36 @@ $identity-text: 72px;
     white-space: normal;
     overflow-wrap: anywhere;
     overflow: visible;
+  }
+}
+
+/*
+ * On paper a read-only form gives way to a copy of itself that holds every page and every entry. The
+ * copy is empty until the browser prints, and empty again afterwards. See `PrintCopyService`.
+ */
+.cee-print-copy {
+  display: none;
+}
+
+@media print {
+  .template-content:has(+ .cee-print-copy:not(:empty)),
+  .cee-read-only .template-actions {
+    display: none;
+  }
+  .cee-print-copy:not(:empty) {
+    display: grid;
+  }
+}
+
+.cee-print-copy ::ng-deep {
+  .cee-print-text {
+    // The box's own height is one row, or what the entry on screen last needed.
+    height: auto !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .cee-print-entry {
+    font-size: tokens.$font-size-small;
+    color: tokens.$text-muted;
   }
 }

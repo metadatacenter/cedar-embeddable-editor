@@ -112,5 +112,8 @@
         }
       }
     </mat-card-content>
+    @if (readOnlyMode) {
+      <div #printCopy class="cee-print-copy"></div>
+    }
   </mat-card>
 }

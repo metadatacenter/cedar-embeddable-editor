@@ -148,7 +148,10 @@ const INSTANCE_ONLY_DOWNLOAD_IDS: ReadonlySet<DownloadItemId> = new Set([
   'dataQuality',
 ]);
 
+/** Whether a download holds the metadata, or a report on it, rather than the form it fills in. */
+export const isInstanceDownload = (id: DownloadItemId): boolean => INSTANCE_ONLY_DOWNLOAD_IDS.has(id);
+
 /** Template exports shown when read-only CEE has no instance to download or assess. */
 export const TEMPLATE_ONLY_DOWNLOAD_MENU_ITEMS: readonly DownloadItemDescriptor[] = DOWNLOAD_MENU_ITEMS.filter(
-  (item) => !INSTANCE_ONLY_DOWNLOAD_IDS.has(item.id),
+  (item) => !isInstanceDownload(item.id),
 );

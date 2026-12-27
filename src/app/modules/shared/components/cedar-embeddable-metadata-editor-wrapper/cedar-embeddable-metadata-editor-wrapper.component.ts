@@ -53,6 +53,7 @@ import { ArtifactInputCoordinator } from '../../util/artifact-input-coordinator'
 import { CEE_CONFIG_SCHEMA } from '../../util/config-validation';
 import { WrapperConfigCoordinator } from '../../util/wrapper-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
+import { PrintCopyService } from '../../service/print-copy.service';
 import { uiLanguageOf } from '../../a11y/language-tag';
 import { deepClone } from '../../util/deep-value';
 import { ShadowRootStyles } from '../../directives/shadow-root-styles.directive';
@@ -195,6 +196,7 @@ export function formatQualityReport(context: DataContext, translateService: Tran
     FieldRevealService,
     GlobalSettingsContextService,
     MessageHandlerService,
+    PrintCopyService,
     RenderSchedulerService,
     TemplateTrustService,
     UserPreferencesService,

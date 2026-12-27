@@ -12,6 +12,7 @@ import { FieldComponent } from '../models/component/field-component.model';
 import { InstanceDataContainer, TemplateInstance, TemplateInstanceBuilder } from 'cedar-model-typescript-library';
 import { deepClone } from '../util/deep-value';
 import { DataObjectUtil } from '../util/data-object-util';
+import { defaultInstanceName } from '../util/default-instance-name';
 import { AbstractElementComponent } from '../models/element/abstract-element-component.model';
 import { InstanceArray, InstanceNode, InstanceObject } from '../models/instance-node.model';
 import { MultiComponent } from '../models/component/multi-component.model';
@@ -144,12 +145,7 @@ export class DataObjectBuilderHandler {
     if (template?.isBasedOn) {
       builder.withSchemaIsBasedOn(template.isBasedOn);
     }
-    // The convention in every corpus instance: the template's name followed by
-    // "metadata", and an empty description. `schema:name` is declared with a
-    // `minLength` of 1, so an instance with none does not validate against the
-    // template it came from.
-    const templateName = template?.labelInfo?.label;
-    builder.withSchemaName(templateName ? `${templateName} metadata` : 'metadata');
+    builder.withSchemaName(defaultInstanceName(template?.labelInfo?.label));
     builder.withSchemaDescription('');
     const instance = ModelDrafts.copyOf(builder.build());
     this.buildNewByIterating(template, instance.dataContainer);
