@@ -23,6 +23,8 @@ import { describeValidationProblem } from '../../../shared/validation/validation
   standalone: false,
 })
 export class CedarInputDurationComponent extends CedarUIDirective {
+  private static nextId = 0;
+  private readonly instanceId = CedarInputDurationComponent.nextId++;
   private readonly messages = inject(TranslateService);
   private readonly registry = inject(ActiveComponentRegistryService);
   component!: FieldComponent;
@@ -94,11 +96,25 @@ export class CedarInputDurationComponent extends CedarUIDirective {
     );
   }
 
-  clearValue(): void {
+  unitLabelId(unit: string): string {
+    return `cee-duration-${this.instanceId}-${unit}`;
+  }
+
+  onFocusOut(event: FocusEvent): void {
+    const current = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (current && next && current.contains(next)) {
+      return;
+    }
+    this.answer.markAsTouched();
+  }
+
+  clearValue(container?: HTMLElement): void {
     if (this.readOnlyMode) return;
     this.negative = false;
     for (const box of this.boxes) box.value = '';
     this.edit();
+    container?.querySelector<HTMLInputElement>('input[data-unit]')?.focus();
   }
 
   get missing(): boolean {

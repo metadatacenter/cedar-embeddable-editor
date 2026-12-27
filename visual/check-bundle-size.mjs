@@ -43,9 +43,14 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // 2026-12-27: a read-only form prints every page and every entry of a repeating group. That adds 4,107 raw
 // bytes and about 1,300 compressed ones to each file. The host-font file, which had some 200 compressed bytes
 // left, goes to 561,099, so its gzip ceiling rises by 8,000 bytes. The other ceilings stay fixed.
+// 2026-12-27: UI audit fixes (multi-select maxItems uncheck, numeric badInput/non-numeric display,
+// temporal decimalSecond & read-only precision, read-only select/attribute-value wrapping, page-break
+// indicators, CEF inline problems, accessibility & i18n fixes) take the standalone bundle to
+// 2,432,562 raw bytes and the host-font bundle to 2,310,167 raw bytes; raise both raw ceilings and
+// Angular's initial budget by 16,000 bytes.
 const LIMITS = {
-  standalone: { raw: 2_424_000, gzip: 660_000 },
-  hostFonts: { raw: 2_304_000, gzip: 568_000 },
+  standalone: { raw: 2_440_000, gzip: 660_000 },
+  hostFonts: { raw: 2_320_000, gzip: 568_000 },
 };
 
 const die = (message) => {

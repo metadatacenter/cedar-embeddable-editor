@@ -4,11 +4,13 @@ import {
   forwardRef,
   Input,
   OnInit,
+  Optional,
   ViewEncapsulation,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
 import { UserPreferencesService } from '../../service/user-preferences.service';
 import { ClockTime, Meridian } from '../../util/clock-time';
 
@@ -102,6 +104,11 @@ export class TimePickerComponent implements ControlValueAccessor, OnInit {
     return this.readOnlyPreference || this.controlDisabled;
   }
 
+  /** True when the localized seconds placeholder contains wide letters such as Hungarian `MM`. */
+  get wideSecondPlaceholder(): boolean {
+    return /[MW]/i.test(this.translate?.instant('Generic.SecondPlaceholder') ?? '');
+  }
+
   private readOnlyPreference = false;
   private controlDisabled = false;
 
@@ -119,6 +126,7 @@ export class TimePickerComponent implements ControlValueAccessor, OnInit {
   constructor(
     private userPreferencesService: UserPreferencesService,
     private readonly destroyRef: DestroyRef,
+    @Optional() private readonly translate: TranslateService | null = null,
   ) {}
 
   ngOnInit(): void {
@@ -262,12 +270,17 @@ export class TimePickerComponent implements ControlValueAccessor, OnInit {
     if (/^\d$/.test(event.key) && this.replaceOnNextKey === field) {
       event.preventDefault();
       this.replaceOnNextKey = null;
+      const input = event.target instanceof HTMLInputElement ? event.target : null;
       if (field === 'hour') {
         this.hourChanged(event.key);
       } else if (field === 'minute') {
         this.minuteChanged(event.key);
       } else {
         this.secondChanged(event.key);
+      }
+      if (input) {
+        input.value = event.key;
+        input.setSelectionRange(event.key.length, event.key.length);
       }
       return;
     }

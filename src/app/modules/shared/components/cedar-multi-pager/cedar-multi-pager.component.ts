@@ -207,21 +207,23 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     this.scheduleViewSync();
   }
 
-  clickedAdd(): void {
+  clickedAdd(actionsHost?: HTMLElement): void {
     const added = this.handlerContext.addMultiInstance(this.component);
     this.recomputeNumbers();
     if (added) this.announce('Multi.InstanceAdded');
     this.scheduleViewSync();
+    if (!this.isEnabledAdd()) this.restoreActionFocus(actionsHost);
   }
 
-  clickedCopy(): void {
+  clickedCopy(actionsHost?: HTMLElement): void {
     const added = this.handlerContext.copyMultiInstance(this.component);
     this.recomputeNumbers();
     if (added) this.announce('Multi.InstanceCopied');
     this.scheduleViewSync();
+    if (!this.isEnabledCopy()) this.restoreActionFocus(actionsHost);
   }
 
-  clickedDelete(): void {
+  clickedDelete(actionsHost?: HTMLElement): void {
     const deleted = (this.currentMultiInfo?.currentIndex ?? 0) + 1;
     if (!this.handlerContext.deleteMultiInstance(this.component)) return;
     this.recomputeNumbers();
@@ -231,6 +233,16 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
       if ((this.currentMultiInfo?.currentCount ?? 0) > 0) {
         this.activeComponentRegistry.updateViewToModel(this.component, this.handlerContext);
       }
+    });
+    if (!this.isEnabledDelete()) this.restoreActionFocus(actionsHost);
+  }
+
+  /** Keep keyboard focus inside the pager when an Add/Copy/Delete activation disables its own trigger. */
+  private restoreActionFocus(actionsHost?: HTMLElement): void {
+    if (!actionsHost) return;
+    queueMicrotask(() => {
+      const next = actionsHost.querySelector<HTMLButtonElement>('button:not([disabled])');
+      next?.focus({ preventScroll: true });
     });
   }
 

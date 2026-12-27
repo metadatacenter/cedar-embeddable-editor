@@ -8,7 +8,7 @@
   The heading and the description are the template's text, in the language it declares for it. The
   mark's name is CEE's, so it states CEE's language inside the marked heading.
 -->
-<h1
+<h2
   class="section-break-header"
   [attr.aria-label]="cds.getRenderingLabelForComponent(component)"
   [attr.lang]="textLanguage"
@@ -27,7 +27,10 @@
       class="icon-help"
     ></mat-icon>
   }
-</h1>
+</h2>
 @if (hasHelpText && !readOnlyMode) {
   <span class="cdk-visually-hidden" [attr.lang]="textLanguage">{{ component.labelInfo.description }}</span>
+}
+@if (hasHelpText && readOnlyMode) {
+  <p class="section-break-description" [attr.lang]="textLanguage">{{ component.labelInfo.description }}</p>
 }

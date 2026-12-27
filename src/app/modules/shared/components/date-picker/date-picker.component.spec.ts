@@ -112,4 +112,15 @@ describe('DatePickerComponent selection', () => {
 
     expect(emitted.map((d) => [d.getFullYear(), d.getMonth(), d.getDate()])).toEqual([[2027, 0, 1]]);
   });
+
+  it('honours year navigation in the month view for MM/YYYY fields', () => {
+    const { component, emitted } = makeComponent(DatePickerComponent.YEAR_MONTH_FORMAT);
+    component.dateMonthYear.setValue(new Date(2025, 2, 1));
+
+    component.chosenMonthHandler(new Date(2026, 7, 1), picker);
+
+    expect(component.dateMonthYear.value?.getFullYear()).toBe(2026);
+    expect(component.dateMonthYear.value?.getMonth()).toBe(7);
+    expect(emitted.map((d) => [d.getFullYear(), d.getMonth()])).toEqual([[2026, 7]]);
+  });
 });

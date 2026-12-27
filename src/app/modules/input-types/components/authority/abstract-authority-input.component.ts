@@ -151,15 +151,22 @@ export abstract class AbstractAuthorityInputComponent
               // `authority-input.component.html` binds `[value]` to a compound string.
               map((v: string | null) => v ?? ''),
               map((v: string) => v.trim()),
-              // Equal text on a new occurrence must still retire the old lookup.
-              map((query) => ({ query, revision: this.valueRevision, scope: this.scopeRevision })),
+              // Equal text on a new occurrence or after a failed lookup must still run a fresh search.
+              map((query) => ({
+                query,
+                revision: this.valueRevision,
+                scope: this.scopeRevision,
+                retry: this.retryRevision,
+              })),
               distinctUntilChanged(
-                (before, after) => before.query === after.query && before.revision === after.revision,
+                (before, after) =>
+                  before.query === after.query && before.revision === after.revision && before.retry === after.retry,
               ),
               scan((previous, next) => ({ ...next, clear: retireOptions(previous, next) }), {
                 query: '',
                 revision: -1,
                 scope: -1,
+                retry: -1,
                 clear: true,
               }),
               switchMap(({ query, clear }) => {
@@ -298,6 +305,9 @@ export abstract class AbstractAuthorityInputComponent
     if (this.readOnlyMode) {
       return;
     }
+    if (this.lookupFailed) {
+      this.retryRevision++;
+    }
     this.inputValueControl.setValue(this.inputValueControl.value ?? '', { emitEvent: true });
   }
 
@@ -360,6 +370,7 @@ export abstract class AbstractAuthorityInputComponent
 
   private valueRevision = 0;
   private scopeRevision = 0;
+  private retryRevision = 0;
   private readonly lookupContext = new LookupContext();
 
   setCurrentValue(value: AuthorityTerm): void {
@@ -397,7 +408,8 @@ export abstract class AbstractAuthorityInputComponent
   }
 
   get detailsUrl(): string | null {
-    return this.selectedData?.iri || null;
+    const iri = this.selectedData?.iri?.trim() ?? '';
+    return /^https?:\/\//i.test(iri) ? iri : null;
   }
 
   /**

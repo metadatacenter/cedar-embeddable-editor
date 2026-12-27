@@ -217,7 +217,12 @@ export class CedarInputDatetimeComponent
   }
 
   hasTemporalValue(): boolean {
-    return this.datetimeParsed.dateIsSet || this.datetimeParsed.timeIsSet || this.datetimeParsed.timezoneIsSet;
+    return (
+      this.datetimeParsed.dateIsSet ||
+      this.datetimeParsed.timeIsSet ||
+      this.datetimeParsed.decimalSeconds.length > 0 ||
+      this.datetimeParsed.timezoneIsSet
+    );
   }
 
   clearValue(): void {
@@ -244,6 +249,9 @@ export class CedarInputDatetimeComponent
     if (typeof held !== 'string' || held === '') {
       return '';
     }
+    if (this.unreadableValue !== null) {
+      return held;
+    }
     const granularity = this.component.basicInfo.temporalGranularity ?? '';
     const zone = held.match(/(Z|[+-]\d{2}:\d{2})$/)?.[0] ?? '';
     const body = zone === '' ? held : held.slice(0, -zone.length);
@@ -253,10 +261,16 @@ export class CedarInputDatetimeComponent
       [Temporal.hour]: 2,
       [Temporal.minute]: 5,
       [Temporal.second]: 8,
-      [Temporal.decimalSecond]: 12,
     }[granularity];
     const date = datePart === '' ? '' : datePart.slice(0, dateLength ?? datePart.length);
-    const time = timePart === '' || timeLength === undefined ? '' : timePart.slice(0, timeLength);
+    const time =
+      timePart === ''
+        ? ''
+        : granularity === Temporal.decimalSecond
+          ? timePart
+          : timeLength === undefined
+            ? ''
+            : timePart.slice(0, timeLength);
     return [date, time, zone].filter((part) => part !== '').join(' ');
   }
 
@@ -452,7 +466,7 @@ export class CedarInputDatetimeComponent
 
     this.showParts();
 
-    if (normalized !== null && normalized !== stored) {
+    if (!this.readOnlyMode && normalized !== null && normalized !== stored) {
       this.revalidate(normalized);
       this.handlerContext.changeValue(this.component, normalized, null, 'normalization');
     }
@@ -478,12 +492,10 @@ export class CedarInputDatetimeComponent
         +this.datetimeParsed.minutes,
         +this.datetimeParsed.seconds,
       );
-
-      this.decimalSeconds = this.datetimeParsed.decimalSeconds.length > 0 ? this.datetimeParsed.decimalSeconds : null;
     } else {
       this.timePickerTime = null;
-      this.decimalSeconds = null;
     }
+    this.decimalSeconds = this.datetimeParsed.decimalSeconds.length > 0 ? this.datetimeParsed.decimalSeconds : null;
 
     this.timezone = this.datetimeParsed.timezoneIsSet
       ? { id: this.datetimeParsed.timezoneOffset, label: this.datetimeParsed.timezoneName }
@@ -584,8 +596,6 @@ export class DatetimeRepresentation {
   }
 
   setDecimalSeconds(decSecondsIn: string | null): void {
-    this.timeIsSet = true;
-
     if (decSecondsIn == null) {
       this.decimalSeconds = '';
     } else {

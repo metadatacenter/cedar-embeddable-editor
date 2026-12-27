@@ -12,7 +12,7 @@
   scroll-margin-block: ui-tokens.$space-4;
 }
 
-@container cee-attribute (max-width: 240px) {
+@container cee-attribute (max-width: 420px) {
   .half-width,
   .half-width-with-margin {
     width: 100%;

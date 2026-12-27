@@ -8,7 +8,12 @@ import { TranslateService } from '@ngx-translate/core';
 import { UserPreferencesService } from '../../service/user-preferences.service';
 import { ActiveComponentRegistryService } from '../../service/active-component-registry.service';
 import { CedarComponent } from '../component/cedar-component.model';
+import { MultiFieldComponent } from '../field/multi-field-component.model';
 import { BasicInfo } from '../info/basic-info.model';
+import { InputType } from '../input-type.model';
+import { valueIsIri } from '../ext-auth-categories.model';
+import { isInstanceArray } from '../instance-node.model';
+import { InstanceValueNode } from '../../util/instance-value-node';
 import { languageTag, textLanguageOf, uiLanguageOf } from '../../a11y/language-tag';
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
 import { renderingLabelOf } from '../../service/component-data.service';
@@ -114,17 +119,50 @@ export abstract class CedarUIDirective implements OnInit, OnDestroy {
       : uiLanguageOf(this.translate, this.globalSettings);
   }
 
-  quietEmptyPreview(value: unknown): boolean {
-    return (
-      this.userPreferencesService.suppressEmptyFieldErrors &&
-      (value == null || value === '' || (Array.isArray(value) && value.length === 0))
+  /**
+   * Whether another entry of this repeating field already satisfies its `required` constraint.
+   *
+   * `DataQualityReportBuilderHandler.countRequirement` requires at least one answered entry per
+   * parent container, so an empty additional occurrence must not draw a blocking red `required`
+   * error while the report says the field is valid.
+   */
+  protected requirementSatisfiedElsewhere(): boolean {
+    if (!(this.component instanceof MultiFieldComponent) || !this.component.isMultiPage()) {
+      return false;
+    }
+    const handlerContext = (this as { handlerContext?: HandlerContext }).handlerContext;
+    const held = handlerContext?.getDataObjectNodeByPath?.(this.component.path);
+    if (!isInstanceArray(held) || held.length < 2) {
+      return false;
+    }
+    const inputType = this.component.basicInfo.inputType;
+    const iriValued = inputType !== null && valueIsIri(inputType as InputType);
+    return held.some((entry) =>
+      inputType === InputType.controlled
+        ? !!InstanceValueNode.iri(entry)
+        : InstanceValueNode.plainValue(entry, iriValued) !== null,
     );
+  }
+
+  quietEmptyPreview(value: unknown): boolean {
+    const empty = value == null || value === '' || (Array.isArray(value) && value.length === 0);
+    if (!empty) {
+      return false;
+    }
+    return this.userPreferencesService.suppressEmptyFieldErrors || this.requirementSatisfiedElsewhere();
   }
 
   protected previewMatcher(delegate: ErrorStateMatcher): ErrorStateMatcher {
     return {
-      isErrorState: (control, form) => !this.quietEmptyPreview(control?.value) && delegate.isErrorState(control, form),
+      isErrorState: (control, form) =>
+        !(this.quietEmptyPreview(control?.value) && this.onlyRequiredError(control)) &&
+        delegate.isErrorState(control, form),
     };
+  }
+
+  private onlyRequiredError(control: AbstractControl | null): boolean {
+    const errors = control?.errors;
+    return !errors || (Object.keys(errors).length === 1 && Object.hasOwn(errors, 'required'));
   }
 
   readonly previewErrorStateMatcher = this.previewMatcher(new EditedFieldErrorStateMatcher());

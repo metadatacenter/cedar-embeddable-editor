@@ -6,8 +6,8 @@
       #valueBox
       matInput
       [errorStateMatcher]="previewErrorStateMatcher"
-      type="number"
-      [step]="step"
+      [attr.type]="inputType"
+      [step]="inputType === 'number' ? step : null"
       [formControl]="inputValueControl"
       (input)="inputChanged($event)"
       [readonly]="readOnlyMode"
@@ -17,7 +17,7 @@
     @if (unitOfMeasure) {
       <span matSuffix class="cee-numeric-unit" [attr.lang]="textLanguage">{{ unitOfMeasure }}</span>
     }
-    @if (inputValueControl.value && !readOnlyMode) {
+    @if ((inputValueControl.value || badInput) && !readOnlyMode) {
       <button
         type="button"
         tabindex="0"
@@ -53,7 +53,7 @@
     @if ((inputValueControl.getError('numberType') || inputValueControl.getError('decimalPlace')) && !readOnlyMode) {
       <mat-error class="mat-error align-start">{{
         patternErrorMessage === null
-          ? ''
+          ? ('Validation.Invalid' | translate | ceeWarned)
           : (patternErrorMessage.key | translate: patternErrorMessage.params | ceeWarned)
       }}</mat-error>
     }
@@ -68,8 +68,8 @@
     @if (inputValueControl.getError('required') && !readOnlyMode && !quietEmptyPreview(inputValueControl.value)) {
       <mat-error class="mat-error align-start">{{ 'Validation.Required' | translate }}</mat-error>
     }
-    @if (!readOnlyMode) {
-      <mat-hint class="align-end">{{ boundsHint() }}</mat-hint>
+    @if (!readOnlyMode && boundsHint(); as hint) {
+      <mat-hint class="align-end">{{ hint }}</mat-hint>
     }
   </mat-form-field>
 </form>

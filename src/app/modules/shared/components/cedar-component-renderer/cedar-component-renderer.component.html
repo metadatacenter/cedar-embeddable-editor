@@ -6,7 +6,7 @@
           <mat-expansion-panel
             hideToggle
             (opened)="panelOpenState = true"
-            (closed)="panelOpenState = false; allExpanded = false"
+            (closed)="panelOpenState = false"
             [expanded]="panelOpenState"
           >
             <!--
@@ -58,6 +58,7 @@
                       [componentToRender]="childComponent"
                       [handlerContext]="handlerContext"
                       [allExpanded]="allExpanded"
+                      [expandRevision]="expandRevision"
                       [pageBreakPaginatorService]="pageBreakPaginatorService"
                     ></app-cedar-component-renderer>
                   }

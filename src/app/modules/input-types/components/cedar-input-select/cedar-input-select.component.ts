@@ -98,7 +98,7 @@ export class CedarInputSelectComponent extends CedarUIDirective implements OnIni
   @Input({ required: true }) set componentToRender(componentToRender: FieldComponent) {
     this.component = componentToRender;
     this.activeComponentRegistry.registerComponent(this.component, this);
-    this.maxSelections = this.component.multiInfo.maxItems;
+    this.maxSelections = this.component.choiceInfo.multipleChoice ? this.component.multiInfo.maxItems : null;
   }
 
   inputChanged(): void {
@@ -109,7 +109,11 @@ export class CedarInputSelectComponent extends CedarUIDirective implements OnIni
       // list. Named separately rather than reused, because the else branch below
       // reads the same control as a single string.
       const values = this.selectedLabels(raw);
-      if (this.maxSelections === null || values.length <= this.maxSelections) {
+      if (
+        this.maxSelections === null ||
+        values.length <= this.maxSelections ||
+        values.length < this.selections.length
+      ) {
         // A snapshot, not the control's array. This is rollback state and must
         // not change underneath us if the select mutates its own value.
         this.selections = [...values];

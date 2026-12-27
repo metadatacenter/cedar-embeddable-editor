@@ -38,7 +38,11 @@ const asJson = (value: unknown): string => JsonSourcePolicy.stringify(value ?? n
  * Asynchronous because the JSON-LD processor that produces the RDF downloads is;
  * the other downloads resolve at once.
  */
-export const downloadContentFor = async (id: DownloadItemId, dataContext: DataContext): Promise<string> => {
+export const downloadContentFor = async (
+  id: DownloadItemId,
+  dataContext: DataContext,
+  formattedQualityReport?: unknown,
+): Promise<string> => {
   const template = templateModel(dataContext);
   switch (id) {
     case 'instance':
@@ -68,7 +72,7 @@ export const downloadContentFor = async (id: DownloadItemId, dataContext: DataCo
     case 'templateYamlCompact':
       return template === null ? '' : getStrictYamlWriters().getTemplateWriter().getAsYamlString(template, true);
     case 'dataQuality':
-      return asJson(dataContext.dataQualityReport);
+      return asJson(formattedQualityReport ?? dataContext.dataQualityReport);
   }
 };
 

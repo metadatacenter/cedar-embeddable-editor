@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { DataContext } from '../../../shared/util/data-context';
+import { HandlerContext } from '../../../shared/util/handler-context';
 import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatChipSelectionChange } from '@angular/material/chips';
 import { PageBreakPaginatorService } from '../../../shared/service/page-break-paginator.service';
@@ -37,6 +38,21 @@ export class CustomMatPaginatorIntl extends MatPaginatorIntl {
 })
 export class CedarStaticPageBreakComponent {
   @Input({ required: true }) dataContext!: DataContext;
+  private _handlerContext: HandlerContext | null = null;
+  private scopeSub: Subscription | null = null;
+  @Input()
+  get handlerContext(): HandlerContext | null {
+    return this._handlerContext;
+  }
+  set handlerContext(context: HandlerContext | null) {
+    if (this._handlerContext === context) {
+      return;
+    }
+    this._handlerContext = context;
+    this.scopeSub?.unsubscribe();
+    this.scopeSub =
+      context?.scopeChanges$ && this.cdr ? context.scopeChanges$.subscribe(() => this.cdr?.markForCheck()) : null;
+  }
   private _pageBreakPaginatorService!: PageBreakPaginatorService;
   private pageSub: Subscription | null = null;
   @Input({ required: true })
@@ -67,19 +83,56 @@ export class CedarStaticPageBreakComponent {
     this.destroyRef?.onDestroy(() => {
       this.pageSub?.unsubscribe();
       this.pageSub = null;
+      this.scopeSub?.unsubscribe();
+      this.scopeSub = null;
     });
+  }
+
+  /**
+   * Highest severity of active problems on a non-active page, so users can spot errors or
+   * constraint warnings off the current page. Untouched `required` warnings stay quiet to match
+   * inline field behavior on unopened pages.
+   */
+  pageSeverity(pageNumber: number): 'error' | 'warning' | null {
+    if (this._handlerContext?.readOnlyMode) {
+      return null;
+    }
+    const problems = this.dataContext?.dataQualityReport?.problems;
+    const children = this._pageBreakPaginatorService?.pageBreakChildren?.[pageNumber];
+    if (!problems?.length || !children?.length) {
+      return null;
+    }
+    const names = new Set(children.map((c) => c.name));
+    let severity: 'error' | 'warning' | null = null;
+    for (const problem of problems) {
+      if (problem.path.length === 0 || !names.has(problem.path[0])) {
+        continue;
+      }
+      if (problem.severity === 'error') {
+        return 'error';
+      }
+      if (problem.code !== 'required') {
+        severity = 'warning';
+      }
+    }
+    return severity;
   }
 
   /**
    * The page a user picks from the chips, by pointer, Enter or Space.
    *
-   * Only a selection turns the page. Picking the current page's chip again deselects it, as a click
-   * on it always has.
+   * A paged form always has an active page; activating the active chip again keeps it selected
+   * rather than leaving zero page chips highlighted.
    */
   pageChipSelected(event: MatChipSelectionChange, pageNumber: number): void {
-    if (event.isUserInput && event.selected) {
-      this.turnTo(pageNumber);
+    if (!event.isUserInput) {
+      return;
     }
+    if (!event.selected) {
+      event.source.select();
+      return;
+    }
+    this.turnTo(pageNumber);
   }
 
   paginatorChanged(event: PageEvent): void {

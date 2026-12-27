@@ -98,6 +98,10 @@
   width: 1.3em;
 }
 
+.cee-time-segment-second.cee-time-segment-wide {
+  width: 1.8em;
+}
+
 /*
  * Wider tracking widens a placeholder past its box. Under WCAG's text spacing, at 0.12em a letter,
  * `HH` lost the end of its second H. Where a box can size to what it shows, each width above is
@@ -122,6 +126,10 @@
 
   .cee-time-segment-second {
     min-width: 1.3em;
+  }
+
+  .cee-time-segment-second.cee-time-segment-wide {
+    min-width: 1.8em;
   }
 }
 

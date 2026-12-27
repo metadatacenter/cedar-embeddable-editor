@@ -1,4 +1,5 @@
-import { Component, Input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, Input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { ComponentDataService } from '../../../shared/service/component-data.service';
 import { CedarUIDirective } from '../../../shared/models/ui/cedar-ui-component.model';
 import { ActiveComponentRegistryService } from '../../../shared/service/active-component-registry.service';
@@ -29,6 +30,7 @@ export class CedarStaticImageComponent extends CedarUIDirective {
    * and the image renders at its own size — see `resolveStaticImageSize`.
    */
   size: StaticImageSize = { width: null, height: null };
+  private readonly translateService = inject(TranslateService, { optional: true });
   private loadFailed = false;
 
   constructor(
@@ -54,7 +56,7 @@ export class CedarStaticImageComponent extends CedarUIDirective {
    * readers both take as a deliberate "ignore this".
    */
   get altText(): string {
-    return this.authoredAltText ?? 'Image';
+    return this.authoredAltText ?? (this.translateService?.instant('FieldType.image') || 'Image');
   }
 
   /** The alternative text's language, which is the template's where the template wrote the text. */

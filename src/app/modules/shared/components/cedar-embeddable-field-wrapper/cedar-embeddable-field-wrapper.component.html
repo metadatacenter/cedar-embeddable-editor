@@ -15,6 +15,14 @@
         [showHeader]="showHeader"
         [showFieldType]="showFieldType"
       ></div>
+    } @else if (isValueField) {
+      <div
+        cedarFieldPresentation
+        [componentToRender]="component"
+        [handlerContext]="handlerContext"
+        [showHeader]="false"
+        [showFieldType]="false"
+      ></div>
     } @else {
       <app-cedar-field-widget
         [componentToRender]="component"

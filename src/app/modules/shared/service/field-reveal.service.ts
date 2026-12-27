@@ -240,8 +240,20 @@ class RevealFocus {
     'select:not([disabled])',
   ];
 
+  private static readonly FALLBACK_CONTROLS = [
+    'app-cedar-multi-pager .pager-actions button:not([disabled])',
+    'mat-expansion-panel-header',
+    'button:not([disabled])',
+  ];
+
   static firstControlIn(host: HTMLElement): HTMLElement | null {
     for (const selector of RevealFocus.CONTROLS) {
+      const control = host.querySelector<HTMLElement>(selector);
+      if (control !== null) {
+        return control;
+      }
+    }
+    for (const selector of RevealFocus.FALLBACK_CONTROLS) {
       const control = host.querySelector<HTMLElement>(selector);
       if (control !== null) {
         return control;

@@ -466,6 +466,16 @@ export class CedarInputControlledComponent extends CedarUIDirective implements O
     }
   }
 
+  protected override onReadOnlyModeChange(mode: boolean): void {
+    if (this.selectedData !== null) {
+      this.inputValueControl.setValue(
+        mode ? this.getBioPortalTermDisplayValue(this.selectedData) : this.editableTermDisplay(this.selectedData),
+        { emitEvent: false },
+      );
+    }
+    super.onReadOnlyModeChange(mode);
+  }
+
   /** Editable text for a selected term: its label, or its IRI when no label arrived. */
   private editableTermDisplay(term: AuthorityTerm | null): string | null {
     return term?.label?.trim() || term?.iri?.trim() || null;

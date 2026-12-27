@@ -181,8 +181,8 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
     placeholderKey: 'Generic.FilterNihGrant',
     invalidMessageKey: 'Validation.NihGrantInvalid',
     revertedMessageKey: 'Validation.NihGrantReverted',
-    // Matches either a URL prefix or a leading digit (e.g. `10.1000/...`).
-    looksLikeIdentifier: byPattern(/^(https?:\/\/|http:\/\/|[0-9])/i),
+    // Matches either a URL prefix or a leading-digit token without spaces (e.g. `5R01GM123456`).
+    looksLikeIdentifier: byPattern(/^(?:https?:\/\/\S+|\d[^\s]*)$/i),
   },
   {
     inputType: InputType.doi,
@@ -194,7 +194,7 @@ export const AUTHORITY_DESCRIPTORS: ReadonlyArray<AuthorityDescriptor> = [
     placeholderKey: 'Generic.FilterDoi',
     invalidMessageKey: 'Validation.DoiInvalid',
     revertedMessageKey: 'Validation.DoiReverted',
-    looksLikeIdentifier: byPattern(/^(https?:\/\/|http:\/\/|doi:|10\.)/i),
+    looksLikeIdentifier: byPattern(/^(?:https?:\/\/|doi:|doi\.org\/|10\.)/i),
   },
 ];
 

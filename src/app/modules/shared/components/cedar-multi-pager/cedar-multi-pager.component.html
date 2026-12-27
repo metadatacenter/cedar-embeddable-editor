@@ -20,11 +20,6 @@
           [value]="currentMultiInfo.currentIndex"
           attr.aria-label="{{ 'Multi.AllowsMultiValues' | translate }}"
         >
-          @if (!hasMultiInstances()) {
-            <mat-chip-option selectable="false" disabled="true">{{
-              'Multi.NoInstancesYet' | translate
-            }}</mat-chip-option>
-          }
           @for (pageNumber of pageNumbers; track pageNumber) {
             <mat-chip-option
               [value]="pageNumber"
@@ -43,7 +38,7 @@
       -->
       @if (getInstanceCount() < 1) {
         <mat-chip-listbox
-          [tabIndex]="0"
+          [tabIndex]="-1"
           [hideSingleSelectionIndicator]="true"
           attr.aria-label="{{ 'Multi.AllowsMultiValues' | translate }}"
         >
@@ -52,36 +47,51 @@
       }
     </div>
     @if (!readOnlyMode) {
-      <div class="pager-actions">
-        <span class="pager-action-tooltip" [matTooltip]="'Multi.AddEmptyAfter' | translate">
+      <div #pagerActions class="pager-actions">
+        <span
+          class="pager-action-tooltip"
+          [matTooltip]="'Multi.AddEmptyAfter' | translate"
+          [matTooltipDisabled]="isEnabledAdd()"
+        >
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledAdd()"
+            [matTooltip]="'Multi.AddEmptyAfter' | translate"
             [attr.aria-label]="'Multi.AddEmptyAfter' | translate"
-            (click)="clickedAdd()"
+            (click)="clickedAdd(pagerActions)"
           >
             <mat-icon cedarIcon="new-record"></mat-icon>
           </button>
         </span>
-        <span class="pager-action-tooltip" [matTooltip]="'Multi.AddCloneAfter' | translate">
+        <span
+          class="pager-action-tooltip"
+          [matTooltip]="'Multi.AddCloneAfter' | translate"
+          [matTooltipDisabled]="isEnabledCopy()"
+        >
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledCopy()"
+            [matTooltip]="'Multi.AddCloneAfter' | translate"
             [attr.aria-label]="'Multi.AddCloneAfter' | translate"
-            (click)="clickedCopy()"
+            (click)="clickedCopy(pagerActions)"
           >
             <mat-icon cedarIcon="copy"></mat-icon>
           </button>
         </span>
-        <span class="pager-action-tooltip" [matTooltip]="'Multi.DeleteCurrent' | translate">
+        <span
+          class="pager-action-tooltip"
+          [matTooltip]="'Multi.DeleteCurrent' | translate"
+          [matTooltipDisabled]="isEnabledDelete()"
+        >
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledDelete()"
+            [matTooltip]="'Multi.DeleteCurrent' | translate"
             [attr.aria-label]="'Multi.DeleteCurrent' | translate"
-            (click)="clickedDelete()"
+            (click)="clickedDelete(pagerActions)"
           >
             <mat-icon cedarIcon="delete"></mat-icon>
           </button>

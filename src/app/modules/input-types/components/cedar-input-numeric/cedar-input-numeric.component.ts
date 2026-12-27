@@ -1,5 +1,13 @@
 import { NumericPolicy } from 'cedar-model-typescript-library';
-import { Component, Input, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Input,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FieldComponent } from '../../../shared/models/component/field-component.model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { ComponentDataService } from '../../../shared/service/component-data.service';
@@ -9,6 +17,7 @@ import { HandlerContext } from '../../../shared/util/handler-context';
 import { Numbers } from '../../../shared/models/numbers.model';
 import { Xsd } from '../../../shared/models/xsd.model';
 import { CedarValidators } from '../../../shared/validation/cedar-validators';
+import { ValidationCode } from '../../../shared/validation/validation-problem.model';
 import { Translatable } from '../../../shared/models/ui/translatable.model';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -21,6 +30,7 @@ import { TranslateService } from '@ngx-translate/core';
   standalone: false,
 })
 export class CedarInputNumericComponent extends CedarUIDirective implements OnInit {
+  @ViewChild('valueBox') valueBox?: ElementRef<HTMLInputElement>;
   component!: FieldComponent;
   /*
    * Both built in `ngOnInit`, because the control's validators come off the
@@ -32,6 +42,8 @@ export class CedarInputNumericComponent extends CedarUIDirective implements OnIn
   options!: FormGroup;
   /** Replaced in `ngOnInit` with one carrying the field's validators. */
   inputValueControl = new FormControl<string | null>(null);
+  /** True when the browser's numeric input holds unparseable text (`validity.badInput`). */
+  badInput = false;
   unitOfMeasure: string | null = null;
   constraintMinValue: string | number | null = null;
   constraintMaxValue: string | number | null = null;
@@ -107,8 +119,37 @@ export class CedarInputNumericComponent extends CedarUIDirective implements OnIn
     this.activeComponentRegistry.registerComponent(this.component, this);
   }
 
+  /**
+   * Use `type="text"` only when holding a stored non-numeric literal that a numeric input
+   * would silently blank out; otherwise keep `type="number"` for numeric stepping and keypads.
+   */
+  get inputType(): 'number' | 'text' {
+    const value = this.inputValueControl.value;
+    return typeof value === 'string' && value.length > 0 && !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)
+      ? 'text'
+      : 'number';
+  }
+
   inputChanged($event: Event): void {
-    const typed = ($event.target as HTMLTextAreaElement).value;
+    const target = $event.target as HTMLInputElement;
+    if (target.validity?.badInput) {
+      this.badInput = true;
+      this.inputValueControl.setValue(null, { emitModelToViewChange: false });
+      this.inputValueControl.setErrors({ numberType: true });
+      this.inputValueControl.markAsTouched();
+      this.handlerContext.changeValue(this.component, null, {
+        code: ValidationCode.numberType,
+        message: this.translateService.instant(
+          this.patternErrorMessage?.key ?? 'Validation.Invalid',
+          this.patternErrorMessage?.params,
+        ),
+        value: null,
+        state: { badInput: true },
+      });
+      return;
+    }
+    this.badInput = false;
+    const typed = target.value;
     const value = typed.length === 0 ? null : typed;
     // Judge the text that was typed. Angular's number accessor has already handed
     // the control `parseFloat` of it, so `1.50` in a one-decimal field validated
@@ -125,10 +166,22 @@ export class CedarInputNumericComponent extends CedarUIDirective implements OnIn
   }
 
   setCurrentValue(currentValue: unknown): void {
+    const draft = this.handlerContext.validation?.draftFor(this.component);
+    if (draft?.code === ValidationCode.numberType && (draft.state as { badInput?: boolean } | null)?.badInput) {
+      this.badInput = true;
+      this.inputValueControl.setValue(null, { emitModelToViewChange: false });
+      this.inputValueControl.setErrors({ numberType: true });
+      return;
+    }
+    this.badInput = false;
     this.inputValueControl.setValue(typeof currentValue === 'string' ? currentValue : null);
   }
 
   clearValue(): void {
+    this.badInput = false;
+    if (this.valueBox) {
+      this.valueBox.nativeElement.value = '';
+    }
     this.setValueUIAndModel(null);
   }
 

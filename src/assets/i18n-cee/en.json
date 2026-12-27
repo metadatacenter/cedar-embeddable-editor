@@ -225,7 +225,7 @@
     "PmidInvalid": "Entered value is not a valid PubMed Id and has been cleared.",
     "PmidReverted": "Invalid PubMed Id, edit was discarded; restored last valid PubMed Id.",
     "RridInvalid": "Entered value is not a valid RRID and has been cleared.",
-    "RridReverted": "Invalid RRID, edit was discarded; restored last valid RRID Id.",
+    "RridReverted": "Invalid RRID, edit was discarded; restored last valid RRID.",
     "NihGrantInvalid": "Entered value is not a valid NIH Grant ID and has been cleared.",
     "NihGrantReverted": "Invalid NIH Grant ID, edit was discarded; restored last valid NIH Grant ID.",
     "ControlledTermInvalid": "Entered value is not a term from the allowed set and has been cleared.",

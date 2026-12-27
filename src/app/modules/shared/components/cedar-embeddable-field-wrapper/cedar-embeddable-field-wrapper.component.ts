@@ -373,6 +373,11 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     return decision.kind === 'static' && decision.renderer === 'page-break';
   }
 
+  /** Value fields in editable CEF mount inside presentation (without header) so FieldSeverity and inline problems apply. */
+  get isValueField(): boolean {
+    return this.runtime?.valueComponent !== null;
+  }
+
   private install(runtime: FieldRuntime): void {
     this.resourceDescriptions?.cancelPending();
     this.activeComponentRegistry.clear();

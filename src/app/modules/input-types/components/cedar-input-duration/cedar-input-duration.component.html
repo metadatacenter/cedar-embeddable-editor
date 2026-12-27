@@ -1,4 +1,4 @@
-<fieldset [attr.aria-label]="fieldLabel" (focusout)="answer.markAsTouched()">
+<fieldset #fieldset [attr.aria-label]="fieldLabel" [attr.lang]="textLanguage" (focusout)="onFocusOut($event)">
   <mat-checkbox
     [checked]="negative"
     [disabled]="readOnlyMode || preserved !== null"
@@ -7,7 +7,7 @@
   >
   @for (box of boxes; track box.unit) {
     <mat-form-field subscriptSizing="dynamic">
-      <mat-label>{{ 'Duration.' + box.unit | translate }}</mat-label>
+      <mat-label [id]="unitLabelId(box.unit)">{{ 'Duration.' + box.unit | translate }}</mat-label>
       <input
         matInput
         type="text"
@@ -16,8 +16,8 @@
         [attr.data-unit]="box.unit"
         [attr.inputmode]="box.decimal ? 'decimal' : 'numeric'"
         [readonly]="readOnlyMode"
-        [attr.aria-label]="fieldLabel + ' ' + ('Duration.' + box.unit | translate)"
-        [attr.aria-invalid]="!validPart(box) || missing || errors.length > 0"
+        [attr.aria-labelledby]="fieldLabel ? boxName.id + ' ' + unitLabelId(box.unit) : unitLabelId(box.unit)"
+        [attr.aria-invalid]="!readOnlyMode && (!validPart(box) || missing || errors.length > 0)"
         [value]="box.value"
         #part
         (input)="box.value = part.value; edit()"
@@ -25,7 +25,12 @@
     </mat-form-field>
   }
   @if (!readOnlyMode && (answer.value !== null || errors.length)) {
-    <button type="button" mat-icon-button [attr.aria-label]="'Generic.Clear' | translate" (click)="clearValue()">
+    <button
+      type="button"
+      mat-icon-button
+      [attr.aria-label]="'Generic.Clear' | translate"
+      (click)="clearValue(fieldset)"
+    >
       <mat-icon cedarIcon="close"></mat-icon>
     </button>
   }
@@ -33,11 +38,15 @@
 @if (preserved !== null) {
   <bdi>{{ preserved }}</bdi>
 }
-<div aria-live="polite">
-  @for (key of errors; track $index) {
-    <mat-error>{{ key | translate | ceeWarned }}</mat-error>
-  }
-  @if (missing) {
-    <mat-error>{{ 'Validation.Required' | translate | ceeWarned }}</mat-error>
-  }
-</div>
+@if (!readOnlyMode) {
+  <div aria-live="polite">
+    @for (key of errors; track $index) {
+      <mat-error>{{ key | translate | ceeWarned }}</mat-error>
+    }
+    @if (missing) {
+      <mat-error>{{ 'Validation.Required' | translate }}</mat-error>
+    }
+  </div>
+}
+<!-- The field's label, marked with the template's language so each unit box carries both languages cleanly. -->
+<span appCedarJoinedName #boxName [label]="fieldLabel" [labelLanguage]="textLanguage"></span>

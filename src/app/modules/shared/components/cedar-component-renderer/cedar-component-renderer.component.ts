@@ -92,6 +92,9 @@ export class CedarComponentRendererComponent implements OnInit, OnChanges, After
     this.panelOpenState = allExpanded;
     this._allExpanded = allExpanded;
   }
+
+  /** Monotonic counter from the toolbar Expand All / Collapse All buttons so repeated clicks still apply after manual toggles. */
+  @Input() expandRevision = 0;
   @Input({ required: true }) set componentToRender(componentToRender: CedarComponent) {
     this.renderDecision = decideComponentRender(componentToRender);
     if (this.shown !== null) {
@@ -202,6 +205,9 @@ export class CedarComponentRendererComponent implements OnInit, OnChanges, After
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['expandRevision'] && !changes['expandRevision'].firstChange) {
+      this.panelOpenState = this._allExpanded;
+    }
     if (changes['componentToRender'] && this.renderDecision?.kind === 'unsupported') {
       this.handlerContext.messageHandlerService.error(this.renderDecision.reason);
     }

@@ -130,4 +130,31 @@ describe('ActiveComponentRegistryService empty occurrences', () => {
 
     expect(pushed).toEqual([null]);
   });
+
+  it('clears an attribute-value widget when paged to an empty parent occurrence', () => {
+    const field = new MultiFieldComponent();
+    field.name = 'attrs';
+    field.path = ['items', 'attrs'];
+    field.basicInfo.inputType = InputType.attributeValue;
+
+    const pushed: unknown[] = [];
+    const uiComponent = {
+      setCurrentValue: (value: unknown) => pushed.push(value),
+      component: field,
+    } as unknown as CedarUIDirective;
+    registry.registerComponent(field, uiComponent);
+
+    const handlerContext = {
+      readOnlyMode: true,
+      statesSpecification: false,
+      getDataObjectNodeByPath: () => [],
+      getParentDataObjectNodeByPath: () => null,
+      multiInstanceObjectService: {
+        getMultiInstanceInfoForComponent: () => ({ currentIndex: 0, currentCount: 0 }),
+      },
+    } as unknown as HandlerContext;
+
+    registry.updateViewToModel(field, handlerContext);
+    expect(pushed).toEqual([null]);
+  });
 });

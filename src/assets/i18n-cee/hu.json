@@ -58,13 +58,13 @@
     "PageOf": "Oldal: {{number}} / {{count}}",
     "Name": "név",
     "Value": "érték",
-    "AttributeName": "Attribútum név",
-    "AttributeValue": "Attribútum érték",
+    "AttributeName": "Attribútumnév",
+    "AttributeValue": "Attribútumérték",
     "True": "Igaz",
     "False": "Hamis",
     "Clear": "Törlés",
     "SelectDecimalSecondsFor": "{{label}}, törtmásodpercek megadása",
-    "SelectUtcOffset": "UTC-eltolás kiválasztása",
+    "SelectUtcOffset": "Időzóna nincs megadva",
     "NonStandardUtcOffset": "(nem szabványos)",
     "InvalidUtcOffset": "(érvénytelen)",
     "SelectYearFor": "{{label}}, év kiválasztása",
@@ -77,14 +77,14 @@
     "OpenLink": "Hivatkozás megnyitása",
     "PropertyIri": "Tulajdonság IRI: {{iri}}",
     "Description": "Leírás",
-    "OpenAuthorityPage": "A {{authority}} oldal megnyitása",
+    "OpenAuthorityPage": "A(z) {{authority}} oldal megnyitása",
     "FilterOrcid": "Kutatónév vagy ORCID",
     "FilterRor": "Intézménynév vagy ROR",
     "FilterPfas": "Vegyszernév vagy PFAS azonosító",
     "FilterPmid": "Publikációnév vagy PubMed azonosító",
     "FilterRrid": "Kutatási erőforrás neve vagy RRID",
-    "FilterNihGrant": "Támogatási adatok vagy NIH Grant azonosító",
-    "FilterDoi": "Kezdjen el írni publikációnevet vagy DOI-t",
+    "FilterNihGrant": "Támogatási adatok vagy NIH-azonosító",
+    "FilterDoi": "Publikáció címe vagy DOI",
     "TimeFor": "{{label}}, idő",
     "Hour": "Óra",
     "Minute": "Perc",
@@ -128,7 +128,7 @@
   "Extra": {
     "SampleTemplate": {
       "Title": "Mintasablonok",
-      "Select": "Válassz sablont",
+      "Select": "Válasszon sablont",
       "Find": "Sablon keresése...",
       "FindNoMatch": "Nincs egyező sablon"
     },
@@ -182,10 +182,10 @@
       "MaxSelection": "Legfeljebb {{maxSelections}} lehetőség kiválasztása lehetséges"
     },
     "Email": {
-      "Invalid": "Az érték érvényes e-mail címnek kell lennie."
+      "Invalid": "Az értéknek érvényes e-mail-címnek kell lennie."
     },
     "Link": {
-      "Invalid": "Az érték érvényes webcímnek (URL-nek) kell lennie."
+      "Invalid": "Az értéknek érvényes webcímnek (URL-nek) kell lennie."
     },
     "Phone": {
       "Invalid": "Az értéknek érvényes telefonszámnak kell lennie."
@@ -226,8 +226,8 @@
     "PmidReverted": "Érvénytelen PubMed azonosító, a módosítás elvetve; az utolsó érvényes PubMed azonosító visszaállítva.",
     "RridInvalid": "A megadott érték nem érvényes RRID, ezért törlésre került.",
     "RridReverted": "Érvénytelen RRID, a módosítás elvetve; az utolsó érvényes RRID visszaállítva.",
-    "NihGrantInvalid": "A megadott érték nem érvényes NIH Grant azonosító, ezért törlésre került.",
-    "NihGrantReverted": "Érvénytelen NIH Grant azonosító, a módosítás elvetve; az utolsó érvényes NIH Grant azonosító visszaállítva.",
+    "NihGrantInvalid": "A megadott érték nem érvényes NIH-támogatási azonosító, ezért törlésre került.",
+    "NihGrantReverted": "Érvénytelen NIH-támogatási azonosító, a módosítás elvetve; az utolsó érvényes NIH-támogatási azonosító visszaállítva.",
     "ControlledTermInvalid": "A megadott érték nem a megengedett halmaz eleme, ezért törölve lett.",
     "ControlledTermReverted": "Nem a megengedett halmaz eleme, a szerkesztés elvetve; visszaállítva az utolsó érvényes érték.",
     "DoiInvalid": "A megadott érték nem érvényes DOI, ezért törlésre került.",

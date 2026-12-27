@@ -32,3 +32,12 @@
   font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
   line-height: tokens.$line-height-heading;
 }
+
+.section-break-description {
+  max-width: 70ch;
+  margin: tokens.$space-2 0 0;
+  color: tokens.$text-muted;
+  font-size: tokens.$font-size;
+  line-height: tokens.$control-line-height-default;
+  overflow-wrap: anywhere;
+}

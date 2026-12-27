@@ -29,9 +29,7 @@ export class CedarStaticSectionBreakComponent extends CedarUIDirective {
     this.component = componentToRender;
     this.activeComponentRegistry.registerComponent(this.component, this);
     const helpText = componentToRender.labelInfo.description;
-    if (helpText && helpText.trim().length > 0) {
-      this.hasHelpText = true;
-    }
+    this.hasHelpText = !!(helpText && helpText.trim().length > 0);
   }
 
   setCurrentValue(_currentValue: unknown): void {

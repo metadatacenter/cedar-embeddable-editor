@@ -31,6 +31,7 @@ import { CEE_VERSION_LABEL } from '../../../../version-label';
 import { DOWNLOAD_ITEMS, DownloadItemId } from '../../models/ui/download-item.model';
 import { downloadContentFor, downloadFilenameFor } from '../../util/download-content';
 import { triggerDownload } from '../../util/trigger-download';
+import { formatQualityReport } from '../cedar-embeddable-metadata-editor-wrapper/cedar-embeddable-metadata-editor-wrapper.component';
 import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
@@ -100,6 +101,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   bridgeBaseUrl: string | null = null;
 
   allExpanded = true;
+  expandRevision = 0;
   ceeVersion: string;
 
   private readonly widgetConfig: WidgetConfigCoordinator;
@@ -198,7 +200,15 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     this.messageHandlerService.trace('CEDAR Embeddable Editor: downloading ' + filename);
     let content: string;
     try {
-      content = await downloadContentFor(id, dataContext);
+      if (id === 'dataQuality') {
+        this.handlerContext?.validation.refreshSemantic();
+        const report = this.translate
+          ? formatQualityReport(dataContext, this.translate)
+          : dataContext.dataQualityReport;
+        content = await downloadContentFor(id, dataContext, report);
+      } else {
+        content = await downloadContentFor(id, dataContext);
+      }
     } catch (error) {
       this.messageHandlerService.error(
         'CEDAR Embeddable Editor: could not produce ' +
@@ -342,11 +352,13 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
 
   openAll(): void {
     this.allExpanded = true;
+    this.expandRevision++;
     this.cdr?.markForCheck();
   }
 
   closeAll(): void {
     this.allExpanded = false;
+    this.expandRevision++;
     this.cdr?.markForCheck();
   }
 }
