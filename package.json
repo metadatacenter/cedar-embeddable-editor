@@ -10,7 +10,7 @@
     "ng": "ng",
     "start": "node scripts/compile-shadow-root-styles.mjs --development --watch ng serve",
     "build": "node scripts/compile-shadow-root-styles.mjs --development && ng build",
-    "build:production": "node scripts/compile-shadow-root-styles.mjs && ng build --configuration=production && ng build --configuration=production,host-fonts && node scripts/build-integration.mjs",
+    "build:production": "LOCAL=${CEDAR_BUILD_WORKSPACE_ROOT:+--define=CEDAR_LOCAL_BUILD=true} && node scripts/compile-shadow-root-styles.mjs && ng build --configuration=production $LOCAL && ng build --configuration=production,host-fonts $LOCAL && node scripts/build-integration.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit:ci": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-853b76e9-$$.xml scripts/coverage-policy.test.mjs && vitest run --coverage.enabled --coverage.reporter=text-summary",

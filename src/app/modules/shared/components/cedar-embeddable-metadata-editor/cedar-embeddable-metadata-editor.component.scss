@@ -237,11 +237,12 @@ $identity-text: 72px;
   }
 }
 
-@container cee (max-width: 520px) {
-  /*
-   * The identity and the provenance take a row of their own above the title, so the title and its
-   * description have the full width rather than what is left beside a 120px identity.
-   */
+/*
+ * The identity and the provenance take a row of their own above the title, so the title and its
+ * description have the full width rather than what is left between the two. That is less than half of
+ * a designer's preview pane, where a long title ran to six lines.
+ */
+@container cee (max-width: 720px) {
   .template-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: 'logo provenance' 'title title';
@@ -249,7 +250,9 @@ $identity-text: 72px;
       grid-template-areas: 'logo provenance' 'title title' 'actions actions';
     }
   }
+}
 
+@container cee (max-width: 520px) {
   /*
    * The buttons stretch across the column rather than taking its width, so the end margin that
    * aligns their last glyph still moves them.

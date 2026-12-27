@@ -143,3 +143,35 @@ for (const readOnly of [false, true]) {
     expect(await box.evaluate((element) => element.scrollTop)).toBe(settled);
   });
 }
+
+test('a long title has the full width of a half-page Preview', async ({ page }) => {
+  await open(page, '01-input-types', undefined, undefined, undefined, '&f=readOnlyMode');
+  await page.locator('cedar-embeddable-editor').evaluate(async (element) => {
+    const editor = element as CedarEmbeddableEditorElement;
+    const template = await (await fetch('./fixtures/01-input-types.json')).json();
+    template['schema:name'] = 'Tide pool survey of the northern shore, with the readings of every station by season';
+    editor.style.display = 'block';
+    editor.style.width = '600px';
+    editor.templateObject = template;
+  });
+  const title = page.locator('.template-label');
+  await expect(title).toContainText('Tide pool survey');
+  const widths = () =>
+    page.locator('.template-header').evaluate((header) => ({
+      header: header.clientWidth,
+      title: header.querySelector('.template-title-block')!.clientWidth,
+    }));
+  await expect
+    .poll(async () => {
+      const { header, title } = await widths();
+      return title / header;
+    })
+    .toBeGreaterThan(0.9);
+  // Two lines hold it, where the space between the logo and the version took six.
+  const lines = await title.evaluate((heading) => {
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+  });
+  expect(lines).toBeLessThanOrEqual(2);
+});
