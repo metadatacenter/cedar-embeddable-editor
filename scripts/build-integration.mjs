@@ -84,6 +84,8 @@ async function main() {
       resolve(root, 'node_modules/@angular/cli/bin/ng.js'),
       'build',
       '--configuration=production,host-fonts,integration',
+      // A host bundles these modules without the define, so they settle here which version the header shows.
+      `--define=CEDAR_LOCAL_BUILD=${Boolean(process.env.CEDAR_BUILD_WORKSPACE_ROOT)}`,
     ],
     { cwd: root, stdio: 'inherit' },
   );
@@ -100,6 +102,8 @@ async function main() {
     legalComments: 'inline',
   });
   const bytes = bundled.outputFiles[0].contents;
+  if (bundled.outputFiles[0].text.includes('CEDAR_LOCAL_BUILD'))
+    throw new Error('The integration modules do not say whether they are a local build');
   if (before !== source() || JSON.stringify(runtime) !== JSON.stringify(runtimes()))
     throw new Error('Integration inputs changed during compilation');
   writeFileSync(resolve(output, 'integration.mjs'), bytes);
