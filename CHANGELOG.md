@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The options of a check-box field form a group on an element that may carry the group role. The role sat on a `form` tag, which does not allow it.
 - Downloaded files keep accented letters and the letters of every script in their names. They were replaced with dashes.
 - A `--cedar-*` warning colour set on an ancestor of the editor reaches the warnings about stored values. The component declared the colour itself and hid the page's value.
 - The separator before a time's decimal seconds is centred in its row at every density.

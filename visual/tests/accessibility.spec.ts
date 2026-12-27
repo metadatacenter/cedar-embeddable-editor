@@ -32,6 +32,13 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const LABEL_IN_NAME = 'label-content-name-mismatch';
 
 /**
+ * An element takes only the roles HTML allows its tag. axe-core counts the rule as good practice, not as
+ * WCAG, so the scan enables it by name as well.
+ */
+const ALLOWED_ROLE = 'aria-allowed-role';
+const NAMED_RULES = [LABEL_IN_NAME, ALLOWED_ROLE];
+
+/**
  * The rules whose outcome depends on how the page is laid out rather than on its markup. Contrast
  * reads what is drawn behind each text, target size reads each control's box and its neighbours, and
  * a region scrolls only when its content overflows. Audited at both widths on 2026-10-20, 239 states
@@ -357,17 +364,18 @@ async function expectAccessible(page: Page, state: string): Promise<void> {
   const scan = narrow
     ? await builder.withRules(LAYOUT_RULES).analyze()
     : await builder
-        .options({ rules: { [LABEL_IN_NAME]: { enabled: true } } })
+        .options({ rules: Object.fromEntries(NAMED_RULES.map((rule) => [rule, { enabled: true }])) })
         .withTags(WCAG)
         .analyze();
   if (!narrow) {
-    // A builder that dropped the rule option would stop checking Label in Name and fail nothing, so
-    // the desktop scan must report the rule.
+    // A builder that dropped the rule option would stop checking these rules and fail nothing, so the
+    // desktop scan must report each of them.
     const evaluated = [scan.passes, scan.violations, scan.incomplete, scan.inapplicable].flat();
-    expect(
-      evaluated.some((result) => result.id === LABEL_IN_NAME),
-      `${LABEL_IN_NAME} did not run`,
-    ).toBe(true);
+    for (const rule of NAMED_RULES)
+      expect(
+        evaluated.some((result) => result.id === rule),
+        `${rule} did not run`,
+      ).toBe(true);
   }
   const { violations, incomplete } = scan;
   // A label on an element whose role takes none is ignored by screen readers, decided or not.

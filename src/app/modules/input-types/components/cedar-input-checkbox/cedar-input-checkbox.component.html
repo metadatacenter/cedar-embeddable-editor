@@ -1,9 +1,9 @@
 <!--
   The options form a group named by the field, so each is announced as an answer to it. The group's name
   and its options are the template's text, in the language it declares for it. CEE's own text inside the
-  group states CEE's language.
+  group states CEE's language. A `form` tag may not take the group role, so the group is a plain element.
 -->
-<form
+<div
   class="form-container"
   [formGroup]="options"
   role="group"
@@ -44,4 +44,4 @@
       'Validation.SelectAtLeastOne' | translate
     }}</mat-error>
   }
-</form>
+</div>
