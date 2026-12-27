@@ -23,6 +23,15 @@ export class CedarTemplate extends AbstractElementComponent implements TemplateC
   isBasedOn: string | null = null;
 
   /**
+   * The version and the lifecycle status the document states, or null for one it leaves out.
+   *
+   * `parsed` has both either way: the library reads a missing version as 0.0.1 and a missing status
+   * as draft. Shown to a reader, those would be claims the document does not make.
+   */
+  version: string | null = null;
+  status: string | null = null;
+
+  /**
    * The template as the model library parsed it, kept rather than discarded.
    *
    * Both parsers produce one and threw it away, having copied what the form

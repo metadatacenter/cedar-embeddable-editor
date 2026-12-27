@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloaded files keep accented letters and the letters of every script in their names. They were replaced with dashes.
 - A `--cedar-*` warning colour set on an ancestor of the editor reaches the warnings about stored values. The component declared the colour itself and hid the page's value.
 - The separator before a time's decimal seconds is centred in its row at every density.
+- A template that states no version or status shows none in the header. It was shown as version 0.0.1 and draft, which the model fills in, so an element previewed in a template designer appeared to have a template's version.
 
 ## [2.0.53] - 2026-12-25
 

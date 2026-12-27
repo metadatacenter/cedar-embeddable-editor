@@ -17,7 +17,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { MultiElementComponent } from '../../models/element/multi-element-component.model';
 import { SingleElementComponent } from '../../models/element/single-element-component.model';
 import { CedarComponent } from '../../models/component/cedar-component.model';
-import type { Template } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { NullTemplate } from '../../models/template/null-template.model';
 import { DataContext } from '../../util/data-context';
@@ -123,15 +122,15 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
    * Not CEE's version, which is the stamp under the logo and says nothing about the artifact on
    * screen. A reader looking at a form wants to know which revision of the template produced it and
    * whether that revision is settled: a draft can still change under them, a published one cannot.
-   * Both come from the parsed artifact — `pav:version` and `bibo:status` — so a template that
-   * declares neither states nothing rather than guessing.
+   * A template that declares neither, such as the one a host wraps an element in to preview it,
+   * states nothing here rather than the defaults the model fills in.
    */
   get templateVersion(): string | null {
-    return this.parsedTemplate()?.pav_version?.getValue() ?? null;
+    return this.shownTemplate()?.version ?? null;
   }
 
   get templateStatus(): string | null {
-    return this.parsedTemplate()?.bibo_status?.getYamlValue() ?? null;
+    return this.shownTemplate()?.status ?? null;
   }
 
   /** The language the template declares for its title and description, as a `lang` tag, or null. */
@@ -139,9 +138,9 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     return textLanguageOf(this.dataContext?.templateRepresentation);
   }
 
-  private parsedTemplate(): Template | null {
+  private shownTemplate(): CedarTemplate | null {
     const representation = this.dataContext?.templateRepresentation;
-    return representation instanceof CedarTemplate ? representation.parsed : null;
+    return representation instanceof CedarTemplate ? representation : null;
   }
 
   constructor(

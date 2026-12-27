@@ -56,6 +56,7 @@ export class YamlTemplateParser implements TemplateParser {
       );
     }
     ModelLibraryTemplateParser.mapParsedTemplate(parsed, template);
+    ModelLibraryTemplateParser.keepStatedVersion(template, source['version'], source['status']);
     try {
       template.stored = getStrictJsonWriters().getTemplateWriter().getAsJsonNode(parsed);
     } catch {
