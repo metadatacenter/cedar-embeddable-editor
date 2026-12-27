@@ -1574,6 +1574,8 @@ test.describe('widgets, clipped', () => {
 test.describe('the version stamp', { tag: WIDTH_INDEPENDENT }, () => {
   const declared = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'))
     .version as string;
+  // A build of a local working tree shows its base version and "-local".
+  const shown = [declared, `${declared.split('-')[0]}-local`];
 
   test("is published on window and rendered in the form's title block", async ({ page }) => {
     await open(page, '01-input-types');
@@ -1583,7 +1585,7 @@ test.describe('the version stamp', { tag: WIDTH_INDEPENDENT }, () => {
     ).toBe(declared);
 
     const stamp = page.locator('.cee-version');
-    await expect(stamp).toHaveText(declared);
+    await expect.poll(async () => shown.includes((await stamp.textContent()) ?? '')).toBe(true);
     // Hidden from the screenshot, not from the page: an embedder still sees it.
     await expect(stamp).toBeVisible();
   });
