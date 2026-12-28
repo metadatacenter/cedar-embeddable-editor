@@ -54,6 +54,8 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
   @Input() showContent = true;
   @Input() showHeader = true;
   @Input() showFieldType = false;
+  // The Designer uses the standalone field to edit defaults. A constraint violation blocks that edit.
+  @Input() standaloneField = false;
   component!: CedarComponent;
   decision: FieldWidgetDecision = { kind: 'none' };
 
@@ -252,7 +254,7 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
 
   get warningOnly(): boolean {
     const context = this.handlerContext;
-    if (context.readOnlyMode) return false;
+    if (context.readOnlyMode || this.standaloneField) return false;
     const rawProblems = problemsForPath(context.dataContext.dataQualityReport, this.component.path);
     if (rawProblems.length === 0) return false;
     const chain = componentsAlong(context.dataContext.templateRepresentation, this.component.path) ?? [];
