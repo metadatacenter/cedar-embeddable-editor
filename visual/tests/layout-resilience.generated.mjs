@@ -107,10 +107,18 @@ export async function settle(page) {
         )
         .map((animation) => animation.finished.catch(() => undefined)),
     );
-    const boxes = roots.flatMap((root) => [...root.querySelectorAll('*')]);
+    const boxes = roots
+      .flatMap((root) => [...root.querySelectorAll('*')])
+      .filter(
+        (element) =>
+          element.scrollLeft !== 0 ||
+          element.scrollTop !== 0 ||
+          element.scrollHeight > element.clientHeight ||
+          element.scrollWidth > element.clientWidth,
+      );
     const positions = () =>
       [scrollX, scrollY, ...boxes.map((element) => `${element.scrollLeft},${element.scrollTop}`)].join(';');
-    for (let last = '', still = 0, frames = 0; still < 2 && frames < 120; frames++) {
+    for (let last = positions(), still = 0, frames = 0; still < 2 && frames < 120; frames++) {
       await frame();
       const now = positions();
       still = now === last ? still + 1 : 0;
@@ -210,44 +218,96 @@ async function inspect(request) {
   };
   collect(document);
 
+  const hasShadow = roots.length > 1;
   /** The element's parent in the flat tree: its slot, its parent, or the host of its shadow root. */
   const parent = (element) =>
     element.assignedSlot ??
     element.parentElement ??
     (element.parentNode instanceof ShadowRoot ? element.parentNode.host : null);
+  const lineageCache = new Map();
   const lineage = (element) => {
-    const line = [];
-    for (let at = element; at; at = parent(at)) line.push(at);
+    let line = lineageCache.get(element);
+    if (!line) {
+      line = [];
+      for (let at = element; at; at = parent(at)) line.push(at);
+      lineageCache.set(element, line);
+    }
     return line;
   };
   const contains = (outer, inner) => {
+    if (outer === inner) return true;
+    if (!hasShadow) return outer.contains(inner);
     for (let at = inner; at; at = parent(at)) if (at === outer) return true;
     return false;
   };
-  const style = (element, pseudo) => getComputedStyle(element, pseudo);
+  const staticStyleCache = mode === 'layout' || mode === 'boundary' || mode === 'space' ? new Map() : null;
+  const style = (element, pseudo) => {
+    if (!pseudo && staticStyleCache) {
+      let cached = staticStyleCache.get(element);
+      if (!cached) {
+        cached = getComputedStyle(element);
+        staticStyleCache.set(element, cached);
+      }
+      return cached;
+    }
+    return getComputedStyle(element, pseudo);
+  };
   const scopes = scope ? elements.filter((element) => element.matches(scope)) : null;
   if (scopes && !scopes.length) throw new Error(`The scope ${scope} matches nothing`);
   const hosts = elements.filter((element) => exclude.some((selector) => element.matches(selector)));
-  const within = (element) =>
-    (!scopes || scopes.some((outer) => contains(outer, element))) &&
-    !hosts.some((host) => host !== element && contains(host, element));
-  const shown = (element) =>
-    element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && element.getClientRects().length > 0;
-
-  // A canvas resolves any CSS colour to 0-255 channels. Reading the numbers out of the text would
-  // take a color(srgb ...) fill, whose channels run from 0 to 1, for something near black.
-  const canvas = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
-  const colours = new Map();
-  const parse = (colour) => {
-    if (!colours.has(colour)) {
-      if (!CSS.supports('color', colour)) throw new Error(`Unreadable colour: ${colour}`);
-      canvas.clearRect(0, 0, 1, 1);
-      canvas.fillStyle = colour;
-      canvas.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
-      colours.set(colour, [r, g, b, a / 255]);
+  const withinCache = new Map();
+  const within = (element) => {
+    let result = withinCache.get(element);
+    if (result === undefined) {
+      result =
+        (!scopes || scopes.some((outer) => contains(outer, element))) &&
+        !hosts.some((host) => host !== element && contains(host, element));
+      withinCache.set(element, result);
     }
-    return [...colours.get(colour)];
+    return result;
+  };
+  const staticShownCache = mode === 'layout' || mode === 'boundary' || mode === 'space' ? new Map() : null;
+  const shown = (element) => {
+    if (staticShownCache) {
+      let cached = staticShownCache.get(element);
+      if (cached === undefined) {
+        cached =
+          element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          element.getClientRects().length > 0;
+        staticShownCache.set(element, cached);
+      }
+      return cached;
+    }
+    return (
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      element.getClientRects().length > 0
+    );
+  };
+
+  // Fast path parses standard rgb()/rgba() computed values without GPU canvas readback; a lazy
+  // OffscreenCanvas resolves any other CSS colour syntax (such as color(srgb ...)) to 0-255 channels.
+  let canvas = null;
+  const colours = new Map();
+  const rgbPattern = /^rgba?\(\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)(?:,\s*(\d+(?:\.\d+)?))?\s*\)$/;
+  const parse = (colour) => {
+    let parsed = colours.get(colour);
+    if (!parsed) {
+      const match = rgbPattern.exec(colour);
+      if (match) {
+        const a = match[4] === undefined ? 1 : Math.round(Number(match[4]) * 255) / 255;
+        parsed = [Math.round(Number(match[1])), Math.round(Number(match[2])), Math.round(Number(match[3])), a];
+      } else {
+        if (!CSS.supports('color', colour)) throw new Error(`Unreadable colour: ${colour}`);
+        canvas ??= new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = colour;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+        parsed = [r, g, b, a / 255];
+      }
+      colours.set(colour, parsed);
+    }
+    return [...parsed];
   };
   const over = ([r, g, b, a = 1], [br, bg, bb]) => [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)];
   const channel = (value) => {
@@ -494,8 +554,10 @@ async function inspect(request) {
         if (!owner || owner.closest('style, script, template, noscript, select, option, textarea')) continue;
         const from = node.assignedSlot ?? owner;
         const holder = lineage(from).find((at) => style(at).display !== 'contents');
-        if (!within(owner) || !holder || !measurable(holder) || !rectsOf(node).length) continue;
-        runs.push({ node, owner, from });
+        if (!within(owner) || !holder || !measurable(holder)) continue;
+        const rects = rectsOf(node);
+        if (!rects.length) continue;
+        runs.push({ node, owner, from, rects });
       }
     }
     let controls = 0;
@@ -625,7 +687,7 @@ async function inspect(request) {
     if (kinds.has('clipped')) {
       const reported = new Set();
       for (const run of runs) {
-        let rects = rectsOf(run.node);
+        let rects = run.rects;
         for (const cutter of clippers(run.from)) {
           const across = rects.some((rect) => escapesAcross(rect, cutter.box));
           const down = rects.some((rect) => escapesDown(rect, cutter.box));
@@ -727,7 +789,7 @@ async function inspect(request) {
 
     if (kinds.has('overlap')) {
       /** What a text node shows: its boxes as every box that clips it leaves them. */
-      const drawnBoxes = (run) => {
+      const drawnBoxes = (run, fresh = false) => {
         const { chain, fixed } = clipChain(run.from);
         let clip = fixed ? viewport() : { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
         for (const at of chain) {
@@ -737,13 +799,13 @@ async function inspect(request) {
           if (own.overflowX !== 'visible') clip = cut(clip, { left: box.left, right: box.right });
           if (own.overflowY !== 'visible') clip = cut(clip, { top: box.top, bottom: box.bottom });
         }
-        return rectsOf(run.node)
+        return (fresh ? rectsOf(run.node) : run.rects)
           .map((rect) => cut(rect, clip))
           .filter((rect) => rect.right - rect.left > 1 && rect.bottom - rect.top > 1);
       };
       const overlapOf = (a, b) => {
-        for (const one of drawnBoxes(a))
-          for (const other of drawnBoxes(b)) {
+        for (const one of drawnBoxes(a, true))
+          for (const other of drawnBoxes(b, true)) {
             const region = cut(one, other);
             if (region.right - region.left > 1 && region.bottom - region.top > 1) return region;
           }
@@ -831,6 +893,7 @@ async function inspect(request) {
        * backdrop, hides neither, and a surface left inert under a newer modal dialog still paints. Which
        * text is on top does not matter, and a text that takes no pointer events is judged like any other.
        */
+      let solidShown = null;
       const hidden = (a, b, region) => {
         const inView = ({ left, top, right, bottom }) => {
           const [x, y] = [(left + right) / 2, (top + bottom) / 2];
@@ -843,22 +906,45 @@ async function inspect(request) {
         }
         const [x, y] = [(region.left + region.right) / 2, (region.top + region.bottom) / 2];
         const stack = inView(region) ? stackAt(x, y) : [];
-        const surfaces = elements.filter((at) => drawnAt(at, x, y) && solid(at) && shown(at));
+        solidShown ??= elements.filter((at) => solid(at) && shown(at));
+        const surfaces = solidShown.filter((at) => drawnAt(at, x, y));
         return [a, b].some((run) =>
           surfaces.some((surface) => !contains(surface, run.owner) && paintsAbove(surface, run.owner, stack)),
         );
       };
-      const drawn = runs.map((run) => ({ ...run, boxes: drawnBoxes(run) })).filter((run) => run.boxes.length);
+      const drawn = [];
+      for (const run of runs) {
+        const boxes = drawnBoxes(run);
+        if (!boxes.length) continue;
+        let minL = Infinity;
+        let minT = Infinity;
+        let maxR = -Infinity;
+        let maxB = -Infinity;
+        for (const b of boxes) {
+          if (b.left < minL) minL = b.left;
+          if (b.top < minT) minT = b.top;
+          if (b.right > maxR) maxR = b.right;
+          if (b.bottom > maxB) maxB = b.bottom;
+        }
+        drawn.push({ ...run, boxes, minL, minT, maxR, maxB });
+      }
       const reported = new Set();
-      for (const [index, a] of drawn.entries())
-        for (const b of drawn.slice(index + 1)) {
+      for (let index = 0; index < drawn.length; index++) {
+        const a = drawn[index];
+        for (let otherIndex = index + 1; otherIndex < drawn.length; otherIndex++) {
+          const b = drawn[otherIndex];
+          if (a.maxR - b.minL <= 1 || b.maxR - a.minL <= 1 || a.maxB - b.minT <= 1 || b.maxB - a.minT <= 1) continue;
           let region = null;
-          for (const one of a.boxes)
+          for (const one of a.boxes) {
             for (const other of b.boxes) {
               const candidate = cut(one, other);
-              if (!region && candidate.right - candidate.left > 1 && candidate.bottom - candidate.top > 1)
+              if (candidate.right - candidate.left > 1 && candidate.bottom - candidate.top > 1) {
                 region = candidate;
+                break;
+              }
             }
+            if (region) break;
+          }
           if (!region) continue;
           const key = `${describe(a.owner)}|${describe(b.owner)}`;
           if (reported.has(key)) continue;
@@ -867,6 +953,7 @@ async function inspect(request) {
           reported.add(key);
           found('overlap', [a.owner, b.owner], `${width.toFixed(1)}x${height.toFixed(1)}px over ${describe(b.owner)}`);
         }
+      }
     }
 
     // Reach is measured last, because it scrolls. A script can scroll a box that hides its overflow and
@@ -895,11 +982,33 @@ async function inspect(request) {
         controls++;
         const { chain } = clipChain(control);
         const hiding = chain.slice(1).filter((at) => clips(style(at).overflowX) || clips(style(at).overflowY));
+        const clippedPart = () => {
+          let p = cut(control.getBoundingClientRect(), viewport());
+          for (const at of chain.slice(1)) {
+            const own = style(at);
+            if (!boxed(at)) continue;
+            const box = clipBox(at);
+            if (own.overflowX !== 'visible') p = cut(p, { left: box.left, right: box.right });
+            if (own.overflowY !== 'visible') p = cut(p, { top: box.top, bottom: box.bottom });
+          }
+          return p;
+        };
+        const labels = [...(control.labels ?? []), ...lineage(control).filter((at) => at.localName === 'label')];
+        const reaches = (top) => top && (contains(control, top) || labels.some((label) => contains(label, top)));
+        const noPointer = style(control).pointerEvents === 'none';
+        if (hiding.length === 0) {
+          const quick = clippedPart();
+          if (quick.right - quick.left >= 1 && quick.bottom - quick.top >= 1) {
+            if (noPointer) continue;
+            if (reaches(hitAt((quick.left + quick.right) / 2, (quick.top + quick.bottom) / 2))) continue;
+          }
+        }
         const offsets = hiding.map((at) => [at.scrollLeft, at.scrollTop]);
         const restore = () =>
-          hiding.forEach((at, index) =>
-            at.scrollTo({ left: offsets[index][0], top: offsets[index][1], behavior: 'instant' }),
-          );
+          hiding.forEach((at, index) => {
+            if (at.scrollLeft !== offsets[index][0] || at.scrollTop !== offsets[index][1])
+              at.scrollTo({ left: offsets[index][0], top: offsets[index][1], behavior: 'instant' });
+          });
         control.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         const moved = hiding.find(
           (at, index) => at.scrollLeft !== offsets[index][0] || at.scrollTop !== offsets[index][1],
@@ -909,18 +1018,9 @@ async function inspect(request) {
           found('unreachable', [control], `it lies outside ${describe(moved)}, which hides its overflow`);
           continue;
         }
-        // Centred, as a person scrolls a control clear of a sticky header or footer before using it.
         control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
         restore();
-        // What of it is drawn: the part on screen that no box in its clip chain cuts off.
-        let part = cut(control.getBoundingClientRect(), viewport());
-        for (const at of chain.slice(1)) {
-          const own = style(at);
-          if (!boxed(at)) continue;
-          const box = clipBox(at);
-          if (own.overflowX !== 'visible') part = cut(part, { left: box.left, right: box.right });
-          if (own.overflowY !== 'visible') part = cut(part, { top: box.top, bottom: box.bottom });
-        }
+        const part = clippedPart();
         if (part.right - part.left < 1 || part.bottom - part.top < 1) {
           const box = control.getBoundingClientRect();
           found(
@@ -931,24 +1031,25 @@ async function inspect(request) {
           );
           continue;
         }
-        // A pointer passes through a control that takes no pointer events, so for such a control being
-        // drawn is enough and no hit test is made.
-        if (style(control).pointerEvents === 'none') continue;
-        // A pointer reaches a control where a usable part of it takes the hit. Nine points across its
-        // drawn part, a quarter, a half and three quarters of the way each way, stand for those parts,
-        // so a header whose centre a chip covers is reached beside the chip, and a chip list between its
-        // chips. A hit on the control, on one of its own descendants or on its label reaches it; a sliver
-        // at an edge does not. A control that no point reaches is covered, unless an open overlay, which
-        // closes, covers every point.
+        if (noPointer) continue;
         const fractions = [0.5, 0.25, 0.75];
-        const hits = fractions.flatMap((across) =>
-          fractions.map((down) =>
-            hitAt(part.left + (part.right - part.left) * across, part.top + (part.bottom - part.top) * down),
-          ),
-        );
-        const labels = [...(control.labels ?? []), ...lineage(control).filter((at) => at.localName === 'label')];
-        const reaches = (top) => top && (contains(control, top) || labels.some((label) => contains(label, top)));
-        if (hits.some(reaches)) continue;
+        const hits = [];
+        let reached = false;
+        for (const across of fractions) {
+          for (const down of fractions) {
+            const top = hitAt(
+              part.left + (part.right - part.left) * across,
+              part.top + (part.bottom - part.top) * down,
+            );
+            if (reaches(top)) {
+              reached = true;
+              break;
+            }
+            hits.push(top);
+          }
+          if (reached) break;
+        }
+        if (reached) continue;
         const overlaid = (top) => {
           const overlay = top ? lineage(top).find((at) => at.matches(overlays)) : undefined;
           return overlay !== undefined && !contains(overlay, control);
@@ -963,7 +1064,9 @@ async function inspect(request) {
         );
       }
     }
-    for (const [element, left, top] of positions) element.scrollTo({ left, top, behavior: 'instant' });
+    for (const [element, left, top] of positions)
+      if (element.scrollLeft !== left || element.scrollTop !== top)
+        element.scrollTo({ left, top, behavior: 'instant' });
     return { findings, measured: { texts: runs.length, controls } };
   }
 
@@ -1163,7 +1266,19 @@ async function inspect(request) {
     const drawingsOf = (element, pseudo, label = '') => {
       const own = style(element, pseudo);
       if (pseudo && (own.content === 'none' || own.content === 'normal')) return [];
-      // A box at opacity 0, or scaled to nothing, draws none of it, as a focus line waiting for focus.
+      const hasOutline = own.outlineStyle !== 'none' && parseFloat(own.outlineWidth) >= 1;
+      const hasShadow = own.boxShadow !== 'none';
+      let hasBorder = false;
+      for (const side of sides) {
+        const bs = own[`border${side}Style`];
+        if (bs !== 'none' && bs !== 'hidden' && parseFloat(own[`border${side}Width`]) >= 1) {
+          hasBorder = true;
+          break;
+        }
+      }
+      const hasPseudoFill =
+        Boolean(pseudo) && own.backgroundColor !== 'rgba(0, 0, 0, 0)' && own.backgroundColor !== 'transparent';
+      if (!hasOutline && !hasShadow && !hasBorder && !hasPseudoFill) return [];
       const fade = fadeOf(element, pseudo, own);
       const matrix = own.transform
         .match(/^matrix\(([^)]*)\)$/)?.[1]
@@ -1172,70 +1287,113 @@ async function inspect(request) {
       if (fade === 0 || (matrix && Math.abs(matrix[0] * matrix[3] - matrix[1] * matrix[2]) < 1e-6)) return [];
       const painted = (colour) => [colour[0], colour[1], colour[2], colour[3] * fade];
       const opacity = ` at ${fade.toFixed(3)}`;
-      const fill = over(painted(parse(own.backgroundColor)), behind(element));
-      const out = outside(element);
+      let cachedBehind = null;
+      const getBehind = () => (cachedBehind ??= behind(element));
+      let cachedFill = null;
+      const getFill = () => (cachedFill ??= over(painted(parse(own.backgroundColor)), getBehind()));
+      let cachedOut = null;
+      const getOut = () => (cachedOut ??= outside(element));
       const drawings = [];
       const name = `${label}${pseudo ? `${pseudo} ` : ''}`;
-      if (own.outlineStyle !== 'none' && parseFloat(own.outlineWidth) >= 1) {
+      if (hasOutline) {
         const colour = painted(parse(own.outlineColor));
         if (colour[3] > 0) {
-          const against = parseFloat(own.outlineOffset) + parseFloat(own.outlineWidth) <= 0 ? fill : out;
+          const against = parseFloat(own.outlineOffset) + parseFloat(own.outlineWidth) <= 0 ? getFill() : getOut();
           const raw = `${own.outlineStyle} ${own.outlineWidth} ${own.outlineColor} ${own.outlineOffset}${opacity}`;
           drawings.push({ what: `${name}outline`, raw, colour: over(colour, against), against });
         }
       }
-      for (const { colour, rest } of shadows(own.boxShadow)) {
-        const parsed = painted(parse(colour));
-        if (parsed[3] === 0) continue;
-        const against = /\binset\b/.test(rest) ? fill : out;
-        const raw = `${colour} ${rest}${opacity}`;
-        drawings.push({ what: `${name}shadow`, raw, colour: over(parsed, against), against });
+      if (hasShadow) {
+        for (const { colour, rest } of shadows(own.boxShadow)) {
+          const parsed = painted(parse(colour));
+          if (parsed[3] === 0) continue;
+          const against = /\binset\b/.test(rest) ? getFill() : getOut();
+          const raw = `${colour} ${rest}${opacity}`;
+          drawings.push({ what: `${name}shadow`, raw, colour: over(parsed, against), against });
+        }
       }
-      for (const side of sides) {
-        const colour = painted(parse(own[`border${side}Color`]));
-        if (parseFloat(own[`border${side}Width`]) < 1 || ['none', 'hidden'].includes(own[`border${side}Style`]))
-          continue;
-        if (colour[3] === 0) continue;
-        const raw = `${own[`border${side}Style`]} ${own[`border${side}Width`]} ${own[`border${side}Color`]}${opacity}`;
-        drawings.push({ what: `${name}border-${side.toLowerCase()}`, raw, colour: over(colour, fill), against: out });
+      if (hasBorder) {
+        for (const side of sides) {
+          if (parseFloat(own[`border${side}Width`]) < 1 || ['none', 'hidden'].includes(own[`border${side}Style`]))
+            continue;
+          const colour = painted(parse(own[`border${side}Color`]));
+          if (colour[3] === 0) continue;
+          const raw = `${own[`border${side}Style`]} ${own[`border${side}Width`]} ${own[`border${side}Color`]}${opacity}`;
+          drawings.push({
+            what: `${name}border-${side.toLowerCase()}`,
+            raw,
+            colour: over(colour, getFill()),
+            against: getOut(),
+          });
+        }
       }
-      if (pseudo) {
+      if (hasPseudoFill) {
         const colour = painted(parse(own.backgroundColor));
         if (colour[3] > 0) {
-          const against = behind(element);
+          const against = getBehind();
           const raw = `${own.backgroundColor}${opacity}`;
           drawings.push({ what: `${name}fill`, raw, colour: over(colour, against), against });
         }
       }
       return drawings;
     };
+    let absoluteByAncestor = null;
+    let absoluteSubtree = null;
+    const indexAbsoluteLayers = () => {
+      absoluteByAncestor = new Map();
+      absoluteSubtree = new Map();
+      const visit = (root) => {
+        for (const el of root.querySelectorAll('*')) {
+          if (style(el).position === 'absolute') {
+            absoluteSubtree.set(el, [el, ...el.querySelectorAll('*')]);
+            for (let anc = el.parentElement; anc; anc = anc.parentElement) {
+              let list = absoluteByAncestor.get(anc);
+              if (!list) absoluteByAncestor.set(anc, (list = []));
+              list.push(el);
+            }
+          }
+          if (el.shadowRoot) visit(el.shadowRoot);
+        }
+      };
+      visit(document);
+    };
+    const domObserver = new MutationObserver(() => {
+      absoluteByAncestor = null;
+    });
+    for (const root of roots) domObserver.observe(root, { childList: true, subtree: true });
     /**
      * What a box draws, with the boxes around it up to `levels` above, and the absolutely positioned
      * layers inside each. A box more than 48px larger each way stops the climb unless `anySize`.
      */
     const drawingsAround = (element, levels, anySize = false) => {
-      const own = element.getBoundingClientRect();
+      if (!absoluteByAncestor) indexAbsoluteLayers();
+      const own = anySize ? null : element.getBoundingClientRect();
       const drawings = [];
       let box = element;
       for (let level = 0; box && level <= levels; level++, box = parent(box)) {
-        const rect = box.getBoundingClientRect();
-        if (!anySize && (rect.width > own.width + 48 || rect.height > own.height + 48)) break;
+        if (!anySize) {
+          const rect = box.getBoundingClientRect();
+          if (rect.width > own.width + 48 || rect.height > own.height + 48) break;
+        }
         const label = level ? `ancestor ${level} ` : '';
         drawings.push(
           ...drawingsOf(box, undefined, label),
           ...drawingsOf(box, '::before', label),
           ...drawingsOf(box, '::after', label),
         );
-        for (const layer of box.querySelectorAll('*')) {
-          if (style(layer).position !== 'absolute' || !shown(layer)) continue;
+        const layers = absoluteByAncestor.get(box);
+        if (!layers) continue;
+        for (const layer of layers) {
+          if (!shown(layer)) continue;
           if (level && contains(layer, element)) continue;
-          // A layer's pieces are drawn in flow inside it, as an outlined field's outline is.
-          [layer, ...layer.querySelectorAll('*')].forEach((piece, index) =>
+          const pieces = absoluteSubtree.get(layer) ?? [layer];
+          for (let index = 0; index < pieces.length; index++) {
+            const piece = pieces[index];
             drawings.push(
               ...drawingsOf(piece, undefined, `${label}layer ${index} `),
               ...drawingsOf(piece, '::before', `${label}layer ${index} `),
-            ),
-          );
+            );
+          }
         }
       }
       return drawings;
@@ -1412,6 +1570,15 @@ async function inspect(request) {
      * other fields, such as the page, can supply a focus indicator. Every piece in the field is read,
      * generated content included.
      */
+    const MULTI = Symbol('multi');
+    const unrelatedOwner = new Map();
+    for (const other of unrelated) {
+      for (const anc of lineage(other)) {
+        const existing = unrelatedOwner.get(anc);
+        if (existing === undefined) unrelatedOwner.set(anc, other);
+        else if (existing !== other) unrelatedOwner.set(anc, MULTI);
+      }
+    }
     const fieldOf = (control) => {
       let field = null;
       for (
@@ -1419,7 +1586,8 @@ async function inspect(request) {
         box && box !== document.body && box !== document.documentElement;
         box = parent(box), level++
       ) {
-        if (unrelated.some((other) => other !== control && contains(box, other))) break;
+        const owner = unrelatedOwner.get(box);
+        if (owner !== undefined && owner !== control) break;
         if (box.matches(formField)) return box;
         if (level <= 3) field = box;
       }
@@ -1449,15 +1617,27 @@ async function inspect(request) {
       const around = () => [...drawingsAround(control, 6, true), ...fieldDrawings(field)];
       const resting = new Set(around().map(signature));
       control.focus({ preventScroll: true, focusVisible: true });
-      await twoFrames();
-      if (deepActive() !== control || !control.matches(':focus-visible')) continue;
-      const changed = around().filter((drawing) => !resting.has(signature(drawing)));
-      measured.focus++;
-      const best = strongest(changed);
-      if (!best) found('focus', [control], 'changes no outline, border or shadow when focused');
-      else if (best.ratio < 3) found('focus', [control], faint(best));
+      let passedFast = false;
+      if (deepActive() === control && control.matches(':focus-visible')) {
+        const immediate = around().filter((drawing) => !resting.has(signature(drawing)));
+        const fastBest = strongest(immediate);
+        if (fastBest && fastBest.ratio >= 3) {
+          measured.focus++;
+          passedFast = true;
+        }
+      }
+      if (!passedFast) {
+        await twoFrames();
+        if (deepActive() !== control || !control.matches(':focus-visible')) continue;
+        const changed = around().filter((drawing) => !resting.has(signature(drawing)));
+        measured.focus++;
+        const best = strongest(changed);
+        if (!best) found('focus', [control], 'changes no outline, border or shadow when focused');
+        else if (best.ratio < 3) found('focus', [control], faint(best));
+      }
       control.blur();
     }
+    domObserver.disconnect();
     before?.focus({ preventScroll: true });
     release();
     return { findings, measured };
