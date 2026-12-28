@@ -11,7 +11,8 @@
  * act on. The field element renders the text field and the rich-text block on their own.
  */
 import { test, expect, type Page } from './support/test';
-import { BUNDLE_VERSION, open } from './support/host';
+import { readFileSync } from 'node:fs';
+import { BUNDLE_VERSION, FAST_POLL, open } from './support/host';
 
 /** All 2^n assignments of the named boolean settings. */
 function combinations<K extends string>(keys: readonly K[]): Record<K, boolean>[] {
@@ -34,17 +35,21 @@ const flags = (settings: Record<string, boolean>) => {
 const shadowHtml = (page: Page, element: string) =>
   page.evaluate((element) => document.querySelector(element)!.shadowRoot!.innerHTML, element);
 
+const FORM_WITH_MARKUP_BODY = (() => {
+  const form = JSON.parse(readFileSync(new URL('../fixtures/01-input-types.json', import.meta.url), 'utf8'));
+  const markup = JSON.parse(readFileSync(new URL('../fixtures/19-template-markup.json', import.meta.url), 'utf8'));
+  form.properties._note = markup.properties._note;
+  form._ui.order.push('_note');
+  form._ui.propertyLabels._note = markup._ui.propertyLabels._note;
+  form._ui.propertyDescriptions._note = markup._ui.propertyDescriptions._note;
+  return JSON.stringify(form);
+})();
+
 /** The editor's input fixture with the markup fixture's rich-text block added after its fields. */
 async function formWithMarkup(page: Page): Promise<void> {
-  await page.route('**/fixtures/01-input-types.json', async (route) => {
-    const form = await (await route.fetch()).json();
-    const markup = await (await page.request.get(`/fixtures/19-template-markup.json`)).json();
-    form.properties._note = markup.properties._note;
-    form._ui.order.push('_note');
-    form._ui.propertyLabels._note = markup._ui.propertyLabels._note;
-    form._ui.propertyDescriptions._note = markup._ui.propertyDescriptions._note;
-    await route.fulfill({ json: form });
-  });
+  await page.route('**/fixtures/01-input-types.json', (route) =>
+    route.fulfill({ contentType: 'application/json; charset=utf-8', body: FORM_WITH_MARKUP_BODY }),
+  );
 }
 
 const EDITOR_SETTINGS = [
@@ -117,10 +122,23 @@ const FIELD_SETTINGS = [
 
 const openField = async (page: Page, fixture: string, property: string, settings: Record<string, boolean>) => {
   await page.goto(`/host.html?host=field&t=${fixture}&p=${property}${flags(settings)}&b=${BUNDLE_VERSION}`);
+  let loadError: unknown = null;
   await expect
-    .poll(() => page.evaluate(() => window.__ceeReady === true || window.__ceeError, null), { timeout: 20_000 })
+    .poll(
+      async () => {
+        const state = await page.evaluate(() =>
+          window.__ceeError ? { error: window.__ceeError } : { ready: window.__ceeReady === true },
+        );
+        if ('error' in state) {
+          loadError = state.error;
+          return true;
+        }
+        return state.ready;
+      },
+      { timeout: 20_000, ...FAST_POLL },
+    )
     .toBeTruthy();
-  expect(await page.evaluate(() => window.__ceeError)).toBeFalsy();
+  expect(loadError).toBeFalsy();
 };
 
 test.describe('the field element under every combination of its presentation settings', () => {

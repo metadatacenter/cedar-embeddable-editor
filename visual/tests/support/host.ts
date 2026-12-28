@@ -30,6 +30,10 @@ const describeStubReference = (p: Record<string, unknown>) => {
   };
 };
 
+export const FAST_POLL = { intervals: [15, 25, 50, 100] };
+
+const BIOPORTAL_ICON = fs.readFileSync(path.join(path.dirname(url.fileURLToPath(import.meta.url)), 'bioportal.png'));
+
 const descriptionStubs = new WeakSet<Page>();
 const stubDescriptions = async (page: Page): Promise<void> => {
   if (descriptionStubs.has(page)) return;
@@ -37,7 +41,7 @@ const stubDescriptions = async (page: Page): Promise<void> => {
   await page.route('https://terms.example/resources/icons/bioportal.png', (route) =>
     route.fulfill({
       contentType: 'image/png',
-      path: path.join(path.dirname(url.fileURLToPath(import.meta.url)), 'bioportal.png'),
+      body: BIOPORTAL_ICON,
     }),
   );
   // Public descriptions are supplied by the terminology service, not inferred by the widget.
@@ -79,29 +83,32 @@ export const open = async (
     `/host.html?t=${fixture}${preset ? `&c=${preset}` : ''}${instance ? `&i=${instance}` : ''}` +
       `${mode ? `&m=${mode}` : ''}${extra ?? ''}&b=${BUNDLE_VERSION}`,
   );
-  await expect
-    .poll(() => page.evaluate(() => window.__ceeReady === true || window.__ceeError, null), {
-      timeout: 20_000,
-    })
-    .toBeTruthy();
-  const err = await page.evaluate(() => window.__ceeError);
-  expect(err, `host page failed to load ${fixture}`).toBeFalsy();
-  // The host has settled its DOM and fonts. Wait for actual finite transitions
-  // instead of adding 300 ms to every fixture, including those with no animation.
+  // Wait for host ready (or error) and finite transitions in one fast-polled loop.
+  let loadError: unknown = null;
   await expect
     .poll(
-      () =>
-        page.evaluate(() =>
-          document
+      async () => {
+        const state = await page.evaluate(() => {
+          if (window.__ceeError) return { error: window.__ceeError };
+          if (window.__ceeReady !== true) return { ready: false };
+          const settled = document
             .getAnimations()
             .every(
               (animation) =>
                 animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity,
-            ),
-        ),
-      { timeout: 30_000 },
+            );
+          return { ready: true, settled };
+        });
+        if ('error' in state) {
+          loadError = state.error;
+          return true;
+        }
+        return state.ready && state.settled;
+      },
+      { timeout: 30_000, ...FAST_POLL },
     )
     .toBeTruthy();
+  expect(loadError, `host page failed to load ${fixture}`).toBeFalsy();
 };
 
 type ChangeRecordingWindow = Window & { __ceeChanges?: CeeChangeDetail[] };
@@ -121,7 +128,7 @@ export const currentMetadata = (page: Page): Promise<CeeJsonObject> =>
   page.evaluate(() => document.querySelector('cedar-embeddable-editor')!.currentMetadata);
 
 /** The stub served in place of every image a template points at an outside host. */
-const STUB_IMAGE = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), './stub-image.png');
+const STUB_IMAGE = fs.readFileSync(path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), './stub-image.png'));
 
 /**
  * Serve the outside world from disk, and fail if a page reaches for anything else.
@@ -152,7 +159,7 @@ export const hermetic = async (page: Page): Promise<string[]> => {
   });
 
   await page.route('https://cedar.metadatacenter.org/**', (route) =>
-    route.fulfill({ contentType: 'image/png', body: fs.readFileSync(STUB_IMAGE) }),
+    route.fulfill({ contentType: 'image/png', body: STUB_IMAGE }),
   );
 
   await page.route('https://www.youtube.com/embed/**', (route) =>
@@ -192,7 +199,7 @@ export const addAttributeRow = async (page: Page): Promise<void> => {
                 animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity,
             ),
         ),
-      { timeout: 30_000 },
+      { timeout: 30_000, ...FAST_POLL },
     )
     .toBeTruthy();
 };
@@ -201,12 +208,23 @@ export const openTwoEditors = async (page: Page, fixture: string): Promise<void>
   await stubDescriptions(page);
   await page.clock.setFixedTime(FROZEN);
   await page.goto(`/host.html?host=multi&t=${fixture}&b=${BUNDLE_VERSION}`);
+  let loadError: unknown = null;
   await expect
-    .poll(() => page.evaluate(() => window.__ceeReady === true || window.__ceeError, null), {
-      timeout: 20_000,
-    })
+    .poll(
+      async () => {
+        const state = await page.evaluate(() =>
+          window.__ceeError ? { error: window.__ceeError } : { ready: window.__ceeReady === true },
+        );
+        if ('error' in state) {
+          loadError = state.error;
+          return true;
+        }
+        return state.ready;
+      },
+      { timeout: 20_000, ...FAST_POLL },
+    )
     .toBeTruthy();
-  expect(await page.evaluate(() => window.__ceeError)).toBeFalsy();
+  expect(loadError).toBeFalsy();
   await expect(page.locator('#editor-first app-cedar-embeddable-metadata-editor')).toBeVisible();
   await expect(page.locator('#editor-second app-cedar-embeddable-metadata-editor')).toBeVisible();
 };

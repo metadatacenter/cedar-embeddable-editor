@@ -20,7 +20,7 @@
     "test:domain:coverage": "npm --prefix harness run test:coverage",
     "test:bundle-size": "npm run build:production && npm --prefix visual run bundle && npm --prefix visual run check:size",
     "test:package": "npm run test:visual && npm run package:npm:prebuilt",
-    "test:visual:prebuilt": "bash visual/run-in-container.sh",
+    "test:visual:prebuilt": "npm --prefix visual run fixtures && bash visual/run-in-container.sh --prebuilt",
     "update:visual": "bash visual/run-in-container.sh --update-snapshots",
     "test:visual": "npm run build:production && bash visual/run-in-container.sh",
     "test:ci:nonvisual:prebuilt": "node scripts/test-gate.mjs nonvisual",
