@@ -102,7 +102,7 @@
       @if (inputValueControl.hasError('required') && !readOnlyMode && !quietEmptyPreview(inputValueControl.value)) {
         <mat-error>{{ 'Validation.Required' | translate }}</mat-error>
       }
-      @if ((constraintMaxLength !== null || constraintMinLength !== null) && !readOnlyMode) {
+      @if (constraintMaxLength !== null && !readOnlyMode) {
         <mat-hint align="end">{{ getCharCountHint() }}</mat-hint>
       }
     </mat-form-field>
