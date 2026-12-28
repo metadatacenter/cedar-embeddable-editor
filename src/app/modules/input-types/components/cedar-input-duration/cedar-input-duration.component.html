@@ -1,5 +1,6 @@
 <fieldset #fieldset [attr.aria-label]="fieldLabel" [attr.lang]="textLanguage" (focusout)="onFocusOut($event)">
   <mat-checkbox
+    [attr.lang]="uiLanguageMark"
     [checked]="negative"
     [disabled]="readOnlyMode || preserved !== null"
     (change)="negative = $event.checked; edit()"
@@ -7,7 +8,9 @@
   >
   @for (box of boxes; track box.unit) {
     <mat-form-field subscriptSizing="dynamic">
-      <mat-label [id]="unitLabelId(box.unit)">{{ 'Duration.' + box.unit | translate }}</mat-label>
+      <mat-label [id]="unitLabelId(box.unit)" [attr.lang]="uiLanguageMark">{{
+        'Duration.' + box.unit | translate
+      }}</mat-label>
       <input
         matInput
         type="text"
@@ -28,6 +31,7 @@
     <button
       type="button"
       mat-icon-button
+      [attr.lang]="uiLanguageMark"
       [attr.aria-label]="'Generic.Clear' | translate"
       (click)="clearValue(fieldset)"
     >

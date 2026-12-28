@@ -19,7 +19,7 @@
           }}@if (severity) {
             <span class="cee-page-indicator" [class.cee-page-indicator-error]="severity === 'error'" aria-hidden="true"></span>
             <span class="cdk-visually-hidden">
-              ({{ (severity === 'error' ? 'Validation.Invalid' : 'Validation.Warning') | translate }})</span
+              ({{ (severity === 'error' ? 'PageBreak.HasErrors' : 'PageBreak.HasWarnings') | translate }})</span
             >
           }</mat-chip-option
         >

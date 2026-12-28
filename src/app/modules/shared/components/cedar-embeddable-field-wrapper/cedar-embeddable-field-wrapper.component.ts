@@ -150,6 +150,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
 
   private initialized = false;
   private installing = false;
+  private pendingReady = false;
   private readonly configuration: WrapperConfigCoordinator;
   private readonly widgetConfig: WidgetConfigCoordinator;
   private runtime: FieldRuntime | null = null;
@@ -218,6 +219,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.pendingReady = false;
     this.resourceDescriptions?.dispose();
     this.runtime?.handlerContext.validation.dispose();
     if (this.handlerContext !== this.runtime?.handlerContext) {
@@ -543,13 +545,17 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     if (runtime === null) {
       return;
     }
+    if (notifyReady) {
+      this.pendingReady = true;
+    }
     void this.renderScheduler
       .schedule(() => {
         this.activeComponentRegistry.updateViewToModel(runtime.component, runtime.handlerContext);
         this.lastPublished = this.valueState();
       })
       .then((rendered) => {
-        if (rendered && notifyReady) {
+        if (rendered && this.pendingReady) {
+          this.pendingReady = false;
           this.messageHandlerService.ready();
         }
       })

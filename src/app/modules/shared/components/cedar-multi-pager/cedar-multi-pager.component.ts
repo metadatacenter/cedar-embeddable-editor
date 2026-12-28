@@ -246,10 +246,15 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
   /** Keep keyboard focus inside the pager when an Add/Copy/Delete activation disables its own trigger. */
   private restoreActionFocus(actionsHost?: HTMLElement): void {
     if (!actionsHost) return;
-    queueMicrotask(() => {
-      const next = actionsHost.querySelector<HTMLButtonElement>('button:not([disabled])');
-      next?.focus({ preventScroll: true });
-    });
+    void this.renderScheduler
+      .schedule(
+        () => {
+          const next = actionsHost.querySelector<HTMLButtonElement>('button:not([disabled])');
+          next?.focus({ preventScroll: true });
+        },
+        `pager-focus:${this.component.path.join('/')}`,
+      )
+      .catch(() => {});
   }
 
   isEnabledDelete(): boolean {

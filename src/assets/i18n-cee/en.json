@@ -260,6 +260,10 @@
     },
     "Warning": "Warning:"
   },
+  "PageBreak": {
+    "HasErrors": "has errors",
+    "HasWarnings": "has warnings"
+  },
   "Spec": {
     "MinLength": "{{minLength}} chars",
     "MinLengthOne": "{{minLength}} char",

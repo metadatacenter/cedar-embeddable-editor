@@ -180,6 +180,13 @@
   margin-bottom: 0;
 }
 
+// Standalone editable CEF renders no header above its occurrence pager, so keep the pager inside the box.
+.cedar-embeddable-field-root .pager-container {
+  margin-top: 0;
+  margin-bottom: tokens.$space-1;
+  margin-right: 0;
+}
+
 .pager-container-ro {
   display: flex;
   flex-wrap: wrap;

@@ -260,6 +260,10 @@
     },
     "Warning": "Figyelmeztetés:"
   },
+  "PageBreak": {
+    "HasErrors": "hibát tartalmaz",
+    "HasWarnings": "figyelmeztetést tartalmaz"
+  },
   "Spec": {
     "MinLength": "{{minLength}} karakter",
     "MinLengthOne": "{{minLength}} karakter",

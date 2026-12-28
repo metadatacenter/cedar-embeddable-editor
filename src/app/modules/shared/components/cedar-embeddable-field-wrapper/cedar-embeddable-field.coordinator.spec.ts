@@ -932,4 +932,40 @@ describe('standalone CEF audit regressions', () => {
     expect(m.fixture.debugElement.query(By.css('app-cedar-component-header'))).toBeNull();
     expect(m.fixture.debugElement.query(By.css('.cee-field-type'))?.nativeElement.textContent).toContain('Page break');
   });
+
+  it('delivers eventHandler.ready() even when ngOnInit or same-turn config supersedes the initial sync', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [provideHttpClient(), provideTranslateService()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    const ready = vi.fn();
+    fixture.componentInstance.eventHandler = { ready };
+    fixture.componentInstance.config = { readOnlyMode: false };
+    fixture.componentInstance.fieldObject = textArtifact();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalledTimes(1);
+
+    // A late config update alone must not fire a duplicate ready().
+    ready.mockClear();
+    fixture.componentInstance.config = { readOnlyMode: true };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    expect(ready).not.toHaveBeenCalled();
+
+    // Replacing fieldObject and setting config in the same turn must still fire ready() once.
+    const second = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    const secondReady = vi.fn();
+    second.componentInstance.eventHandler = { ready: secondReady };
+    second.detectChanges();
+    second.componentInstance.fieldObject = textArtifact();
+    second.componentInstance.config = { readOnlyMode: true };
+    second.detectChanges();
+    await second.whenStable();
+    await Promise.resolve();
+    expect(secondReady).toHaveBeenCalledTimes(1);
+  });
 });
