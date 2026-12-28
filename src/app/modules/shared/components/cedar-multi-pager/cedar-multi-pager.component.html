@@ -48,48 +48,39 @@
     </div>
     @if (!readOnlyMode) {
       <div #pagerActions class="pager-actions">
-        <span
-          class="pager-action-tooltip"
-          [matTooltip]="'Multi.AddEmptyAfter' | translate"
-          [matTooltipDisabled]="isEnabledAdd()"
-        >
+        <span #addTip="matTooltip" class="pager-action-tooltip" [matTooltip]="'Multi.AddEmptyAfter' | translate">
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledAdd()"
-            [matTooltip]="'Multi.AddEmptyAfter' | translate"
+            (focus)="showActionTip($event, addTip)"
+            (blur)="addTip.hide()"
             [attr.aria-label]="'Multi.AddEmptyAfter' | translate"
             (click)="clickedAdd(pagerActions)"
           >
             <mat-icon cedarIcon="new-record"></mat-icon>
           </button>
         </span>
-        <span
-          class="pager-action-tooltip"
-          [matTooltip]="'Multi.AddCloneAfter' | translate"
-          [matTooltipDisabled]="isEnabledCopy()"
-        >
+        <span #copyTip="matTooltip" class="pager-action-tooltip" [matTooltip]="'Multi.AddCloneAfter' | translate">
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledCopy()"
-            [matTooltip]="'Multi.AddCloneAfter' | translate"
+            (focus)="showActionTip($event, copyTip)"
+            (blur)="copyTip.hide()"
             [attr.aria-label]="'Multi.AddCloneAfter' | translate"
             (click)="clickedCopy(pagerActions)"
           >
             <mat-icon cedarIcon="copy"></mat-icon>
           </button>
         </span>
-        <span
-          class="pager-action-tooltip"
-          [matTooltip]="'Multi.DeleteCurrent' | translate"
-          [matTooltipDisabled]="isEnabledDelete()"
-        >
+        <span #deleteTip="matTooltip" class="pager-action-tooltip" [matTooltip]="'Multi.DeleteCurrent' | translate">
           <button
             mat-icon-button
             type="button"
             [disabled]="!isEnabledDelete()"
-            [matTooltip]="'Multi.DeleteCurrent' | translate"
+            (focus)="showActionTip($event, deleteTip)"
+            (blur)="deleteTip.hide()"
             [attr.aria-label]="'Multi.DeleteCurrent' | translate"
             (click)="clickedDelete(pagerActions)"
           >

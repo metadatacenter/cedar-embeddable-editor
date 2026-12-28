@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MultiComponent } from '../../models/component/multi-component.model';
 import { PageEvent } from '@angular/material/paginator';
 import { MatChipSelectionChange } from '@angular/material/chips';
+import type { MatTooltip } from '@angular/material/tooltip';
 import { ActiveComponentRegistryService } from '../../service/active-component-registry.service';
 import { MultiInstanceObjectInfo } from '../../models/info/multi-instance-object-info.model';
 import { HandlerContext } from '../../util/handler-context';
@@ -205,6 +206,11 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     this.handlerContext.setCurrentIndex(this.component, chipIdx);
     this.recomputeNumbers();
     this.scheduleViewSync();
+  }
+
+  // Keep one tooltip on the wrapper across enabled and disabled states. The button receives keyboard focus.
+  showActionTip(event: FocusEvent, tip: MatTooltip): void {
+    if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) tip.show();
   }
 
   clickedAdd(actionsHost?: HTMLElement): void {

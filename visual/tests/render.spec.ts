@@ -634,6 +634,16 @@ test('multi-instance actions track cardinality and always expose tooltips', asyn
   await expect(copy).toBeEnabled();
   await expect(remove).toBeEnabled();
 
+  // A single tooltip follows keyboard focus as well as pointer hover, even when the limit changes.
+  await page.mouse.move(0, 0);
+  await add.focus();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  const copyTip = page.locator('.mat-mdc-tooltip-surface', { hasText: 'Add copy of this instance' });
+  await expect(copyTip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(copyTip).toBeHidden();
+
   await add.click();
   await add.click();
   await add.click();
