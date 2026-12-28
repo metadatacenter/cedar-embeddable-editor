@@ -36,8 +36,8 @@ export default defineConfig({
    * Use `npm run flake-hunt` (`RUNS=n`) to stress-test stability.
    */
   retries: 0,
-  // Stop a known-red CI/reactor run after its first failed test.
-  maxFailures: process.env.CI ? 1 : 0,
+  // Every case runs, in CI too, so one run shows everything that is broken.
+  maxFailures: 0,
   reporter: process.env.CI
     ? [
         ['json', { outputFile: `test-reports/cedar-playwright-${process.pid}.json` }],

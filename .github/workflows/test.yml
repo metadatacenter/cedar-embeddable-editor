@@ -191,7 +191,8 @@ jobs:
     name: Visual shard ${{ matrix.shard }}/4
     needs: prepare
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    # A passing run takes up to 16 minutes. One with failures still runs every case, and each takes longer.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
