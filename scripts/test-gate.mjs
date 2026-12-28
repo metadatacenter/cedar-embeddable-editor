@@ -109,22 +109,44 @@ function give(slots) {
 
 // The workers a stage of this weight starts with: all of them without a pool, otherwise as many as
 // are free once every earlier request is served, or none while fewer than half of them are.
+function canBackfill(head, want) {
+  if (!head || want > 2) return false;
+  let headWant, headMin;
+  try {
+    const parts = readFileSync(join(pool, 'queue', head), 'utf8').trim().split(/\s+/).map(Number);
+    [headWant, headMin] = parts;
+  } catch { return false; }
+  if (!Number.isInteger(headWant) || !Number.isInteger(headMin) || want > poolSize - headWant) return false;
+  let free = 0;
+  for (let index = 0; index < poolSize; index++) {
+    const slot = join(pool, `slot-${index}`);
+    try { statSync(slot); if (abandoned(slot)) free++; } catch { free++; }
+  }
+  return free >= want && free < headMin;
+}
 function take(weight) {
   if (!pool) return { count: weight, slots: [] };
+  const want = Math.min(weight, poolSize);
+  const minimum = Math.ceil(want / 2);
   if (!ticket) {
     const arrived = (BigInt(Date.now()) * 1000000n).toString().padStart(20, '0');
     ticket = `${arrived}-${process.pid}-${boot}-${Math.random().toString(16).slice(2, 10)}`;
     mkdirSync(join(pool, 'queue'), { recursive: true });
-    writeFileSync(join(pool, 'queue', ticket), '');
   }
-  if (first() !== ticket) return null;
-  const want = Math.min(weight, poolSize);
+  writeFileSync(join(pool, 'queue', ticket), `${want} ${minimum}\n`);
+  const head = first();
+  const backfilling = head !== ticket;
+  if (backfilling && !canBackfill(head, want)) return null;
+  const needed = backfilling ? want : minimum;
   const slots = [];
   for (let index = 0; index < poolSize && slots.length < want; index++) {
     const slot = join(pool, `slot-${index}`);
     if (claim(slot)) slots.push(slot);
   }
-  if (slots.length < Math.ceil(want / 2)) { give(slots); return null; }
+  if (slots.length < needed) {
+    give(slots);
+    return null;
+  }
   rmSync(join(pool, 'queue', ticket), { force: true });
   ticket = null;
   return { count: slots.length, slots };

@@ -1,10 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { AxeResults } from 'axe-core';
 import { expect, test, type Locator, type Page } from './support/test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { addAttributeRow, open } from './support/host';
 import { fieldBox } from './support/field-box';
+
+const require = createRequire(import.meta.url);
+const AXE_INJECT_SCRIPT =
+  readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') +
+  ";window.axe.configure({allowedOrigins:['<same_origin>'],branding:{application:'playwright'}});";
 
 // axe and rendered contrast sampling have their own instrumentation cost under parallel load.
 // Keep UI expectations unchanged and allow a complete scan to finish without a test retry.
@@ -457,18 +464,47 @@ async function expectAccessible(page: Page, state: string): Promise<void> {
     return quiet === 2;
   });
   expect(settled, `${state}: animations and Material subscripts did not settle`).toBe(true);
-  const builder = new AxeBuilder({ page }).exclude({
-    fromShadowDom: ['cedar-embeddable-editor', 'iframe'],
-  });
+  const exclude = [{ fromShadowDom: ['cedar-embeddable-editor', 'iframe'] }];
   const narrow = test.info().project.name.endsWith('narrow');
-  // axe-core lets a rule enabled by name override the tag selection, so one desktop scan covers both.
-  // The builder's `options` replaces every option set before it, so it comes ahead of `withTags`.
-  const scan = narrow
-    ? await builder.withRules(LAYOUT_RULES).analyze()
-    : await builder
-        .options({ rules: Object.fromEntries(NAMED_RULES.map((rule) => [rule, { enabled: true }])) })
-        .withTags(WCAG)
-        .analyze();
+  const namedRuleOptions = Object.fromEntries(NAMED_RULES.map((rule) => [rule, { enabled: true }]));
+  const runOptions = narrow
+    ? { runOnly: { type: 'rule', values: LAYOUT_RULES }, resultTypes: ['violations', 'incomplete'] }
+    : { runOnly: { type: 'tag', values: WCAG }, rules: namedRuleOptions, resultTypes: ['violations', 'incomplete'] };
+  const axeLoaded = await page.evaluate(
+    () => typeof (window as unknown as { axe?: { run?: unknown } }).axe?.run === 'function',
+  );
+  if (!axeLoaded) {
+    await page.evaluate(AXE_INJECT_SCRIPT);
+  }
+  const hasFrames =
+    (await page.evaluate(
+      (ctx) =>
+        (
+          window as unknown as { axe: { utils: { getFrameContexts(c: unknown): unknown[] } } }
+        ).axe.utils.getFrameContexts(ctx).length,
+      { exclude },
+    )) > 0;
+  let scan: AxeResults;
+  if (!hasFrames) {
+    scan = await page.evaluate(
+      ({ ctx, opts }) =>
+        (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<AxeResults> } }).axe.run(ctx, opts),
+      { ctx: { exclude }, opts: runOptions },
+    );
+  } else {
+    const builder = new AxeBuilder({ page }).exclude({
+      fromShadowDom: ['cedar-embeddable-editor', 'iframe'],
+    });
+    scan = narrow
+      ? await builder
+          .options({ resultTypes: ['violations', 'incomplete'] })
+          .withRules(LAYOUT_RULES)
+          .analyze()
+      : await builder
+          .options({ rules: namedRuleOptions, resultTypes: ['violations', 'incomplete'] })
+          .withTags(WCAG)
+          .analyze();
+  }
   if (!narrow) {
     // A builder that dropped the rule option would stop checking these rules and fail nothing, so the
     // desktop scan must report each of them.
