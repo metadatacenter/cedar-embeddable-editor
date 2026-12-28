@@ -2,28 +2,31 @@
 <div
   class="cedar-embeddable-field-root"
   [class.cee-read-only]="handlerContext.readOnlyMode"
+  [class.cee-declared-values]="handlerContext.statesSpecification"
   [attr.lang]="uiLanguage"
   (change)="suppressNativeChange($event)"
 >
   <!-- A new artifact needs fresh controls, including their initialization-time validators. -->
   @for (component of renderedComponent ? [renderedComponent] : []; track component) {
-    @if (handlerContext.readOnlyMode || isPageBreak) {
+    @if (handlerContext.readOnlyMode || isPageBreak || isValueField) {
       <div
         cedarFieldPresentation
         [componentToRender]="component"
         [handlerContext]="handlerContext"
-        [showHeader]="showHeader"
-        [showFieldType]="showFieldType"
-      ></div>
-    } @else if (isValueField) {
-      <div
-        cedarFieldPresentation
-        [componentToRender]="component"
-        [handlerContext]="handlerContext"
-        [showHeader]="false"
-        [showFieldType]="false"
-        [standaloneField]="true"
-      ></div>
+        [showHeader]="(handlerContext.readOnlyMode || isPageBreak) && showHeader"
+        [showFieldType]="(handlerContext.readOnlyMode || isPageBreak) && showFieldType"
+        [showContent]="shouldRenderContent"
+        [standaloneField]="!handlerContext.readOnlyMode && isValueField"
+      >
+        @if (!handlerContext.readOnlyMode && multiPageValueComponent; as pagedComponent) {
+          <app-cedar-multi-pager
+            [componentToRender]="pagedComponent"
+            [handlerContext]="handlerContext"
+            [isAlignedUp]="false"
+            [pageBreakPaginatorService]="pageBreakPaginatorService"
+          ></app-cedar-multi-pager>
+        }
+      </div>
     } @else {
       <app-cedar-field-widget
         [componentToRender]="component"

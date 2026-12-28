@@ -17,9 +17,12 @@ import { TemplateParser } from '../factory/template-parser';
  *
  * Fixed rather than derived from the field's name, so the path a widget is bound to
  * is the same for every field the element is handed, and a field whose name is empty
- * or unusable as a key is not a special case.
+ * or unusable as a key is not a special case. Uses an internal sentinel rather than
+ * a common English word like `"value"` so an attribute-value field hosted in CEF can
+ * name an attribute `"value"` without colliding with its own slot array on the parent
+ * instance container.
  */
-export const SINGLE_FIELD_PROPERTY = 'value';
+export const SINGLE_FIELD_PROPERTY = '__cee_single_field__';
 
 /**
  * The name a field is read with when it states none.
@@ -61,8 +64,14 @@ function restoreStatedName(field: TemplateField, fieldJson: JsonNode): TemplateF
   if (!statesNoName(definition)) return field;
   const stated = definition['schema:name'] === '' ? '' : null;
   // The title restates the name, so it restates the one the field gave.
+  const restoredTitle =
+    stated === null || field.title === null
+      ? null
+      : field.title.startsWith(STAND_IN_NAME)
+        ? stated + field.title.slice(STAND_IN_NAME.length)
+        : field.title;
   return field.withChanges({
-    title: stated === null || field.title === null ? null : stated + field.title.slice(STAND_IN_NAME.length),
+    title: restoredTitle,
     schema_name: stated,
   });
 }
@@ -135,6 +144,10 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
         // Use the same model-to-component mapper as the ordinary template reader, retaining
         // the canonical source for validation and the model for instance construction.
         ModelLibraryTemplateParser.mapParsedTemplate(template, representation);
+        // An unnamed standalone field must not fall through to the synthetic SINGLE_FIELD_PROPERTY ('value').
+        if (statesNoName(definitionOf(fieldJson)) && representation.children[0]) {
+          representation.children[0].labelInfo.label = '';
+        }
         representation.stored = source;
       },
     },

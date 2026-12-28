@@ -156,6 +156,9 @@ export class DataObjectDataValueHandler {
     write: AttributeWrite,
     declaredSiblingNames: ReadonlySet<string>,
   ): Translatable | null {
+    if (!Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= dataObject.length) {
+      return null;
+    }
     const oldNameNode = dataObject[currentIndex];
     const oldName = oldNameNode instanceof InstanceDataAttributeValueFieldName ? oldNameNode.name : '';
     const newName = write.name ?? '';

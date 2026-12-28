@@ -31,6 +31,7 @@ import {
 } from '../cedar-embeddable-metadata-editor-wrapper/cedar-embeddable-metadata-editor-wrapper.component';
 import { CedarComponent } from '../../models/component/cedar-component.model';
 import { FieldComponent } from '../../models/component/field-component.model';
+import { MultiFieldComponent } from '../../models/field/multi-field-component.model';
 import { CedarAriaDescriber } from '../../service/cedar-aria-describer.service';
 import { CedarOverlayContainer } from '../../service/cedar-overlay-container.service';
 import { CedarLiveRegion } from '../../service/cedar-live-region.service';
@@ -40,6 +41,7 @@ import { ResourceDescriptionService } from '../../service/resource-description.s
 import { ExternalAuthorityLookupService } from '../../service/external-authority-lookup.service';
 import { GlobalSettingsContextService } from '../../service/global-settings-context.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
+import { PageBreakPaginatorService } from '../../service/page-break-paginator.service';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { TemplateTrustService } from '../../service/template-trust.service';
 import { UserPreferencesService } from '../../service/user-preferences.service';
@@ -140,12 +142,14 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   /** The context the template binds to, replaced whole whenever a field is accepted. */
   dataContext: DataContext = new DataContext();
   handlerContext: HandlerContext;
+  pageBreakPaginatorService: PageBreakPaginatorService;
   renderedComponent: CedarComponent | null = null;
   showHeader = true;
   /** Whether the field states its type, which only a host that hides the header and lacks the type asks for. */
   showFieldType = false;
 
   private initialized = false;
+  private installing = false;
   private readonly configuration: WrapperConfigCoordinator;
   private readonly widgetConfig: WidgetConfigCoordinator;
   private runtime: FieldRuntime | null = null;
@@ -183,6 +187,11 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     @Optional() private readonly resourceDescriptions: ResourceDescriptionService | null = null,
   ) {
     this.handlerContext = new HandlerContext(this.dataContext, this.messageHandlerService);
+    this.pageBreakPaginatorService = new PageBreakPaginatorService(
+      this.activeComponentRegistry,
+      this.handlerContext,
+      this.renderScheduler,
+    );
     this.configuration = new WrapperConfigCoordinator(
       this.controlledFieldDataService,
       this.messageHandlerService,
@@ -378,6 +387,26 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     return this.runtime?.valueComponent !== null;
   }
 
+  /** Multi-page value component (such as an attribute-value field) that needs an occurrence pager while editable. */
+  get multiPageValueComponent(): MultiFieldComponent | null {
+    const component = this.runtime?.valueComponent;
+    return component instanceof MultiFieldComponent && component.isMultiPage() ? component : null;
+  }
+
+  /** Hide an editable multi-page field's empty control until an occurrence exists, matching CEE. */
+  get shouldRenderContent(): boolean {
+    if (this.handlerContext.readOnlyMode) {
+      return true;
+    }
+    const paged = this.multiPageValueComponent;
+    if (paged === null) {
+      return true;
+    }
+    return (
+      (this.handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(paged)?.currentCount ?? 0) > 0
+    );
+  }
+
   private install(runtime: FieldRuntime): void {
     this.resourceDescriptions?.cancelPending();
     this.activeComponentRegistry.clear();
@@ -385,8 +414,16 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     this.runtime = runtime;
     this.dataContext = runtime.dataContext;
     this.handlerContext = runtime.handlerContext;
+    this.pageBreakPaginatorService = new PageBreakPaginatorService(
+      this.activeComponentRegistry,
+      runtime.handlerContext,
+      this.renderScheduler,
+    );
     this.renderedComponent = runtime.component;
-    this.handlerContext.setMutationListener(() => this.publishValue());
+    this.handlerContext.setMutationListener(() => {
+      this.redraw();
+      this.publishValue();
+    });
     const current = this.handlerContext;
     current.setValidationListener(() => {
       if (this.handlerContext !== current) return;
@@ -406,12 +443,17 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
      * instance would announce the default as though somebody had just chosen it.
      */
     this.lastPublished = this.valueState();
-    this.redraw();
-    this.applyConfiguration();
-    if (this.assignedValue !== null && !this.applyValue(this.assignedValue)) {
-      // A pending value (or one for the previous field) that does not fit is
-      // discarded, so a later compatible field cannot resurrect a rejection.
-      this.assignedValue = null;
+    this.installing = true;
+    try {
+      this.redraw();
+      this.applyConfiguration();
+      if (this.assignedValue !== null && !this.applyValue(this.assignedValue)) {
+        // A pending value (or one for the previous field) that does not fit is
+        // discarded, so a later compatible field cannot resurrect a rejection.
+        this.assignedValue = null;
+      }
+    } finally {
+      this.installing = false;
     }
     this.scheduleWidgetSync();
   }
@@ -444,9 +486,13 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     const config = this.configuration.config ?? {};
     this.configuration.apply(this.handlerContext);
     this.resourceDescriptions?.syncContext();
-    this.showHeader = !(this.handlerContext.readOnlyMode && configFlag(config, CEE_CONFIG_KEY.previewMode, false));
+    this.showHeader = !configFlag(config, CEE_CONFIG_KEY.previewMode, false);
     this.showFieldType = !this.showHeader && configFlag(config, CEE_CONFIG_KEY.showFieldType, false);
     this.widgetConfig.apply(config, this.handlerContext.readOnlyMode);
+    this.redraw();
+    if (!this.installing && this.runtime !== null) {
+      this.scheduleWidgetSync(false);
+    }
   }
 
   /** Whether the host places the field as required, which its configuration says. */
@@ -492,7 +538,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
   }
 
   /** Push the model into the live widget once Angular has built it. */
-  private scheduleWidgetSync(): void {
+  private scheduleWidgetSync(notifyReady = true): void {
     const runtime = this.runtime;
     if (runtime === null) {
       return;
@@ -503,7 +549,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
         this.lastPublished = this.valueState();
       })
       .then((rendered) => {
-        if (rendered) {
+        if (rendered && notifyReady) {
           this.messageHandlerService.ready();
         }
       })

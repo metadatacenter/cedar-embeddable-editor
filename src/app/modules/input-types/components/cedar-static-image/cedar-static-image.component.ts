@@ -65,11 +65,12 @@ export class CedarStaticImageComponent extends CedarUIDirective {
   }
 
   private get authoredAltText(): string | null {
+    const fallbackName = this.component?.labelInfo?.label === '' ? null : this.component?.name;
     return (
       this.component?.labelInfo?.description ||
       this.component?.labelInfo?.label ||
       this.component?.labelInfo?.preferredLabel ||
-      this.component?.name ||
+      fallbackName ||
       null
     );
   }

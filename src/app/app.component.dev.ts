@@ -51,6 +51,17 @@ export class AppDevComponent implements OnInit {
     bridgeBaseUrl: 'https://bridge.metadatacenter.orgx/',
   };
 
+  cefConfig = {
+    terminologyBaseUrl: 'https://terminology.metadatacenter.orgx/',
+    languageMapPathPrefix: '/assets/i18n-cee/',
+    defaultLanguage: 'en',
+    fallbackLanguage: 'en',
+
+    readOnlyMode: false,
+
+    bridgeBaseUrl: 'https://bridge.metadatacenter.orgx/',
+  };
+
   /**
    * The `cedar-embeddable-field` element's own demo: one field, no form around it.
    *
@@ -86,6 +97,8 @@ export class AppDevComponent implements OnInit {
 
   selectField(event: Event): void {
     this.selectedFieldIndex = Number((event.target as HTMLSelectElement).value);
+    this.fieldValue = { kind: 'none' };
+    this.fieldValueValid = true;
   }
 
   /** Show the value in the shape a host receives, which is the point of the readout. */

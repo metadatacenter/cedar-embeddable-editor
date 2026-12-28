@@ -51,9 +51,8 @@ export class CedarStaticYoutubeComponent extends CedarUIDirective {
 
   /** The field's own name for the video, or null when it has none and the template falls back to a translated one. */
   get videoTitle(): string | null {
-    return (
-      this.component?.labelInfo?.label || this.component?.labelInfo?.preferredLabel || this.component?.name || null
-    );
+    const fallbackName = this.component?.labelInfo?.label === '' ? null : this.component?.name;
+    return this.component?.labelInfo?.label || this.component?.labelInfo?.preferredLabel || fallbackName || null;
   }
 
   setCurrentValue(_currentValue: unknown): void {
