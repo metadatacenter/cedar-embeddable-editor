@@ -563,6 +563,14 @@ describe('CedarInputDatetimeComponent by granularity', () => {
       expect(component.readOnlyValue()).toBe('2027-06-17 +05:30');
     });
 
+    it('omits an un-normalized stored offset when timezone is not enabled', () => {
+      const { component } = makeField(Xsd.dateTime, Temporal.day, { timezoneEnabled: false });
+      component.readOnlyMode = true;
+      component.setCurrentValue('2026-08-09T00:00:00-07:00');
+
+      expect(component.readOnlyValue()).toBe('2026-08-09');
+    });
+
     it('shows a time-only field its time', () => {
       const { component } = makeField(Xsd.time, Temporal.minute);
       component.setCurrentValue('14:30:00');

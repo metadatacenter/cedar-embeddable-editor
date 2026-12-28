@@ -1,41 +1,26 @@
 <form #pair class="form-container" [formGroup]="options" (focusin)="revealFocusedPair(pair)">
   <mat-form-field class="half-width-with-margin" floatLabel="always">
-    <mat-label [id]="nameLabelId">{{ 'Generic.AttributeName' | translate }}</mat-label>
-    @if (readOnlyMode) {
-      <textarea
-        class="cee-line-value"
-        rows="1"
-        spellcheck="false"
-        autocomplete="off"
-        matInput
-        [errorStateMatcher]="previewErrorStateMatcher"
-        [cdkTextareaAutosize]="!!nameInputControl.value"
-        #nameBox
-        [formControl]="nameInputControl"
-        readonly
-        [attr.aria-labelledby]="fieldLabel ? boxName.id + ' ' + nameLabelId : nameLabelId"
-      ></textarea>
-    } @else {
-      <input
-        spellcheck="false"
-        autocomplete="off"
-        matInput
-        [errorStateMatcher]="previewErrorStateMatcher"
-        type="text"
-        #nameBox
-        [formControl]="nameInputControl"
-        (input)="nameChanged($event)"
-        (blur)="nameChanged($event)"
-        [attr.aria-labelledby]="fieldLabel ? boxName.id + ' ' + nameLabelId : nameLabelId"
-      />
-    }
+    <mat-label>{{ 'Generic.AttributeName' | translate }}</mat-label>
+    <input
+      spellcheck="false"
+      autocomplete="off"
+      matInput
+      [errorStateMatcher]="previewErrorStateMatcher"
+      type="text"
+      #nameBox
+      [formControl]="nameInputControl"
+      (input)="nameChanged($event)"
+      (blur)="nameChanged($event)"
+      [readonly]="readOnlyMode"
+      attr.aria-label="{{ 'Generic.AttributeName' | translate }}"
+    />
     @if (nameInputControl.value && !readOnlyMode) {
       <button
         type="button"
         matSuffix
         mat-icon-button
         attr.aria-label="{{ 'Generic.Clear' | translate }}"
-        (click)="clearName(); focusNameBox()"
+        (click)="clearName(); nameBox.focus()"
       >
         <mat-icon cedarIcon="close"></mat-icon>
       </button>
@@ -47,49 +32,30 @@
     }
   </mat-form-field>
   <mat-form-field class="half-width" floatLabel="always">
-    <mat-label [id]="valueLabelId">{{ 'Generic.AttributeValue' | translate }}</mat-label>
-    @if (readOnlyMode) {
-      <textarea
-        class="cee-line-value"
-        rows="1"
-        spellcheck="false"
-        autocomplete="off"
-        matInput
-        [errorStateMatcher]="previewErrorStateMatcher"
-        [cdkTextareaAutosize]="!!valueInputControl.value"
-        #valueBox
-        [formControl]="valueInputControl"
-        readonly
-        [attr.lang]="valueLanguageMark"
-        [attr.aria-labelledby]="fieldLabel ? boxName.id + ' ' + valueLabelId : valueLabelId"
-      ></textarea>
-    } @else {
-      <input
-        spellcheck="false"
-        autocomplete="off"
-        matInput
-        [errorStateMatcher]="previewErrorStateMatcher"
-        type="text"
-        #valueBox
-        [formControl]="valueInputControl"
-        (input)="valueChanged($event)"
-        [attr.lang]="valueLanguageMark"
-        [attr.aria-labelledby]="fieldLabel ? boxName.id + ' ' + valueLabelId : valueLabelId"
-      />
-    }
+    <mat-label>{{ 'Generic.AttributeValue' | translate }}</mat-label>
+    <input
+      spellcheck="false"
+      autocomplete="off"
+      matInput
+      [errorStateMatcher]="previewErrorStateMatcher"
+      type="text"
+      #valueBox
+      [formControl]="valueInputControl"
+      (input)="valueChanged($event)"
+      [readonly]="readOnlyMode"
+      [attr.lang]="valueLanguageMark"
+      attr.aria-label="{{ 'Generic.AttributeValue' | translate }}"
+    />
     @if (valueInputControl.value && !readOnlyMode) {
       <button
         type="button"
         matSuffix
         mat-icon-button
         attr.aria-label="{{ 'Generic.Clear' | translate }}"
-        (click)="clearValue(); focusValueBox()"
+        (click)="clearValue(); valueBox.focus()"
       >
         <mat-icon cedarIcon="close"></mat-icon>
       </button>
     }
   </mat-form-field>
 </form>
-
-<!-- The field's label, marked with the template's language so both boxes carry it in their accessible names. -->
-<span appCedarJoinedName #boxName [label]="fieldLabel" [labelLanguage]="textLanguage"></span>

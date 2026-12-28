@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, ViewChild, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { FieldComponent } from '../../../shared/models/component/field-component.model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { CedarUIDirective } from '../../../shared/models/ui/cedar-ui-component.model';
@@ -26,11 +26,6 @@ function isAttributeValueView(value: unknown): value is AttributeValueView {
   standalone: false,
 })
 export class CedarInputAttributeValueComponent extends CedarUIDirective {
-  private static nextId = 0;
-  readonly nameLabelId = `cee-attr-name-${CedarInputAttributeValueComponent.nextId}`;
-  readonly valueLabelId = `cee-attr-value-${CedarInputAttributeValueComponent.nextId++}`;
-  @ViewChild('nameBox') private nameBox?: ElementRef<HTMLElement>;
-  @ViewChild('valueBox') private valueBox?: ElementRef<HTMLElement>;
   component!: FieldComponent;
   options: FormGroup;
   nameInputControl = new FormControl<string | null>(null, null);
@@ -171,16 +166,8 @@ export class CedarInputAttributeValueComponent extends CedarUIDirective {
     this.nameInputControl.setErrors(null);
   }
 
-  focusNameBox(): void {
-    this.nameBox?.nativeElement.focus();
-  }
-
   clearValue(): void {
     this.valueInputControl.setValue(null);
     this.handlerContext.changeAttributeValue(this.component, this.nameInputControl.value, null);
-  }
-
-  focusValueBox(): void {
-    this.valueBox?.nativeElement.focus();
   }
 }

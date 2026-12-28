@@ -255,6 +255,7 @@ export class CedarInputDatetimeComponent
     const granularity = this.component.basicInfo.temporalGranularity ?? '';
     const zone = held.match(/(Z|[+-]\d{2}:\d{2})$/)?.[0] ?? '';
     const body = zone === '' ? held : held.slice(0, -zone.length);
+    const displayedZone = this.component.basicInfo.timezoneEnabled ? zone : '';
     const [datePart, timePart] = body.includes('T') ? body.split('T') : body.includes(':') ? ['', body] : [body, ''];
     const dateLength = { [Temporal.year]: 4, [Temporal.month]: 7, [Temporal.day]: 10 }[granularity];
     const timeLength = {
@@ -271,7 +272,7 @@ export class CedarInputDatetimeComponent
           : timeLength === undefined
             ? ''
             : timePart.slice(0, timeLength);
-    return [date, time, zone].filter((part) => part !== '').join(' ');
+    return [date, time, displayedZone].filter((part) => part !== '').join(' ');
   }
 
   showDatePicker(): boolean {
