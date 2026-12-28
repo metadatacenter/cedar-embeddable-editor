@@ -348,6 +348,103 @@
     "rationale": ""
   },
   {
+    "id": "typed-float-number",
+    "source": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": 120,
+        "@type": "xsd:float"
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/field> \"120\"^^<http://www.w3.org/2001/XMLSchema#float> .\n",
+    "expect": "dataset",
+    "rationale": ""
+  },
+  {
+    "id": "tiny-power-of-ten",
+    "source": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": 1e-08
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/field> \"1.0E-8\"^^<http://www.w3.org/2001/XMLSchema#double> .\n",
+    "expect": "dataset",
+    "rationale": ""
+  },
+  {
+    "id": "negative-tiny-power",
+    "source": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": -1e-07
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/field> \"-1.0E-7\"^^<http://www.w3.org/2001/XMLSchema#double> .\n",
+    "expect": "dataset",
+    "rationale": ""
+  },
+  {
+    "id": "negative-large-number",
+    "source": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": -1e+21
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/field> \"-1.0E21\"^^<http://www.w3.org/2001/XMLSchema#double> .\n",
+    "expect": "dataset",
+    "rationale": ""
+  },
+  {
+    "id": "round-half-even",
+    "source": {
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": 123.45678901234565
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/field> \"1.234567890123456E2\"^^<http://www.w3.org/2001/XMLSchema#double> .\n",
+    "expect": "dataset",
+    "rationale": ""
+  },
+  {
+    "id": "null-language",
+    "source": {
+      "@context": {
+        "Field": "https://example.org/p/field"
+      },
+      "@id": "https://example.org/instance",
+      "Field": {
+        "@value": "text",
+        "@language": null
+      }
+    },
+    "expectedNquads": null,
+    "expect": "reject",
+    "rationale": "A populated literal needs a language tag or no @language."
+  },
+  {
     "id": "custom-datatype",
     "source": {
       "@context": {

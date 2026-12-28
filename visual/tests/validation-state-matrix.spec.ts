@@ -174,6 +174,32 @@ for (const depth of [1, 3, 6]) {
   });
 }
 
+test('stored labels on blank choices block saving until each answer is selected', async ({ page }) => {
+  const radio = { '@value': null, 'rdfs:label': 'Alpha' };
+  const list = { '@value': null, 'rdfs:label': 'Red' };
+  await page.route('**/fixtures/02-choices-selected-instance.json', async (route) => {
+    const source = await route.fetch();
+    await route.fulfill({ json: { ...(await source.json()), _radio: radio, _single_list: list } });
+  });
+  await open(page, '02-choices', undefined, '02-choices-selected-instance');
+  const report = () => page.evaluate(() => document.querySelector('cedar-embeddable-editor')!.dataQualityReport);
+  const opened = await report();
+  expect(opened).toMatchObject({ structurallyValid: false, canSave: false });
+  expect(opened.problems.filter((p) => p.code === 'valueShape').map((p) => p.path)).toEqual([
+    ['_radio'],
+    ['_single_list'],
+  ]);
+  expect(await currentMetadata(page)).toMatchObject({ _radio: radio, _single_list: list });
+  await page.locator('mat-radio-button').filter({ hasText: 'Alpha' }).locator('label').click();
+  expect((await report()).canSave).toBe(false);
+  await page.locator('mat-select').first().click();
+  await page.getByRole('option', { name: 'Red', exact: true }).click();
+  await expect.poll(async () => (await report()).canSave).toBe(true);
+  const repaired = await currentMetadata(page);
+  expect(repaired._radio).toEqual({ '@value': 'Alpha' });
+  expect(repaired._single_list).toEqual({ '@value': 'Red' });
+});
+
 test('offers no save of an instance whose template has never been saved', async ({ page }) => {
   // Only a saved template has an identifier, so an instance of an unsaved one names no template.
   // Neither writer can write it, and the host receives the empty object as its metadata.

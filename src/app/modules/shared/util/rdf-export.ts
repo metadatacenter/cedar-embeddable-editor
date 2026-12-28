@@ -269,6 +269,8 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
     if ('@id' in node) throw new Error('An RDF field cannot contain both @id and @value.');
     if (Array.isArray(node['@type']) && node['@type'].length > 1)
       throw new Error('An RDF literal has at most one datatype.');
+    if (node['@value'] !== null && node['@language'] === null)
+      throw new Error('Omit @language when the language is unknown.');
     if (node['@value'] === null && !isEmptyField(node))
       throw new Error('A null literal carries metadata RDF would discard.');
   }
@@ -352,6 +354,17 @@ const assertIri = (iri: string): void => {
   }
 };
 
+// Match the Java writer's 16 significant digits. jsonld.js tests for a decimal point
+// in String(value), which makes 1e-8 an integer and silently turns it into zero.
+const xsd = 'http://www.w3.org/2001/XMLSchema#';
+const scientificOptions = {
+  notation: 'scientific',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 15,
+  roundingMode: 'halfEven',
+} as const;
+const scientific = new Intl.NumberFormat('en-US', scientificOptions);
+
 /**
  * Processors have URI-only checks and jsonld.js rewrites string-valued xsd:double literals.
  * After expansion, validate every IRI and temporarily replace it with an opaque absolute IRI.
@@ -380,7 +393,16 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
     if (Array.isArray(node)) return node.map(walk);
     if (!isObject(node)) return node;
     const result: JsonObject = {};
+    const numeric = node['@value'];
+    if (typeof numeric === 'number') {
+      if (!Number.isFinite(numeric)) throw new Error('RDF requires a finite JSON number.');
+      const datatype = node['@type'];
+      const useExponent = !Number.isInteger(numeric) || Math.abs(numeric) >= 1e21 || datatype === xsd + 'double';
+      result['@value'] = useExponent ? scientific.format(numeric || 0) : String(numeric);
+      result['@type'] = protect(datatype ?? xsd + (useExponent ? 'double' : 'integer'));
+    }
     for (const [key, value] of Object.entries(node)) {
+      if (typeof numeric === 'number' && (key === '@value' || key === '@type')) continue;
       if (key === '@value' || key === '@language') {
         result[key] = value;
         continue;
@@ -388,19 +410,7 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
       if (key === '@index' || key === '@direction' || key === '@json')
         throw new Error('RDF export cannot preserve ' + key + '.');
       if (key === '@id' || key === '@type') {
-        // Numeric values still need the processor's datatype-specific numeric conversion.
-        result[key] =
-          key === '@type' && typeof node['@value'] === 'number'
-            ? value
-            : Array.isArray(value)
-              ? value.map(protect)
-              : protect(value);
-        if (key === '@type' && typeof node['@value'] === 'number') {
-          (Array.isArray(value) ? value : [value]).forEach((type) => {
-            if (typeof type !== 'string') throw new Error('Invalid datatype.');
-            assertIri(type);
-          });
-        }
+        result[key] = Array.isArray(value) ? value.map(protect) : protect(value);
       } else {
         if (key.startsWith('@') && !['@graph', '@list', '@reverse', '@included'].includes(key))
           throw new Error('Unsupported expanded RDF keyword: ' + key);

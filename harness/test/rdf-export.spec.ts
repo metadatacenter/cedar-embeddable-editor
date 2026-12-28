@@ -531,6 +531,35 @@ describe('what an instance must be to convert', () => {
     expect(object(P + 'count')).toMatchObject({ value: '3', datatype: { value: XSD + 'integer' } });
   });
 
+  it.each([
+    [1e-8, '1.0E-8'],
+    [-1e-7, '-1.0E-7'],
+    [-1e21, '-1.0E21'],
+    [123.45678901234565, '1.234567890123456E2'],
+  ] as const)('retains %s as a double', async (value, expected) => {
+    const [quad] = fromNQuads(
+      await toNQuads({ '@context': { Count: P + 'count' }, '@id': ID, Count: { '@value': value } }),
+    );
+    expect(quad.object).toMatchObject({ value: expected, datatype: { value: XSD + 'double' } });
+  });
+
+  it('preserves an explicit float datatype on an integral number', async () => {
+    const [quad] = fromNQuads(
+      await toNQuads({
+        '@context': { ...PREFIXES, Count: P + 'count' },
+        '@id': ID,
+        Count: { '@value': 120, '@type': 'xsd:float' },
+      }),
+    );
+    expect(quad.object).toMatchObject({ value: '120', datatype: { value: XSD + 'float' } });
+  });
+
+  it('refuses an explicit null language on a populated string', async () => {
+    await expect(
+      toNQuads({ '@context': { Title: P + 'title' }, '@id': ID, Title: { '@value': 'text', '@language': null } }),
+    ).rejects.toThrow('@language');
+  });
+
   it('states nothing for an empty literal that names a language', async () => {
     expect(
       await toNQuads({
