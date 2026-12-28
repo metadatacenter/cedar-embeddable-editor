@@ -46,7 +46,7 @@
 .cee-page-indicator {
   display: inline-block;
   width: 6px;
-  height: 6px;
+  aspect-ratio: 1;
   margin-inline-start: ui-tokens.$space-1;
   border-radius: 50%;
   vertical-align: middle;
