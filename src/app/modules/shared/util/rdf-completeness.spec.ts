@@ -584,6 +584,14 @@ describe('RDF graph completeness', () => {
   });
 
   describe('refuses', () => {
+    it('a blank context term even when it maps a populated answer to an IRI', async () => {
+      const json = written();
+      record(json['@context'])[' '] = P + 'blank';
+      json[' '] = { '@value': 'text' };
+      await expect(toNQuads(json as JsonNode)).rejects.toThrow('An RDF context term cannot be blank.');
+      await expect(toTurtle(json as JsonNode, templateJson)).rejects.toThrow('An RDF context term cannot be blank.');
+    });
+
     it('a child whose property IRI the instance does not map', async () => {
       const json = written();
       delete record(json['@context']).Text;

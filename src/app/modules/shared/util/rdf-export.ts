@@ -159,6 +159,9 @@ const enterContext = (context: Json, outer: Scope): { context: Json; scope: Scop
   const definitions = new Map(outer.definitions);
   const renamed: JsonObject = {};
   for (const [term, definition] of Object.entries(context)) {
+    if (term.trim() === '') {
+      throw new Error('An RDF context term cannot be blank.');
+    }
     definitions.set(term, definition);
     if (needsAlias(term, definition, prefixes)) {
       let alias: string;
