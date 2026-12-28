@@ -30,7 +30,7 @@
     "test:ci": "node scripts/test-gate.mjs full",
     "types:public": "tsc -p tsconfig.public-api.json",
     "package:npm:prebuilt": "npm --prefix visual run check:fresh && npm --prefix visual run check:size && npm run types:public && node scripts/stage-npm-package.mjs && npm run check:npm-package && npm run check:readme-examples",
-    "check:npm-package": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-9e2b8e46-$$.xml scripts/npm-package.test.mjs scripts/test-gate.test.mjs && node scripts/check-npm-package.mjs",
+    "check:npm-package": "mkdir -p test-reports && node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test-reports/TEST-node-9e2b8e46-$$.xml scripts/npm-package.test.mjs scripts/stamp-development-version.test.mjs scripts/test-gate.test.mjs && node scripts/check-npm-package.mjs",
     "lint": "ng lint",
     "check:readme-examples": "node scripts/check-readme-examples.mjs"
   },
