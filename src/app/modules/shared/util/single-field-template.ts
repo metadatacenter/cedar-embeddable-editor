@@ -124,7 +124,8 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
 
   const deployment = field.createDeploymentBuilder(SINGLE_FIELD_PROPERTY);
   if (deployment instanceof AbstractFieldChildDeploymentInfoBuilder) {
-    deployment.withRequiredValue(required);
+    // A populated field needs a predicate even when only the wrapper uses it.
+    deployment.withRequiredValue(required).withIri('urn:cedar:cee:single-field-property');
   }
   /*
    * Added to the built template rather than through the builder's own `addChild`,

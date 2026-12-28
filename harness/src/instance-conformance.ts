@@ -29,6 +29,40 @@ export const readStoredTemplate = (template: object): Template => {
 };
 
 /**
+ * Reproduce the repository's assignment of property IRIs to newly named attributes
+ * before validation. Only a declared attribute group may supply a new name. Keep
+ * existing terms, including invalid ones, for the validator to judge.
+ */
+export const withServerAssignedAttributeIris = (template: object, instance: object): JsonNode => {
+  const copy = structuredClone(instance) as JsonNode;
+  let sequence = 0;
+  const record = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === 'object' && !Array.isArray(value);
+  const visit = (schema: unknown, node: unknown): void => {
+    if (!record(schema) || !record(schema.properties) || !record(node)) return;
+    const context = node['@context'];
+    for (const [key, declared] of Object.entries(schema.properties)) {
+      if (!record(declared)) continue;
+      const child = declared.type === 'array' ? declared.items : declared;
+      if (!record(child)) continue;
+      const value = node[key];
+      if (record(child._ui) && child._ui.inputType === 'attribute-value') {
+        if (!record(context) || !Array.isArray(value)) continue;
+        for (const name of value) {
+          if (typeof name === 'string' && name.trim() && !Object.hasOwn(context, name)) {
+            context[name] = `urn:cedar:test:attribute:${++sequence}`;
+          }
+        }
+      } else if (child['@type'] === 'https://schema.metadatacenter.org/core/TemplateElement') {
+        for (const occurrence of Array.isArray(value) ? value : [value]) visit(child, occurrence);
+      }
+    }
+  };
+  visit(template, copy);
+  return copy;
+};
+
+/**
  * Validate through the TypeScript model's semantic instance validator.
  *
  * This catches CEDAR-level differences that are not conveniently expressed by
@@ -48,7 +82,7 @@ export const validateWithModel = (template: object, instance: object): Conforman
   const parsedInstance = CedarReaders.json()
     .getFebruary2024()
     .getTemplateInstanceReader()
-    .readFromObject(instance as JsonNode).instance;
+    .readFromObject(withServerAssignedAttributeIris(template, instance)).instance;
 
   const result = InstanceValidator.validate(parsedInstance, parsedTemplate, template as JsonNode);
   return {

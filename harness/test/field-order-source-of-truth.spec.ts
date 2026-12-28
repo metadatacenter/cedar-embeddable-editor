@@ -9,8 +9,8 @@
  *   - JSON names the order explicitly in `_ui.order`; the `properties` object is
  *     an (unordered) map. So the authoritative signal is `_ui.order`, and a
  *     property present in `properties` but absent from `_ui.order` is a state
- *     JSON can express. The reader resolves it in favour of `_ui.order`: the
- *     orphan is dropped, with a recorded `jtr08` comparison error.
+ *     JSON can express. The reader reports `jtr08` and appends the missing
+ *     child after the ordered children so its definition survives conversion.
  *   - YAML has no `_ui.order`; `children` is a sequence, so order *is* list
  *     position. Reordering the sequence reorders the form — there is no second
  *     signal to disagree with, and the mismatch state above is inexpressible.
@@ -87,10 +87,10 @@ describe('JSON: _ui.order is authoritative over properties key order', () => {
   });
 });
 
-describe('JSON: a property missing from _ui.order is dropped, with an error', () => {
+describe('JSON: a property missing from _ui.order is appended, with an error', () => {
   // `_beta` stays in `properties` (and is stripped from `required`, so the only
   // discrepancy is properties-vs-order) but is removed from `_ui.order`. The
-  // reader trusts `_ui.order`: `_beta` never enters the children list.
+  // reader preserves the explicit order before recovering `_beta`.
   const order = baselineJson._ui.order.filter((k: string) => k !== '_beta');
   const required = (baselineJson.required ?? []).filter((k: string) => k !== '_beta');
   const json = { ...baselineJson, _ui: { ...baselineJson._ui, order }, required };
@@ -98,9 +98,9 @@ describe('JSON: a property missing from _ui.order is dropped, with an error', ()
   const result = CedarReaders.json().getStrict().getTemplateReader().readFromString(JSON.stringify(json));
   const out = emitted(result.template);
 
-  it('drops the orphaned child from both order and properties', () => {
-    expect(out._ui.order).toEqual(['_alpha', '_gamma']);
-    expect(childProps(out)).not.toContain('_beta');
+  it('retains the unlisted child after the two ordered children', () => {
+    expect(out._ui.order).toEqual(['_alpha', '_gamma', '_beta']);
+    expect(childProps(out)).toContain('_beta');
   });
 
   it('records a jtr08 "missing from order" comparison error', () => {

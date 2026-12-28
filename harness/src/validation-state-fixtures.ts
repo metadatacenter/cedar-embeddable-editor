@@ -26,6 +26,7 @@ export function draftTemplate(depth: number, type: 'duration' | 'temporal' | 'at
       // An attribute-value field starts with no rows, since no template may require
       // attributes; a test that needs an unnamed row adds one, as a user would.
       const deployment = field.createDeploymentBuilder('_f').withLabel('f');
+      if (type !== 'attrValue') deployment.withIri('https://example.org/properties/f');
       builder.addChild(field, deployment.build());
     } else {
       builder.addChild(
@@ -33,6 +34,7 @@ export function draftTemplate(depth: number, type: 'duration' | 'temporal' | 'at
         element
           .createDeploymentBuilder(`_level${level + 1}`)
           .withLabel(`level${level + 1}`)
+          .withIri(`https://example.org/properties/level${level + 1}`)
           .withMultiInstance(true)
           .withMinItems(level + 1 === depth - 1 ? 2 : 1)
           .withMaxItems(5)
@@ -50,6 +52,7 @@ export function draftTemplate(depth: number, type: 'duration' | 'temporal' | 'at
       element!
         .createDeploymentBuilder('_level0')
         .withLabel('level0')
+        .withIri('https://example.org/properties/level0')
         .withMultiInstance(true)
         .withMinItems(depth === 1 ? 2 : 1)
         .withMaxItems(5)

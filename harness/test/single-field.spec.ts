@@ -113,6 +113,13 @@ const sampleValue = (kind: FieldKind): CedarEmbeddableFieldValue | null => {
 };
 
 describe('a field artifact, wrapped in the smallest template that holds it', () => {
+  it('maps the synthetic value to a property IRI', () => {
+    const { source } = templateForField(fieldArtifact(FIELD_KINDS[0]), false);
+    expect(source).toHaveProperty(['properties', '@context', 'properties', SINGLE_FIELD_PROPERTY, 'enum'], [
+      'urn:cedar:cee:single-field-property',
+    ]);
+  });
+
   it.each(FIELD_KINDS.map((kind) => [kind.key, kind] as const))('renders %s as one component', (_key, kind) => {
     const { messages, children } = mount(fieldArtifact(kind));
 

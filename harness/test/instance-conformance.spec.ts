@@ -3,7 +3,17 @@ import { CARDINALITIES, FIELD_KINDS, repeatingMinimum } from '../src/axes';
 import { asSaved, corpusTemplates } from '../src/corpus';
 import { buildTemplate } from '../src/generate';
 import { CeeDriver } from '../src/driver';
-import { validateWithModel } from '../src/instance-conformance';
+import { validateWithModel, withServerAssignedAttributeIris } from '../src/instance-conformance';
+
+it('assigns only new attribute terms and leaves the submitted document intact', () => {
+  const group = { type: 'array', items: { _ui: { inputType: 'attribute-value' } } };
+  const template = { properties: { attributes: group, ordinary: { type: 'array' } } };
+  const context = { assigned: 'https://example.org/assigned', invalid: '' };
+  const submitted = { '@context': context, attributes: ['assigned', 'fresh', 'invalid'], ordinary: ['other'] };
+  const stored = withServerAssignedAttributeIris(template, submitted);
+  expect(stored['@context']).toEqual({ ...context, fresh: 'urn:cedar:test:attribute:1' });
+  expect(context).toEqual({ assigned: 'https://example.org/assigned', invalid: '' });
+});
 
 /**
  * Does what CEE emits satisfy the template it came from?
@@ -123,7 +133,8 @@ describe('a populated template', () => {
  *
  * Judged against the stored template, as the server judges an instance, and CEE's
  * save decision reads the same document. Template 003 was written to trigger
- * validation errors: its `required` names two children it does not declare, and its
+ * validation errors. Its `required` names an undeclared child, its order omits
+ * the declared TextfieldChildExtra so its recovered answer fails validation, and its
  * `@context` schema gives `rdfs` a value the instance's context cannot take. Template
  * 029 gives each language field, a list whose value CEE writes as `@value`, the
  * stored shape of an IRI-valued field: `@id`, `@type` and `rdfs:label`, and no
@@ -133,9 +144,9 @@ const REFUSED_BY_STORED_TEMPLATE = new Map<string, string[]>([
   [
     '003',
     [
+      'valueShape at /TextfieldChildExtra',
       'valueShape at /@context/rdfs',
       'missingProperty at /TextfieldRequired',
-      'missingProperty at /TextfieldChildExtra',
     ],
   ],
   [
