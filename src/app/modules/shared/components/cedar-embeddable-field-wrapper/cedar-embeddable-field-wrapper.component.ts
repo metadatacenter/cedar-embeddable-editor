@@ -361,6 +361,9 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
       return null;
     }
 
+    // The wrapper needs a predicate in its context for validation. A standalone
+    // field has no parent-supplied property to display in its title row.
+    component.propertyIri = null;
     const decision = decideComponentRender(component);
     if (decision.kind === 'field') {
       return { dataContext, handlerContext, component, valueComponent: decision.component, required };
