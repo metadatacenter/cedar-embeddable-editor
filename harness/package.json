@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Headless generative test harness for the CEDAR Embeddable Editor domain layer",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "test": "vitest run",
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/lodash-es": "^4.17.12",
-    "@types/node": "^24.13.4",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "ajv-draft-04": "^1.0.0",
     "ajv-formats": "^3.0.1",

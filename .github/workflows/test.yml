@@ -63,13 +63,13 @@ jobs:
       # ^24.15.0 || >=26", so this is where it moved, as the previous note said it
       # would have to.
       #
-      # 24, not 22, of the two the range allows: 24 is the active LTS and 22 is in
-      # maintenance, so this is the version with the longer life rather than the
-      # smaller number. 26 does not exist yet.
-      - name: Use Node.js 24
+      # 26 is the newest line the range allows. It has been the active LTS since
+      # October 2026, while 24 and 22 are in maintenance, so it is the version with
+      # the longest life.
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -136,10 +136,10 @@ jobs:
         with:
           path: cedar-embeddable-editor
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -210,10 +210,10 @@ jobs:
           name: cee-production-dist
           path: cedar-embeddable-editor/dist
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -274,10 +274,10 @@ jobs:
       - name: Check out CEE
         uses: actions/checkout@v7
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
 
       - name: Collect all four shard reports
         uses: actions/download-artifact@v8
@@ -301,10 +301,10 @@ jobs:
           ref: develop
           path: cedar-component-demo
 
-      - name: Use Node 24
+      - name: Use Node 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: cedar-component-demo/*/package-lock.json
 
@@ -376,10 +376,10 @@ jobs:
         with:
           path: cedar-embeddable-editor
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
 
       - name: Restore the staged npm package
         uses: actions/download-artifact@v8

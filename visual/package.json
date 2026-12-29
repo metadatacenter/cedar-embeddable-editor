@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Visual regression baseline for the CEDAR Embeddable Editor web component",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "bundle": "node make-bundle.mjs",

@@ -4,7 +4,7 @@
   "license": "BSD-2-Clause",
   "version": "2.0.55-dev.20261229.d4c45fb0",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "ng": "ng",
@@ -67,7 +67,7 @@
     "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261228.200d93fe",
     "@types/jsonld": "^1.5.15",
     "@types/n3": "^1.26.4",
-    "@types/node": "^24.9.2",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.8.0",
     "chokidar": "^6.0.0",
