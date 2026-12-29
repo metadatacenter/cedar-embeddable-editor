@@ -9,7 +9,7 @@
  * environment drift. No npm dependency: `npx serve` would add one.
  */
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, extname, resolve, sep } from 'node:path';
 
@@ -70,13 +70,15 @@ const server = createServer(async (req, res) => {
   let cached = cache.get(target);
   if (cached === undefined) {
     try {
-      let info = await stat(target);
       let file = target;
-      if (info.isDirectory()) {
+      let body;
+      try {
+        body = await readFile(file);
+      } catch (error) {
+        if (error.code !== 'EISDIR') throw error;
         file = join(target, 'index.html');
-        info = await stat(file);
+        body = await readFile(file);
       }
-      const body = await readFile(file);
       cached = {
         body,
         type: TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',

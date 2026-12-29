@@ -21,7 +21,7 @@ env:
 
 jobs:
   rdf:
-    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@develop
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@5dc7c6fb49917711966008b7356f1fa74b8816bb
 
   prepare:
     # arm64 Linux, because the visual suite runs inside Playwright's own container
