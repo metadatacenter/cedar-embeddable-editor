@@ -226,7 +226,7 @@ $_colors: (
   // CEDAR contract. Choice rows are 28px; hit areas stay within each option row.
   @include mat.form-field-overrides(
     (
-      container-height: 48px,
+      container-height: tokens.$control-height-default + tokens.$space-3,
       container-vertical-padding: tokens.$space-3,
       filled-label-display: none,
       filled-with-label-container-padding-top: tokens.$space-3,

@@ -1,3 +1,4 @@
+@use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 @use '@org.metadatacenter/cedar-design-tokens/patterns';
 @use 'cee-layout' as layout;
@@ -75,7 +76,7 @@
   display: inline-flex;
   flex: 0 0 24px;
   width: 24px;
-  height: 18px;
+  height: spacing.$property-slot;
   align-items: center;
   justify-content: flex-start;
 }
