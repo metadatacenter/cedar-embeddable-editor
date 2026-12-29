@@ -223,7 +223,7 @@ const expectSaidOnce = async (page: Page, message: string): Promise<void> => {
 test.describe('changes an action makes to the form', () => {
   const pager = (page: Page): Locator => component(page, 'paged_no_instances').locator('app-cedar-multi-pager');
 
-  test('adding, copying and deleting an occurrence each say which and how many, and focus stays put', async ({
+  test('adding, copying and deleting an occurrence each say which and how many, and delete moves focus off delete', async ({
     page,
   }) => {
     await open(page, '12-render-decision');
@@ -241,12 +241,25 @@ test.describe('changes an action makes to the form', () => {
     await expectSaidOnce(page, 'paged_no_instances: copy added as instance 2 of 2');
     await expect(copy).toBeFocused();
 
+    await listen(page);
+    await copy.press('Enter');
+    await expectSaidOnce(page, 'paged_no_instances: copy added as instance 3 of 3');
+    // Reaching maxItems disables Copy; focus moves to the active occurrence chip instead of Delete.
+    await expect(pager(page).getByRole('option', { name: '3', exact: true })).toBeFocused();
+
     const remove = pager(page).getByRole('button', { name: 'Delete current', exact: true });
     await listen(page);
     await remove.focus();
     await remove.press('Enter');
+    await expectSaidOnce(page, 'paged_no_instances: instance 3 deleted, 2 left');
+    await expect(pager(page).getByRole('option', { name: '2', exact: true })).toBeFocused();
+    await expect(page.locator('.mat-mdc-tooltip-surface', { hasText: 'Delete current' })).toBeHidden();
+
+    await listen(page);
+    await remove.focus();
+    await remove.press('Enter');
     await expectSaidOnce(page, 'paged_no_instances: instance 2 deleted, 1 left');
-    await expect(remove).toBeFocused();
+    await expect(add).toBeFocused();
   });
 
   test("an occurrence added to an element is announced in the form's language", async ({ page }) => {

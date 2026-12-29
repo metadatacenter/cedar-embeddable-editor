@@ -351,7 +351,7 @@ describe('CedarMultiPagerComponent', () => {
         addBtn,
         copyBtn,
         deleteBtn,
-        activeChip: root.querySelector<HTMLElement>('[role="option"][aria-selected="true"]'),
+        chips: Array.from(root.querySelectorAll<HTMLElement>('[role="option"]')),
         cleanup: () => root.remove(),
       };
     };
@@ -365,7 +365,7 @@ describe('CedarMultiPagerComponent', () => {
         pager.clickedDelete(dom.actions, deleteTip);
 
         expect(deleteTip.hide).toHaveBeenCalledOnce();
-        expect(document.activeElement).toBe(dom.activeChip);
+        expect(document.activeElement).toBe(dom.chips[0]);
       } finally {
         dom.cleanup();
       }
@@ -393,7 +393,7 @@ describe('CedarMultiPagerComponent', () => {
         dom.addBtn.focus();
         pager.clickedAdd(dom.actions);
 
-        expect(document.activeElement).toBe(dom.activeChip);
+        expect(document.activeElement).toBe(dom.chips[1]);
         expect(document.activeElement).not.toBe(dom.deleteBtn);
       } finally {
         dom.cleanup();

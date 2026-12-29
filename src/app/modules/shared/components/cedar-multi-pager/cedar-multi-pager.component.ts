@@ -254,10 +254,15 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
       .schedule(
         () => {
           const pagerRoot = actionsHost.parentElement;
+          const chips = pagerRoot?.querySelectorAll<HTMLElement>(
+            'mat-chip-listbox [role="option"]:not([aria-disabled="true"])',
+          );
           const activeChip =
+            chips?.[(this.currentMultiInfo?.currentIndex ?? 0) - this.firstIndex] ??
             pagerRoot?.querySelector<HTMLElement>(
               'mat-chip-listbox [role="option"][aria-selected="true"]:not([aria-disabled="true"])',
-            ) ?? pagerRoot?.querySelector<HTMLElement>('mat-chip-listbox [role="option"]:not([aria-disabled="true"])');
+            ) ??
+            chips?.[0];
           const safeAction = actionsHost.querySelector<HTMLButtonElement>(
             'button:not([disabled]):not([data-pager-action="delete"])',
           );
