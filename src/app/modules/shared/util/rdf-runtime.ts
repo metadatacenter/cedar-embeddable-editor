@@ -1,5 +1,5 @@
-import jsonld from 'jsonld';
-import { DataFactory, Parser, Writer } from 'n3';
-
-/** Standalone scripts carry only the RDF exports they use, with no extra asset requirement. */
-export const loadRdfRuntime = async () => ({ jsonld, DataFactory, Parser, Writer });
+/**
+ * Initialize the JSON-LD and N3 codecs on the first RDF download. The standalone
+ * packager folds this import into the same script, so no extra request is needed.
+ */
+export const loadRdfRuntime = () => import('./rdf-codecs');

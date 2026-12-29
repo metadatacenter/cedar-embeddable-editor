@@ -173,6 +173,20 @@ describe('produceBundle', () => {
     }
   });
 
+  it('initializes a deferred export only on demand and keeps it in the single file', async () => {
+    const dist = esbuildDist();
+    const browser = join(dist, 'browser');
+    writeFileSync(join(browser, 'main-7BQ3XKZA.js'), "window.download = () => import('./codec.js');");
+    writeFileSync(join(browser, 'codec.js'), 'window.loads++; export const value = 42;');
+    const { bundle } = await produceBundle(dist);
+    const window = { loads: 0 };
+    new Function('window', bundle.toString())(window);
+    assert.equal(window.loads, 0);
+    assert.equal((await window.download()).value, 42);
+    assert.equal((await window.download()).value, 42);
+    assert.equal(window.loads, 1);
+  });
+
   it('produces an esbuild-shaped artifact that actually evaluates', async () => {
     const { bundle } = await produceBundle(esbuildDist());
     // The chunk contributes 41 and the entry adds 1. If the import graph were
