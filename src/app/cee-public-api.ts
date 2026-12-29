@@ -455,6 +455,15 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
   set templateAndInstanceObject(value: CeeTemplateAndInstance | null);
 
   /**
+   * Host-owned instance name (`schema:name`), kept in sync for exports (`currentMetadata`,
+   * `currentMetadataYaml`, and the download menu's contents and filenames). May be reassigned as
+   * the user edits a host-owned name control; empty/whitespace values and `null` clear any pending
+   * override without blanking a loaded instance's name.
+   */
+  get instanceName(): string | null;
+  set instanceName(value: string | null);
+
+  /**
    * Host callbacks, which may be replaced or cleared with `null`: the last one assigned receives.
    *
    * Set-once protects the inputs that decide what the editor *is*, because the same

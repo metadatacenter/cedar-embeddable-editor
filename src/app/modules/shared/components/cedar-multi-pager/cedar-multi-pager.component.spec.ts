@@ -1,4 +1,6 @@
+// @vitest-environment jsdom
 import { ModelDrafts } from 'cedar-model-typescript-library';
+import type { MatTooltip } from '@angular/material/tooltip';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DestroyRef } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
@@ -308,6 +310,94 @@ describe('CedarMultiPagerComponent', () => {
 
       expect(pager.getInstanceCount()).toBe(2);
       expect(pager.pageNumbers).toEqual([0, 1]);
+    });
+  });
+
+  describe('focus after actions', () => {
+    const mountPagerDom = ({
+      withChips = true,
+      addDisabled = false,
+      copyDisabled = false,
+      deleteDisabled = false,
+    } = {}) => {
+      const root = document.createElement('div');
+      if (withChips) {
+        const list = document.createElement('mat-chip-listbox');
+        const chip1 = document.createElement('mat-chip-option');
+        chip1.setAttribute('role', 'option');
+        chip1.setAttribute('aria-selected', 'true');
+        chip1.tabIndex = 0;
+        const chip2 = document.createElement('mat-chip-option');
+        chip2.setAttribute('role', 'option');
+        chip2.setAttribute('aria-selected', 'false');
+        chip2.tabIndex = -1;
+        list.append(chip1, chip2);
+        root.append(list);
+      }
+      const actions = document.createElement('div');
+      const addBtn = document.createElement('button');
+      addBtn.disabled = addDisabled;
+      const copyBtn = document.createElement('button');
+      copyBtn.disabled = copyDisabled;
+      const deleteBtn = document.createElement('button');
+      deleteBtn.setAttribute('data-pager-action', 'delete');
+      deleteBtn.disabled = deleteDisabled;
+      actions.append(addBtn, copyBtn, deleteBtn);
+      root.append(actions);
+      document.body.append(root);
+      return {
+        root,
+        actions,
+        addBtn,
+        copyBtn,
+        deleteBtn,
+        activeChip: root.querySelector<HTMLElement>('[role="option"][aria-selected="true"]'),
+        cleanup: () => root.remove(),
+      };
+    };
+
+    it('hides the delete tooltip and moves focus to the active chip when multiple occurrences remain', () => {
+      const { pager } = makePager({ occurrences: 3, minItems: 0 });
+      const dom = mountPagerDom({ withChips: true });
+      const deleteTip = { hide: vi.fn() } as unknown as MatTooltip;
+      try {
+        dom.deleteBtn.focus();
+        pager.clickedDelete(dom.actions, deleteTip);
+
+        expect(deleteTip.hide).toHaveBeenCalledOnce();
+        expect(document.activeElement).toBe(dom.activeChip);
+      } finally {
+        dom.cleanup();
+      }
+    });
+
+    it('moves focus off Delete onto the non-destructive Add button when chips are hidden after deleting', () => {
+      const { pager } = makePager({ occurrences: 2, minItems: 0 });
+      const dom = mountPagerDom({ withChips: false });
+      const deleteTip = { hide: vi.fn() } as unknown as MatTooltip;
+      try {
+        dom.deleteBtn.focus();
+        pager.clickedDelete(dom.actions, deleteTip);
+
+        expect(deleteTip.hide).toHaveBeenCalledOnce();
+        expect(document.activeElement).toBe(dom.addBtn);
+      } finally {
+        dom.cleanup();
+      }
+    });
+
+    it('does not move focus onto the destructive Delete button when Add reaches maxItems', () => {
+      const { pager } = makePager({ occurrences: 1, maxItems: 2 });
+      const dom = mountPagerDom({ withChips: true, addDisabled: true, copyDisabled: true, deleteDisabled: false });
+      try {
+        dom.addBtn.focus();
+        pager.clickedAdd(dom.actions);
+
+        expect(document.activeElement).toBe(dom.activeChip);
+        expect(document.activeElement).not.toBe(dom.deleteBtn);
+      } finally {
+        dom.cleanup();
+      }
     });
   });
 

@@ -218,7 +218,7 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     this.recomputeNumbers();
     if (added) this.announce('Multi.InstanceAdded');
     this.scheduleViewSync();
-    if (!this.isEnabledAdd()) this.restoreActionFocus(actionsHost);
+    if (!this.isEnabledAdd()) this.restorePagerFocus(actionsHost, false);
   }
 
   clickedCopy(actionsHost?: HTMLElement): void {
@@ -226,12 +226,13 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
     this.recomputeNumbers();
     if (added) this.announce('Multi.InstanceCopied');
     this.scheduleViewSync();
-    if (!this.isEnabledCopy()) this.restoreActionFocus(actionsHost);
+    if (!this.isEnabledCopy()) this.restorePagerFocus(actionsHost, false);
   }
 
-  clickedDelete(actionsHost?: HTMLElement): void {
+  clickedDelete(actionsHost?: HTMLElement, deleteTip?: MatTooltip): void {
     const deleted = (this.currentMultiInfo?.currentIndex ?? 0) + 1;
     if (!this.handlerContext.deleteMultiInstance(this.component)) return;
+    deleteTip?.hide();
     this.recomputeNumbers();
     this.announce('Multi.InstanceDeleted', deleted);
     this.scheduleAfterRender(() => {
@@ -240,17 +241,30 @@ export class CedarMultiPagerComponent implements OnInit, OnDestroy {
         this.activeComponentRegistry.updateViewToModel(this.component, this.handlerContext);
       }
     });
-    if (!this.isEnabledDelete()) this.restoreActionFocus(actionsHost);
+    this.restorePagerFocus(actionsHost, true);
   }
 
-  /** Keep keyboard focus inside the pager when an Add/Copy/Delete activation disables its own trigger. */
-  private restoreActionFocus(actionsHost?: HTMLElement): void {
+  /**
+   * Move keyboard focus to a non-destructive pager control after an action disables its trigger
+   * or deletes an occurrence (preferring the active occurrence chip after delete).
+   */
+  private restorePagerFocus(actionsHost: HTMLElement | undefined, preferChip: boolean): void {
     if (!actionsHost) return;
     void this.renderScheduler
       .schedule(
         () => {
-          const next = actionsHost.querySelector<HTMLButtonElement>('button:not([disabled])');
-          next?.focus({ preventScroll: true });
+          const pagerRoot = actionsHost.parentElement;
+          const activeChip =
+            pagerRoot?.querySelector<HTMLElement>(
+              'mat-chip-listbox [role="option"][aria-selected="true"]:not([aria-disabled="true"])',
+            ) ?? pagerRoot?.querySelector<HTMLElement>('mat-chip-listbox [role="option"]:not([aria-disabled="true"])');
+          const safeAction = actionsHost.querySelector<HTMLButtonElement>(
+            'button:not([disabled]):not([data-pager-action="delete"])',
+          );
+          const fallback = actionsHost.querySelector<HTMLButtonElement>('button:not([disabled])');
+          (preferChip ? (activeChip ?? safeAction ?? fallback) : (safeAction ?? activeChip ?? fallback))?.focus({
+            preventScroll: true,
+          });
         },
         `pager-focus:${this.component.path.join('/')}`,
       )

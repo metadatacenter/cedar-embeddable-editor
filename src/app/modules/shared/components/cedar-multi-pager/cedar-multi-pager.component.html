@@ -78,11 +78,12 @@
           <button
             mat-icon-button
             type="button"
+            data-pager-action="delete"
             [disabled]="!isEnabledDelete()"
             (focus)="showActionTip($event, deleteTip)"
             (blur)="deleteTip.hide()"
             [attr.aria-label]="'Multi.DeleteCurrent' | translate"
-            (click)="clickedDelete(pagerActions)"
+            (click)="clickedDelete(pagerActions, deleteTip)"
           >
             <mat-icon cedarIcon="delete"></mat-icon>
           </button>
