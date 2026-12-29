@@ -18,6 +18,23 @@ const scenarios: Record<string, (page: Page) => Promise<void>> = {
   'read-only-form': async (page: Page) => {
     await open(page, '17-real-flat', 'readonly');
   },
+  tooltip: async (page: Page) => {
+    await open(page, '01-input-types');
+    await page
+      .getByRole('img', { name: /^Property IRI: / })
+      .first()
+      .hover();
+    await expect(page.locator('.mat-mdc-tooltip-surface')).toBeVisible();
+  },
+  'term-value': async (page: Page) => {
+    await open(page, '04-controlled-terms', 'readonly', '04-controlled-terms-instance');
+  },
+  specification: async (page: Page) => {
+    await open(page, '02-choices', 'readonly');
+  },
+  'stored-problems': async (page: Page) => {
+    await open(page, '26-stored-problems', undefined, '26-stored-problems-instance');
+  },
 };
 for (const { surface, state, width, title } of surfaceCases(registry, scenarios))
   test(title, async ({ page }, testInfo) => {

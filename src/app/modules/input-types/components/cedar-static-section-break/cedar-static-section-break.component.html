@@ -31,3 +31,6 @@
 @if (hasHelpText && !readOnlyMode) {
   <span class="cdk-visually-hidden" [attr.lang]="textLanguage">{{ component.labelInfo.description }}</span>
 }
+@if (hasHelpText && readOnlyMode) {
+  <p class="section-break-description" [attr.lang]="textLanguage">{{ component.labelInfo.description }}</p>
+}

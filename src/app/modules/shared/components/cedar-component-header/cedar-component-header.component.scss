@@ -57,6 +57,17 @@
 }
 
 /*
+ * The word after a recommended field's label. It is secondary text, smaller and lighter than the
+ * label, so it reads as a note about the field and not as part of its name.
+ */
+.recommended-mark {
+  margin-inline-start: tokens.$space-1;
+  color: tokens.$text-muted;
+  font-size: tokens.$font-size-small;
+  font-weight: var(--cedar-font-weight-regular, #{tokens.$font-weight-regular});
+}
+
+/*
  * Every field gets the same alignment slot. Type icons take the icon role like every other glyph;
  * external-authority marks retain their identity.
  */

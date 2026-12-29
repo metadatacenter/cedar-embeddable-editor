@@ -21,7 +21,7 @@ const containing = (text: string): RegExp => new RegExp(text.replace(/[.*+?^${}(
  */
 const LABELLED_BY_HEADING =
   ':is(input[matinput], textarea[matinput]):not([style*="display: none"]):not(mat-form-field:has(mat-label) *),' +
-  ' mat-select, mat-radio-group, form[role="group"], .cee-time-picker[role="group"]';
+  ' mat-select, mat-radio-group, .form-container[role="group"], .cee-time-picker[role="group"]';
 
 async function fieldsWithControls(page: Page): Promise<{ label: string; controls: Locator[] }[]> {
   const fields = page.locator('cedar-embeddable-editor').locator('.non-iterable-component');

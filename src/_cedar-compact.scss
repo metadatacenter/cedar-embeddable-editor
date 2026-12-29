@@ -10,7 +10,7 @@
 // Authoring is an explicit profile; do not assign public host override properties.
 :host([density='authoring']) {
   --_cedar-density-height: #{tokens.$control-height-authoring};
-  --_cedar-density-font: #{tokens.$font-size-small};
+  --_cedar-density-font: #{tokens.$font-size};
   --_cedar-density-line: #{tokens.$control-line-height-authoring};
   --_cedar-density-radius: #{tokens.$radius};
   --_cedar-density-border: #{tokens.$control-border-default};

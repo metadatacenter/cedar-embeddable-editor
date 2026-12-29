@@ -138,6 +138,28 @@ describe('FieldRevealService', () => {
       expect(registry.markRevealed).toHaveBeenCalledWith(components.answer);
     });
 
+    it('focuses the available pager action when an empty repeating element has no input', async () => {
+      const { service, handlerContext, targets, components } = setup({ rows: 0 });
+      const host = targets.get(components.rowsElement)!.host;
+      host.innerHTML = `
+        <button>Help</button>
+        <mat-expansion-panel-header tabindex="0"></mat-expansion-panel-header>
+        <app-cedar-multi-pager><div class="pager-actions">
+          <button disabled>Previous</button><button>Add entry</button>
+        </div></app-cedar-multi-pager>`;
+
+      expect(await service.reveal(handlerContext, { path: ['_rows'] })).toBe(true);
+      expect(document.activeElement).toBe(host.querySelector('.pager-actions button:enabled'));
+    });
+
+    it('reveals a target with no controls without disturbing focus', async () => {
+      const { service, handlerContext, targets, components } = setup();
+      targets.get(components.title)!.host.replaceChildren();
+      const previous = document.activeElement;
+      expect(await service.reveal(handlerContext, { path: ['title'] })).toBe(true);
+      expect(document.activeElement).toBe(previous);
+    });
+
     it('scrolls without motion where the user asks for reduced motion', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
       const { service, handlerContext, targets, components } = setup();

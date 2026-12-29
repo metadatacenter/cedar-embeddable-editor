@@ -1,6 +1,5 @@
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/controls';
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '../../../../../styles-common' as common;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
@@ -37,7 +36,7 @@ $identity-text: 72px;
     grid-template-areas: 'logo title provenance' 'actions actions actions';
   }
   align-items: center;
-  gap: ui-tokens.$space-2 ui-tokens.$space-4;
+  gap: tokens.$space-2 tokens.$space-4;
   min-width: 0;
   @include spacing.apply(padding, form-header);
   background: tokens.$surface-raised;
@@ -68,7 +67,7 @@ $identity-text: 72px;
   grid-template-columns: $mark-size $identity-text;
   grid-template-rows: 1fr 1fr;
   @include spacing.apply(gap, compact);
-  column-gap: ui-tokens.$space-2;
+  column-gap: tokens.$space-2;
   min-width: 0;
   color: inherit;
   text-decoration: none;
@@ -87,7 +86,7 @@ $identity-text: 72px;
 
 .cee-name {
   align-self: end;
-  font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
+  font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
   color: tokens.$text-primary;
 }
 
@@ -111,14 +110,14 @@ $identity-text: 72px;
   color: tokens.$text-title;
   /* The one fluid step in CEE: a title scales with the container, in px. */
   font-size: tokens.$font-size-artifact-title;
-  font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
+  font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
   line-height: tokens.$line-height-heading;
   overflow-wrap: anywhere;
 }
 
 .template-description {
   max-width: 70ch;
-  margin: ui-tokens.$space-2 0 0;
+  margin: tokens.$space-2 0 0;
   color: tokens.$text-muted;
   font-size: tokens.$font-size;
   line-height: tokens.$control-line-height-default;
@@ -142,7 +141,7 @@ $identity-text: 72px;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  gap: ui-tokens.$space-1;
+  gap: tokens.$space-1;
   min-width: 0;
   color: tokens.$text-muted;
   font-size: tokens.$font-size-small;
@@ -157,7 +156,7 @@ $identity-text: 72px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: ui-tokens.$space-2 ui-tokens.$space-4;
+  gap: tokens.$space-2 tokens.$space-4;
 }
 
 .page-break-control {
@@ -193,7 +192,8 @@ $identity-text: 72px;
   @include spacing.apply(margin-inline-end, form-action-alignment);
 }
 
-.template-content {
+.template-content,
+.cee-print-copy {
   display: grid;
   gap: 0;
   min-width: 0;
@@ -210,13 +210,13 @@ $identity-text: 72px;
   }
 
   .template-header-paged {
-    row-gap: ui-tokens.$space-2;
-    padding-block: ui-tokens.$space-3;
+    row-gap: tokens.$space-2;
+    padding-block: tokens.$space-3;
   }
 
   .template-actions {
     border-top: 1px solid tokens.$border-rule;
-    padding-top: ui-tokens.$space-3;
+    padding-top: tokens.$space-3;
   }
 
   /*
@@ -233,15 +233,16 @@ $identity-text: 72px;
   }
 
   .template-header-paged .template-actions {
-    padding-top: ui-tokens.$space-2;
+    padding-top: tokens.$space-2;
   }
 }
 
-@container cee (max-width: 520px) {
-  /*
-   * The identity and the provenance take a row of their own above the title, so the title and its
-   * description have the full width rather than what is left beside a 120px identity.
-   */
+/*
+ * The identity and the provenance take a row of their own above the title, so the title and its
+ * description have the full width rather than what is left between the two. That is less than half of
+ * a designer's preview pane, where a long title ran to six lines.
+ */
+@container cee (max-width: 720px) {
   .template-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: 'logo provenance' 'title title';
@@ -249,7 +250,9 @@ $identity-text: 72px;
       grid-template-areas: 'logo provenance' 'title title' 'actions actions';
     }
   }
+}
 
+@container cee (max-width: 520px) {
   /*
    * The buttons stretch across the column rather than taking its width, so the end margin that
    * aligns their last glyph still moves them.
@@ -306,7 +309,8 @@ $identity-text: 72px;
       border: 0;
     }
   }
-  .template-content {
+  .template-content,
+  .cee-print-copy {
     padding: 0;
   }
 }
@@ -322,5 +326,49 @@ $identity-text: 72px;
     white-space: normal;
     overflow-wrap: anywhere;
     overflow: visible;
+  }
+}
+
+/*
+ * On paper a read-only form gives way to a copy of itself that holds every page and every entry. The
+ * copy is empty until the browser prints, and empty again afterwards. See `PrintCopyService`.
+ */
+.cee-print-copy {
+  display: none;
+}
+
+@media print {
+  .template-content:has(+ .cee-print-copy:not(:empty)),
+  .cee-read-only .template-actions {
+    display: none;
+  }
+  .cee-print-copy:not(:empty) {
+    display: grid;
+  }
+}
+
+.cee-print-copy ::ng-deep {
+  // A field stays on one sheet. An element may be longer than a sheet, so it can break between fields.
+  app-cedar-component-renderer:not(:has(app-cedar-component-renderer)) {
+    break-inside: avoid;
+  }
+  .cee-print-text {
+    // The box's own height is one row, or what the entry on screen last needed.
+    height: auto !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    // Material lets a text area be resized by its class, which this box of text keeps.
+    resize: none;
+  }
+  // It stands in for the pager's chips. Their height, a line of text and 4px on each side, keeps
+  // its row where theirs is, and their trailing margin keeps it off the chevron.
+  .cee-print-entry {
+    display: inline-block;
+    padding-block: tokens.$space-1;
+    margin-block: tokens.$space-1;
+    line-height: tokens.$control-line-height-authoring;
+    margin-inline-end: tokens.$space-2;
+    font-size: tokens.$font-size-small;
+    color: tokens.$text-muted;
   }
 }

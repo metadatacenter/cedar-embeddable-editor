@@ -1,5 +1,5 @@
 import { ControlledInfo } from './info/controlled-info.model';
-import { SpecTermSource, controlledTermSourcesOf } from '../util/field-spec';
+import { SpecTermSource, controlledTermAttributionSourcesOf } from '../util/field-spec';
 import type {
   ConstraintReference,
   ConstraintLinks,
@@ -275,7 +275,7 @@ export function sourceReference(source: SpecTermSource): ConstraintReference | n
 /** The instance has an identifier and label; its template supplies source and version context. */
 export function termReference(controlled: ControlledInfo, iri: string | null | undefined): ConstraintReference | null {
   if (!iri) return null;
-  const all = controlledTermSourcesOf(controlled);
+  const all = controlledTermAttributionSourcesOf(controlled);
   const exact = all.filter((source) => ['class', 'value'].includes(source.kind) && source.uri === iri);
   const candidates = exact.length ? exact : all;
   if (candidates.length === 0 || candidates.some((source) => !source.acronym)) return null;

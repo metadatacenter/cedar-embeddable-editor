@@ -20,6 +20,9 @@ env:
   NPM_CONFIG_STRICT_ALLOW_SCRIPTS: "true"
 
 jobs:
+  rdf:
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@5dc7c6fb49917711966008b7356f1fa74b8816bb
+
   prepare:
     # arm64 Linux, because the visual suite runs inside Playwright's own container
     # and the runner must not emulate it: `visual/run-in-container.sh` asks for
@@ -76,6 +79,12 @@ jobs:
       - name: Install Angular build dependencies
         working-directory: cedar-embeddable-editor
         run: npm ci
+
+      # The form's header and the load trace are compiled from the sources, so a development package
+      # takes its own version before it is built. The commit makes that version unique.
+      - name: Give a development build its own version
+        working-directory: cedar-embeddable-editor
+        run: node scripts/stamp-development-version.mjs
 
       - name: Build the production web component
         working-directory: cedar-embeddable-editor
@@ -182,7 +191,8 @@ jobs:
     name: Visual shard ${{ matrix.shard }}/4
     needs: prepare
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    # A passing run takes up to 16 minutes. One with failures still runs every case, and each takes longer.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -220,6 +230,12 @@ jobs:
       - name: Install the packages the visual bundle compiles against
         working-directory: cedar-embeddable-editor
         run: npm ci
+
+      # The suite compares the version the build shows with this checkout's, so the checkout takes the one
+      # the build was given.
+      - name: Give this checkout the build's version
+        working-directory: cedar-embeddable-editor
+        run: node scripts/stamp-development-version.mjs
 
       # Every shard uses the pinned browser/font image. The named node_modules
       # volume is runner-local, so parallel jobs cannot contaminate one another.
@@ -343,7 +359,7 @@ jobs:
   # latest dev CEE was served a release-time build, and nothing said so.
   publish-dev:
     name: Publish the dev package
-    needs: [prepare, gates, visual, visual-coverage, cee-demos, performance]
+    needs: [prepare, gates, rdf, visual, visual-coverage, cee-demos, performance]
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -407,19 +423,6 @@ jobs:
               ;;
           esac
 
-      # The commit is what makes the version unique. package.json carries the version
-      # a release wrote once and leaves it there across every commit until the next
-      # release, so two different bundles would otherwise claim the same version.
-      - name: Derive the dev version
-        id: version
-        if: steps.channel.outputs.publish == 'true'
-        working-directory: cedar-embeddable-editor
-        run: |
-          base=$(node -p "require('./package.json').version.split('-')[0]")
-          date=$(TZ=UTC git show -s --format=%cd --date=format:%Y%m%d HEAD)
-          sha=$(git rev-parse --short=7 HEAD)
-          echo "version=${base}-dev.${date}.${sha}" >> "$GITHUB_OUTPUT"
-
       # The same two secrets every Java repository already uses to reach Nexus, so
       # this needs no new credential. npm 11 ignores a per-registry `_auth`, which
       # reaches the publish as ENEEDAUTH rather than as a rejected credential; the
@@ -449,21 +452,13 @@ jobs:
       - name: Publish unless this commit is already published
         if: steps.channel.outputs.publish == 'true'
         working-directory: cedar-embeddable-editor
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           staged=dist-npm/cedar-embeddable-editor
           name=$(node -p "require('./${staged}/package.json').name")
-          if npm view "${name}@${VERSION}" version >/dev/null 2>&1; then
-            echo "${name}@${VERSION} is already published; nothing to do."
+          version=$(node -p "require('./${staged}/package.json').version")
+          if npm view "${name}@${version}" version >/dev/null 2>&1; then
+            echo "${name}@${version} is already published; nothing to do."
             exit 0
           fi
-          STAGED="${staged}" node -e '
-            const fs = require("node:fs");
-            const path = `${process.env.STAGED}/package.json`;
-            const manifest = JSON.parse(fs.readFileSync(path, "utf8"));
-            manifest.version = process.env.VERSION;
-            fs.writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
-          '
           npm publish "./${staged}" --tag dev
-          npm view "${name}@${VERSION}" version
+          npm view "${name}@${version}" version

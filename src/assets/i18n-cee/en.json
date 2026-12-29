@@ -73,6 +73,7 @@
     "CedarLogo": "Cedar Logo",
     "DecimalSeconds": "decimal seconds",
     "Filter": "Start typing to filter",
+    "VocabularyHint": "Vocabulary: {{vocabulary}}",
     "OpenLink": "Open link",
     "PropertyIri": "Property IRI: {{iri}}",
     "Description": "Description",
@@ -104,6 +105,7 @@
     "SecondPlaceholder": "SS",
     "DecimalSecondsPlaceholder": "sss",
     "Required": "required",
+    "Recommended": "recommended",
     "OnNpm": "on npm",
     "YoutubeVideo": "YouTube video"
   },
@@ -174,7 +176,7 @@
       "MinLengthOne": "Value should be at least {{constraintMinLength}} char long.",
       "MaxLength": "Value should be at most {{constraintMaxLength}} chars long.",
       "MaxLengthOne": "Value should be at most {{constraintMaxLength}} char long.",
-      "PatternUnavailable": "The pattern could not be checked. Ask the template author to simplify it, or check whether this page permits validation workers."
+      "PatternUnavailable": "The pattern could not be checked. Ask the template author to simplify it."
     },
     "Select": {
       "MaxSelection": "Select up to {{maxSelections}}"
@@ -223,7 +225,7 @@
     "PmidInvalid": "Entered value is not a valid PubMed Id and has been cleared.",
     "PmidReverted": "Invalid PubMed Id, edit was discarded; restored last valid PubMed Id.",
     "RridInvalid": "Entered value is not a valid RRID and has been cleared.",
-    "RridReverted": "Invalid RRID, edit was discarded; restored last valid RRID Id.",
+    "RridReverted": "Invalid RRID, edit was discarded; restored last valid RRID.",
     "NihGrantInvalid": "Entered value is not a valid NIH Grant ID and has been cleared.",
     "NihGrantReverted": "Invalid NIH Grant ID, edit was discarded; restored last valid NIH Grant ID.",
     "ControlledTermInvalid": "Entered value is not a term from the allowed set and has been cleared.",
@@ -258,6 +260,10 @@
     },
     "Warning": "Warning:"
   },
+  "PageBreak": {
+    "HasErrors": "has errors",
+    "HasWarnings": "has warnings"
+  },
   "Spec": {
     "MinLength": "{{minLength}} chars",
     "MinLengthOne": "{{minLength}} char",
@@ -285,7 +291,7 @@
       "branch": "branch",
       "ontology": "ontology",
       "valueSet": "value set",
-      "class": "class",
+      "class": "term",
       "value": "value"
     },
     "Notation": {
@@ -301,7 +307,11 @@
     "TermIn": "of the {{container}}",
     "DefaultValue": "{{defaultValue}}",
     "DefaultLabel": "default",
-    "DefaultMark": "(default)"
+    "DefaultMark": "(default)",
+    "Excluding": "excluding {{count}}",
+    "ExcludingOne": "excluding 1",
+    "Intersection": "{{count}} intersections",
+    "IntersectionOne": "1 intersection"
   },
   "StaticContent": {
     "ImageNoUrl": "This image field has no URL.",

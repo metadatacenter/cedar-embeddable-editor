@@ -406,4 +406,18 @@ describe('TimePickerComponent segment editing', () => {
     const stored = emitted.at(-1)!;
     expect([stored.getFullYear(), stored.getMonth(), stored.getDate()]).toEqual([2026, 4, 17]);
   });
+
+  it('collapses selection on 12-hour first-digit replacement so typing 12 over 1 does not become 2', () => {
+    const { component } = makeComponent(true);
+    component.writeValue(new Date(2026, 0, 1, 13, 30, 0));
+    const input = document.createElement('input');
+    input.value = '1';
+    component.segmentFocus({ target: input } as unknown as FocusEvent, 'hour');
+
+    component.segmentKeydown({ key: '1', target: input, preventDefault: vi.fn() } as unknown as KeyboardEvent, 'hour');
+
+    expect(input.value).toBe('1');
+    expect(input.selectionStart).toBe(1);
+    expect(input.selectionEnd).toBe(1);
+  });
 });

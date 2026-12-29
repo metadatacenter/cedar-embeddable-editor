@@ -103,7 +103,7 @@ const describe = (value: unknown): string => (value === null ? 'null' : Array.is
 const IGNORED = 'Ignored, and the key reads as unset.';
 
 /**
- * Normalize an endpoint base URL or path to end in exactly one slash, matching CED and CETP.
+ * Normalize an endpoint base URL or path to end in exactly one slash, matching CED and CEVCD.
  *
  * Accepts absolute `http(s)` URLs or root/dot-relative paths (`/…`, `./…`, `../…`).
  * Rejects other schemes (`javascript:`, `data:`, `file:`), protocol-relative `//host`,
@@ -201,7 +201,7 @@ const BASE_URL_KEYS = [
 /**
  * Validate and normalize service and language-map base URLs.
  *
- * Matches CED and CETP: missing trailing slashes are normalized to a single `/`,
+ * Matches CED and CEVCD: missing trailing slashes are normalized to a single `/`,
  * blank strings fold to unset (`""`), and unsafe schemes, credentials, queries, or
  * fragments are rejected and dropped.
  */

@@ -205,19 +205,21 @@ export class ActiveComponentRegistryService {
                   : null;
                 this.pushComponentValue(uiComponent, { '': value ?? null });
               }
-              return;
-            }
-            if (keyName === null || !isInstanceObject(parentDataObject)) {
-              return;
-            }
-            const value = InstanceValueNode.text(parentDataObject.values[keyName]);
-            // A widget model, not a node: the name/value pair the attribute
-            // widget's two boxes are driven from.
-            const obj: Record<string, string | null> = { [keyName]: value ?? null };
+            } else if (keyName === null || !isInstanceObject(parentDataObject)) {
+              if (uiComponent) {
+                uiComponent.valueLanguage = null;
+                this.pushComponentValue(uiComponent, null);
+              }
+            } else {
+              const value = InstanceValueNode.text(parentDataObject.values[keyName]);
+              // A widget model, not a node: the name/value pair the attribute
+              // widget's two boxes are driven from.
+              const obj: Record<string, string | null> = { [keyName]: value ?? null };
 
-            if (uiComponent) {
-              uiComponent.valueLanguage = InstanceValueNode.language(parentDataObject.values[keyName]);
-              this.pushComponentValue(uiComponent, obj);
+              if (uiComponent) {
+                uiComponent.valueLanguage = InstanceValueNode.language(parentDataObject.values[keyName]);
+                this.pushComponentValue(uiComponent, obj);
+              }
             }
           } else {
             const pageNode = dataObject[multiInstanceInfo.currentIndex];
@@ -240,7 +242,7 @@ export class ActiveComponentRegistryService {
               this.pushComponentValue(uiComponent, null);
             }
           }
-        } else if (uiComponent && component.basicInfo.inputType !== InputType.attributeValue) {
+        } else if (uiComponent) {
           uiComponent.valueLanguage = null;
           this.pushComponentValue(uiComponent, null);
         }
@@ -254,7 +256,7 @@ export class ActiveComponentRegistryService {
         }
       } else {
         // Empty multi-field
-        if (uiComponent && component.basicInfo.inputType !== InputType.attributeValue) {
+        if (uiComponent) {
           uiComponent.valueLanguage = null;
           this.pushComponentValue(uiComponent, component.isMultiPage() ? null : []);
         }

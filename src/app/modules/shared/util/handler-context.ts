@@ -348,6 +348,40 @@ export class HandlerContext {
     return true;
   }
 
+  /** Clear every occurrence, parent entry, and draft held by an attribute-value field (e.g. host reset). */
+  clearAttributeValues(component: MultiFieldComponent): void {
+    this.validation.setDraft(component, null);
+    const slots = this.getDataObjectNodeByPath(component.path);
+    const parent = this.getParentDataObjectNodeByPath(component.path);
+    if (isInstanceArray(slots)) {
+      const names = new Set<string>();
+      for (const slot of slots) {
+        if (slot instanceof InstanceDataAttributeValueFieldName && slot.name !== '') {
+          names.add(slot.name);
+        }
+      }
+      slots.length = 0;
+      if (isInstanceObject(parent)) {
+        for (const name of names) {
+          const stillReferenced = Object.values(parent.values).some(
+            (held) =>
+              isInstanceArray(held) &&
+              held.some((node) => node instanceof InstanceDataAttributeValueFieldName && node.name === name),
+          );
+          if (!stillReferenced) parent.removeValue(name);
+        }
+      }
+    }
+    const info = this.multiInstanceObjectService.getMultiInstanceInfoForComponent(component);
+    if (info) {
+      info.currentCount = 0;
+      info.currentIndex = -1;
+    }
+    this.emitScopeChange(component.path);
+    this.dataContext.invalidateDerivedViews();
+    this.buildQualityReport();
+  }
+
   /**
    * The node at this path, in whichever occurrences the user is looking at.
    *

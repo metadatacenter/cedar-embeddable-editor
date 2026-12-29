@@ -578,10 +578,11 @@ describe('paged attribute-value fields', () => {
     expect(r.widget.last).toEqual({ colour: 'blue' });
   });
 
-  it('leaves a field with no attributes alone', () => {
+  it('clears the widget for a field with no attributes without manufacturing one', () => {
     const r = attrRig();
     expect(() => r.sync()).not.toThrow();
-    expect(r.widget.pushed).toEqual([]);
+    expect(attributeNames(arrayAt(r.driver.fullData, '_f'))).toEqual([]);
+    expect(r.widget.pushed).toEqual([null]);
   });
 
   /**
@@ -625,7 +626,7 @@ describe('paged attribute-value fields', () => {
 
     expect(() => registry.updateViewToModel(component, driver.handlerContext)).not.toThrow();
     expect(attributeNames(arrayAt(driver.fullData, '_f'))).toEqual([]);
-    expect(widget.pushed).toEqual([]);
+    expect(widget.pushed).toEqual([null]);
   });
 });
 

@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -21,6 +22,21 @@ it('the integration build preserves every hosted style replacement while deferri
         candidate.replace.endsWith('/rdf-runtime.ts') && candidate.with.endsWith('/rdf-runtime.integration.ts'),
     ),
   );
+});
+
+it('the editor and fixture generator use the same model and enforce absolute annotation keys', () => {
+  const model = 'cedar-model-typescript-library';
+  const versions = ['../', '../visual/'].map((directory) => {
+    const root = new URL(directory, import.meta.url);
+    const lock = JSON.parse(readFileSync(new URL('package-lock.json', root), 'utf8'));
+    const locked = lock.packages['node_modules/' + model];
+    const { IdentifierPolicy } = createRequire(new URL('package.json', root))(model);
+    assert.equal(typeof IdentifierPolicy.isValidAnnotationKey, 'function', directory + ' needs the annotation policy');
+    assert.equal(IdentifierPolicy.isValidAnnotationKey('https://example.org/note'), true);
+    assert.equal(IdentifierPolicy.isValidAnnotationKey('schema:name'), false);
+    return [locked.version, locked.integrity];
+  });
+  assert.deepEqual(versions[0], versions[1], 'The editor and visual fixture locks must select the same model');
 });
 
 const source = (version) => ({

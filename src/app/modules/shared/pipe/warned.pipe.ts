@@ -18,8 +18,10 @@ export class WarnedPipe implements PipeTransform {
   private readonly translate = inject(TranslateService);
 
   transform(message: string): string {
-    return message && this.severity?.warningOnly
-      ? `${this.translate.instant('Validation.Warning')} ${message}`
-      : message;
+    if (!message || !this.severity?.warningOnly) {
+      return message;
+    }
+    const prefix = this.translate.instant('Validation.Warning');
+    return prefix && message.startsWith(prefix) ? message : `${prefix} ${message}`;
   }
 }

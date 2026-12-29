@@ -79,6 +79,12 @@ export class CedarInputLinkComponent extends CedarUIDirective implements OnInit 
     return this.readOnlyMode && (this.inputValueControl.value?.length ?? 0) > 0;
   }
 
+  /** Only well-formed HTTP(S) addresses become clickable links; malformed IRIs render as plain text. */
+  get safeHref(): string | null {
+    const value = this.inputValueControl.value?.trim() ?? '';
+    return /^https?:\/\//i.test(value) ? value : null;
+  }
+
   clearValue(): void {
     this.setValueUIAndModel(null);
   }

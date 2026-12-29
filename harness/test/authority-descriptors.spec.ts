@@ -101,14 +101,14 @@ const CASES: Array<{
   },
   {
     type: InputType.nihGrant,
-    source: 'cedar-input-nih-grant.component.ts, pattern OR a leading digit at the call site',
+    source: 'cedar-input-nih-grant.component.ts, URL prefix or leading-digit token without spaces',
     accepts: ['https://reporter.nih.gov/x', '5R01GM123456', '1'],
-    rejects: ['cancer immunotherapy', 'R01GM123456'],
+    rejects: ['cancer immunotherapy', 'R01GM123456', '2024 cancer'],
   },
   {
     type: InputType.doi,
     source: 'cedar-input-doi.component.ts',
-    accepts: ['https://doi.org/10.1000/x', 'doi:10.1000/x', '10.1000/x'],
+    accepts: ['https://doi.org/10.1000/x', 'doi.org/10.1000/x', 'doi:10.1000/x', '10.1000/x'],
     rejects: ['A paper about things', 'DTXSID1234567'],
   },
 ];

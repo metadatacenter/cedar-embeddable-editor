@@ -1,5 +1,6 @@
 import { JsonSourcePolicy, ModelCopies } from 'cedar-model-typescript-library';
 import {
+  FieldValuePolicy,
   NumericPolicy,
   ExactDecimal,
   TextPolicy,
@@ -10,11 +11,71 @@ import {
   CedarFieldType,
   NumericField,
   TemporalField,
+  RadioField,
   LinkField,
   ControlledTermField,
   ControlledTermDefaultValueBuilder,
   Iri,
 } from 'cedar-model-typescript-library';
+
+/** The choice types as JSON and as YAML name them. */
+const CHOICE_TYPE = /^(radio|checkbox|list|(radio|checkbox|(single|multi)-select-list)-field)$/;
+
+/**
+ * A choice default a reader refuses: text that is none of the options, where the field has any. JSON
+ * states both under `_valueConstraints`, and YAML on the field itself.
+ */
+function defaultOutsideOptions(source: JsonNode): string | undefined {
+  const constraints = source['_valueConstraints'] as JsonNode | undefined;
+  const type: unknown = (source['_ui'] as JsonNode | undefined)?.['inputType'] ?? source['type'];
+  const options: unknown = constraints ? constraints['literals'] : source['values'];
+  const value: unknown = constraints ? constraints['defaultValue'] : source['default'];
+  if (typeof value !== 'string' || !value || !Array.isArray(options) || !options.length) return undefined;
+  if (!CHOICE_TYPE.test(String(type))) return undefined;
+  return options.some((option: { label?: unknown } | null) => option?.label === value) ? undefined : value;
+}
+
+/** A length or a number of decimal places as the readers accept one, which is a 32-bit integer. */
+const isInt = (value: unknown): value is number => typeof value === 'number' && (value | 0) === value;
+
+/**
+ * The text and numeric rules of a YAML field that its strict reader refuses where they contradict each
+ * other or the default breaks them. A JSON template is opened with the compatibility reader, which reads
+ * them. Bounds that cross and decimal places on an integer are left in place, for every reader to refuse.
+ */
+function refusedRules(source: JsonNode): Record<string, unknown> {
+  const { type, regex, datatype, minValue, maxValue, decimalPlaces } = source as Record<string, unknown>;
+  const held: Record<string, unknown> = {};
+  if (/^(text|text-area|email|phone-number)-field$/.test(String(type))) {
+    if (type === 'text-field' && typeof regex === 'string') held['regex'] = regex;
+    for (const key of ['minLength', 'maxLength']) if (isInt(source[key])) held[key] = source[key];
+  }
+  if (type === 'numeric-field') {
+    const numberType = datatype ?? 'xsd:decimal';
+    const invalid = (rules: object) =>
+      FieldValuePolicy.validateConfiguration({
+        _ui: { inputType: 'numeric' },
+        _valueConstraints: { numberType, ...rules },
+      }).length > 0;
+    if (isInt(decimalPlaces) && !FieldValuePolicy.integerWithDecimalPlaces(numberType, decimalPlaces))
+      held['decimalPlaces'] = decimalPlaces;
+    if (minValue == null || maxValue == null || !invalid({ numberType: 'xsd:decimal', minValue, maxValue }))
+      for (const [key, bound] of Object.entries({ minValue, maxValue }))
+        if ((typeof bound === 'number' || ExactDecimal.isExact(bound)) && invalid({ [key]: bound })) held[key] = bound;
+  }
+  return held;
+}
+
+type DefaultedField = RadioField | LinkField | ControlledTermField | NumericField | TemporalField;
+
+/** The field with this default, held where every field type holds one. */
+function withDefault<F extends DefaultedField>(field: F, defaultValue: F['valueConstraints']['defaultValue']): F {
+  const valueConstraints = ModelCopies.withChanges<object>(field.valueConstraints, { defaultValue });
+  return ModelCopies.withChanges<DefaultedField>(field, { valueConstraints } as Partial<DefaultedField>) as F;
+}
+
+/** The children a YAML container states. */
+const yamlChildren = (node: JsonNode): JsonNode[] => (Array.isArray(node['children']) ? node['children'] : []);
 
 /** Preserve well-shaped defaults which violate constraints, so the live report can locate them. */
 function deferredDefault(source: JsonNode): number | string | { termUri: string; label: string } | undefined {
@@ -44,10 +105,16 @@ function deferredDefault(source: JsonNode): number | string | { termUri: string;
   }
   return undefined;
 }
+/** A copy of a JSON or YAML document without the defaults and rules its reader would refuse. */
 export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
-    if (deferredDefault(node) !== undefined) delete (node['_valueConstraints'] as JsonNode)['defaultValue'];
+    if (defaultOutsideOptions(node) !== undefined || deferredDefault(node) !== undefined) {
+      delete node['default'];
+      delete (node['_valueConstraints'] as JsonNode | undefined)?.['defaultValue'];
+    }
+    for (const key of Object.keys(refusedRules(node))) delete node[key];
+    for (const child of yamlChildren(node)) if (child && typeof child === 'object') visit(child);
     const properties = node['properties'] as JsonNode | undefined;
     for (const value of Object.values(properties ?? {}))
       if (value && typeof value === 'object' && !Array.isArray(value)) visit(value as JsonNode);
@@ -56,6 +123,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   visit(copy);
   return copy;
 }
+/** Put back on the model the defaults and rules `withoutCheckedDefaults` held back from the same document. */
 export function restoreDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(
   model: T,
   source: JsonNode,
@@ -69,44 +137,35 @@ export function restoreDeclaredDefaults(
     const properties = definition['properties'] as JsonNode | undefined;
     for (const child of model.getChildrenInfo().children) {
       const artifact: TemplateElement | TemplateField | null = model.getChild(child.name);
-      const original = properties?.[child.name];
+      const original =
+        properties?.[child.name] ?? yamlChildren(definition).find((node) => node?.['key'] === child.name);
       if (artifact && original) {
         const restored: TemplateElement | TemplateField = restoreDeclaredDefaults(artifact, original as JsonNode);
         if (restored !== artifact) model = model.withChild(restored, child);
       }
     }
   } else {
+    const constraints: object = model.valueConstraints;
+    const rules = Object.entries(refusedRules(definition)).filter(([name]) => name in constraints);
+    if (rules.length)
+      model = ModelCopies.withChanges(model, {
+        valueConstraints: ModelCopies.withChanges(constraints, Object.fromEntries(rules)),
+      } as object);
+    const choice = defaultOutsideOptions(definition);
+    if (choice !== undefined) return withDefault(model as RadioField, choice);
     const value = deferredDefault(definition);
     const type = (definition['_ui'] as JsonNode | undefined)?.['inputType'];
-    if ((type === 'link' || (typeof type === 'string' && type.startsWith('ext-'))) && typeof value === 'string') {
-      const field = model as LinkField;
-      return ModelCopies.withChanges(field, {
-        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: new Iri(value) }),
-      });
-    }
-    if (value !== undefined && typeof value === 'object') {
-      const field = model as ControlledTermField;
-      return ModelCopies.withChanges(field, {
-        valueConstraints: ModelCopies.withChanges(field.valueConstraints, {
-          defaultValue: new ControlledTermDefaultValueBuilder()
-            .withTermUri(new Iri(value.termUri))
-            .withRdfsLabel(value.label)
-            .build(),
-        }),
-      });
-    }
-    if (model.cedarFieldType === CedarFieldType.NUMERIC && (typeof value === 'number' || typeof value === 'string')) {
-      const field = model as NumericField;
-      return ModelCopies.withChanges(field, {
-        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: NumericPolicy.value(value) }),
-      });
-    }
-    if (model.cedarFieldType === CedarFieldType.TEMPORAL && typeof value === 'string') {
-      const field = model as TemporalField;
-      return ModelCopies.withChanges(field, {
-        valueConstraints: ModelCopies.withChanges(field.valueConstraints, { defaultValue: value }),
-      });
-    }
+    if ((type === 'link' || (typeof type === 'string' && type.startsWith('ext-'))) && typeof value === 'string')
+      return withDefault(model as LinkField, new Iri(value));
+    if (value !== undefined && typeof value === 'object')
+      return withDefault(
+        model as ControlledTermField,
+        new ControlledTermDefaultValueBuilder().withTermUri(new Iri(value.termUri)).withRdfsLabel(value.label).build(),
+      );
+    if (model.cedarFieldType === CedarFieldType.NUMERIC && (typeof value === 'number' || typeof value === 'string'))
+      return withDefault(model as NumericField, NumericPolicy.value(value));
+    if (model.cedarFieldType === CedarFieldType.TEMPORAL && typeof value === 'string')
+      return withDefault(model as TemporalField, value);
   }
   return model;
 }

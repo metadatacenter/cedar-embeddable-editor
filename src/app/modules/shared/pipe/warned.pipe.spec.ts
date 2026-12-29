@@ -37,4 +37,10 @@ describe('a widget message marked as a warning', () => {
     severity.warningOnly = true;
     expect(warned.transform('Too short.')).toBe('Warning: Too short.');
   });
+
+  it('does not double a warning prefix that the message already carries', () => {
+    expect(pipe({ warningOnly: true }).transform('Warning: The value is required.')).toBe(
+      'Warning: The value is required.',
+    );
+  });
 });

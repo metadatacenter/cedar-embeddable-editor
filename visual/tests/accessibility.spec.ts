@@ -1,9 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { AxeResults } from 'axe-core';
 import { expect, test, type Locator, type Page } from './support/test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { addAttributeRow, open } from './support/host';
 import { fieldBox } from './support/field-box';
+
+const require = createRequire(import.meta.url);
+const AXE_INJECT_SCRIPT =
+  readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') +
+  ";window.axe.configure({allowedOrigins:['<same_origin>'],branding:{application:'playwright'}});";
 
 // axe and rendered contrast sampling have their own instrumentation cost under parallel load.
 // Keep UI expectations unchanged and allow a complete scan to finish without a test retry.
@@ -30,6 +38,13 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  * a tag selection leaves experimental rules out, so the scan enables it by name beside the tags.
  */
 const LABEL_IN_NAME = 'label-content-name-mismatch';
+
+/**
+ * An element takes only the roles HTML allows its tag. axe-core counts the rule as good practice, not as
+ * WCAG, so the scan enables it by name as well.
+ */
+const ALLOWED_ROLE = 'aria-allowed-role';
+const NAMED_RULES = [LABEL_IN_NAME, ALLOWED_ROLE];
 
 /**
  * The rules whose outcome depends on how the page is laid out rather than on its markup. Contrast
@@ -165,6 +180,76 @@ const contrast = (one: readonly number[], other: readonly number[]): number => {
  * frequent colour inside each text's box is its background. The foreground is the colour the text
  * is declared in, a placeholder's included, laid over that background at its opacity.
  */
+/** Decode standard 8-bit non-interlaced RGB/RGBA PNGs in Node without a base64 browser round-trip. */
+function decodeStandardPng(buf: Buffer): { width: number; height: number; bpp: number; data: Uint8Array } | null {
+  if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47 || buf.readUInt32BE(4) !== 0x0d0a1a0a) return null;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  const idatChunks: Buffer[] = [];
+  for (let offset = 8; offset + 8 <= buf.length;) {
+    const length = buf.readUInt32BE(offset);
+    const type = buf.toString('ascii', offset + 4, offset + 8);
+    const start = offset + 8;
+    const end = start + length;
+    if (end + 4 > buf.length) return null;
+    if (type === 'IHDR') {
+      width = buf.readUInt32BE(start);
+      height = buf.readUInt32BE(start + 4);
+      bitDepth = buf[start + 8];
+      colorType = buf[start + 9];
+      interlace = buf[start + 12];
+    } else if (type === 'IDAT') {
+      idatChunks.push(buf.subarray(start, end));
+    } else if (type === 'IEND') {
+      break;
+    }
+    offset = end + 4;
+  }
+  if (bitDepth !== 8 || interlace !== 0 || (colorType !== 2 && colorType !== 6) || !width || !height) return null;
+  const bpp = colorType === 6 ? 4 : 3;
+  const stride = width * bpp;
+  const raw = inflateSync(Buffer.concat(idatChunks));
+  if (raw.length < height * (stride + 1)) return null;
+  const data = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1;
+    const dst = y * stride;
+    const prev = (y - 1) * stride;
+    if (filter === 0) {
+      data.set(raw.subarray(src, src + stride), dst);
+    } else if (filter === 1) {
+      for (let i = 0; i < stride; i++) data[dst + i] = (raw[src + i] + (i >= bpp ? data[dst + i - bpp] : 0)) & 255;
+    } else if (filter === 2) {
+      for (let i = 0; i < stride; i++) data[dst + i] = (raw[src + i] + (y > 0 ? data[prev + i] : 0)) & 255;
+    } else if (filter === 3) {
+      for (let i = 0; i < stride; i++) {
+        const a = i >= bpp ? data[dst + i - bpp] : 0;
+        const b = y > 0 ? data[prev + i] : 0;
+        data[dst + i] = (raw[src + i] + ((a + b) >> 1)) & 255;
+      }
+    } else if (filter === 4) {
+      for (let i = 0; i < stride; i++) {
+        const a = i >= bpp ? data[dst + i - bpp] : 0;
+        const b = y > 0 ? data[prev + i] : 0;
+        const c = y > 0 && i >= bpp ? data[prev + i - bpp] : 0;
+        const p = a + b - c;
+        const pa = Math.abs(p - a);
+        const pb = Math.abs(p - b);
+        const pc = Math.abs(p - c);
+        const pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        data[dst + i] = (raw[src + i] + pr) & 255;
+      }
+    } else {
+      return null;
+    }
+  }
+  return { width, height, bpp, data };
+}
+
 async function measureContrast(page: Page, targets: readonly (readonly string[])[]): Promise<Measurement[]> {
   // Fully decided contrast results have nothing left to sample.
   if (targets.length === 0) return [];
@@ -214,52 +299,83 @@ async function measureContrast(page: Page, targets: readonly (readonly string[])
       };
     });
   }, targets);
-  const shot = (
-    await page.screenshot({
-      fullPage: true,
-      animations: 'disabled',
-      caret: 'hide',
-    })
-  ).toString('base64');
-  const backgrounds = await page.evaluate(
-    async ({ image, rects }) => {
-      for (const probe of document.querySelectorAll('[data-cee-contrast-probe]'))
-        probe.removeAttribute('data-cee-contrast-probe');
-      for (const host of document.querySelectorAll('*'))
-        host.shadowRoot
-          ?.querySelectorAll('[data-cee-contrast-probe]')
-          .forEach((probe) =>
-            probe.tagName === 'STYLE' ? probe.remove() : probe.removeAttribute('data-cee-contrast-probe'),
-          );
-      const picture = new Image();
-      picture.src = `data:image/png;base64,${image}`;
-      await picture.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = picture.width;
-      canvas.height = picture.height;
-      const context = canvas.getContext('2d', { willReadFrequently: true })!;
-      context.drawImage(picture, 0, 0);
-      return rects.map((rect) => {
+  const pngBuffer = await page.screenshot({
+    fullPage: true,
+    animations: 'disabled',
+    caret: 'hide',
+  });
+  await page.evaluate(() => {
+    for (const probe of document.querySelectorAll('[data-cee-contrast-probe]'))
+      probe.removeAttribute('data-cee-contrast-probe');
+    for (const host of document.querySelectorAll('*'))
+      host.shadowRoot
+        ?.querySelectorAll('[data-cee-contrast-probe]')
+        .forEach((probe) =>
+          probe.tagName === 'STYLE' ? probe.remove() : probe.removeAttribute('data-cee-contrast-probe'),
+        );
+  });
+  const decoded = decodeStandardPng(pngBuffer);
+  const backgrounds: (number[] | null)[] = decoded
+    ? boxes.map((rect) => {
         if (rect === null || rect.width < 1 || rect.height < 1) return null;
-        const pixels = context.getImageData(
-          Math.floor(rect.x),
-          Math.floor(rect.y),
-          Math.ceil(rect.width),
-          Math.ceil(rect.height),
-        ).data;
-        const counts = new Map<string, number>();
-        for (let index = 0; index < pixels.length; index += 4) {
-          const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;
-          counts.set(key, (counts.get(key) ?? 0) + 1);
+        const x0 = Math.max(0, Math.floor(rect.x));
+        const y0 = Math.max(0, Math.floor(rect.y));
+        const x1 = Math.min(decoded.width, Math.floor(rect.x) + Math.ceil(rect.width));
+        const y1 = Math.min(decoded.height, Math.floor(rect.y) + Math.ceil(rect.height));
+        if (x1 <= x0 || y1 <= y0) return null;
+        const counts = new Map<number, number>();
+        let bestKey = 0;
+        let bestCount = -1;
+        const { data, width, bpp } = decoded;
+        for (let y = y0; y < y1; y++) {
+          let offset = (y * width + x0) * bpp;
+          for (let x = x0; x < x1; x++, offset += bpp) {
+            const key = (data[offset] << 16) | (data[offset + 1] << 8) | data[offset + 2];
+            const next = (counts.get(key) ?? 0) + 1;
+            counts.set(key, next);
+            if (next > bestCount) {
+              bestCount = next;
+              bestKey = key;
+            }
+          }
         }
-        return [...counts.entries()]
-          .sort((a, b) => b[1] - a[1])[0][0]
-          .split(',')
-          .map(Number);
-      });
-    },
-    { image: shot, rects: boxes },
-  );
+        return [(bestKey >> 16) & 255, (bestKey >> 8) & 255, bestKey & 255];
+      })
+    : await page.evaluate(
+        async ({ image, rects }) => {
+          const picture = new Image();
+          picture.src = `data:image/png;base64,${image}`;
+          await picture.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = picture.width;
+          canvas.height = picture.height;
+          const context = canvas.getContext('2d', { willReadFrequently: true })!;
+          context.drawImage(picture, 0, 0);
+          return rects.map((rect) => {
+            if (rect === null || rect.width < 1 || rect.height < 1) return null;
+            const pixels = context.getImageData(
+              Math.floor(rect.x),
+              Math.floor(rect.y),
+              Math.ceil(rect.width),
+              Math.ceil(rect.height),
+            ).data;
+            const counts = new Map<number, number>();
+            let bestKey = 0;
+            let bestCount = -1;
+            for (let index = 0; index < pixels.length; index += 4) {
+              const key = (pixels[index] << 16) | (pixels[index + 1] << 8) | pixels[index + 2];
+              const next = (counts.get(key) ?? 0) + 1;
+              counts.set(key, next);
+              if (next > bestCount) {
+                bestCount = next;
+                bestKey = key;
+              }
+            }
+            return [(bestKey >> 16) & 255, (bestKey >> 8) & 255, bestKey & 255];
+          });
+        },
+        { image: pngBuffer.toString('base64'), rects: boxes },
+      );
   return targets.map((target, index) => {
     const box = boxes[index];
     const background = backgrounds[index];
@@ -319,8 +435,8 @@ for (const instance of files.filter((name) => !templates.includes(name))) {
 async function expectAccessible(page: Page, state: string): Promise<void> {
   const settled = await page.evaluate(async () => {
     let quiet = 0;
-    for (let pass = 0; pass < 40 && quiet < 3; pass++) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+    for (let pass = 0; pass < 60 && quiet < 2; pass++) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const roots: (Document | ShadowRoot)[] = [document];
       for (const element of document.querySelectorAll('*')) if (element.shadowRoot) roots.push(element.shadowRoot);
@@ -345,29 +461,59 @@ async function expectAccessible(page: Page, state: string): Promise<void> {
       quiet = running.length || fadingSubscript ? 0 : quiet + 1;
       await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
     }
-    return quiet === 3;
+    return quiet === 2;
   });
   expect(settled, `${state}: animations and Material subscripts did not settle`).toBe(true);
-  const builder = new AxeBuilder({ page }).exclude({
-    fromShadowDom: ['cedar-embeddable-editor', 'iframe'],
-  });
+  const exclude = [{ fromShadowDom: ['cedar-embeddable-editor', 'iframe'] }];
   const narrow = test.info().project.name.endsWith('narrow');
-  // axe-core lets a rule enabled by name override the tag selection, so one desktop scan covers both.
-  // The builder's `options` replaces every option set before it, so it comes ahead of `withTags`.
-  const scan = narrow
-    ? await builder.withRules(LAYOUT_RULES).analyze()
-    : await builder
-        .options({ rules: { [LABEL_IN_NAME]: { enabled: true } } })
-        .withTags(WCAG)
-        .analyze();
+  const namedRuleOptions = Object.fromEntries(NAMED_RULES.map((rule) => [rule, { enabled: true }]));
+  const runOptions = narrow
+    ? { runOnly: { type: 'rule', values: LAYOUT_RULES }, resultTypes: ['violations', 'incomplete'] }
+    : { runOnly: { type: 'tag', values: WCAG }, rules: namedRuleOptions, resultTypes: ['violations', 'incomplete'] };
+  const axeLoaded = await page.evaluate(
+    () => typeof (window as unknown as { axe?: { run?: unknown } }).axe?.run === 'function',
+  );
+  if (!axeLoaded) {
+    await page.evaluate(AXE_INJECT_SCRIPT);
+  }
+  const hasFrames =
+    (await page.evaluate(
+      (ctx) =>
+        (
+          window as unknown as { axe: { utils: { getFrameContexts(c: unknown): unknown[] } } }
+        ).axe.utils.getFrameContexts(ctx).length,
+      { exclude },
+    )) > 0;
+  let scan: AxeResults;
+  if (!hasFrames) {
+    scan = await page.evaluate(
+      ({ ctx, opts }) =>
+        (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<AxeResults> } }).axe.run(ctx, opts),
+      { ctx: { exclude }, opts: runOptions },
+    );
+  } else {
+    const builder = new AxeBuilder({ page }).exclude({
+      fromShadowDom: ['cedar-embeddable-editor', 'iframe'],
+    });
+    scan = narrow
+      ? await builder
+          .options({ resultTypes: ['violations', 'incomplete'] })
+          .withRules(LAYOUT_RULES)
+          .analyze()
+      : await builder
+          .options({ rules: namedRuleOptions, resultTypes: ['violations', 'incomplete'] })
+          .withTags(WCAG)
+          .analyze();
+  }
   if (!narrow) {
-    // A builder that dropped the rule option would stop checking Label in Name and fail nothing, so
-    // the desktop scan must report the rule.
+    // A builder that dropped the rule option would stop checking these rules and fail nothing, so the
+    // desktop scan must report each of them.
     const evaluated = [scan.passes, scan.violations, scan.incomplete, scan.inapplicable].flat();
-    expect(
-      evaluated.some((result) => result.id === LABEL_IN_NAME),
-      `${LABEL_IN_NAME} did not run`,
-    ).toBe(true);
+    for (const rule of NAMED_RULES)
+      expect(
+        evaluated.some((result) => result.id === rule),
+        `${rule} did not run`,
+      ).toBe(true);
   }
   const { violations, incomplete } = scan;
   // A label on an element whose role takes none is ignored by screen readers, decided or not.

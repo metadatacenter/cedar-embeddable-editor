@@ -9,6 +9,8 @@ import { AuthorityTerm } from '../authority/authority-search-response.model';
  */
 export class ValueInfo {
   requiredValue = false;
+  /** Whether the template encourages an answer. An empty field is still accepted without a warning. */
+  recommendedValue = false;
   /**
    * A field's declared default: text or number for literal/numeric fields, an
    * `AuthorityTerm` for controlled fields, a string IRI for link/authority fields,

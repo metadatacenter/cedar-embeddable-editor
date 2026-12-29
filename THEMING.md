@@ -6,7 +6,7 @@ restyle to accept. The commitments below distinguish the two.
 
 ## Palette and ownership
 
-CEE's Material adapter consumes `cedar-design-tokens`, as do CED and CETP.
+CEE's Material adapter consumes `cedar-design-tokens`, as do CED and CEVCD.
 It maps the shared palette directly to M3 light-theme roles: primary is the
 theme colour (`#0f7686`), secondary is primary 700, and the tertiary roles take
 the primary's, because CEDAR has one theme colour. Pale brand hues supply
@@ -55,7 +55,7 @@ A general appearance API remains separate work in
 
 Shared prose sizes use the package's px scale so a host's root font size cannot
 change them. Explicit icon sizes and component-specific geometry stay local.
-The token package's README describes the policy across CEE, CED and CETP.
+The token package's README describes the policy across CEE, CED and CEVCD.
 
 **`ViewEncapsulation.ShadowDom` isolates the component and its overlays.** Both
 `<cedar-embeddable-editor>` and `<cedar-embeddable-field>` render inside Shadow DOM,
@@ -68,17 +68,16 @@ and host style isolation wholesale.
 are not obliged to use `type="module"`. See `visual/README.md` for how packaging
 holds this invariant across builders.
 
-**Font identity.** `CEDAR Roboto` and `CEE Material Icons` are locally namespaced
-faces, deliberately not the global `Roboto`/`Material Icons`, so an embedding page
-cannot collide with them. `CEDAR Roboto` comes from `cedar-design-tokens` and is
-the family every CEDAR component and application shares, so a host and CEE that
-both register it register the same faces. The icon ligature codepoints in the
-`notify-*` rules depend on `CEE Material Icons` specifically.
+**Font identity.** `CEDAR Roboto` is a namespaced face, deliberately not the global
+`Roboto`, so an embedding page cannot collide with it. It comes from
+`cedar-design-tokens` and is the family every CEDAR component and application
+shares, so a host and CEE that both register it register the same faces. CEE has no
+icon font. Its icons are inline SVG from the shared icon registry.
 
-**Semantic status colors.** The `notify-info`/`success`/`error`/`warning`/
-`progress` palette and `.info-box` are plain CSS with no Material dependency.
-They have no reason to move in a version hop. If one does, something reached
-into them by accident.
+**Semantic status colors.** Errors take `status-error-text` and advisory notices take
+`status-warning-text`, both from `cedar-design-tokens`. A host can override either with
+`--cedar-control-error` and `--cedar-status-warning-text`. Neither depends on Material,
+so a version hop has no reason to move them.
 
 **Layout mechanisms the fixtures exercise.** The twelve fixture templates each
 cover a distinct layout path. A snapshot that changes _structure_ — an element

@@ -77,6 +77,34 @@ describe('CedarComponentHeaderComponent', () => {
     });
   });
 
+  describe('the word on a recommended field', () => {
+    const recommended = <T extends SingleFieldComponent | MultiFieldComponent>(field: T): T => {
+      field.valueInfo.recommendedValue = true;
+      return field;
+    };
+
+    it('appears on a single and on a repeating field the template recommends an answer to', () => {
+      for (const field of [recommended(singleField(InputType.text)), recommended(multiField(InputType.text))]) {
+        const header = makeHeader();
+        header.componentToRender = field;
+        expect(header.shouldRenderRecommendedMark).toBe(true);
+        expect(header.shouldRenderRequiredMark).toBe(false);
+      }
+    });
+
+    it('gives way to the required mark, and comes off when the header is given an optional field', () => {
+      const header = makeHeader();
+      header.componentToRender = recommended(singleField(InputType.text, true));
+      expect(header.shouldRenderRequiredMark).toBe(true);
+      expect(header.shouldRenderRecommendedMark).toBe(false);
+
+      header.componentToRender = recommended(singleField(InputType.text));
+      expect(header.shouldRenderRecommendedMark).toBe(true);
+      header.componentToRender = singleField(InputType.text);
+      expect(header.shouldRenderRecommendedMark).toBe(false);
+    });
+  });
+
   describe('the mark for the kind of value', () => {
     it.each([
       [InputType.text, 'field-text'],

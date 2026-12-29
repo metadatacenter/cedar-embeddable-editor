@@ -54,6 +54,8 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
   @Input() showContent = true;
   @Input() showHeader = true;
   @Input() showFieldType = false;
+  // The Designer uses the standalone field to edit defaults. A constraint violation blocks that edit.
+  @Input() standaloneField = false;
   component!: CedarComponent;
   decision: FieldWidgetDecision = { kind: 'none' };
 
@@ -103,11 +105,19 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
   }
 
   /**
-   * Whether the description is drawn as that paragraph, which only read-only rendering does. The
+   * Whether the description is drawn visibly below the header (by `app-cedar-field-spec` in
+   * read-only mode, or inside `<mat-card-content>` for static image and YouTube blocks). The
    * header then leaves out its visually hidden copy, which a screen reader would read as well.
    */
   get descriptionDrawn(): boolean {
-    return this.showContent && this.describedBelow !== null && this.handlerContext.readOnlyMode;
+    if (!this.showContent) return false;
+    if (
+      this.decision.kind === 'static' &&
+      (this.decision.renderer === 'image' || this.decision.renderer === 'youtube')
+    ) {
+      return true;
+    }
+    return this.handlerContext.readOnlyMode && this.describedBelow !== null;
   }
 
   /**
@@ -252,7 +262,7 @@ export class CedarFieldPresentationComponent implements OnInit, AfterViewChecked
 
   get warningOnly(): boolean {
     const context = this.handlerContext;
-    if (context.readOnlyMode) return false;
+    if (context.readOnlyMode || this.standaloneField) return false;
     const rawProblems = problemsForPath(context.dataContext.dataQualityReport, this.component.path);
     if (rawProblems.length === 0) return false;
     const chain = componentsAlong(context.dataContext.templateRepresentation, this.component.path) ?? [];

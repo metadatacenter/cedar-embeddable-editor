@@ -3,9 +3,12 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   Input,
   OnDestroy,
   Optional,
+  ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +17,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { MultiElementComponent } from '../../models/element/multi-element-component.model';
 import { SingleElementComponent } from '../../models/element/single-element-component.model';
 import { CedarComponent } from '../../models/component/cedar-component.model';
-import type { Template } from 'cedar-model-typescript-library';
 import { CedarTemplate } from '../../models/template/cedar-template.model';
 import { NullTemplate } from '../../models/template/null-template.model';
 import { DataContext } from '../../util/data-context';
@@ -25,14 +27,16 @@ import { ExternalAuthorityLookupService } from '../../service/external-authority
 import { TemplateTrustService } from '../../service/template-trust.service';
 import { UserPreferencesService } from '../../service/user-preferences.service';
 import { MessageHandlerService } from '../../service/message-handler.service';
-import { version as packageVersion } from 'package.json';
+import { CEE_VERSION_LABEL } from '../../../../version-label';
 import { DOWNLOAD_ITEMS, DownloadItemId } from '../../models/ui/download-item.model';
 import { downloadContentFor, downloadFilenameFor } from '../../util/download-content';
 import { triggerDownload } from '../../util/trigger-download';
+import { formatQualityReport } from '../cedar-embeddable-metadata-editor-wrapper/cedar-embeddable-metadata-editor-wrapper.component';
 import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
+import { PrintCopyService } from '../../service/print-copy.service';
 import { textLanguageOf } from '../../a11y/language-tag';
 
 @Component({
@@ -44,7 +48,7 @@ import { textLanguageOf } from '../../a11y/language-tag';
   standalone: false,
 })
 export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
-  private static INNER_VERSION = '2026-12-25 05:00';
+  private static INNER_VERSION = '2026-12-28 18:14';
 
   dataContext: DataContext | null = null;
   handlerContext: HandlerContext | null = null;
@@ -97,11 +101,17 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
   bridgeBaseUrl: string | null = null;
 
   allExpanded = true;
+  expandRevision = 0;
   ceeVersion: string;
 
   private readonly widgetConfig: WidgetConfigCoordinator;
   private pageSub: Subscription | null = null;
   private scopeSub: Subscription | null = null;
+
+  /** Where the copy for paper goes, which only a print shows. See `PrintCopyService`. */
+  @ViewChild('printCopy') private readonly printCopyHost?: ElementRef<HTMLElement>;
+  /** In preview the template's description opens the form. Otherwise the header states it. */
+  @ViewChild('descriptionInForm') private readonly descriptionInForm?: ElementRef<HTMLElement>;
 
   isElementComponent(component: CedarComponent): boolean {
     return component instanceof SingleElementComponent || component instanceof MultiElementComponent;
@@ -114,15 +124,15 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
    * Not CEE's version, which is the stamp under the logo and says nothing about the artifact on
    * screen. A reader looking at a form wants to know which revision of the template produced it and
    * whether that revision is settled: a draft can still change under them, a published one cannot.
-   * Both come from the parsed artifact — `pav:version` and `bibo:status` — so a template that
-   * declares neither states nothing rather than guessing.
+   * A template that declares neither, such as the one a host wraps an element in to preview it,
+   * states nothing here rather than the defaults the model fills in.
    */
   get templateVersion(): string | null {
-    return this.parsedTemplate()?.pav_version?.getValue() ?? null;
+    return this.shownTemplate()?.version ?? null;
   }
 
   get templateStatus(): string | null {
-    return this.parsedTemplate()?.bibo_status?.getYamlValue() ?? null;
+    return this.shownTemplate()?.status ?? null;
   }
 
   /** The language the template declares for its title and description, as a `lang` tag, or null. */
@@ -130,9 +140,9 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     return textLanguageOf(this.dataContext?.templateRepresentation);
   }
 
-  private parsedTemplate(): Template | null {
+  private shownTemplate(): CedarTemplate | null {
     const representation = this.dataContext?.templateRepresentation;
-    return representation instanceof CedarTemplate ? representation.parsed : null;
+    return representation instanceof CedarTemplate ? representation : null;
   }
 
   constructor(
@@ -147,13 +157,14 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     @Optional() private readonly cdr: ChangeDetectorRef | null = null,
     @Optional() private readonly destroyRef: DestroyRef | null = null,
     @Optional() private readonly translate: TranslateService | null = null,
+    @Optional() private readonly printCopy: PrintCopyService | null = null,
   ) {
     this.widgetConfig = new WidgetConfigCoordinator(
       this.externalAuthorityLookupService,
       this.templateTrustService,
       this.userPreferencesService,
     );
-    this.ceeVersion = packageVersion;
+    this.ceeVersion = CEE_VERSION_LABEL;
     this.messageHandlerService.trace('CEDAR Embeddable Editor ' + CedarEmbeddableMetadataEditorComponent.INNER_VERSION);
     if (this.cdr && this.destroyRef) {
       this.userPreferencesService.readOnlyMode$
@@ -189,7 +200,15 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     this.messageHandlerService.trace('CEDAR Embeddable Editor: downloading ' + filename);
     let content: string;
     try {
-      content = await downloadContentFor(id, dataContext);
+      if (id === 'dataQuality') {
+        this.handlerContext?.validation.refreshSemantic();
+        const report = this.translate
+          ? formatQualityReport(dataContext, this.translate)
+          : dataContext.dataQualityReport;
+        content = await downloadContentFor(id, dataContext, report);
+      } else {
+        content = await downloadContentFor(id, dataContext);
+      }
     } catch (error) {
       this.messageHandlerService.error(
         'CEDAR Embeddable Editor: could not produce ' +
@@ -306,13 +325,40 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
     );
   }
 
+  /**
+   * Lay out every page and every entry before the browser takes its print.
+   *
+   * Reading only. Turning an editable form through its entries would disturb what the user is
+   * typing, and an unfinished form is not what anyone keeps on paper.
+   */
+  @HostListener('window:beforeprint')
+  preparePrint(): void {
+    const { handlerContext, pageBreakPaginatorService: paginator, printCopy, cdr } = this;
+    const host = this.printCopyHost?.nativeElement;
+    if (!this.readOnlyMode || !handlerContext || !paginator || !printCopy || !cdr || !host) {
+      return;
+    }
+    const description = this.descriptionInForm?.nativeElement.cloneNode(true);
+    host.replaceChildren(
+      ...(description ? [description] : []),
+      ...printCopy.copy({ handlerContext, paginator, draw: () => cdr.detectChanges() }),
+    );
+  }
+
+  @HostListener('window:afterprint')
+  finishPrint(): void {
+    this.printCopyHost?.nativeElement.replaceChildren();
+  }
+
   openAll(): void {
     this.allExpanded = true;
+    this.expandRevision++;
     this.cdr?.markForCheck();
   }
 
   closeAll(): void {
     this.allExpanded = false;
+    this.expandRevision++;
     this.cdr?.markForCheck();
   }
 }

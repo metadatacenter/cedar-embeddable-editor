@@ -444,6 +444,29 @@ describe('CedarInputDatetimeComponent by granularity', () => {
       expect(written.at(-1)).toBe('09:08:07.250');
     });
 
+    it('does not fabricate 00:00:00 or trap empty decimal-second fields when only fraction is typed and cleared', () => {
+      const { component, written } = makeField(Xsd.time, Temporal.decimalSecond);
+
+      typeFraction(component, '5');
+      expect(written.at(-1)).toBeNull();
+      expect(component.datetimeParsed.timeIsSet).toBe(false);
+      expect(component.missingPart).toBe('time');
+
+      typeFraction(component, '');
+      expect(written.at(-1)).toBeNull();
+      expect(component.hasTemporalValue()).toBe(false);
+      expect(component.missingPart).toBeNull();
+    });
+
+    it('does not emit normalization writes in read-only mode', () => {
+      const { component, written } = makeField(Xsd.date, Temporal.year);
+      component.readOnlyMode = true;
+
+      component.setCurrentValue('2027-06-17');
+
+      expect(written).toEqual([]);
+    });
+
     it('takes a fraction however the user spells it', () => {
       const { component, written } = makeField(Xsd.time, Temporal.decimalSecond);
       component.timePickerTime = new Date(2027, 0, 1, 9, 8, 7);
@@ -540,6 +563,14 @@ describe('CedarInputDatetimeComponent by granularity', () => {
       expect(component.readOnlyValue()).toBe('2027-06-17 +05:30');
     });
 
+    it('omits an un-normalized stored offset when timezone is not enabled', () => {
+      const { component } = makeField(Xsd.dateTime, Temporal.day, { timezoneEnabled: false });
+      component.readOnlyMode = true;
+      component.setCurrentValue('2026-08-09T00:00:00-07:00');
+
+      expect(component.readOnlyValue()).toBe('2026-08-09');
+    });
+
     it('shows a time-only field its time', () => {
       const { component } = makeField(Xsd.time, Temporal.minute);
       component.setCurrentValue('14:30:00');
@@ -551,6 +582,20 @@ describe('CedarInputDatetimeComponent by granularity', () => {
       const { component } = makeField(Xsd.date, Temporal.day);
 
       expect(component.readOnlyValue()).toBe('');
+    });
+
+    it('preserves fractional seconds longer than three digits in read-only mode', () => {
+      const { component } = makeField(Xsd.time, Temporal.decimalSecond);
+      component.setCurrentValue('21:45:32.123456');
+
+      expect(component.readOnlyValue()).toBe('21:45:32.123456');
+    });
+
+    it('preserves unreadable stored strings without truncating them in read-only mode', () => {
+      const { component } = makeField(Xsd.date, Temporal.year);
+      component.setCurrentValue('not-a-date');
+
+      expect(component.readOnlyValue()).toBe('not-a-date');
     });
 
     /*

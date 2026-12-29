@@ -11,6 +11,8 @@ import {
   ConstraintReference,
 } from '@cee/models/terminology-resource';
 import { ControlledInfo } from '@cee/models/info/controlled-info.model';
+import { controlledTermAttributionSourcesOf, controlledTermSourcesOf } from '@cee/util/field-spec';
+import { termAcronymOf } from '@cee/util/bioportal-term-link';
 
 const page = (href: string): ConstraintLinks => ({ landingPage: href });
 
@@ -177,5 +179,94 @@ describe('generic terminology descriptions', () => {
         expected,
       ),
     ).toBeNull();
+  });
+
+  it('extracts composed branch, ontology, class, value, reference, and intersection sources accurately', () => {
+    const composed = Object.assign(new ControlledInfo(), {
+      values: [
+        {
+          type: 'branch',
+          sourceSystem: 'bioportal',
+          sourceAcronym: 'NCIT',
+          sourceName: 'NCI Thesaurus',
+          sourceIri: 'http://ncit.example/ont',
+          termBaseIri: 'http://ncit.example/C14234',
+          termBaseLabel: 'Mammalia',
+          version: { id: 'hash-1' },
+          links: { landingPage: 'https://example.org/ncit' },
+        },
+        {
+          type: 'ontology',
+          sourceAcronym: 'DOID',
+          sourceName: 'Human Disease Ontology',
+          sourceUri: 'https://data.bioontology.org/ontologies/DOID',
+        },
+        {
+          type: 'class',
+          sourceAcronym: 'UBERON',
+          termIri: 'http://purl.obolibrary.org/obo/UBERON_0000948',
+          termLabel: 'heart',
+          termType: 'class',
+        },
+        {
+          type: 'class',
+          sourceAcronym: 'CEDARVS',
+          termIri: 'http://example.org/v1',
+          termDisplayLabel: 'Female',
+          termType: 'value',
+        },
+        {
+          type: 'reference',
+          id: 'https://repo.metadatacenter.org/value-constraints/ref-1',
+          version: '1.0.0',
+          resolved: {
+            values: [
+              {
+                type: 'branch',
+                sourceAcronym: 'ISSVA',
+                termBaseIri: 'http://purl.bioontology.org/ontology/ISSVA/ISSVA_036',
+                termBaseLabel: 'Capillary malformation',
+              },
+            ],
+          },
+        },
+        {
+          type: 'intersection',
+          of: [
+            {
+              type: 'branch',
+              sourceAcronym: 'ISSVA',
+              termBaseIri: 'http://purl.bioontology.org/ontology/ISSVA/ISSVA_135',
+              termBaseLabel: 'Simple vascular malformation',
+            },
+            { type: 'unknown' },
+          ],
+        },
+        null as unknown as Record<string, unknown>,
+      ],
+    });
+    expect(controlledTermSourcesOf(composed).map((s) => [s.kind, s.name, s.acronym])).toEqual([
+      ['branch', 'Mammalia', 'NCIT'],
+      ['ontology', 'Human Disease Ontology', 'DOID'],
+      ['class', 'heart', 'UBERON'],
+      ['value', 'Female', 'CEDARVS'],
+      ['branch', 'Capillary malformation', 'ISSVA'],
+    ]);
+    expect(controlledTermAttributionSourcesOf(composed)).toHaveLength(6);
+
+    const intersectionOnly = Object.assign(new ControlledInfo(), {
+      values: [
+        {
+          type: 'intersection',
+          of: [
+            { type: 'branch', sourceAcronym: 'ISSVA', termBaseIri: 'http://issva/1', termBaseLabel: 'A' },
+            { type: 'branch', sourceAcronym: 'ISSVA', termBaseIri: 'http://issva/2', termBaseLabel: 'B' },
+          ],
+        },
+      ],
+    });
+    expect(controlledTermSourcesOf(intersectionOnly)).toEqual([]);
+    expect(termAcronymOf(intersectionOnly, 'http://issva/3')).toBe('ISSVA');
+    expect(termReference(intersectionOnly, 'http://issva/3')?.sourceAcronym).toBe('ISSVA');
   });
 });

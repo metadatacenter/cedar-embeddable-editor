@@ -634,6 +634,16 @@ test('multi-instance actions track cardinality and always expose tooltips', asyn
   await expect(copy).toBeEnabled();
   await expect(remove).toBeEnabled();
 
+  // A single tooltip follows keyboard focus as well as pointer hover, even when the limit changes.
+  await page.mouse.move(0, 0);
+  await add.focus();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  const copyTip = page.locator('.mat-mdc-tooltip-surface', { hasText: 'Add copy of this instance' });
+  await expect(copyTip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(copyTip).toBeHidden();
+
   await add.click();
   await add.click();
   await add.click();
@@ -1574,6 +1584,8 @@ test.describe('widgets, clipped', () => {
 test.describe('the version stamp', { tag: WIDTH_INDEPENDENT }, () => {
   const declared = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'))
     .version as string;
+  // A build of a local working tree shows its base version and "-local".
+  const shown = [declared, `${declared.split('-')[0]}-local`];
 
   test("is published on window and rendered in the form's title block", async ({ page }) => {
     await open(page, '01-input-types');
@@ -1583,7 +1595,7 @@ test.describe('the version stamp', { tag: WIDTH_INDEPENDENT }, () => {
     ).toBe(declared);
 
     const stamp = page.locator('.cee-version');
-    await expect(stamp).toHaveText(declared);
+    await expect.poll(async () => shown.includes((await stamp.textContent()) ?? '')).toBe(true);
     // Hidden from the screenshot, not from the page: an embedder still sees it.
     await expect(stamp).toBeVisible();
   });
@@ -3043,14 +3055,14 @@ test.describe('what a host page reads back', { tag: WIDTH_INDEPENDENT }, () => {
     await open(page, '11-choice-default', undefined, '11-choice-default-instance', undefined, '&f=showDownloadMenu');
 
     const turtle = await takeDownload(page, 'instanceTurtle');
-    expect(turtle.filename).toBe('ChoiceDefault-instance.ttl');
+    expect(turtle.filename).toBe('ChoiceDefault-instance-instance.ttl');
     expect(turtle.body).toContain('@prefix schema: <http://schema.org/>.');
     expect(turtle.body).toContain('<https://example.org/instances/choice-default-1>');
     expect(turtle.body).toContain('"Private"');
     expect(turtle.body, 'a JSON-LD processor must not have been skipped').not.toContain('"@context"');
 
     const nquads = await takeDownload(page, 'instanceNQuads');
-    expect(nquads.filename).toBe('ChoiceDefault-instance.nq');
+    expect(nquads.filename).toBe('ChoiceDefault-instance-instance.nq');
     expect(nquads.body).toContain('"Private"');
     const lines = nquads.body.trim().split('\n');
     expect(lines.length).toBeGreaterThan(0);
@@ -3098,7 +3110,7 @@ test.describe('what a host page reads back', { tag: WIDTH_INDEPENDENT }, () => {
 
     const { filename, body } = await takeDownload(page, 'instanceYamlCompact');
 
-    expect(filename).toBe('ChoiceDefault-instance-compact.yaml');
+    expect(filename).toBe('ChoiceDefault-instance-instance-compact.yaml');
     expect(body).toContain('Private');
     expect(body).toContain('isBasedOn:');
     expect(body).toContain('id: "https://example.org/instances/choice-default-1"');

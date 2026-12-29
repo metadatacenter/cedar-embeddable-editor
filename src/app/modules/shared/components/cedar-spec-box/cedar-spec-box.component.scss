@@ -1,4 +1,4 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
+@use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 @use '@org.metadatacenter/cedar-design-tokens/patterns';
 /*
  * The same rectangle a read-only form field draws — the field's full width, a hairline border, 36px
@@ -8,8 +8,11 @@
  */
 .cee-spec-box {
   @include patterns.specification-box;
-  color: var(--cedar-specification-text, #{ui-tokens.$text-muted});
-  line-height: var(--cedar-specification-line-height, var(--cedar-control-line-height-default));
+  color: var(--cedar-specification-text, #{tokens.$text-muted});
+  line-height: var(
+    --cedar-specification-line-height,
+    var(--cedar-control-line-height-default, #{tokens.$control-line-height-default})
+  );
   overflow-wrap: anywhere;
 }
 
@@ -34,22 +37,22 @@
 .cee-spec-box-keyword,
 .cee-spec-box-kind,
 .cee-spec-box-default-kind {
-  color: var(--cedar-specification-keyword-color, #{ui-tokens.$text-muted});
+  color: var(--cedar-specification-keyword-color, #{tokens.$text-muted});
 }
 
 .cee-spec-box-default-kind {
-  margin-right: ui-tokens.$space-1;
+  margin-right: tokens.$space-1;
 }
 
 .cee-spec-box-kind {
-  margin-right: ui-tokens.$space-1;
+  margin-right: tokens.$space-1;
 }
 
 .cee-spec-box-keyword,
 .cee-spec-box-kind,
 .cee-spec-box-default-kind {
   font-style: italic;
-  font-weight: var(--cedar-font-weight-regular, #{ui-tokens.$font-weight-regular});
+  font-weight: var(--cedar-font-weight-regular, #{tokens.$font-weight-regular});
 }
 
 /*

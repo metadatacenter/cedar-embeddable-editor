@@ -1,4 +1,4 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
+@use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 @use '@org.metadatacenter/cedar-design-tokens/patterns';
 /*
  * The rectangle a read-only form field draws, so a page of these still reads as the form it stands
@@ -9,7 +9,10 @@
   @include patterns.specification-box(
     $padding-end: var(--cedar-specification-padding-block, #{patterns.$specification-padding-block})
   );
-  line-height: var(--cedar-specification-line-height, var(--cedar-control-line-height-default));
+  line-height: var(
+    --cedar-specification-line-height,
+    var(--cedar-control-line-height-default, #{tokens.$control-line-height-default})
+  );
   overflow-wrap: anywhere;
 }
 

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.54] - 2026-12-28
+
+Aligns with `cedar-model-typescript-library@1.0.42`.
+
+### Added
+
+- A field its template recommends shows the word "recommended" after its name. An empty recommended field still gives no warning.
+- Printing a read-only form prints every page, and every entry of each repeating field and element. A print of the screen held only the entry on show. No field is split between two sheets.
+
+### Changed
+
+- A downloaded instance, and its data quality report, take the instance's own name once it has one. Every instance of one template used to get the template's name.
+- The compact authoring profile uses the shared 14px base size.
+- A field's constraints call a single term a "term", as the term picker does. They called it a "class".
+- A template's title and description take the full width of an editor up to 720 pixels wide. A long title ran to six lines beside the logo and the version.
+- A build of a local working tree shows its base version and "-local" in the header. `window.cedarEmbeddableEditorVersion` keeps the package's version.
+
+### Fixed
+
+- The options of a check-box field form a group on an element that may carry the group role. The role sat on a `form` tag, which does not allow it.
+- Downloaded files keep accented letters and the letters of every script in their names. They were replaced with dashes.
+- A `--cedar-*` warning colour set on an ancestor of the editor reaches the warnings about stored values. The component declared the colour itself and hid the page's value.
+- The separator before a time's decimal seconds is centred in its row at every density.
+- A template that states no version or status shows none in the header. It was shown as version 0.0.1 and draft, which the model fills in, so an element previewed in a template designer appeared to have a template's version.
+
 ## [2.0.53] - 2026-12-25
 
 Aligns with `cedar-model-typescript-library@1.0.41`.

@@ -12,7 +12,7 @@
  * So every state the matrix and corpus sweeps reach is judged twice. CEE answers
  * with its report once its pending checks have settled. The library answers for the
  * document a host receives, `emitted`, read back and validated against the template
- * as it is stored, as the server judges it.
+ * as it is stored, after assigning property IRIs to new attributes as the server does.
  */
 import { describe, expect, it } from 'vitest';
 import { CedarReaders, InstanceValidator, JsonNode } from 'cedar-model-typescript-library';
@@ -21,6 +21,7 @@ import { buildTemplate, sweep } from '../src/generate';
 import { CeeDriver } from '../src/driver';
 import { asSaved, ceeSuiteCases, corpusInstances, corpusTemplates, hubmapTemplates } from '../src/corpus';
 import { instanceWith, templateIdOf } from '../src/values';
+import { readStoredTemplate, withServerAssignedAttributeIris } from '../src/instance-conformance';
 
 interface State {
   label: string;
@@ -129,14 +130,11 @@ const corpus: State[] = [
 
 /** Whether the server would store `document`: the library reads it and judges it against the stored template. */
 const libraryVerdict = (template: object, document: object) => {
-  const parsedTemplate = CedarReaders.json()
-    .getFebruary2024()
-    .getTemplateReader()
-    .readFromObject(template as JsonNode).template;
+  const parsedTemplate = readStoredTemplate(template);
   const read = CedarReaders.json()
     .getFebruary2024()
     .getTemplateInstanceReader()
-    .readFromObject(document as JsonNode);
+    .readFromObject(withServerAssignedAttributeIris(template, document));
   const report = InstanceValidator.validateReport(read.instance, parsedTemplate, template as JsonNode);
   const unread = read.parsingResult
     .getBlueprintComparisonErrors()

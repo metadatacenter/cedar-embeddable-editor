@@ -131,6 +131,27 @@ describe('CedarInputSelectComponent', () => {
     expect(written.at(-1)).toEqual(['A', 'B']);
   });
 
+  it('allows unchecking options when a stored selection exceeds maxItems by more than one', () => {
+    const { component, written } = makeComponent(['A', 'B', 'C', 'D'], { multiple: true, maxItems: 2 });
+    component.setCurrentValue(['A', 'B', 'C', 'D']);
+
+    component.inputValueControl.setValue(['A', 'B', 'C']);
+    component.inputChanged();
+    expect(component.inputValueControl.value).toEqual(['A', 'B', 'C']);
+    expect(written.at(-1)).toEqual(['A', 'B', 'C']);
+
+    component.inputValueControl.setValue(['A', 'B']);
+    component.inputChanged();
+    expect(component.inputValueControl.value).toEqual(['A', 'B']);
+    expect(written.at(-1)).toEqual(['A', 'B']);
+  });
+
+  it('does not advertise maxSelections on a repeating single-choice list', () => {
+    const { component } = makeComponent(['A', 'B', 'C'], { multiple: false, maxItems: 3 });
+
+    expect(component.maxSelections).toBeNull();
+  });
+
   it.each([[[null]], [['']], [[null, '', 'A']]] as const)(
     'treats empty model slots %j as no multi-selection',
     (loaded) => {

@@ -127,8 +127,7 @@ export class DatePickerComponent implements OnInit {
   }
 
   chosenMonthHandler(normalizedMonth: Date, datepicker: MatDatepicker<Date>): void {
-    const current = this.dateMonthYear.value ?? normalizedMonth;
-    const next = DatePickerComponent.localDate(current.getFullYear(), normalizedMonth.getMonth(), 1);
+    const next = DatePickerComponent.localDate(normalizedMonth.getFullYear(), normalizedMonth.getMonth(), 1);
     this.dateMonthYear.setValue(next);
     if (this.dateFormat === this.yearMonthFormat) {
       datepicker.close();

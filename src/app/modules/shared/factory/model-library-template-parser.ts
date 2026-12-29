@@ -193,6 +193,11 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     ModelLibraryTemplateParser.report(result.parsingResult.getBlueprintComparisonErrors(), handlerContext);
     ModelLibraryTemplateParser.mapParsedTemplate(restored, template);
     template.stored = templateJson as JsonNode;
+    ModelLibraryTemplateParser.keepStatedVersion(
+      template,
+      template.stored['pav:version'],
+      template.stored['bibo:status'],
+    );
 
     if (!template.isBasedOn) {
       // Every instance built from this template will have no `schema:isBasedOn`
@@ -225,6 +230,12 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     template.labelInfo.description = parsed.schema_description;
     template.labelInfo.language = language;
     template.isBasedOn = parsed.at_id.getValue();
+  }
+
+  /** Keep the version and status of a document that states them. An empty one states nothing. */
+  static keepStatedVersion(template: CedarTemplate, version: unknown, status: unknown): void {
+    template.version = version ? (template.parsed?.pav_version.getValue() ?? null) : null;
+    template.status = status ? (template.parsed?.bibo_status.getYamlValue() ?? null) : null;
   }
 
   /**
@@ -420,10 +431,11 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     fc.basicInfo.inputType =
       fieldType === CedarFieldType.CONTROLLED_TERM ? InputType.controlled : fieldType.getUiInputType().getValue();
 
-    // `requiredValue` lives in the field's own `_valueConstraints`, but the
-    // library resolves it onto the child's deployment info rather than the
-    // parsed field.
+    // `requiredValue` and `recommendedValue` live in the field's own
+    // `_valueConstraints`, but the library resolves them onto the child's
+    // deployment info rather than the parsed field.
     fc.valueInfo.requiredValue = childInfo.requiredValue;
+    fc.valueInfo.recommendedValue = childInfo.recommendedValue;
 
     if (fieldType === CedarFieldType.BOOLEAN) {
       fc.valueInfo.defaultValue = (field as BooleanField).valueConstraints.defaultValue;

@@ -57,6 +57,8 @@ export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, Aft
   /** Null for a component that is not multi-instance, which is most of them. */
   multiComponent: MultiComponent | null = null;
   shouldRenderRequiredMark = false;
+  /** Set on a recommended field. One that is also required carries the required mark alone. */
+  shouldRenderRecommendedMark = false;
   fieldTypeIcon: string | null = null;
   isOntologyField = false;
   /**
@@ -221,6 +223,7 @@ export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, Aft
         ? (componentToRender as FieldComponent)
         : null;
     this.shouldRenderRequiredMark = false;
+    this.shouldRenderRecommendedMark = false;
     this.fieldTypeIcon = null;
     this.isOntologyField = false;
 
@@ -249,6 +252,7 @@ export class CedarComponentHeaderComponent implements OnInit, AfterViewInit, Aft
       if (fieldComp.valueInfo.requiredValue) {
         this.shouldRenderRequiredMark = true;
       }
+      this.shouldRenderRecommendedMark = fieldComp.valueInfo.recommendedValue && !this.shouldRenderRequiredMark;
     }
   }
 }

@@ -9,8 +9,7 @@
  * environment drift. No npm dependency: `npx serve` would add one.
  */
 import { createServer } from 'node:http';
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, extname, resolve, sep } from 'node:path';
 
@@ -41,6 +40,9 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+// Cache immutable public/ bytes for the lifetime of this server process (restarted fresh per run).
+const cache = new Map();
+
 const server = createServer(async (req, res) => {
   const send = (code, body = '') => {
     res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -65,15 +67,26 @@ const server = createServer(async (req, res) => {
     return send(403, 'Forbidden');
   }
 
-  let info;
-  try {
-    info = await stat(target);
-    if (info.isDirectory()) {
-      target = join(target, 'index.html');
-      info = await stat(target);
+  let cached = cache.get(target);
+  if (cached === undefined) {
+    try {
+      let file = target;
+      let body;
+      try {
+        body = await readFile(file);
+      } catch (error) {
+        if (error.code !== 'EISDIR') throw error;
+        file = join(target, 'index.html');
+        body = await readFile(file);
+      }
+      cached = {
+        body,
+        type: TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+      };
+      cache.set(target, cached);
+    } catch {
+      return send(404, 'Not Found');
     }
-  } catch {
-    return send(404, 'Not Found');
   }
 
   // `no-store` where python3 sent nothing. HTTP lets a browser reuse an
@@ -82,16 +95,13 @@ const server = createServer(async (req, res) => {
   // The versioned bundle URL already addresses that; this closes it off at the
   // source rather than relying on it.
   res.writeHead(200, {
-    'Content-Type': TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream',
-    'Content-Length': info.size,
+    'Content-Type': cached.type,
+    'Content-Length': cached.body.length,
     'Cache-Control': 'no-store, must-revalidate',
   });
 
   if (req.method === 'HEAD') return res.end();
-
-  const stream = createReadStream(target);
-  stream.on('error', () => res.destroy());
-  stream.pipe(res);
+  res.end(cached.body);
 });
 
 server.listen(PORT, HOST, () => {

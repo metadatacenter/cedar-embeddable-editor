@@ -136,7 +136,7 @@ export const assertSourceBundle = () => {
     throw new Error('host-font bundle does not match its manifest');
   }
   if (hosted.byteLength >= bundle.byteLength || hosted.includes(Buffer.from('data:font/woff2;base64,d09GM'))) {
-    // Text fonts use this data URL; the separately encoded Material icon face must remain.
+    // The embedded text fonts use this data URL. Icons are inline SVG and embed no font.
     throw new Error('host-font bundle did not remove embedded text font data');
   }
   assertNoEmbeddedPackageMetadata(bundle, 'standalone');

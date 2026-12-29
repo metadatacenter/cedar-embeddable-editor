@@ -113,6 +113,13 @@ const sampleValue = (kind: FieldKind): CedarEmbeddableFieldValue | null => {
 };
 
 describe('a field artifact, wrapped in the smallest template that holds it', () => {
+  it('maps the synthetic value to a property IRI', () => {
+    const { source } = templateForField(fieldArtifact(FIELD_KINDS[0]), false);
+    expect(source).toHaveProperty(['properties', '@context', 'properties', SINGLE_FIELD_PROPERTY, 'enum'], [
+      'urn:cedar:cee:single-field-property',
+    ]);
+  });
+
   it.each(FIELD_KINDS.map((kind) => [kind.key, kind] as const))('renders %s as one component', (_key, kind) => {
     const { messages, children } = mount(fieldArtifact(kind));
 
@@ -267,6 +274,41 @@ describe('the shapes a field will and will not take', () => {
   it('accepts nothing for an attribute-value field, which is what it holds already', () => {
     const { field, handlerContext } = mounted('attrValue');
     expect(writeFieldValue({ kind: 'none' }, field, handlerContext)).toBeNull();
+  });
+
+  it('allows naming an attribute "value" and clears attribute-value slots on host reset', () => {
+    const { field, handlerContext } = mounted('attrValue');
+    // Guard against pre-occurrence write before an occurrence is added (currentIndex === -1).
+    expect(handlerContext.changeAttributeValue(field, 'value', '42')).toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
+
+    handlerContext.addMultiInstance(field);
+    expect(handlerContext.changeAttributeValue(field, 'value', '42')).toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({
+      kind: 'attributes',
+      values: { value: '42' },
+    });
+
+    expect(writeFieldValue({ kind: 'none' }, field, handlerContext)).toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
+    expect(handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(field)?.currentCount).toBe(0);
+  });
+
+  it('folds an empty link IRI to empty without leaving an iriMalformed error', () => {
+    const { field, handlerContext } = mounted('link');
+    expect(writeFieldValue({ kind: 'iri', iri: '', label: null }, field, handlerContext)).toBeNull();
+    expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
+    expect(handlerContext.dataContext.dataQualityReport?.isValid).toBe(true);
+    expect(handlerContext.dataContext.dataQualityReport?.problems).toEqual([]);
+  });
+
+  it('leaves unnamed standalone field label empty and preserves non-stand-in titles', () => {
+    const artifact = fieldArtifact(kindNamed('text'));
+    artifact['schema:name'] = '';
+    artifact['title'] = 'Custom Title';
+    const { children, messages } = mount(artifact);
+    expect(messages.errors).toEqual([]);
+    expect(children[0].labelInfo.label).toBe('');
   });
 
   it('refuses a set of attributes for a field that is not one', () => {

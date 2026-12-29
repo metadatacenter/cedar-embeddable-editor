@@ -20,6 +20,7 @@
       placeholder="{{ customPlaceholderText }}"
       [aria-labelledby]="labelId + ' ' + zoneSelect._valueId"
     >
+      <mat-option [value]="null">{{ customPlaceholderText }}</mat-option>
       @for (zone of timeZones; track zone.id) {
         <mat-option [value]="zone"
           >{{ zone.label }}

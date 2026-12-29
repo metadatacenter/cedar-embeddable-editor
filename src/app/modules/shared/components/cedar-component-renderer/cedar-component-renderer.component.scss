@@ -1,5 +1,4 @@
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
 :host {
@@ -24,7 +23,7 @@ mat-accordion {
 .cee-element-heading {
   min-width: 0;
   font-size: tokens.$font-size-large;
-  font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
+  font-weight: var(--cedar-font-weight-medium, #{tokens.$font-weight-medium});
   margin-inline-end: 0;
 }
 
@@ -88,7 +87,7 @@ $element-content-inset: tokens.$space-4;
 }
 
 .cee-element-content {
-  padding-top: ui-tokens.$space-1;
+  padding-top: tokens.$space-1;
   padding-inline: $element-content-inset;
 }
 
@@ -119,14 +118,14 @@ $element-content-inset: tokens.$space-4;
 :host-context(.cee-wrap-field-names) .mat-expansion-panel-header {
   box-sizing: border-box;
   height: auto;
-  min-height: ui-tokens.$space-6 * 2;
-  padding-block: ui-tokens.$space-2;
+  min-height: tokens.$space-6 * 2;
+  padding-block: tokens.$space-2;
 }
 
 .non-iterable-component {
   box-sizing: border-box;
   min-width: 0;
-  padding: ui-tokens.$space-4 0;
+  padding: tokens.$space-4 0;
 
   /*
    * Half that when read-only. The 16px above and below gives a control room to be reached and
@@ -135,7 +134,7 @@ $element-content-inset: tokens.$space-4;
    * encapsulated selector, which a global rule of the same specificity loses to on order.
    */
   :host-context(.cee-read-only) & {
-    padding: ui-tokens.$space-2 0;
+    padding: tokens.$space-2 0;
   }
   background: transparent;
   border-bottom: 1px solid tokens.$border-rule;
@@ -151,7 +150,7 @@ $element-content-inset: tokens.$space-4;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: ui-tokens.$space-3;
+  column-gap: tokens.$space-3;
 
   > app-cedar-multi-pager {
     grid-column: 2;

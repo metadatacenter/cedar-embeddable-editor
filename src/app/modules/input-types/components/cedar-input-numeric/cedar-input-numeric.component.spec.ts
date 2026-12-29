@@ -122,4 +122,34 @@ describe('CedarInputNumericComponent', () => {
 
     expect(component.inputValueControl.hasError('pattern')).toBe(true);
   });
+
+  it('marks browser badInput text as invalid with a blocking draft and clears cleanly', () => {
+    const { component } = makeComponent({ numberType: Xsd.decimal });
+    const drafts: unknown[] = [];
+    component.handlerContext = {
+      changeValue: (_c: unknown, _value: string | null, draft?: unknown) => drafts.push(draft),
+    } as unknown as HandlerContext;
+
+    component.inputChanged({ target: { value: '', validity: { badInput: true } } } as unknown as Event);
+
+    expect(component.badInput).toBe(true);
+    expect(component.inputValueControl.hasError('numberType')).toBe(true);
+    expect(drafts.at(-1)).toMatchObject({ code: 'numberType' });
+
+    component.clearValue();
+    expect(component.badInput).toBe(false);
+    expect(drafts.at(-1) ?? null).toBeNull();
+  });
+
+  it('switches to text input type only when displaying a stored non-numeric literal', () => {
+    const { component } = makeComponent({ numberType: Xsd.decimal });
+    component.setCurrentValue('42.5');
+    expect(component.inputType).toBe('number');
+
+    component.setCurrentValue('not-a-number');
+    expect(component.inputType).toBe('text');
+
+    component.setCurrentValue(null);
+    expect(component.inputType).toBe('number');
+  });
 });

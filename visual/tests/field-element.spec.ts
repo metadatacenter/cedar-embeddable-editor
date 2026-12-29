@@ -200,6 +200,7 @@ for (const [fixture, property] of fieldPreviews) {
     );
     const field = page.locator('cedar-embeddable-field');
     await expect(field.locator('.title-label')).not.toBeEmpty();
+    await expect(field.locator('.property-iri')).toHaveCount(0);
     // A field's type icon names its type. A page break draws nothing else, so it states its type.
     if (property === '_pb') await expect(field.locator('.cee-field-type')).toHaveText('Page break');
     else await expect(field.locator('.cee-field-type')).toHaveCount(0);

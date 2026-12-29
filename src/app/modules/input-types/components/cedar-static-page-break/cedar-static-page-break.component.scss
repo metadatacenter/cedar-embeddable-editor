@@ -42,3 +42,17 @@
   font-weight: var(--cedar-font-weight-medium, #{ui-tokens.$font-weight-medium});
   margin-right: ui-tokens.$space-4;
 }
+
+.cee-page-indicator {
+  display: inline-block;
+  width: 6px;
+  aspect-ratio: 1;
+  margin-inline-start: ui-tokens.$space-1;
+  border-radius: 50%;
+  vertical-align: middle;
+  background-color: ui-tokens.$status-warning-text;
+}
+
+.cee-page-indicator-error {
+  background-color: ui-tokens.$status-error-text;
+}

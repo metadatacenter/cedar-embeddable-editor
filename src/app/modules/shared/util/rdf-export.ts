@@ -1,7 +1,7 @@
 import type { JsonLdDocument, Options } from 'jsonld';
 import type { Writer } from 'n3';
 import { loadRdfRuntime } from './rdf-runtime';
-import { TermProvenancePolicy, type JsonNode } from 'cedar-model-typescript-library';
+import { IdentifierPolicy, TermProvenancePolicy, type JsonNode } from 'cedar-model-typescript-library';
 
 /**
  * An instance as RDF, converted by a JSON-LD processor rather than by hand.
@@ -78,13 +78,19 @@ const isAttributeNameList = (
  * 1.1, and the processor refuses one that maps elsewhere. `schema:name` stays, since `schema` is a
  * declared prefix and the term is the compact form of its own IRI.
  */
-const needsAlias = (term: string, prefixes: ReadonlySet<string>): boolean => {
+const needsAlias = (term: string, definition: Json, prefixes: ReadonlySet<string>): boolean => {
   if (term.startsWith('@')) {
     return false;
   }
   if (['__proto__', 'constructor', 'prototype'].includes(term)) return true;
   const colon = term.indexOf(':');
-  if (colon > 0 && prefixes.has(term.slice(0, colon)) && !term.slice(colon + 1).startsWith('//')) {
+  if (
+    isObject(definition) &&
+    !('@id' in definition) &&
+    colon > 0 &&
+    prefixes.has(term.slice(0, colon)) &&
+    !term.slice(colon + 1).startsWith('//')
+  ) {
     return false;
   }
   return term.includes('/') || colon >= 0;
@@ -153,8 +159,11 @@ const enterContext = (context: Json, outer: Scope): { context: Json; scope: Scop
   const definitions = new Map(outer.definitions);
   const renamed: JsonObject = {};
   for (const [term, definition] of Object.entries(context)) {
+    if (term.trim() === '') {
+      throw new Error('An RDF context term cannot be blank.');
+    }
     definitions.set(term, definition);
-    if (needsAlias(term, prefixes)) {
+    if (needsAlias(term, definition, prefixes)) {
       let alias: string;
       do {
         alias = `cee-term-${outer.next.value++}`;
@@ -173,9 +182,8 @@ const enterContext = (context: Json, outer: Scope): { context: Json; scope: Scop
  * One of the keys recording where a term came from: `sourceSystem`, `sourceIri` or `version` beside a
  * term's `@id`.
  *
- * No context maps them, so they are JSON only and state no triple. A context that does define the
- * key keeps it, as does a value that is not a term. Against a field schema, only an IRI-valued field
- * holds terms. The Java `RdfConverter` applies the same rule.
+ * A sibling field can supply an inherited mapping for one of these keys. A mapped scalar version
+ * remains ordinary RDF data since CEDAR provenance always records a version as an object.
  */
 const isTermProvenance = (
   key: string,
@@ -184,11 +192,74 @@ const isTermProvenance = (
   definitions: ReadonlyMap<string, Json>,
 ): boolean =>
   TermProvenancePolicy.isKey(key) &&
-  !definitions.has(key) &&
+  (!definitions.has(key) || (key === 'version' ? isObject(node[key]) : typeof node[key] === 'string')) &&
   typeof node['@id'] === 'string' &&
   !('@value' in node) &&
   !('@context' in node) &&
   (schema === null || TermProvenancePolicy.isIriValuedField(schema));
+
+/** The member holding a node's annotations, and the only definition that nests them into the node. */
+const ANNOTATIONS = '_annotations';
+const NEST = '@nest';
+
+/**
+ * A node's annotations, held to the rules the server's validator applies before conversion starts.
+ *
+ * JSON-LD reads `_annotations` as the node's own properties only where the node’s own context maps the
+ * term to `@nest`. CEE adds no such mapping: without it the document is not one a CEDAR writer
+ * wrote, and converting it would rest on a guess about what it means. Each annotation key states a
+ * property, so it is an absolute IRI. A bare name is refused even where the context maps it as a
+ * term, as the validator refuses it. An empty object states nothing and asks for neither.
+ */
+const assertAnnotations = (annotations: Json, context: Json | undefined): void => {
+  if (!isObject(annotations)) throw new Error('An instance states its annotations as an object.');
+  if (Object.keys(annotations).length === 0) return;
+  if (context === undefined || !isObject(context) || context[ANNOTATIONS] !== NEST) {
+    throw new Error('An instance with annotations must map _annotations to @nest in its @context.');
+  }
+  for (const [key, value] of Object.entries(annotations)) {
+    if (!IdentifierPolicy.isValidAnnotationKey(key))
+      throw new Error(`The annotation key "${key}" is not an absolute IRI.`);
+    // The RDF corpus also includes repeated values and language-tagged literals.
+    const values = Array.isArray(value) ? value : [value];
+    if (!values.length || !values.every(isAnnotationValue))
+      throw new Error(`An annotation must have an absolute @id or string @value: ${key}`);
+  }
+};
+
+const isAnnotationValue = (value: Json): boolean => {
+  if (!isObject(value)) return false;
+  const size = Object.keys(value).length;
+  if (size === 1 && typeof value['@id'] === 'string') return IdentifierPolicy.isValid(value['@id']);
+  return typeof value['@value'] === 'string' && (size === 1 || (size === 2 && typeof value['@language'] === 'string'));
+};
+
+/** A schema's annotations on their own subjects, for toNQuads or toTurtle.
+ * JSON Schema properties and array wrappers supply no RDF edges. */
+export const schemaAnnotationGraph = (schema: JsonNode): JsonNode => {
+  const subjects: JsonObject[] = [];
+  const visit = (node: Json): void => {
+    if (!isObject(node)) return;
+    if (ANNOTATIONS in node) {
+      const values = node[ANNOTATIONS];
+      const context = node['@context'];
+      assertAnnotations(values, context);
+      if (!isEmptyField(values) && isObject(context)) {
+        const subject: JsonObject = { '@context': { [ANNOTATIONS]: context[ANNOTATIONS] }, [ANNOTATIONS]: values };
+        if (node['@id'] != null) subject['@id'] = node['@id'];
+        subjects.push(subject);
+      }
+    }
+    const properties = node['properties'];
+    if (isObject(properties)) {
+      for (const name of Object.keys(properties)) {
+        if (!name.startsWith('@') && name !== ANNOTATIONS) visit(childSchema(node, name));
+      }
+    }
+  };
+  visit(asJson(schema));
+  return subjects.length ? ({ '@graph': subjects } as JsonNode) : {};
+};
 
 const convert = (node: Json, outer: Scope, schema: Json): Json => {
   if (Array.isArray(node)) {
@@ -201,6 +272,8 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
     if ('@id' in node) throw new Error('An RDF field cannot contain both @id and @value.');
     if (Array.isArray(node['@type']) && node['@type'].length > 1)
       throw new Error('An RDF literal has at most one datatype.');
+    if (node['@value'] !== null && node['@language'] === null)
+      throw new Error('Omit @language when the language is unknown.');
     if (node['@value'] === null && !isEmptyField(node))
       throw new Error('A null literal carries metadata RDF would discard.');
   }
@@ -212,6 +285,12 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
   }
   for (const [key, value] of Object.entries(node)) {
     if (key === '@context') {
+      continue;
+    }
+    if (key === ANNOTATIONS) {
+      assertAnnotations(value, context);
+      // An absolute predicate must never pick up a field name's local alias.
+      if (!isEmptyField(value)) ready[key] = structuredClone(value);
       continue;
     }
     if (
@@ -246,6 +325,8 @@ const convert = (node: Json, outer: Scope, schema: Json): Json => {
  * - A term's provenance keys go, for the reason `isTermProvenance` gives.
  * - A field name JSON-LD would read as an IRI is renamed, for the reason `needsAlias` gives. A term
  *   is only a local name for its IRI, so the renaming changes no triple.
+ *
+ * Annotations are left as they are, and refused for the reasons `assertAnnotations` gives.
  */
 export const toRdfReady = (node: Json, schema: Json = null): Json =>
   convert(
@@ -261,11 +342,7 @@ const assertIri = (iri: string): void => {
       throw new Error('Invalid blank-node identifier.');
     return;
   }
-  if (
-    !/^[A-Za-z][A-Za-z0-9+.-]*:.+/.test(iri) ||
-    /%(?![0-9A-Fa-f]{2})/.test(iri) ||
-    iri.indexOf('#') !== iri.lastIndexOf('#')
-  ) {
+  if (!IdentifierPolicy.isValidFieldValue(iri) || !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(iri)) {
     throw new Error('RDF requires a well-formed absolute IRI: ' + iri);
   }
   // Square brackets are reserved for IP literals in an authority, never a path or opaque part.
@@ -278,29 +355,18 @@ const assertIri = (iri: string): void => {
       throw new Error('Invalid IP literal in RDF IRI.');
     }
   }
-  let query = false;
-  let fragment = false;
-  for (const character of iri) {
-    const cp = character.codePointAt(0)!;
-    if (character === '#') {
-      fragment = true;
-      query = false;
-    } else if (character === '?' && !fragment) query = true;
-    if (cp < 0x80) {
-      if (cp <= 0x20 || cp === 0x7f || '<>"{}|\\^`'.includes(character)) throw new Error('Invalid RDF IRI character.');
-    } else {
-      const ucs =
-        (cp >= 0xa0 && cp <= 0xd7ff) ||
-        (cp >= 0xf900 && cp <= 0xfdcf) ||
-        (cp >= 0xfdf0 && cp <= 0xffef) ||
-        (cp >= 0x10000 && cp <= 0xdfffd && (cp & 0xffff) <= 0xfffd) ||
-        (cp >= 0xe1000 && cp <= 0xefffd);
-      const privateChar =
-        (cp >= 0xe000 && cp <= 0xf8ff) || (cp >= 0xf0000 && cp <= 0xffffd) || (cp >= 0x100000 && cp <= 0x10fffd);
-      if (!ucs && !(query && privateChar)) throw new Error('Invalid Unicode RDF IRI character.');
-    }
-  }
 };
+
+// Match the Java writer's 16 significant digits. jsonld.js tests for a decimal point
+// in String(value), which makes 1e-8 an integer and silently turns it into zero.
+const xsd = 'http://www.w3.org/2001/XMLSchema#';
+const scientificOptions = {
+  notation: 'scientific',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 15,
+  roundingMode: 'halfEven',
+} as const;
+const scientific = new Intl.NumberFormat('en-US', scientificOptions);
 
 /**
  * Processors have URI-only checks and jsonld.js rewrites string-valued xsd:double literals.
@@ -330,7 +396,16 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
     if (Array.isArray(node)) return node.map(walk);
     if (!isObject(node)) return node;
     const result: JsonObject = {};
+    const numeric = node['@value'];
+    if (typeof numeric === 'number') {
+      if (!Number.isFinite(numeric)) throw new Error('RDF requires a finite JSON number.');
+      const datatype = node['@type'];
+      const useExponent = !Number.isInteger(numeric) || Math.abs(numeric) >= 1e21 || datatype === xsd + 'double';
+      result['@value'] = useExponent ? scientific.format(numeric || 0) : String(numeric);
+      result['@type'] = protect(datatype ?? xsd + (useExponent ? 'double' : 'integer'));
+    }
     for (const [key, value] of Object.entries(node)) {
+      if (typeof numeric === 'number' && (key === '@value' || key === '@type')) continue;
       if (key === '@value' || key === '@language') {
         result[key] = value;
         continue;
@@ -338,19 +413,7 @@ const protectExpanded = (expanded: Json): { document: Json; restore: (iri: strin
       if (key === '@index' || key === '@direction' || key === '@json')
         throw new Error('RDF export cannot preserve ' + key + '.');
       if (key === '@id' || key === '@type') {
-        // Numeric values still need the processor's datatype-specific numeric conversion.
-        result[key] =
-          key === '@type' && typeof node['@value'] === 'number'
-            ? value
-            : Array.isArray(value)
-              ? value.map(protect)
-              : protect(value);
-        if (key === '@type' && typeof node['@value'] === 'number') {
-          (Array.isArray(value) ? value : [value]).forEach((type) => {
-            if (typeof type !== 'string') throw new Error('Invalid datatype.');
-            assertIri(type);
-          });
-        }
+        result[key] = Array.isArray(value) ? value.map(protect) : protect(value);
       } else {
         if (key.startsWith('@') && !['@graph', '@list', '@reverse', '@included'].includes(key))
           throw new Error('Unsupported expanded RDF keyword: ' + key);

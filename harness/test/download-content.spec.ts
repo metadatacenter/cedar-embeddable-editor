@@ -19,6 +19,7 @@ import {
   DOWNLOAD_MENU_ITEMS,
   TEMPLATE_ONLY_DOWNLOAD_MENU_ITEMS,
 } from '@cee/models/ui/download-item.model';
+import { ModelDrafts } from 'cedar-model-typescript-library';
 import { CeeDriver } from '../src/driver';
 import { buildTemplate } from '../src/generate';
 import { FIELD_KINDS } from '../src/axes';
@@ -110,13 +111,37 @@ describe('the template YAML downloads', () => {
 describe('the file name', () => {
   it('is built from the template name, so two forms do not collide', () => {
     expect(downloadFilenameFor('instanceYaml', driverWithValue().dataContext)).toBe('dl-instance.yaml');
-    expect(downloadFilenameFor('instanceYamlCompact', driverWithValue().dataContext)).toBe(
-      'dl-instance-compact.yaml',
-    );
+    expect(downloadFilenameFor('instanceYamlCompact', driverWithValue().dataContext)).toBe('dl-instance-compact.yaml');
     expect(downloadFilenameFor('templateSource', driverWithValue().dataContext)).toBe('dl-template.json');
-    expect(downloadFilenameFor('templateYamlCompact', driverWithValue().dataContext)).toBe(
-      'dl-template-compact.yaml',
-    );
+    expect(downloadFilenameFor('templateYamlCompact', driverWithValue().dataContext)).toBe('dl-template-compact.yaml');
+  });
+
+  it('takes the metadata name for the files that hold the metadata', () => {
+    const { dataContext } = driverWithValue('Tide gauge');
+    ModelDrafts.assign(dataContext.instanceFullData!, { schema_name: 'Harbour station, June' });
+
+    expect(downloadFilenameFor('instanceYaml', dataContext)).toBe('Harbour-station-June-instance.yaml');
+    expect(downloadFilenameFor('dataQuality', dataContext)).toBe('Harbour-station-June-data-quality.json');
+    expect(downloadFilenameFor('templateYaml', dataContext)).toBe('Tide-gauge-template.yaml');
+  });
+
+  it('keeps the template name while the metadata has only the name CEE gave it', () => {
+    const { dataContext } = driverWithValue('Tide gauge');
+
+    expect(dataContext.instanceFullData?.schema_name).toBe('Tide gauge metadata');
+    expect(downloadFilenameFor('instance', dataContext)).toBe('Tide-gauge-instance.json');
+    ModelDrafts.assign(dataContext.instanceFullData!, { schema_name: ' ' });
+    expect(downloadFilenameFor('instance', dataContext)).toBe('Tide-gauge-instance.json');
+  });
+
+  it('keeps the letters of every script, with their accents', () => {
+    const named = (name: string): string => downloadFilenameFor('templateYaml', driverWithValue(name).dataContext);
+
+    expect(named('Vízállás – Öböl')).toBe('Vízállás-Öböl-template.yaml');
+    expect(named('Víz')).toBe('Víz-template.yaml');
+    expect(named('潮位 観測')).toBe('潮位-観測-template.yaml');
+    expect(named('🌊')).toBe('cedar-template.yaml');
+    expect(named('𝒜'.repeat(100))).toBe(`${'𝒜'.repeat(80)}-template.yaml`);
   });
 
   /**

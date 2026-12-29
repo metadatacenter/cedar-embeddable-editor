@@ -120,7 +120,7 @@ describe('the translation files', () => {
    */
   it.each(LANGUAGES)('%s names what an authority box takes, with no instruction to start typing', (lang) => {
     const instruction: Record<(typeof LANGUAGES)[number], RegExp> = { en: /^Start typing/, hu: /^Kezdjen el írni/ };
-    for (const authority of ['Orcid', 'Ror', 'Pfas', 'Pmid', 'Rrid', 'NihGrant']) {
+    for (const authority of ['Orcid', 'Ror', 'Pfas', 'Pmid', 'Rrid', 'NihGrant', 'Doi']) {
       expect(maps[lang][`Generic.Filter${authority}`]).not.toMatch(instruction[lang]);
     }
   });

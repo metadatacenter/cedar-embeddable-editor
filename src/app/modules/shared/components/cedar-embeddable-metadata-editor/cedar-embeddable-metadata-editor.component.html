@@ -60,6 +60,7 @@
             <div class="page-break-control">
               <app-cedar-static-page-break
                 [dataContext]="dataContext"
+                [handlerContext]="handlerContext"
                 [pageBreakPaginatorService]="pageBreakPaginatorService"
               ></app-cedar-static-page-break>
             </div>
@@ -67,6 +68,7 @@
           <div class="expand-buttons">
             @if (showExpandCollapseAll) {
               <button
+                type="button"
                 mat-icon-button
                 class="expand-trigger"
                 (click)="openAll()"
@@ -76,6 +78,7 @@
                 <mat-icon cedarIcon="expand-all"></mat-icon>
               </button>
               <button
+                type="button"
                 mat-icon-button
                 class="expand-trigger"
                 (click)="closeAll()"
@@ -97,7 +100,7 @@
     </div>
     <mat-card-content class="template-content">
       @if (previewMode && showTemplateDescription && dataContext.templateRepresentation?.labelInfo?.description) {
-        <p class="template-description" [attr.lang]="templateTextLanguage">
+        <p #descriptionInForm class="template-description" [attr.lang]="templateTextLanguage">
           {{ dataContext.templateRepresentation?.labelInfo?.description }}
         </p>
       }
@@ -107,10 +110,14 @@
             [componentToRender]="childComponent"
             [handlerContext]="handlerContext"
             [allExpanded]="isElementComponent(childComponent) ? allExpanded : false"
+            [expandRevision]="expandRevision"
             [pageBreakPaginatorService]="pageBreakPaginatorService"
           ></app-cedar-component-renderer>
         }
       }
     </mat-card-content>
+    @if (readOnlyMode) {
+      <div #printCopy class="cee-print-copy"></div>
+    }
   </mat-card>
 }

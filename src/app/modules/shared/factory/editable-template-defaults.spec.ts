@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { CedarBuilders, CedarWriters, JsonNode, Template, YamlSourcePolicy } from 'cedar-model-typescript-library';
+import { CedarTemplate } from '../models/template/cedar-template.model';
+import { HandlerContext } from '../util/handler-context';
+import { selectTemplateParser } from './select-template-parser';
+
+/**
+ * A stored choice default that is none of its field's options. The readers refuse one, as Java's do,
+ * and the editor still opens the template, keeps the value, and reports it beside the field.
+ */
+const builders = {
+  radio: () => CedarBuilders.radioFieldBuilder().addRadioOption('Red').addRadioOption('Green'),
+  checkbox: () => CedarBuilders.checkboxFieldBuilder().addCheckboxOption('Red').addCheckboxOption('Green'),
+  'single-choice list': () => CedarBuilders.singleChoiceListFieldBuilder().addListOption('Red').addListOption('Green'),
+  'multiple-choice list': () =>
+    CedarBuilders.multipleChoiceListFieldBuilder().addListOption('Red').addListOption('Green'),
+};
+
+/** A template holding the field on its own and inside an element, with no default stated. */
+function holding(kind: keyof typeof builders): Template {
+  const field = builders[kind]().withSchemaName('Colour').withSchemaDescription('Colour').build();
+  const element = CedarBuilders.templateElementBuilder().withSchemaName('Part').withSchemaDescription('Part').build();
+  const part = element.withChild(field, field.createDeploymentBuilder('Colour').build());
+  const template = CedarBuilders.templateBuilder().withSchemaName('Study').withSchemaDescription('Study').build();
+  return template
+    .withChild(field, field.createDeploymentBuilder('Colour').build())
+    .withChild(part, part.createDeploymentBuilder('Part').build());
+}
+
+function json(kind: keyof typeof builders, value: string): JsonNode {
+  const source = CedarWriters.json().getStrict().getTemplateWriter().getAsJsonNode(holding(kind));
+  const document = JSON.parse(JSON.stringify(source));
+  const fields = [document.properties.Colour, document.properties.Part.properties.Colour];
+  for (const field of fields) (field.items ?? field)._valueConstraints.defaultValue = value;
+  return document;
+}
+
+function yaml(kind: keyof typeof builders, value: string): JsonNode {
+  const text = CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(holding(kind));
+  const document = YamlSourcePolicy.parse(text);
+  const [field, part] = document['children'] as JsonNode[];
+  field['default'] = value;
+  (part['children'] as JsonNode[])[0]['default'] = value;
+  return document;
+}
+
+function opened(source: JsonNode): CedarTemplate {
+  const template = new CedarTemplate();
+  const messageHandlerService = { error: () => undefined, trace: () => undefined, warn: () => undefined };
+  selectTemplateParser(source).parse(source, template, { messageHandlerService } as unknown as HandlerContext);
+  return template;
+}
+
+/** Every default the stored form of an opened template states. */
+function defaultsOf(node: unknown): unknown[] {
+  if (!node || typeof node !== 'object') return [];
+  const own = Object.entries(node).filter(([key]) => key === 'defaultValue');
+  return [...own.map(([, value]) => value), ...Object.values(node).flatMap(defaultsOf)];
+}
+
+describe.each(Object.keys(builders) as (keyof typeof builders)[])('a %s default outside its options', (kind) => {
+  it.each([
+    ['JSON', json],
+    ['YAML', yaml],
+  ] as const)('opens from %s with the value kept, and leaves the host document alone', (_form, write) => {
+    const source = write(kind, 'Yellow');
+    const before = JSON.stringify(source);
+    const template = opened(source);
+    expect(template.children).toHaveLength(2);
+    expect(defaultsOf(template.stored)).toEqual(['Yellow', 'Yellow']);
+    expect(JSON.stringify(source)).toBe(before);
+  });
+});
+
+it('reads a default that is an option as the reader does', () => {
+  for (const write of [json, yaml])
+    expect(defaultsOf(opened(write('radio', 'Green')).stored)).toEqual(['Green', 'Green']);
+});
+
+/**
+ * Text and numeric rules that contradict each other, or that the default breaks. The strict readers refuse
+ * a field that states them. The editor still opens the template with every rule kept.
+ */
+describe('a field whose rules conflict', () => {
+  const YAML_NAMES: Record<string, string> = {
+    defaultValue: 'default',
+    decimalPlace: 'decimalPlaces',
+    numberType: 'datatype',
+  };
+  const fields = {
+    text: () => CedarBuilders.textFieldBuilder(),
+    'text area': () => CedarBuilders.textAreaBuilder(),
+    numeric: () => CedarBuilders.numericFieldBuilder(),
+  };
+  type Settings = Record<string, string | number>;
+
+  function documents(kind: keyof typeof fields, settings: Settings): [string, JsonNode][] {
+    const field = fields[kind]().withSchemaName('F').withSchemaDescription('F').build();
+    const element = CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build();
+    const part = element.withChild(field, field.createDeploymentBuilder('F').build());
+    const template = CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(field, field.createDeploymentBuilder('F').build())
+      .withChild(part, part.createDeploymentBuilder('P').build());
+    const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template));
+    for (const node of [json.properties.F, json.properties.P.properties.F])
+      Object.assign(node._valueConstraints, settings);
+    const yaml = YamlSourcePolicy.parse(
+      CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template),
+    ) as unknown as { children: [JsonNode, { children: [JsonNode] }] };
+    const named = Object.fromEntries(Object.entries(settings).map(([key, value]) => [YAML_NAMES[key] ?? key, value]));
+    for (const node of [yaml.children[0], yaml.children[1].children[0]]) Object.assign(node, named);
+    return [
+      ['JSON', json],
+      ['YAML', yaml as unknown as JsonNode],
+    ];
+  }
+
+  it.each<[string, keyof typeof fields, Settings]>([
+    ['a default shorter than the minimum', 'text', { defaultValue: 'abc', minLength: 5 }],
+    ['a default longer than the maximum', 'text area', { defaultValue: 'abc', maxLength: 1 }],
+    ['a default the pattern does not match', 'text', { defaultValue: 'abc', regex: '[0-9]+' }],
+    ['a pattern that is not one', 'text', { regex: '([' }],
+    ['a minimum length above the maximum', 'text', { minLength: 5, maxLength: 2 }],
+    ['a negative length', 'text area', { minLength: -1 }],
+    ['a default with too many decimal places', 'numeric', { defaultValue: 1.25, decimalPlace: 1 }],
+    ['a negative number of decimal places', 'numeric', { decimalPlace: -1 }],
+    ['a bound with too many decimal places', 'numeric', { minValue: 1.25, decimalPlace: 1 }],
+    ['a bound outside its datatype', 'numeric', { numberType: 'xsd:byte', maxValue: 300 }],
+  ])('opens with %s', (_what, kind, settings) => {
+    for (const [form, source] of documents(kind, settings)) {
+      const before = JSON.stringify(source);
+      // The writer states a numeric default as text, which is the form a YAML template takes when it is stored.
+      const { defaultValue } = settings;
+      const written = form === 'YAML' && defaultValue !== undefined ? { defaultValue: String(defaultValue) } : {};
+      const held = { properties: { F: { _valueConstraints: { ...settings, ...written } } } };
+      expect(opened(source).stored, form).toMatchObject({
+        properties: { ...held.properties, P: held },
+      });
+      expect(JSON.stringify(source)).toBe(before);
+    }
+  });
+
+  it.each<[string, Settings]>([
+    ['bounds that cross', { minValue: 5, maxValue: 2 }],
+    ['decimal places on an integer', { numberType: 'xsd:int', decimalPlace: 2 }],
+  ])('is still refused for %s, as it always has been', (_what, settings) => {
+    for (const [, source] of documents('numeric', settings)) expect(() => opened(source)).toThrow();
+  });
+
+  it('is still refused in YAML for a bound written as text, or a pattern on a field that takes none', () => {
+    const inYaml = (kind: keyof typeof fields, settings: Settings) => documents(kind, settings)[1][1];
+    expect(() => opened(inYaml('numeric', { minValue: '2' }))).toThrow('minValue');
+    expect(() => opened(inYaml('text area', { regex: '[0-9]+' }))).toThrow('regex');
+  });
+});

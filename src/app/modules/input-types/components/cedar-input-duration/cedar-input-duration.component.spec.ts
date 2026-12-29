@@ -150,4 +150,18 @@ describe('CedarInputDurationComponent', () => {
     expect(component.answer.pristine).toBe(true);
     expect(changeValue).not.toHaveBeenCalled();
   });
+
+  it('does not mark required duration touched when tabbing within the fieldset', () => {
+    const { component } = widget(minutes, true);
+    const child = {} as Node;
+    const fieldset = { contains: (target: Node | null) => target === child } as unknown as HTMLElement;
+
+    component.onFocusOut({ currentTarget: fieldset, relatedTarget: child } as unknown as FocusEvent);
+    expect(component.answer.touched).toBe(false);
+    expect(component.missing).toBe(false);
+
+    component.onFocusOut({ currentTarget: fieldset, relatedTarget: null } as unknown as FocusEvent);
+    expect(component.answer.touched).toBe(true);
+    expect(component.missing).toBe(true);
+  });
 });

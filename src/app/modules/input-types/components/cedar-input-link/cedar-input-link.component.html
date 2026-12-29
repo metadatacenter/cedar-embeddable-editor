@@ -5,16 +5,18 @@
       [fieldLabel]="cds.getRenderingLabelForComponent(component)"
       [fieldLabelLanguage]="textLanguage"
     >
-      <a
-        class="cee-term-link-action"
-        [href]="inputValueControl.value"
-        target="_blank"
-        rel="noopener"
-        attr.aria-label="{{ 'Generic.OpenLink' | translate }}"
-        matTooltip="{{ 'Generic.OpenLink' | translate }}"
-      >
-        <mat-icon [cedarIcon]="linkIconName"></mat-icon>
-      </a>
+      @if (safeHref) {
+        <a
+          class="cee-term-link-action"
+          [href]="safeHref"
+          target="_blank"
+          rel="noopener"
+          attr.aria-label="{{ 'Generic.OpenLink' | translate }}"
+          matTooltip="{{ 'Generic.OpenLink' | translate }}"
+        >
+          <mat-icon [cedarIcon]="linkIconName"></mat-icon>
+        </a>
+      }
     </app-cedar-term-link>
   }
   <mat-form-field class="full-width" [class.cee-hidden]="showsLinkAsValue">

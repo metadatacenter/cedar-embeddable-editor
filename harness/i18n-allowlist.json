@@ -58,5 +58,10 @@
     "file": "src/app/modules/shared/util/handler-context.ts",
     "text": "An attribute needs a valid, unique name before its value can be saved.",
     "reason": "Diagnostic text in the host quality report; the widget uses translated attribute messages."
+  },
+  {
+    "file": "src/app/version-label.ts",
+    "text": "-local",
+    "reason": "Part of the version in the header, which reads the same in every language."
   }
 ]

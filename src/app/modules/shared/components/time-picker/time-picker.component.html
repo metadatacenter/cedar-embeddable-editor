@@ -39,6 +39,7 @@
             spellcheck="false"
             autocomplete="off"
             class="cee-time-segment cee-time-segment-second"
+            [class.cee-time-segment-wide]="wideSecondPlaceholder"
             type="text"
             inputmode="numeric"
             maxlength="2"
@@ -59,7 +60,8 @@
         mat-stroked-button
         class="cee-time-meridian"
         (click)="toggleMeridian()"
-        attr.aria-label="{{ 'Generic.ToggleMeridian' | translate }}"
+        [attr.aria-label]="meridian + ' — ' + ('Generic.ToggleMeridian' | translate)"
+        [attr.aria-pressed]="meridian === 'PM'"
       >
         {{ meridian }}
       </button>

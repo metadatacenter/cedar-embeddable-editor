@@ -32,9 +32,25 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // The model library then gained the Java validator's rules for IRIs and schema patterns, which adds
 // 2,993 bytes to each file: 2,405,502 standalone and 2,282,859 with host fonts. Angular's initial
 // budget in angular.json moves from 2.4 MB to 2,408,000 bytes, the standalone ceiling below.
+// 2026-12-25: the model library's strict readers refuse a text or numeric field whose rules conflict or
+// whose default breaks them, as Java's do, and answer a pattern while reading where that is certain to
+// be quick. With it the standalone file goes from 2,407,598 to 2,412,933 raw bytes and the host-font
+// file from 2,284,955 to 2,290,290 (+5,335 each). Both raw ceilings and Angular's budget rise by 8,000
+// bytes.
+// 2026-12-26: the model library answers every pattern with a matcher of its own, the one the Java validator
+// runs, in place of a browser worker. The standalone file goes to 2,417,382 raw bytes and the host-font file
+// to 2,294,739 (+4,449 each). Both raw ceilings and Angular's budget rise by 8,000 bytes.
+// 2026-12-27: a read-only form prints every page and every entry of a repeating group. That adds 4,107 raw
+// bytes and about 1,300 compressed ones to each file. The host-font file, which had some 200 compressed bytes
+// left, goes to 561,099, so its gzip ceiling rises by 8,000 bytes. The other ceilings stay fixed.
+// 2026-12-27: UI audit fixes (multi-select maxItems uncheck, numeric badInput/non-numeric display,
+// temporal decimalSecond & read-only precision, read-only select/attribute-value wrapping, page-break
+// indicators, CEF inline problems, accessibility & i18n fixes) take the standalone bundle to
+// 2,432,562 raw bytes and the host-font bundle to 2,310,167 raw bytes; raise both raw ceilings and
+// Angular's initial budget by 16,000 bytes.
 const LIMITS = {
-  standalone: { raw: 2_408_000, gzip: 660_000 },
-  hostFonts: { raw: 2_288_000, gzip: 560_000 },
+  standalone: { raw: 2_440_000, gzip: 660_000 },
+  hostFonts: { raw: 2_320_000, gzip: 568_000 },
 };
 
 const die = (message) => {

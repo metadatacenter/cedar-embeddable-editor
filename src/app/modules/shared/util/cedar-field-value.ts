@@ -132,9 +132,13 @@ export function writeFieldValue(
   const inputType = component.basicInfo.inputType ?? 'a field';
 
   if (inputType === InputType.attributeValue) {
-    return value.kind === 'none'
-      ? null
-      : 'an attribute-value field names its own slots, so "value" cannot be assigned to one.';
+    if (value.kind !== 'none') {
+      return 'an attribute-value field names its own slots, so "value" cannot be assigned to one.';
+    }
+    if (component instanceof MultiFieldComponent) {
+      handlerContext.clearAttributeValues(component);
+    }
+    return null;
   }
 
   if (value.kind === 'none') {
@@ -159,8 +163,9 @@ export function writeFieldValue(
       return refusal(value, inputType, '"iri"');
     }
     if (inputType === InputType.link) {
-      // A link's value is the IRI itself, with no label to keep beside it.
-      handlerContext.changeValue(component, value.iri, null, 'host');
+      // A link's value is the IRI itself, with no label to keep beside it. Fold empty IRI to null,
+      // matching controlled and external authority fields so it does not write an empty-IRI error.
+      handlerContext.changeValue(component, value.iri || null, null, 'host');
     } else {
       handlerContext.changeControlledValue(component, value.iri, value.label, 'host');
     }

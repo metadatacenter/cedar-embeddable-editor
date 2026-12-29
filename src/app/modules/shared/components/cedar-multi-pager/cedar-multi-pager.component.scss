@@ -1,5 +1,4 @@
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 @use 'cee-layout' as layout;
 @use '@angular/material' as mat;
@@ -103,7 +102,7 @@ mat-paginator {
   @include spacing.apply(margin-right, read-only-occurrence-alignment);
   min-height: 0;
   margin-top: -40px;
-  margin-bottom: ui-tokens.$space-4;
+  margin-bottom: tokens.$space-4;
 }
 
 // An element can be narrower than its host, or its identity can occupy several
@@ -111,9 +110,9 @@ mat-paginator {
 @container cee (min-width: 621px) {
   :host(.stacked-element-pager) .aligned-up,
   :host-context(.cee-read-only):host(.stacked-element-pager) .aligned-up {
-    margin-top: ui-tokens.$space-2;
+    margin-top: tokens.$space-2;
     min-height: 0;
-    margin-bottom: ui-tokens.$space-3;
+    margin-bottom: tokens.$space-3;
   }
 }
 

@@ -1,4 +1,3 @@
-@use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 @use '@org.metadatacenter/cedar-design-tokens/controls';
 @use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
@@ -7,7 +6,7 @@
   display: inline-grid;
   grid-template-columns: max-content;
   align-items: center;
-  gap: ui-tokens.$space-2;
+  gap: tokens.$space-2;
   min-width: 0;
 }
 
@@ -31,7 +30,7 @@
   box-sizing: border-box;
   flex-shrink: 0;
   min-height: 48px;
-  padding-inline: ui-tokens.$space-2;
+  padding-inline: tokens.$space-2;
   border: 1px solid tokens.$control-border-default;
   border-radius: tokens.$radius;
   background: tokens.$surface-raised;
@@ -48,7 +47,7 @@
   flex: 0 0 auto;
   // Firefox subtracts inline padding from the usable width of a content-sized input.
   // Keep the same spacing outside the box so HH/MM/SS remain whole in every engine.
-  padding: ui-tokens.$space-3 0;
+  padding: tokens.$space-3 0;
   margin-inline: spacing.$time-segment-spacing;
   border: 0;
   outline: 0;
@@ -99,6 +98,10 @@
   width: 1.3em;
 }
 
+.cee-time-segment-second.cee-time-segment-wide {
+  width: 1.8em;
+}
+
 /*
  * Wider tracking widens a placeholder past its box. Under WCAG's text spacing, at 0.12em a letter,
  * `HH` lost the end of its second H. Where a box can size to what it shows, each width above is
@@ -124,6 +127,10 @@
   .cee-time-segment-second {
     min-width: 1.3em;
   }
+
+  .cee-time-segment-second.cee-time-segment-wide {
+    min-width: 1.8em;
+  }
 }
 
 .cee-time-separator {
@@ -145,7 +152,7 @@
   min-width: 52px;
   height: 48px;
   padding-inline: 10px;
-  font-weight: var(--cedar-font-weight-regular, #{ui-tokens.$font-weight-regular});
+  font-weight: var(--cedar-font-weight-regular, #{tokens.$font-weight-regular});
   letter-spacing: normal;
 }
 

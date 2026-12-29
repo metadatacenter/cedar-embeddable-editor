@@ -114,4 +114,16 @@ describe('link field feedback', () => {
     component.setCurrentValue(null);
     expect(component.getCharCountHint()).toBe('0');
   });
+
+  it('exposes safeHref only for HTTP(S) URLs and never for malformed relative strings', () => {
+    const component = makeComponent(false);
+    component.setCurrentValue('https://example.org/resource');
+    expect(component.safeHref).toBe('https://example.org/resource');
+
+    component.setCurrentValue('not an iri');
+    expect(component.safeHref).toBeNull();
+
+    component.setCurrentValue('javascript:alert(1)');
+    expect(component.safeHref).toBeNull();
+  });
 });

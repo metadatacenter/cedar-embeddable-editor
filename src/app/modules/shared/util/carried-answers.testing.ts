@@ -139,6 +139,7 @@ export function templateJson(children: readonly ChildSpec[], options: TemplateOp
           constraints['minLength'] = spec.minLength;
           constraints['maxLength'] = spec.maxLength;
         }
+        if (spec.regex !== undefined) constraints['regex'] = spec.regex;
       }
     }
   };
@@ -201,7 +202,6 @@ function fieldOf(spec: FieldSpec): TemplateField {
       return named(CedarBuilders.textFieldBuilder())
         .withMinLength(inconsistentLength ? null : (spec.minLength ?? null))
         .withMaxLength(inconsistentLength ? null : (spec.maxLength ?? null))
-        .withRegex(spec.regex ?? null)
         .withSchemaDescription(spec.help ?? null)
         .build();
     case 'textarea':

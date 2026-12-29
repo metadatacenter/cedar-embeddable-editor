@@ -86,6 +86,74 @@
         }
       ],
       "test": "visual/tests/surfaces.spec.ts"
+    },
+    {
+      "id": "cee.property-tooltip",
+      "name": "Property Tooltip",
+      "section": "Metadata Editor",
+      "parent": "cee.cee-view-4",
+      "contract": "page",
+      "scenario": "tooltip",
+      "selector": ".mat-mdc-tooltip-surface",
+      "states": ["open"],
+      "source": [
+        {
+          "file": "src/app/modules/shared/components/cedar-component-marks/cedar-component-marks.component.html",
+          "anchor": "[matTooltip]=\"propertyIri\""
+        }
+      ],
+      "test": "visual/tests/surfaces.spec.ts"
+    },
+    {
+      "id": "cee.term-value",
+      "name": "Read-Only Term",
+      "section": "Metadata Editor",
+      "parent": "cee.cee-view-4",
+      "contract": "body-text",
+      "scenario": "term-value",
+      "selector": ".cee-term-link >> nth=0",
+      "states": ["open"],
+      "source": [
+        {
+          "file": "src/app/modules/shared/components/cedar-term-link/cedar-term-link.component.html",
+          "anchor": "class=\"cee-term-link\""
+        }
+      ],
+      "test": "visual/tests/surfaces.spec.ts"
+    },
+    {
+      "id": "cee.specification",
+      "name": "Read-Only Specification",
+      "section": "Metadata Editor",
+      "parent": "cee.cee-view-4",
+      "contract": "body-text",
+      "scenario": "specification",
+      "selector": ".cee-spec-box >> nth=0",
+      "states": ["open"],
+      "source": [
+        {
+          "file": "src/app/modules/shared/components/cedar-spec-box/cedar-spec-box.component.html",
+          "anchor": "class=\"cee-spec-box\""
+        }
+      ],
+      "test": "visual/tests/surfaces.spec.ts"
+    },
+    {
+      "id": "cee.field-warning",
+      "name": "Field Warning",
+      "section": "Metadata Editor",
+      "parent": "cee.cee-view-4",
+      "contract": "page",
+      "scenario": "stored-problems",
+      "selector": ".cee-field-problem.cee-warning >> nth=0",
+      "states": ["open"],
+      "source": [
+        {
+          "file": "src/app/modules/shared/components/cedar-field-problems/cedar-field-problems.component.html",
+          "anchor": "[class.cee-warning]=\"notice.severity === 'warning'\""
+        }
+      ],
+      "test": "visual/tests/surfaces.spec.ts"
     }
   ]
 }

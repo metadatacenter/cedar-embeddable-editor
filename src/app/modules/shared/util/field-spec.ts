@@ -47,6 +47,10 @@ export const SpecFactKey = {
   decimalPlaces: 'Spec.DecimalPlaces',
   decimalPlacesOne: 'Spec.DecimalPlacesOne',
   defaultValue: 'Spec.DefaultValue',
+  excluding: 'Spec.Excluding',
+  excludingOne: 'Spec.ExcludingOne',
+  intersection: 'Spec.Intersection',
+  intersectionOne: 'Spec.IntersectionOne',
   maxLength: 'Spec.MaxLength',
   maxLengthOne: 'Spec.MaxLengthOne',
   maxValue: 'Spec.MaxValue',
@@ -349,6 +353,20 @@ export function specValueFactsOf(field: FieldComponent): SpecFact[] {
       break;
   }
 
+  if (field.basicInfo.inputType === InputType.controlled) {
+    const values = field.controlledInfo.values ?? [];
+    const intersections = values.filter(
+      (entry) => entry && typeof entry === 'object' && (entry as Record<string, unknown>)['type'] === 'intersection',
+    ).length;
+    if (intersections > 0) {
+      facts.push(fact(countKey(SpecFactKey.intersection, intersections), { count: intersections }));
+    }
+    const excluded = field.controlledInfo.exclude?.length ?? 0;
+    if (excluded > 0) {
+      facts.push(fact(countKey(SpecFactKey.excluding, excluded), { count: excluded }));
+    }
+  }
+
   return facts;
 }
 
@@ -456,14 +474,105 @@ export function specTermSourcesOf(field: FieldComponent): ReadonlyArray<SpecTerm
   return controlledTermSourcesOf(field.controlledInfo);
 }
 
-export function controlledTermSourcesOf(controlled: ControlledInfo): ReadonlyArray<SpecTermSource> {
-  return [
+const str = (entry: Record<string, unknown>, key: string): string | undefined =>
+  typeof entry[key] === 'string' && entry[key] ? (entry[key] as string) : undefined;
+
+const composedAtomSource = (entry: Record<string, unknown>): SpecTermSource | null => {
+  const type = entry['type'];
+  const ver = entry['version'] as { id?: unknown } | undefined;
+  const links = entry['links'] && typeof entry['links'] === 'object' ? (entry['links'] as ConstraintLinks) : undefined;
+  const sourceSystem = str(entry, 'sourceSystem');
+  const sourceIri = str(entry, 'sourceIri');
+  const versionId = typeof ver?.id === 'string' && ver.id ? ver.id : undefined;
+  const acronym = str(entry, 'sourceAcronym') ?? null;
+  const common = {
+    ...(links ? { links } : {}),
+    ...(sourceSystem ? { sourceSystem } : {}),
+    ...(sourceIri ? { sourceIri } : {}),
+    ...(versionId ? { versionId } : {}),
+  };
+  if (type === 'branch') {
+    const uri = str(entry, 'termBaseIri') ?? null;
+    return {
+      kind: 'branch',
+      ...common,
+      name: sourceName(str(entry, 'termBaseLabel'), uri ?? undefined),
+      container: spelledOutName(str(entry, 'sourceName'), acronym ?? undefined),
+      acronym,
+      uri,
+    };
+  }
+  if (type === 'ontology') {
+    const uri = str(entry, 'sourceUri') ?? null;
+    return {
+      kind: 'ontology',
+      ...common,
+      name: sourceName(str(entry, 'sourceName'), uri ?? undefined, sourceIri, acronym ?? undefined),
+      container: null,
+      acronym,
+      uri,
+    };
+  }
+  if (type === 'class') {
+    const uri = str(entry, 'termIri') ?? null;
+    return {
+      kind: str(entry, 'termType')?.toLowerCase() === 'value' ? 'value' : 'class',
+      ...common,
+      name: sourceName(str(entry, 'termLabel'), str(entry, 'termDisplayLabel'), uri ?? undefined),
+      container: null,
+      acronym,
+      uri,
+    };
+  }
+  return null;
+};
+
+const walkComposedSources = (entries: ReadonlyArray<unknown>, includeIntersections: boolean): SpecTermSource[] => {
+  const out: SpecTermSource[] = [];
+  for (const raw of entries) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const entry = raw as Record<string, unknown>;
+    if (entry['type'] === 'intersection') {
+      if (includeIntersections && Array.isArray(entry['of'])) {
+        out.push(...walkComposedSources(entry['of'], true));
+      }
+      continue;
+    }
+    if (entry['type'] === 'reference') {
+      const resolved = entry['resolved'] as { values?: unknown[] } | undefined;
+      if (Array.isArray(resolved?.values)) {
+        out.push(...walkComposedSources(resolved.values, includeIntersections));
+      }
+      continue;
+    }
+    const atom = composedAtomSource(entry);
+    if (atom) out.push(atom);
+  }
+  return out;
+};
+
+const termSources = (controlled: ControlledInfo, includeIntersections: boolean): ReadonlyArray<SpecTermSource> => {
+  const grouped = [
     ...controlled.branches.map(branchSource),
     ...controlled.ontologies.map(ontologySource),
     ...controlled.valueSets.map(valueSetSource),
     ...controlled.classes.map(classSource),
   ];
-}
+  return grouped.length > 0 || !controlled.values?.length
+    ? grouped
+    : walkComposedSources(controlled.values, includeIntersections);
+};
+
+export const controlledTermSourcesOf = (controlled: ControlledInfo): ReadonlyArray<SpecTermSource> =>
+  termSources(controlled, false);
+
+/**
+ * Every atomic terminology source named anywhere in a field's rules — including inside composed
+ * intersections and resolved references — used to attribute an already-selected term to its ontology
+ * for external links and acronym display.
+ */
+export const controlledTermAttributionSourcesOf = (controlled: ControlledInfo): ReadonlyArray<SpecTermSource> =>
+  termSources(controlled, true);
 
 /** A controlled field's declared default term. */
 export type SpecDefaultTerm = {

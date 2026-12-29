@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Observable } from 'rxjs';
-import { CedarBuilders, RegexChecks } from 'cedar-model-typescript-library';
+import { CedarBuilders, RegexChecks, RegexPolicy } from 'cedar-model-typescript-library';
 import { FIELD_KINDS, FieldKind } from '../src/axes';
 import { carriedValue } from '@cee/util/carried-value';
 import { FieldComponent } from '@cee/models/component/field-component.model';
@@ -18,7 +18,7 @@ const editor = (regex: string) => {
   const kind = patternField(regex);
   return { kind, driver: new CeeDriver(buildTemplate({ name: 'Patterns', children: [{ kind, name: 'f' }] })) };
 };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => vi.restoreAllMocks());
 
 describe('bounded pattern validation', () => {
   it('reports pending separately, resolves the whole value, and notifies without a mutation', async () => {
@@ -64,8 +64,8 @@ describe('bounded pattern validation', () => {
     expect(driver.qualityReport.problems).toEqual([]);
   });
 
-  it('fails closed when workers are unavailable and retains the entered answer', async () => {
-    vi.stubGlobal('Worker', undefined);
+  it('fails closed when a check could not run and retains the entered answer', async () => {
+    vi.spyOn(RegexPolicy.prototype, 'evaluate').mockResolvedValue('unavailable');
     const { driver, kind } = editor('[A-Z]+');
     driver.setValue(['_f'], kind, 'ABC');
     await driver.settled();

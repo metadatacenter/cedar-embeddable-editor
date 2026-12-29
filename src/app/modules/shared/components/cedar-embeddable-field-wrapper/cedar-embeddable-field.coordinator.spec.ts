@@ -825,3 +825,147 @@ describe('Boolean in CEF', () => {
     expect(m.changes).toEqual([]);
   });
 });
+
+describe('standalone CEF audit regressions', () => {
+  const attributeValueArtifact = (): CeeJsonObject =>
+    artifactOf(
+      CedarBuilders.attributeValueFieldBuilder()
+        .withTitle('Attributes')
+        .withDescription('Custom pairs')
+        .withSchemaName('Attributes')
+        .withSchemaVersion(SchemaVersion.CURRENT)
+        .withStatus(BiboStatus.DRAFT)
+        .build(),
+    );
+
+  const imageArtifact = (): CeeJsonObject =>
+    artifactOf(
+      CedarBuilders.imageFieldBuilder()
+        .withTitle('Diagram')
+        .withDescription('Field diagram description')
+        .withSchemaName('Diagram')
+        .withSchemaDescription('Field diagram description')
+        .withContent('https://example.org/diagram.png')
+        .build(),
+    );
+
+  it('mounts the occurrence pager for an editable attribute-value field and accepts "value" as a name', async () => {
+    const m = await mount(attributeValueArtifact());
+    expect(m.fixture.debugElement.query(By.css('app-cedar-multi-pager'))).not.toBeNull();
+    expect(m.fixture.debugElement.query(By.css('app-cedar-input-attribute-value'))).toBeNull();
+
+    const pager = m.fixture.debugElement.query(By.css('app-cedar-multi-pager')).componentInstance;
+    pager.clickedAdd();
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    m.fixture.detectChanges();
+
+    const inputs = m.fixture.debugElement
+      .queryAll(By.css('app-cedar-input-attribute-value input'))
+      .map((el) => el.nativeElement as HTMLInputElement);
+    expect(inputs).toHaveLength(2);
+    inputs[0].value = 'value';
+    inputs[0].dispatchEvent(new Event('input'));
+    inputs[1].value = '42';
+    inputs[1].dispatchEvent(new Event('input'));
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+
+    expect(m.element.currentValue).toEqual({ kind: 'attributes', values: { value: '42' } });
+    expect(m.changes.at(-1)?.value).toEqual({ kind: 'attributes', values: { value: '42' } });
+
+    m.element.value = { kind: 'none' };
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+    m.fixture.detectChanges();
+    expect(m.element.currentValue).toEqual({ kind: 'none' });
+    expect(m.fixture.debugElement.query(By.css('app-cedar-input-attribute-value'))).toBeNull();
+  });
+
+  it('preserves an assigned value across late readOnlyMode config and toggles cee-declared-values', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [provideHttpClient(), provideTranslateService()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    fixture.componentInstance.fieldObject = textArtifact();
+    fixture.componentInstance.value = { kind: 'literal', value: 'recorded' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.componentInstance.config = { readOnlyMode: true };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const root = fixture.debugElement.query(By.css('.cedar-embeddable-field-root')).nativeElement as HTMLElement;
+    expect(root.classList.contains('cee-read-only')).toBe(true);
+    expect(root.classList.contains('cee-declared-values')).toBe(false);
+    const box = fixture.debugElement.query(By.css('textarea')).nativeElement as HTMLTextAreaElement;
+    expect(box.value).toBe('recorded');
+    expect(box.readOnly).toBe(true);
+
+    fixture.componentInstance.value = { kind: 'none' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.classList.contains('cee-declared-values')).toBe(true);
+  });
+
+  it('does not duplicate descriptions for static image fields or leak the synthetic slot name when unnamed', async () => {
+    const withDesc = await mount(imageArtifact(), { readOnlyMode: true });
+    expect(withDesc.fixture.debugElement.query(By.css('.cee-description'))).toBeNull();
+    expect(withDesc.fixture.debugElement.query(By.css('mat-card-content'))?.nativeElement.textContent).toContain(
+      'Field diagram description',
+    );
+
+    const unnamedWithoutDesc = { ...imageArtifact(), 'schema:name': '', 'schema:description': '' };
+    const m = await mount(unnamedWithoutDesc, { readOnlyMode: true }, false);
+    const img = m.fixture.debugElement.query(By.css('img'))?.nativeElement as HTMLImageElement | undefined;
+    expect(img?.alt).not.toContain('single_field');
+    expect(img?.alt).not.toBe('value');
+  });
+
+  it('hides the page-break header when previewMode is true even while readOnlyMode is false', async () => {
+    const m = await mount(pageBreakArtifact(), { readOnlyMode: false, previewMode: true });
+    expect(m.fixture.debugElement.query(By.css('app-cedar-component-header'))).toBeNull();
+    expect(m.fixture.debugElement.query(By.css('.cee-field-type'))?.nativeElement.textContent).toContain('Page break');
+  });
+
+  it('delivers eventHandler.ready() even when ngOnInit or same-turn config supersedes the initial sync', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [provideHttpClient(), provideTranslateService()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    const ready = vi.fn();
+    fixture.componentInstance.eventHandler = { ready };
+    fixture.componentInstance.config = { readOnlyMode: false };
+    fixture.componentInstance.fieldObject = textArtifact();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalledTimes(1);
+
+    // A late config update alone must not fire a duplicate ready().
+    ready.mockClear();
+    fixture.componentInstance.config = { readOnlyMode: true };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    expect(ready).not.toHaveBeenCalled();
+
+    // Replacing fieldObject and setting config in the same turn must still fire ready() once.
+    const second = TestBed.createComponent(CedarEmbeddableFieldWrapperComponent);
+    const secondReady = vi.fn();
+    second.componentInstance.eventHandler = { ready: secondReady };
+    second.detectChanges();
+    second.componentInstance.fieldObject = textArtifact();
+    second.componentInstance.config = { readOnlyMode: true };
+    second.detectChanges();
+    await second.whenStable();
+    await Promise.resolve();
+    expect(secondReady).toHaveBeenCalledTimes(1);
+  });
+});
