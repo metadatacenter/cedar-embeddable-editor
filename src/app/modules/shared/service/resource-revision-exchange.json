@@ -34,7 +34,7 @@
       "sourceAcronym" : "DOID"
     },
     "epaSetLatest" : {
-      "type" : "valueSet",
+      "type" : "branch",
       "sourceSystem" : "epa",
       "sourceAcronym" : "EPA-PFAS",
       "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
@@ -152,7 +152,7 @@
         "validator" : "v1-fixture000000000000004",
         "description" : {
           "constraint" : {
-            "type" : "valueSet",
+            "type" : "branch",
             "sourceSystem" : "epa",
             "sourceAcronym" : "EPA-PFAS",
             "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
@@ -306,7 +306,7 @@
         "validator" : "v1-fixture000000000000004",
         "description" : {
           "constraint" : {
-            "type" : "valueSet",
+            "type" : "branch",
             "sourceSystem" : "epa",
             "sourceAcronym" : "EPA-PFAS",
             "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
@@ -375,7 +375,7 @@
     }
   }, {
     "name" : "linkCorrected",
-    "change" : "The EPA-PFAS value-set link is corrected in epa-v1 without a new release",
+    "change" : "The EPA-PFAS branch link is corrected in epa-v1 without a new release",
     "sources" : {
       "DOID" : "s1-fixture000000000000002",
       "EPA-PFAS" : "s1-fixture000000000000003"
@@ -460,7 +460,7 @@
         "validator" : "v1-fixture000000000000008",
         "description" : {
           "constraint" : {
-            "type" : "valueSet",
+            "type" : "branch",
             "sourceSystem" : "epa",
             "sourceAcronym" : "EPA-PFAS",
             "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
@@ -614,7 +614,7 @@
         "validator" : "v1-fixture000000000000008",
         "description" : {
           "constraint" : {
-            "type" : "valueSet",
+            "type" : "branch",
             "sourceSystem" : "epa",
             "sourceAcronym" : "EPA-PFAS",
             "termBaseIri" : "https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477",
@@ -874,8 +874,8 @@
         "EPA-PFAS" : "s1-fixture000000000000001"
       }
     },
-    "bytesSent" : 1307,
-    "bytesReceived" : 3087
+    "bytesSent" : 1305,
+    "bytesReceived" : 3085
   }, {
     "state" : "initial",
     "purpose" : "legacyClient",
@@ -916,8 +916,8 @@
         "doidWrongAuthority" : "error"
       }
     },
-    "bytesSent" : 1307,
-    "bytesReceived" : 2761
+    "bytesSent" : 1305,
+    "bytesReceived" : 2759
   }, {
     "state" : "initial",
     "purpose" : "poll",
@@ -1002,7 +1002,7 @@
         "EPA-PFAS" : "s1-fixture000000000000001"
       }
     },
-    "bytesSent" : 1559,
+    "bytesSent" : 1557,
     "bytesReceived" : 1044
   }, {
     "state" : "latestMoved",
@@ -1114,8 +1114,8 @@
         "EPA-PFAS" : "s1-fixture000000000000003"
       }
     },
-    "bytesSent" : 499,
-    "bytesReceived" : 585
+    "bytesSent" : 497,
+    "bytesReceived" : 583
   }, {
     "state" : "unrelatedRelease",
     "purpose" : "poll",
@@ -1178,7 +1178,7 @@
         "EPA-PFAS" : "s1-fixture000000000000004"
       }
     },
-    "bytesSent" : 499,
+    "bytesSent" : 497,
     "bytesReceived" : 579
   }, {
     "state" : "sourceWithdrawn",
@@ -1288,7 +1288,7 @@
     "refreshedItems" : 3,
     "polls" : 6,
     "notModifiedPolls" : 2,
-    "bytesSent" : 4935,
-    "bytesReceived" : 7126
+    "bytesSent" : 4927,
+    "bytesReceived" : 7122
   }
 }

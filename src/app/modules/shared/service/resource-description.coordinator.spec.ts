@@ -17,7 +17,7 @@ import { CedarInputControlledComponent } from '../../input-types/components/ceda
 
 describe('resource descriptions on reopening', () => {
   const ref: ConstraintReference = {
-    type: 'valueSet',
+    type: 'branch',
     sourceSystem: 'unknown-provider',
     sourceAcronym: 'FUTURE',
     sourceIri: 'urn:source:future',
@@ -33,7 +33,7 @@ describe('resource descriptions on reopening', () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       Spec: {
-        TermKind: { branch: 'branch', valueSet: 'value set', class: 'class', ontology: 'ontology' },
+        TermKind: { branch: 'branch', class: 'class', ontology: 'ontology' },
         TermIn: 'of the {{container}}',
       },
       Generic: { OpenAuthorityPage: 'Open {{authority}}' },
@@ -76,7 +76,7 @@ describe('resource descriptions on reopening', () => {
       sourceIri: 'urn:source:future',
       sourceAcronym: 'FUTURE',
       sourceSystem: 'unknown-provider',
-      type: 'valueSet',
+      type: 'branch',
     } as ConstraintReference;
 
     expect(service.describe(ref)).toBeNull();
@@ -268,7 +268,7 @@ describe('resource descriptions on reopening', () => {
 
     // Build 12 real rendered components representing a reopened populated form:
     // - 6 populated controlled inputs (2 EPA PFAS union chemicals, 2 DOID v1 terms, 1 embedded class link, 1 ambiguous term)
-    // - 6 read-only spec boxes sharing DOID v1/v2 branches & EPA Method 533/537.1 value sets
+    // - 6 read-only spec boxes sharing DOID v1/v2 branches & EPA Method 533/537.1 branches
     const epa533Uri = 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477';
     const epa537Uri = 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/475';
     const doidBranchUri = 'http://purl.obolibrary.org/obo/DOID_4';
@@ -281,9 +281,9 @@ describe('resource descriptions on reopening', () => {
     };
 
     const epaUnionConstraints: Partial<ControlledInfo> = {
-      valueSets: [
-        { sourceSystem: 'epa', vsCollection: 'EPA-PFAS', uri: epa533Uri, name: 'PFAS Method 533' },
-        { sourceSystem: 'epa', vsCollection: 'EPA-PFAS', uri: epa537Uri, name: 'PFAS Method 537.1' },
+      branches: [
+        { sourceSystem: 'epa', acronym: 'EPA-PFAS', uri: epa533Uri, name: 'PFAS Method 533' },
+        { sourceSystem: 'epa', acronym: 'EPA-PFAS', uri: epa537Uri, name: 'PFAS Method 537.1' },
       ],
     };
     const doidV1Constraints: Partial<ControlledInfo> = {
@@ -375,7 +375,7 @@ describe('resource descriptions on reopening', () => {
           ref.sourceSystem === 'epa'
             ? ref.type === 'class'
               ? ref.termIri
-              : ref.type === 'valueSet'
+              : ref.type === 'branch'
                 ? ref.termBaseIri
                 : 'https://epa.example/'
             : `https://bioportal.bioontology.org/ontologies/${ref.sourceAcronym}/${

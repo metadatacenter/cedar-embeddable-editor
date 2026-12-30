@@ -107,7 +107,7 @@ export function readSourceRevisions(raw: unknown, requested: Iterable<string>): 
   return out;
 }
 
-const VALID_TYPES = new Set(['class', 'property', 'branch', 'valueSet', 'ontology']);
+const VALID_TYPES = new Set(['class', 'property', 'branch', 'ontology']);
 
 const nonBlank = (value: unknown): string | null =>
   typeof value === 'string' && value.trim().length > 0 ? value : null;
@@ -167,7 +167,7 @@ export function normalizeConstraintReference(ref: ConstraintReference | null | u
     if (!termIri) return null;
     return { type: ref.type, ...common, termIri };
   }
-  if (ref.type === 'branch' || ref.type === 'valueSet') {
+  if (ref.type === 'branch') {
     const termBaseIri = nonBlank(ref.termBaseIri);
     if (!termBaseIri) return null;
     return { type: ref.type, ...common, termBaseIri };
@@ -182,7 +182,7 @@ export function normalizeConstraintReference(ref: ConstraintReference | null | u
  */
 export function canonicalReferenceKey(ref: ConstraintReference): string {
   const termIri = ref.type === 'class' || ref.type === 'property' ? ref.termIri : '';
-  const termBaseIri = ref.type === 'branch' || ref.type === 'valueSet' ? ref.termBaseIri : '';
+  const termBaseIri = ref.type === 'branch' ? ref.termBaseIri : '';
   let versionIdentity = 'alias:latest';
   if (ref.version && typeof ref.version === 'object') {
     const id = ref.version.id;
@@ -223,7 +223,7 @@ export function sanitizeResourceDescription(raw: unknown, expected: ConstraintRe
     return null;
   }
   if (
-    (expected.type === 'branch' || expected.type === 'valueSet') &&
+    expected.type === 'branch' &&
     (constraint.type !== expected.type || constraint.termBaseIri !== expected.termBaseIri)
   ) {
     return null;
@@ -262,7 +262,6 @@ export function sourceReference(source: SpecTermSource): ConstraintReference | n
     case 'ontology':
       return { type: 'ontology', ...common };
     case 'branch':
-    case 'valueSet':
       return source.uri ? { type: source.kind, ...common, termBaseIri: source.uri } : null;
     case 'class':
     case 'value':

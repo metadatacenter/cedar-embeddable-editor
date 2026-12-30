@@ -148,7 +148,6 @@ type ControlledConstraints = ControlledTermField['valueConstraints'];
 type ControlledAction = ControlledConstraints['actions'][number];
 type ControlledConstraintEntry =
   | ControlledConstraints['ontologies'][number]
-  | ControlledConstraints['valueSets'][number]
   | ControlledConstraints['classes'][number]
   | ControlledConstraints['branches'][number]
   | ControlledAction;
@@ -425,7 +424,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
   ): void {
     const fieldType = field.cedarFieldType;
     // `controlled` is CEE's own pseudo-type: the template says `textfield`, and
-    // the presence of ontologies, classes, branches or value sets is what makes
+    // the presence of ontologies, classes or branches is what makes
     // it a controlled term. The library decides the same way and records the
     // answer in `cedarFieldType`.
     fc.basicInfo.inputType =
@@ -545,7 +544,6 @@ export class ModelLibraryTemplateParser implements TemplateParser {
       list.map((entry) => writers.getWriterForValueConstraint(entry).getAsJsonNode(entry));
 
     fc.controlledInfo.ontologies = asJson(vc.ontologies);
-    fc.controlledInfo.valueSets = asJson(vc.valueSets);
     fc.controlledInfo.classes = asJson(vc.classes);
     fc.controlledInfo.branches = asJson(vc.branches);
     fc.controlledInfo.actions = asJson(vc.actions.filter(ModelLibraryTemplateParser.isServableAction));

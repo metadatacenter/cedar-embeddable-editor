@@ -233,14 +233,7 @@
           "pav:lastUpdatedOn": "2018-07-28T15:58:53-07:00",
           "pav:createdOn": "2018-07-28T15:58:53-07:00",
           "_valueConstraints": {
-            "valueSets": [
-              {
-                "numTerms": 3,
-                "uri": "http://data.bioontology.org/provisional_classes/71d8deb0-3457-0136-2939-005056010074",
-                "name": "Negative Values",
-                "vsCollection": "CEDARVS"
-              }
-            ],
+            "valueSets": [],
             "multipleChoice": false,
             "ontologies": [],
             "branches": [

@@ -1,5 +1,5 @@
 type: template
-name: "Values from ValueSets"
+name: "Reordered terms"
 id: "https://repo.pprod.metadatacenter.org/templates/a10522bf-6683-44bf-9018-4c8350312af2"
 status: draft
 version: 0.0.1
@@ -17,46 +17,16 @@ children:
     modelVersion: 1.6.0
     datatype: iri
     values:
-      - type: class
+      - type: term
         sourceAcronym: "CADSR-VS"
         termIri: "https://cadsr.nci.nih.gov/metadata/CADSR-VS/78d215b4d52d89ab6f485206f41d5bc1aac23770"
-        termType: class
         termLabel: "Malignant Neoplasm"
-      - type: valueSet
-        sourceAcronym: "CADSR-VS"
-        termBaseIri: "https://cadsr.nci.nih.gov/metadata/CADSR-VS/20c76e5a73776dc5af1d26329ccb712f42e0e255"
-        termBaseLabel: "Neoplasm"
     actions:
       - action: move
         to: 0
-        termIri: "http://purl.bioontology.org/ontology/ICD10CM/C94.02"
-        sourceUri: "http://purl.bioontology.org/ontology/NLMVS/2.16.840.1.113883.3.526.3.1010"
-        sourceAcronym: "NLMVS"
-        termType: value
-      - action: move
-        to: 0
-        termIri: "http://purl.bioontology.org/ontology/ICD9CM/208.02"
-        sourceUri: "http://purl.bioontology.org/ontology/NLMVS/2.16.840.1.113883.3.526.3.1010"
-        sourceAcronym: "NLMVS"
-        termType: value
-      - action: move
-        to: 0
         termIri: "https://cadsr.nci.nih.gov/metadata/CADSR-VS/78d215b4d52d89ab6f485206f41d5bc1aac23770"
-        sourceUri: "template"
+        sourceServiceUri: "template"
         sourceAcronym: "CADSR-VS"
-        termType: class
-      - action: move
-        to: 1
-        termIri: "http://purl.bioontology.org/ontology/ICD10CM/C94.02"
-        sourceUri: "http://purl.bioontology.org/ontology/NLMVS/2.16.840.1.113883.3.526.3.1010"
-        sourceAcronym: "NLMVS"
-        termType: value
-      - action: move
-        to: 1
-        termIri: "http://purl.bioontology.org/ontology/ICD9CM/208.02"
-        sourceUri: "http://purl.bioontology.org/ontology/NLMVS/2.16.840.1.113883.3.526.3.1010"
-        sourceAcronym: "NLMVS"
-        termType: value
     createdOn: "2024-06-26T13:29:48-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-06-26T13:29:48-07:00"

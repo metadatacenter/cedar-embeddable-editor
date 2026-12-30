@@ -87,7 +87,7 @@ normalizes a legacy template before validating it.
 | `stubs/angular-core.ts`            | No-op decorators, so the harness never loads Angular                           |
 | `test/coverage.spec.ts`            | Drift detection: does the generator still cover every `InputType`?             |
 | `test/roundtrip.spec.ts`           | The oracle, swept across the cross-product                                     |
-| `test/controlled-terms.spec.ts`    | All 15 constraint-kind subsets × cardinality × nesting × reload                |
+| `test/controlled-terms.spec.ts`    | All 7 constraint-kind subsets  × cardinality × nesting × reload                |
 | `test/cardinality.spec.ts`         | minItems, required values, two-level multi nesting                             |
 | `test/instance-schema-population.spec.ts` | Every value-bearing field × field cardinality × seven element placements, populated and validated against its template |
 | `test/template-consistency.spec.ts` | Raw-template contradictions, including object-shaped inherently multiple fields |
@@ -105,7 +105,7 @@ normalizes a legacy template before validating it.
 | Cardinality        | single / multi, `minItems` ∈ {0, 1, 2, 3, 5}                                                                                    |
 | Nesting            | root; one-level single/multi elements; all four outer/inner single/multi combinations through two levels                       |
 | Required           | every non-static kind, single and inside multi elements                                                                         |
-| Controlled terms   | all 15 non-empty subsets of {ontologies, classes, branches, valueSets}, plus multiplicity                                       |
+| Controlled terms   | all 7 non-empty subsets of {ontologies, classes, branches}, plus multiplicity                                                  |
 | Value constraints  | min/maxLength, default, numberType × 5, min/maxValue, decimalPlaces, unitOfMeasure, temporalType × 3, granularity × 7, timezone |
 | Choice literals    | list (single + multiple), radio, checkbox; `selectedByDefault` and its instance pre-seeding                                     |
 | Instance lifecycle | build → write → save → reload, across the controlled-term matrix                                                                |

@@ -66,7 +66,7 @@ describe('terminology alias matches reach the controlled-term picker', () => {
     const service = new ControlledFieldDataService({ post } as unknown as HttpClient, {} as MessageHandlerService);
     service.setIntegratedSearchUrl('https://terminology.example/bioportal/integrated-search');
     const field = {
-      controlledInfo: { valueSets: [{ vsCollection: 'EX', uri: 'urn:example:method' }] },
+      controlledInfo: { branches: [{ acronym: 'EX', uri: 'urn:example:method' }] },
     } as unknown as FieldComponent;
     const response = firstValueFrom(service.getData(query.toLowerCase(), field));
     await vi.runAllTimersAsync();
@@ -119,7 +119,7 @@ describe('the integrated-search request carries a field’s inactive-term and co
       parseYamlField(templateYamlOf(flatField(false))),
     ]) {
       const constraints = await requestConstraints(fc);
-      expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies', 'valueSets']);
+      expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies']);
     }
   });
 
@@ -135,7 +135,6 @@ describe('the integrated-search request carries a field’s inactive-term and co
         'classes',
         'includeInactive',
         'ontologies',
-        'valueSets',
       ]);
     }
   });
@@ -148,7 +147,7 @@ describe('the integrated-search request carries a field’s inactive-term and co
       expect(constraints['values']).toEqual(fc.controlledInfo.values);
       expect(constraints['exclude']).toEqual(fc.controlledInfo.exclude);
       expect(constraints['includeInactive']).toBe(true);
-      expect(constraints).toMatchObject({ ontologies: [], valueSets: [], classes: [], branches: [], actions: [] });
+      expect(constraints).toMatchObject({ ontologies: [], classes: [], branches: [], actions: [] });
       const [intersection] = constraints['values'] as Record<string, unknown>[];
       expect(intersection['type']).toBe('intersection');
       expect((intersection['of'] as Record<string, unknown>[])[1]).toHaveProperty('resolved.values');
@@ -163,7 +162,6 @@ describe('the integrated-search request carries a field’s inactive-term and co
     const field = {
       controlledInfo: {
         ontologies: [{ acronym: 'DOID' }],
-        valueSets: [],
         classes: [],
         branches: [],
         actions: [],
@@ -173,6 +171,6 @@ describe('the integrated-search request carries a field’s inactive-term and co
       },
     } as unknown as FieldComponent;
     const constraints = await requestConstraints(field);
-    expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies', 'valueSets']);
+    expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies']);
   });
 });

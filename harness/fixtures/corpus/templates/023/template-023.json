@@ -335,13 +335,7 @@
             "uri": "https://data.bioontology.org/ontologies/MESH"
           }
         ],
-        "valueSets": [
-          {
-            "name": "Progressive Disease",
-            "vsCollection": "CADSR-VS",
-            "uri": "https://cadsr.nci.nih.gov/metadata/CADSR-VS/ad5886076616ec6c35558648aca5abf942d6147a"
-          }
-        ],
+        "valueSets": [],
         "classes": [
           {
             "uri": "http://purl.bioontology.org/ontology/MESH/D009146",

@@ -86,13 +86,7 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
       parseJsonField(templateJsonOf(flatField(false))),
       parseYamlField(templateYamlOf(flatField(false))),
     ]) {
-      expect(Object.keys(fc.controlledInfo).sort()).toEqual([
-        'actions',
-        'branches',
-        'classes',
-        'ontologies',
-        'valueSets',
-      ]);
+      expect(Object.keys(fc.controlledInfo).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies']);
       expect(fc.controlledInfo.branches).toHaveLength(1);
       expect(fc.controlledInfo.branches[0]).not.toHaveProperty('operator');
       expect(fc.controlledInfo.ontologies).toMatchObject([{ acronym: 'DOID' }]);
@@ -123,7 +117,7 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
     expect(fc.controlledInfo.values).toEqual(COMPOSED_VALUES);
     expect(fc.controlledInfo.exclude).toEqual(COMPOSED_EXCLUDE);
     expect(fc.controlledInfo.includeInactive).toBe(true);
-    for (const kind of ['ontologies', 'valueSets', 'classes', 'branches', 'actions'] as const) {
+    for (const kind of ['ontologies', 'classes', 'branches', 'actions'] as const) {
       expect(fc.controlledInfo[kind]).toEqual([]);
     }
   });

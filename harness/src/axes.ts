@@ -53,7 +53,7 @@ const f = (
  *
  * `TemplateRepresentationFactory.extractValueConstraints` decides the rendered
  * input type by asking `TemplateObjectUtil.hasControlledInfo()` — which checks
- * for a non-empty ontologies/valueSets/classes/branches list. Build one without
+ * for a non-empty ontologies/classes/branches list. Build one without
  * any of those and CEE renders it as a plain `textfield`, regardless of what
  * the builder was called. Worth knowing: it means an under-specified controlled
  * field degrades silently rather than erroring.

@@ -148,7 +148,7 @@ describe('an inherently multiple field is declared as an array', () => {
  * The four fields in `template-029` that cannot hold any of their own values.
  *
  * Each declares `_ui.inputType: list` with a list of `literals` — plain strings,
- * no ontologies, classes, branches or value sets — and each declares its
+ * no ontologies, classes, branches or branches — and each declares its
  * instance schema as `{@type, @id, rdfs:label}` with `additionalProperties:
  * false`. So the field offers only literals to choose from and permits only an
  * IRI to be stored. No instance can satisfy it.
@@ -211,7 +211,7 @@ describe('a choice field permits the values it offers', () => {
     )['_valueConstraints'] as Record<string, unknown>;
 
     expect(Array.isArray(language.literals) && (language.literals as unknown[]).length).toBeGreaterThan(0);
-    for (const iriSource of ['ontologies', 'classes', 'branches', 'valueSets']) {
+    for (const iriSource of ['ontologies', 'classes', 'branches']) {
       expect((language[iriSource] as unknown[] | undefined) ?? [], iriSource).toHaveLength(0);
     }
   });

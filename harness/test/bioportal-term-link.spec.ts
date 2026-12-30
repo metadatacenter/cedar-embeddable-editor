@@ -42,7 +42,7 @@ describe('generic terminology descriptions', () => {
     for (const uri of ['urn:set:one', 'urn:set:two']) {
       expect(
         sourceReference({
-          kind: 'valueSet',
+          kind: 'branch',
           acronym: 'X',
           name: 'Set',
           container: null,
@@ -52,7 +52,7 @@ describe('generic terminology descriptions', () => {
           versionId: 'hash-1',
         }),
       ).toEqual({
-        type: 'valueSet',
+        type: 'branch',
         sourceAcronym: 'X',
         sourceSystem: 'future',
         sourceIri: 'urn:source:x',
@@ -63,9 +63,9 @@ describe('generic terminology descriptions', () => {
   });
   it('resolves a selected term across two sets from one collection without combining the sets', () => {
     const controlled = Object.assign(new ControlledInfo(), {
-      valueSets: ['one', 'two'].map((id) => ({
+      branches: ['one', 'two'].map((id) => ({
         uri: 'urn:set:' + id,
-        vsCollection: 'X',
+        acronym: 'X',
         sourceSystem: 'future',
         version: { id: 'hash-1' },
       })),
@@ -77,7 +77,7 @@ describe('generic terminology descriptions', () => {
       version: { id: 'hash-1' },
       termIri: 'urn:term:3',
     });
-    expect(controlled.valueSets).toHaveLength(2);
+    expect(controlled.branches).toHaveLength(2);
   });
   it('does not guess between sources or different pins of the same source', () => {
     const controlled = Object.assign(new ControlledInfo(), {
@@ -91,7 +91,7 @@ describe('generic terminology descriptions', () => {
   it('stays ambiguous when a field mixes an identified source with an unidentified one', () => {
     const controlled = Object.assign(new ControlledInfo(), {
       ontologies: [{ acronym: 'DOID' }],
-      valueSets: [{ name: 'Unidentified local list', uri: 'urn:local:set' }],
+      branches: [{ name: 'Unidentified local list', uri: 'urn:local:set' }],
     });
     expect(termReference(controlled, 'urn:term:3')).toBeNull();
   });

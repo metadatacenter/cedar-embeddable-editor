@@ -9,8 +9,7 @@ import type { ConstraintLinks } from 'cedar-model-typescript-library';
  * distinction matters here rather than being flattened into one shape.
  *
  * Optional throughout: these come from template JSON that CEE does not author, and
- * a constraint may name a branch without a `maxDepth`, a value set without an
- * acronym, or an ontology without a legacy `uri` (identified by `acronym`/`iri`
+ * a constraint may name a branch without a `maxDepth`, or an ontology without a legacy `uri` (identified by `acronym`/`iri`
  * and optional `sourceSystem`).
  */
 export interface OntologyConstraint {
@@ -53,17 +52,6 @@ export interface ClassConstraint {
   type?: string;
 }
 
-export interface ValueSetConstraint {
-  links?: ConstraintLinks;
-  sourceSystem?: string;
-  iri?: string;
-  version?: { id: string } | 'latest';
-  uri?: string;
-  vsCollection?: string;
-  name?: string;
-  numTerms?: number;
-}
-
 /**
  * One entry of `_valueConstraints.actions` that CEE sends with a search: a `delete`
  * action, which drops a term from the values a constraint offers.
@@ -86,7 +74,6 @@ export interface ActionConstraint {
 export class ControlledInfo {
   /** Empty for a field constrained by none of that kind, which most fields are. */
   ontologies: OntologyConstraint[] = [];
-  valueSets: ValueSetConstraint[] = [];
   classes: ClassConstraint[] = [];
   branches: BranchConstraint[] = [];
   /** The author's arrangement of the offered values, empty for a field with none. */

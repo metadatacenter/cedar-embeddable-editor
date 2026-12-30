@@ -19,7 +19,7 @@ export type ConstraintReference = {
   readonly version?: ConstraintVersion | "latest";
   readonly termIri: string;
 } | {
-  readonly type: "branch" | "valueSet";
+  readonly type: "branch";
   readonly sourceSystem?: string;
   readonly sourceAcronym: string;
   readonly sourceIri?: string;

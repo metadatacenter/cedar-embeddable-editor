@@ -665,7 +665,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     };
     const doidV2Branch: SpecTermSource = { ...doidV1Branch, versionId: 'doid-v2' };
     const epa533: SpecTermSource = {
-      kind: 'valueSet',
+      kind: 'branch',
       sourceSystem: 'epa',
       acronym: 'EPA-PFAS',
       name: 'EPA Method 533',
@@ -673,7 +673,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
       uri: 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477',
     };
     const epa537: SpecTermSource = {
-      kind: 'valueSet',
+      kind: 'branch',
       sourceSystem: 'epa',
       acronym: 'EPA-PFAS',
       name: 'EPA Method 537.1',
@@ -691,9 +691,9 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     };
 
     const epaUnion = Object.assign(new ControlledInfo(), {
-      valueSets: [
-        { sourceSystem: 'epa', vsCollection: 'EPA-PFAS', uri: epa533.uri!, name: epa533.name },
-        { sourceSystem: 'epa', vsCollection: 'EPA-PFAS', uri: epa537.uri!, name: epa537.name },
+      branches: [
+        { sourceSystem: 'epa', acronym: 'EPA-PFAS', uri: epa533.uri!, name: epa533.name },
+        { sourceSystem: 'epa', acronym: 'EPA-PFAS', uri: epa537.uri!, name: epa537.name },
       ],
     });
     const doidV1Controlled = Object.assign(new ControlledInfo(), {
@@ -766,12 +766,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
 
     answerBatch(http.posts[0], (item) => {
       const ref = item.reference;
-      const target =
-        ref.type === 'class'
-          ? ref.termIri
-          : ref.type === 'branch' || ref.type === 'valueSet'
-            ? ref.termBaseIri
-            : ref.sourceAcronym;
+      const target = ref.type === 'class' ? ref.termIri : ref.type === 'branch' ? ref.termBaseIri : ref.sourceAcronym;
       const pin = typeof ref.version === 'object' ? ref.version.id : 'latest';
       return {
         description: {

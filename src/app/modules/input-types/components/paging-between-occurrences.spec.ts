@@ -88,7 +88,7 @@ const field = (inputType: string, extra: Record<string, unknown> = {}): FieldCom
     numberInfo: { numberType: null, decimalPlace: null, minValue: null, maxValue: null, unitOfMeasure: null },
     choiceInfo: { multipleChoice: false, choices: [new ChoiceOption('A', false), new ChoiceOption('B', false)] },
     multiInfo: { maxItems: null },
-    controlledInfo: { ontologies: [], valueSets: [], classes: [], branches: [] },
+    controlledInfo: { ontologies: [], classes: [], branches: [] },
     ...extra,
   }) as unknown as FieldComponent;
 

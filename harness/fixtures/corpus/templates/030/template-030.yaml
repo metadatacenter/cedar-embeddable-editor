@@ -20,11 +20,11 @@ children:
       - type: ontology
         sourceAcronym: "HOME"
         sourceName: "Health Ontology for Minority Equity"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         termCount: 82
-      - type: class
+      - type: term
         sourceAcronym: "HOME"
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Verbal_Abuse"
-        termType: class
         termLabel: "Verbal_Abuse"
       - type: branch
         sourceAcronym: "CWD"
@@ -35,42 +35,35 @@ children:
     actions:
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#At_Elderly_Home"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#basalMetabolicRate"
-        sourceUri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
+        sourceServiceUri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
         sourceAcronym: "CWD"
-        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Baton"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Counseling_Preventive_Service"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Excessive_Use_Of_Physical_Force"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
       - action: move
         to: 4
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Exposure_To_Harmful_Chemicals"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Ambulatory_Service"
-        sourceUri: "https://data.bioontology.org/ontologies/HOME"
+        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        termType: class
     createdOn: "2024-03-26T13:22:10-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-26T13:22:10-07:00"

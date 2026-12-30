@@ -9,12 +9,7 @@ import { EXTERNAL_AUTHORITY_INPUT_TYPES } from '../models/ext-auth-categories.mo
 import { isAuthorityTerm } from '../models/authority/authority-term.guard';
 import { ControlledInfo } from '../models/info/controlled-info.model';
 import { termAcronymOf } from './bioportal-term-link';
-import {
-  BranchConstraint,
-  ClassConstraint,
-  OntologyConstraint,
-  ValueSetConstraint,
-} from '../models/info/controlled-info.model';
+import { BranchConstraint, ClassConstraint, OntologyConstraint } from '../models/info/controlled-info.model';
 
 /**
  * What a field demands of a value, as facts rather than as a widget.
@@ -113,19 +108,19 @@ export function specKeywordOf(fact: SpecFact): string | null {
 /** One authority a controlled-term field draws its values from. */
 export type SpecTermSource = {
   readonly links?: ConstraintLinks;
-  /** `branch`, `ontology`, `valueSet`, `class` or `value`, which decides how narrow the authority is. */
-  readonly kind: 'branch' | 'ontology' | 'valueSet' | 'class' | 'value';
+  /** `branch`, `ontology`, `class` or `value`, which decides how narrow the authority is. */
+  readonly kind: 'branch' | 'ontology' | 'class' | 'value';
   readonly sourceSystem?: string;
   readonly sourceIri?: string;
   readonly versionId?: string;
-  /** What the authority is called: a branch's label, an ontology's or value set's full name. */
+  /** What the authority is called: a branch's label, an ontology's full name. */
   readonly name: string;
   /**
    * What holds it, for a branch or a class: the ontology's own name, spelled out. A reader who does
    * not already know that DOID is the Human Disease Ontology learns nothing from the acronym alone.
    */
   readonly container: string | null;
-  /** The acronym or value-set collection, retained for links even when the container already names it. */
+  /** The acronym, retained for links even when the container already names it. */
   readonly acronym: string | null;
   readonly uri: string | null;
 };
@@ -435,18 +430,6 @@ const ontologySource = (ontology: OntologyConstraint): SpecTermSource => ({
   uri: ontology.uri ?? null,
 });
 
-const valueSetSource = (valueSet: ValueSetConstraint): SpecTermSource => ({
-  kind: 'valueSet',
-  ...(valueSet.links ? { links: valueSet.links } : {}),
-  ...(valueSet.sourceSystem ? { sourceSystem: valueSet.sourceSystem } : {}),
-  ...(valueSet.iri ? { sourceIri: valueSet.iri } : {}),
-  ...(typeof valueSet.version === 'object' ? { versionId: valueSet.version.id } : {}),
-  name: sourceName(valueSet.name, valueSet.uri),
-  container: null,
-  acronym: valueSet.vsCollection ?? null,
-  uri: valueSet.uri ?? null,
-});
-
 const classSource = (entry: ClassConstraint): SpecTermSource => ({
   // Some producers use the classes array for a fixed value. Preserve that distinction in the label
   // while treating an absent type as the ontology class shape the model names.
@@ -465,7 +448,7 @@ const classSource = (entry: ClassConstraint): SpecTermSource => ({
 
 /**
  * Where a controlled-term field takes its values from, narrowest authority first: a branch names a
- * subtree, an ontology the whole of one, a value set a curated list, a class a single term.
+ * subtree, an ontology the whole of one, a class a single term.
  */
 export function specTermSourcesOf(field: FieldComponent): ReadonlyArray<SpecTermSource> {
   if (field.basicInfo.inputType !== InputType.controlled) {
@@ -555,7 +538,6 @@ const termSources = (controlled: ControlledInfo, includeIntersections: boolean):
   const grouped = [
     ...controlled.branches.map(branchSource),
     ...controlled.ontologies.map(ontologySource),
-    ...controlled.valueSets.map(valueSetSource),
     ...controlled.classes.map(classSource),
   ];
   return grouped.length > 0 || !controlled.values?.length

@@ -493,7 +493,7 @@ describe('cardinality', () => {
 
 describe('controlled term structure', () => {
   /**
-   * Membership in the declared ontologies, value sets, classes or branches is
+   * Membership in the declared ontologies, branches, classes or branches is
    * out of scope — it needs the terminology server, and a local report that
    * quietly skipped the call would be worse than one that never claimed to make
    * it. What is checkable locally is the shape.

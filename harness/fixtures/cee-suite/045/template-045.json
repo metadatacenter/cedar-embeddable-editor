@@ -4714,14 +4714,7 @@
           "pav:createdOn": "2019-06-10T15:27:13-07:00",
           "@id": "https://repo.staging.metadatacenter.net/template-fields/21e26552-d619-44e1-a3c9-0de8ab466401",
           "_valueConstraints": {
-            "valueSets": [
-              {
-                "numTerms": 3,
-                "uri": "http://data.bioontology.org/provisional_classes/71d8deb0-3457-0136-2939-005056010074",
-                "name": "Negative Values",
-                "vsCollection": "CEDARVS"
-              }
-            ],
+            "valueSets": [],
             "multipleChoice": false,
             "ontologies": [],
             "branches": [

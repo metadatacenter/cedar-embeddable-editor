@@ -294,7 +294,7 @@ export const describeTree = (node: any, depth = 0): string[] => {
     // whether the user can pick one option or several, and without it a change
     // that flipped every select in the corpus would leave no trace.
     if (inputType === 'list') bits.push(child.choiceInfo?.multipleChoice ? 'choice=multi' : 'choice=single');
-    for (const kind of ['ontologies', 'classes', 'branches', 'valueSets']) {
+    for (const kind of ['ontologies', 'classes', 'branches']) {
       const n = child.controlledInfo?.[kind]?.length;
       if (n) bits.push(`${kind}=${n}`);
     }
