@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The date picker's calendar scrolls in a window shorter than itself, such as one at 400% zoom. Its later weeks were out of reach.
+
 ## [2.0.54] - 2026-12-28
 
 Aligns with `cedar-model-typescript-library@1.0.42`.

@@ -462,6 +462,19 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   @include controls.focus-ring(var(--cedar-control-focus, var(--cedar-color-primary, #{tokens.$color-primary})));
 }
 
+/**
+ * An open calendar in a window too short for it, such as one zoomed to 400%.
+ *
+ * Material gives the calendar a fixed height and the overlay does not scroll, so its later weeks lay
+ * below the window with no way to them. It scrolls within the window there instead.
+ */
+@media (max-height: #{patterns.$short-viewport-height}) {
+  .mat-datepicker-content {
+    max-height: calc(100dvh - 2 * var(--cedar-space-4, #{tokens.$space-4}));
+    overflow: auto;
+  }
+}
+
 // Shared editable choice typography; read-only and disabled states keep their own treatment.
 :host :where(.mat-mdc-checkbox:not(:has(input:disabled))) .mdc-label,
 :host :where(.mat-mdc-radio-button:not(:has(input:disabled))) .mdc-label,

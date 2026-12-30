@@ -729,6 +729,33 @@ for (const { name, show: reach, shown } of OPEN_OVERLAYS) {
 }
 
 /**
+ * The window 400% zoom leaves of a 1280 by 900 one. `VIEWPORTS.reflow` is as narrow but 640 px tall, and a
+ * panel that keeps its header and buttons in view fits there while leaving no room for its content here.
+ */
+const SHORT_WINDOW = { width: 320, height: 225 };
+
+/** `page` as the shared reflow check reads it, which measures the window as it stands but asks for its own height. */
+const asReflow = (page: Page): Page =>
+  new Proxy(page, {
+    get: (target, name) => {
+      if (name === 'viewportSize') return () => VIEWPORTS.reflow;
+      const member = Reflect.get(target, name);
+      return typeof member === 'function' ? member.bind(target) : member;
+    },
+  });
+
+for (const { name, show: reach, shown } of OPEN_OVERLAYS.filter(({ name }) => name.includes('calendar')))
+  test(`with ${name} open, the calendar scrolls in the window 400% zoom leaves`, async ({ page }) => {
+    await page.setViewportSize(SHORT_WINDOW);
+    await reach(page);
+    await expect(shown(page)).toBeVisible();
+    const state = `with ${name} open`;
+    await check(asReflow(page), expect, layoutRequest('reflow', state));
+    // The last date is reached by scrolling the calendar itself.
+    await page.locator('.mat-calendar-body-cell').last().click({ trial: true });
+  });
+
+/**
  * A PubMed term wraps its title as every authority term wraps its label. At 320 and 480 CSS px the
  * title takes the lines it needs, and the identifier and the link-out follow it, all inside the box.
  */
