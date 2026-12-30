@@ -1,5 +1,5 @@
 import { Injector, runInInjectionContext } from '@angular/core';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { MAT_DATE_LOCALE, MAT_NATIVE_DATE_FORMATS } from '@angular/material/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { CustomDateAdapter } from './custom-date-adapter';
@@ -91,5 +91,29 @@ describe('CustomDateAdapter', () => {
     const { adapter } = make('hu', 'MM/DD/YYYY');
     expect(ymd(adapter.parse('2026-09-05T00:00:00', {}))).toEqual([2026, 9, 5]);
     expect(adapter.parse('', {})).toBeNull();
+  });
+
+  it('keeps CEDAR notation for dateInput and monthYearLabel while delegating accessible labels to NativeDateAdapter', () => {
+    const { adapter } = make('en', 'MM/DD/YYYY');
+    const singleDigitDay = new Date(2026, 0, 2);
+
+    expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.dateInput)).toBe('01/02/2026');
+    expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.monthYearLabel)).toBe('01/02/2026');
+    expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.dateA11yLabel)).toBe('January 2, 2026');
+    expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.monthYearA11yLabel)).toBe('January 2026');
+  });
+
+  it('delegates dateA11yLabel and monthYearA11yLabel regardless of granularity or UI language', () => {
+    const singleDigitDay = new Date(2026, 0, 2);
+    for (const [language, granularity, expectedInput] of [
+      ['en', 'MM/YYYY', '01/2026'],
+      ['en', 'YYYY', '2026'],
+      ['hu', 'MM/DD/YYYY', '2026. 01. 02.'],
+    ] as const) {
+      const { adapter } = make(language, granularity);
+      expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.dateInput)).toBe(expectedInput);
+      expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.dateA11yLabel)).toBe('January 2, 2026');
+      expect(adapter.format(singleDigitDay, MAT_NATIVE_DATE_FORMATS.display.monthYearA11yLabel)).toBe('January 2026');
+    }
   });
 });

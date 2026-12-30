@@ -20,7 +20,7 @@ children:
       - "ALT label 2"
     datatype: iri
     default:
-      value: "http://purl.bioontology.org/ontology/MESH/C039047"
+      id: "http://purl.bioontology.org/ontology/MESH/C039047"
       label: "2,3,6-trichlorotoluene"
     values:
       - type: ontology

@@ -35,42 +35,42 @@ children:
     actions:
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#At_Elderly_Home"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#basalMetabolicRate"
-        sourceIri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
+        sourceUri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
         sourceAcronym: "CWD"
-        type: class
+        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Baton"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Counseling_Preventive_Service"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Excessive_Use_Of_Physical_Force"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
       - action: move
         to: 4
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Exposure_To_Harmful_Chemicals"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Ambulatory_Service"
-        sourceIri: "https://data.bioontology.org/ontologies/HOME"
+        sourceUri: "https://data.bioontology.org/ontologies/HOME"
         sourceAcronym: "HOME"
-        type: class
+        termType: class
     createdOn: "2024-03-26T13:22:10-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-26T13:22:10-07:00"
