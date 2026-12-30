@@ -20,10 +20,12 @@
  * and configuration is applied once, so there is nothing to fall back to.
  */
 
+import { normalizeInputPurpose, type NormalizedInputPurposeRule } from '../a11y/input-purpose';
 import { CEE_CONFIG_KEY } from './config-reader';
+import { pathKey } from './problem-index';
 
 /** What a key's value has to be. */
-export type ExpectedConfigType = 'boolean' | 'string';
+export type ExpectedConfigType = 'boolean' | 'string' | 'inputPurposes';
 
 /** Shared configuration keys accepted by both `<cedar-embeddable-editor>` and `<cedar-embeddable-field>`. */
 export const CEE_COMMON_CONFIG_SCHEMA: Readonly<Record<string, ExpectedConfigType>> = {
@@ -45,6 +47,7 @@ export const CEE_CONFIG_SCHEMA: Readonly<Record<string, ExpectedConfigType>> = {
   [CEE_CONFIG_KEY.wrapFieldNames]: 'boolean',
   [CEE_CONFIG_KEY.showDownloadMenu]: 'boolean',
   [CEE_CONFIG_KEY.showExpandCollapseAll]: 'boolean',
+  [CEE_CONFIG_KEY.inputPurposes]: 'inputPurposes',
 };
 
 /** Configuration keys accepted by `<cedar-embeddable-field>`. */
@@ -52,6 +55,7 @@ export const CEF_CONFIG_SCHEMA: Readonly<Record<string, ExpectedConfigType>> = {
   ...CEE_COMMON_CONFIG_SCHEMA,
   [CEE_CONFIG_KEY.showFieldType]: 'boolean',
   [CEE_CONFIG_KEY.required]: 'boolean',
+  [CEE_CONFIG_KEY.inputPurpose]: 'string',
 };
 
 /**
@@ -178,6 +182,16 @@ export const checkCeeConfig = (
       continue;
     }
 
+    if (expected === 'inputPurposes') {
+      if (!Array.isArray(value)) {
+        problems.push(`Configuration key "${key}" expects an array, but was ${describe(value)}. ${IGNORED}`);
+        continue;
+      }
+      const normalized = normalizeInputPurposeRules(value, problems);
+      usable[key] = normalized;
+      continue;
+    }
+
     if (typeof value !== expected) {
       problems.push(`Configuration key "${key}" expects a ${expected}, but was ${describe(value)}. ${IGNORED}`);
       continue;
@@ -189,7 +203,90 @@ export const checkCeeConfig = (
   // Run over the survivors, so a key already refused for its type is not refused
   // twice for its shape.
   problems.push(...normalizeBaseUrls(usable));
+  problems.push(...normalizeFieldInputPurpose(usable));
   return { problems, usable };
+};
+
+const INPUT_PURPOSE_RULE_KEYS = new Set(['path', 'occurrences', 'autocomplete']);
+
+const normalizeInputPurposeRules = (rawRules: unknown[], problems: string[]): NormalizedInputPurposeRule[] => {
+  const accepted: NormalizedInputPurposeRule[] = [];
+  const seen = new Set<string>();
+
+  for (let index = 0; index < rawRules.length; index++) {
+    const entry = rawRules[index];
+    const label = `Configuration key "${CEE_CONFIG_KEY.inputPurposes}[${index}]"`;
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+      problems.push(`${label} must be an object, but was ${describe(entry)}. Entry ignored.`);
+      continue;
+    }
+    const record = entry as Record<string, unknown>;
+    const unknown = Object.keys(record).filter((k) => !INPUT_PURPOSE_RULE_KEYS.has(k) && record[k] !== undefined);
+    if (unknown.length > 0) {
+      problems.push(`${label} has unknown key(s) ${unknown.map((k) => `"${k}"`).join(', ')}. Entry ignored.`);
+      continue;
+    }
+    if (
+      !Array.isArray(record['path']) ||
+      record['path'].length === 0 ||
+      !record['path'].every((s) => typeof s === 'string' && s.length > 0)
+    ) {
+      problems.push(`${label}.path must be a non-empty array of non-empty strings. Entry ignored.`);
+      continue;
+    }
+    let occurrences: number[] = [];
+    if (record['occurrences'] !== undefined) {
+      if (
+        !Array.isArray(record['occurrences']) ||
+        !record['occurrences'].every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0)
+      ) {
+        problems.push(`${label}.occurrences must be an array of non-negative integers. Entry ignored.`);
+        continue;
+      }
+      occurrences = [...record['occurrences']];
+    }
+    if (typeof record['autocomplete'] !== 'string') {
+      problems.push(
+        `${label}.autocomplete expects a string, but was ${describe(record['autocomplete'])}. Entry ignored.`,
+      );
+      continue;
+    }
+    const autocomplete = normalizeInputPurpose(record['autocomplete']);
+    if (autocomplete === null) {
+      problems.push(
+        `${label}.autocomplete must be a valid WCAG 2.2 / HTML autofill token sequence (not "on" or "off"), but was "${record['autocomplete']}". Entry ignored.`,
+      );
+      continue;
+    }
+    const path = [...(record['path'] as string[])];
+    const dedupeKey = `${pathKey(path)}#${occurrences.join(',')}`;
+    if (seen.has(dedupeKey)) {
+      problems.push(`${label} duplicates an earlier rule for the same path and occurrences. Entry ignored.`);
+      continue;
+    }
+    seen.add(dedupeKey);
+    accepted.push(Object.freeze({ path: Object.freeze(path), occurrences: Object.freeze(occurrences), autocomplete }));
+  }
+
+  return accepted;
+};
+
+const normalizeFieldInputPurpose = (usable: Record<string, unknown>): string[] => {
+  const raw = usable[CEE_CONFIG_KEY.inputPurpose];
+  if (typeof raw !== 'string') return [];
+  if (raw.trim() === '') {
+    usable[CEE_CONFIG_KEY.inputPurpose] = '';
+    return [];
+  }
+  const normalized = normalizeInputPurpose(raw);
+  if (normalized === null) {
+    delete usable[CEE_CONFIG_KEY.inputPurpose];
+    return [
+      `Configuration key "${CEE_CONFIG_KEY.inputPurpose}" must be a valid WCAG 2.2 / HTML autofill token sequence (not "on" or "off"), but was "${raw}". ${IGNORED}`,
+    ];
+  }
+  usable[CEE_CONFIG_KEY.inputPurpose] = normalized;
+  return [];
 };
 
 const BASE_URL_KEYS = [

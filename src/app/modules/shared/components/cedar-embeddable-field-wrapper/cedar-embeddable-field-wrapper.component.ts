@@ -45,7 +45,7 @@ import { PageBreakPaginatorService } from '../../service/page-break-paginator.se
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { TemplateTrustService } from '../../service/template-trust.service';
 import { UserPreferencesService } from '../../service/user-preferences.service';
-import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader';
+import { CEE_CONFIG_KEY, CeeConfig, configFlag, configInputPurpose } from '../../util/config-reader';
 import { DataContext } from '../../util/data-context';
 import { FallbackTranslateLoaderFactory } from '../../util/fallback-translate-loader-factory';
 import { HandlerContext } from '../../util/handler-context';
@@ -494,6 +494,7 @@ export class CedarEmbeddableFieldWrapperComponent implements OnInit, OnDestroy {
     this.showHeader = !configFlag(config, CEE_CONFIG_KEY.previewMode, false);
     this.showFieldType = !this.showHeader && configFlag(config, CEE_CONFIG_KEY.showFieldType, false);
     this.widgetConfig.apply(config, this.handlerContext.readOnlyMode);
+    this.userPreferencesService.setFieldInputPurpose(configInputPurpose(config, CEE_CONFIG_KEY.inputPurpose));
     this.redraw();
     if (!this.installing && this.runtime !== null) {
       this.scheduleWidgetSync(false);

@@ -32,7 +32,7 @@ import { DOWNLOAD_ITEMS, DownloadItemId } from '../../models/ui/download-item.mo
 import { downloadContentFor, downloadFilenameFor } from '../../util/download-content';
 import { triggerDownload } from '../../util/trigger-download';
 import { formatQualityReport } from '../cedar-embeddable-metadata-editor-wrapper/cedar-embeddable-metadata-editor-wrapper.component';
-import { CEE_CONFIG_KEY, CeeConfig, configFlag } from '../../util/config-reader';
+import { CEE_CONFIG_KEY, CeeConfig, configFlag, configInputPurposes } from '../../util/config-reader';
 import { RenderSchedulerService } from '../../service/render-scheduler.service';
 import { WidgetConfigCoordinator } from '../../util/widget-config-coordinator';
 import { FieldRevealService } from '../../service/field-reveal.service';
@@ -275,6 +275,7 @@ export class CedarEmbeddableMetadataEditorComponent implements OnDestroy {
       const widgets = this.widgetConfig.apply(value, this.readOnlyMode);
       this.bridgeBaseUrl = widgets.bridgeBaseUrl;
       this.readOnlyMode = widgets.readOnlyMode;
+      this.userPreferencesService.setInputPurposes(configInputPurposes(value, CEE_CONFIG_KEY.inputPurposes));
       this.cdr?.markForCheck();
     }
   }

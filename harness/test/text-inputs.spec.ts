@@ -1,5 +1,6 @@
 /**
- * Every text box CEE renders carries `autocomplete="off"`.
+ * Every text box CEE renders carries `autocomplete="off"`, or binds `[attr.autocomplete]="autocompleteToken"`
+ * (which defaults to `"off"` and leaves `"off"` only for an explicit, validated WCAG 1.3.5 declaration).
  *
  * Without it, a browser lists beneath a text box what was once typed into any box with the same name
  * or id, on this site or another. Angular Material gives each `matInput` an id such as `mat-input-3`,
@@ -13,6 +14,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 const APP = path.resolve(__dirname, '../../src/app');
+const ALLOWED_AUTOCOMPLETE = /\s(?:autocomplete="off"|\[attr\.autocomplete\]="autocompleteToken")/;
 
 /** A browser never offers typed history for these input types. */
 const NO_HISTORY = new Set([
@@ -54,13 +56,13 @@ function* textEntryTags(text: string): Generator<{ tag: string; line: number }> 
 }
 
 describe('text boxes', () => {
-  it('every text box carries autocomplete="off"', () => {
+  it('every text box carries autocomplete="off" or the scoped autocompleteToken binding', () => {
     const templates = walk(APP).filter(
       (file) => file.endsWith('.html') || (file.endsWith('.ts') && !file.endsWith('.spec.ts')),
     );
     const missing = templates.flatMap((file) =>
       [...textEntryTags(fs.readFileSync(file, 'utf8'))]
-        .filter(({ tag }) => !/\sautocomplete="off"/.test(tag))
+        .filter(({ tag }) => !ALLOWED_AUTOCOMPLETE.test(tag))
         .map(({ line }) => `${path.relative(APP, file)}:${line}`),
     );
 

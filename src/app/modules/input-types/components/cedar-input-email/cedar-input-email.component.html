@@ -3,7 +3,7 @@
     @if (!readOnlyMode) {
       <input
         spellcheck="false"
-        autocomplete="off"
+        [attr.autocomplete]="autocompleteToken"
         #valueBox
         matInput
         [errorStateMatcher]="previewErrorStateMatcher"

@@ -178,20 +178,72 @@ describe('endpoint and language-map URL normalization', () => {
   );
 
   it('rejects element-specific keys supplied to the sibling element', () => {
-    const editorResult = checkCeeConfig({ required: true, showFieldType: true }, CEE_CONFIG_SCHEMA);
+    const editorResult = checkCeeConfig(
+      { required: true, showFieldType: true, inputPurpose: 'email' },
+      CEE_CONFIG_SCHEMA,
+    );
     expect(editorResult.problems).toEqual([
       'Configuration key "required" applies only to <cedar-embeddable-field>. It has no effect here.',
       'Configuration key "showFieldType" applies only to <cedar-embeddable-field>. It has no effect here.',
+      'Configuration key "inputPurpose" applies only to <cedar-embeddable-field>. It has no effect here.',
     ]);
     expect(editorResult.usable).toEqual({});
 
     const fieldResult = checkCeeConfig(
-      { showDownloadMenu: true, showTemplateDescription: true, wrapFieldNames: true, showExpandCollapseAll: false },
+      {
+        showDownloadMenu: true,
+        showTemplateDescription: true,
+        wrapFieldNames: true,
+        showExpandCollapseAll: false,
+        inputPurposes: [{ path: ['Email'], autocomplete: 'email' }],
+      },
       CEF_CONFIG_SCHEMA,
     );
-    expect(fieldResult.problems).toHaveLength(4);
+    expect(fieldResult.problems).toHaveLength(5);
     expect(fieldResult.problems.every((p) => p.includes('<cedar-embeddable-editor>'))).toBe(true);
     expect(fieldResult.usable).toEqual({});
+  });
+
+  it('validates and normalizes inputPurposes for CEE and inputPurpose for CEF', () => {
+    const editor = checkCeeConfig(
+      {
+        inputPurposes: [
+          { path: ['Submitter', 'Email'], autocomplete: '  Work  Email ' },
+          { path: ['Authors', 'Phone'], occurrences: [0], autocomplete: 'section-first mobile tel' },
+          { path: ['BadToken'], autocomplete: 'on' },
+          { path: [], autocomplete: 'email' },
+          { path: ['BadOcc'], occurrences: [-1], autocomplete: 'email' },
+          { path: ['Submitter', 'Email'], autocomplete: 'home email' },
+          { path: ['Extra'], autocomplete: 'email', unknown: true },
+        ],
+      },
+      CEE_CONFIG_SCHEMA,
+    );
+    expect(editor.problems).toHaveLength(5);
+    expect(editor.usable).toEqual({
+      inputPurposes: [
+        { path: ['Submitter', 'Email'], occurrences: [], autocomplete: 'work email' },
+        { path: ['Authors', 'Phone'], occurrences: [0], autocomplete: 'section-first mobile tel' },
+      ],
+    });
+
+    const nonArray = checkCeeConfig({ inputPurposes: 'email' }, CEE_CONFIG_SCHEMA);
+    expect(nonArray.problems).toEqual([
+      'Configuration key "inputPurposes" expects an array, but was string. Ignored, and the key reads as unset.',
+    ]);
+    expect(nonArray.usable).toEqual({});
+
+    expect(checkCeeConfig({ inputPurpose: '  Work Email ' }, CEF_CONFIG_SCHEMA)).toEqual({
+      problems: [],
+      usable: { inputPurpose: 'work email' },
+    });
+    expect(checkCeeConfig({ inputPurpose: '   ' }, CEF_CONFIG_SCHEMA)).toEqual({
+      problems: [],
+      usable: { inputPurpose: '' },
+    });
+    const badCef = checkCeeConfig({ inputPurpose: 'off' }, CEF_CONFIG_SCHEMA);
+    expect(badCef.problems).toHaveLength(1);
+    expect(badCef.usable).toEqual({});
   });
 
   it('ignores the retired contextualSuggestions option on both elements and keeps valid settings', () => {

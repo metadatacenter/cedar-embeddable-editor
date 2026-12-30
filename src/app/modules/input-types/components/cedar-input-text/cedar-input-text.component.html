@@ -19,7 +19,7 @@
         <input
           #valueBox
           spellcheck="false"
-          autocomplete="off"
+          [attr.autocomplete]="autocompleteToken"
           matInput
           [errorStateMatcher]="previewErrorStateMatcher"
           type="text"
@@ -53,7 +53,7 @@
         <textarea
           #valueBox
           spellcheck="false"
-          autocomplete="off"
+          [attr.autocomplete]="autocompleteToken"
           matInput
           [errorStateMatcher]="previewErrorStateMatcher"
           type="text"

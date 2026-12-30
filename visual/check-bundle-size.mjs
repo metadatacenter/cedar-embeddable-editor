@@ -48,9 +48,13 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // indicators, CEF inline problems, accessibility & i18n fixes) take the standalone bundle to
 // 2,432,562 raw bytes and the host-font bundle to 2,310,167 raw bytes; raise both raw ceilings and
 // Angular's initial budget by 16,000 bytes.
+// 2026-12-30: explicit WCAG 1.3.5 input-purpose configuration (token grammar validation, input-type
+// compatibility, and occurrence-scoped autocomplete resolution for CEE and CEF) takes the standalone
+// bundle to 2,440,422 raw bytes and the host-font bundle to 2,318,035 raw bytes; raise both raw
+// ceilings and Angular's initial budget by 8,000 bytes.
 const LIMITS = {
-  standalone: { raw: 2_440_000, gzip: 660_000 },
-  hostFonts: { raw: 2_320_000, gzip: 568_000 },
+  standalone: { raw: 2_448_000, gzip: 660_000 },
+  hostFonts: { raw: 2_328_000, gzip: 568_000 },
 };
 
 const die = (message) => {
