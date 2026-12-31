@@ -35,7 +35,7 @@ function childOf(format: string, artifact: Artifact, deployment: Deployment = {}
   }
   const field = fieldBuilder.build();
 
-  const deploymentBuilder = field.createDeploymentBuilder(KEY);
+  const deploymentBuilder = field.createDeploymentBuilder(KEY).withIri('https://example.org/lab_id');
   if (deployment.label !== undefined) {
     deploymentBuilder.withLabel(deployment.label);
   }
@@ -264,7 +264,7 @@ for (const format of ['JSON', 'YAML']) {
         .withSchemaName(NAME)
         .build();
 
-      const deploymentBuilder = element.createDeploymentBuilder(KEY);
+      const deploymentBuilder = element.createDeploymentBuilder(KEY).withIri('https://example.org/lab_id');
       if (deployment.label !== undefined) {
         deploymentBuilder.withLabel(deployment.label);
       }

@@ -135,7 +135,7 @@ export function templateOf(field: ControlledTermField): Template {
   return CedarBuilders.templateBuilder()
     .withAtId(TEMPLATE_ID)
     .withSchemaName('Cells')
-    .addChild(field, field.createDeploymentBuilder(FIELD_KEY).build())
+    .addChild(field, field.createDeploymentBuilder(FIELD_KEY).withIri('https://example.org/cellType').build())
     .build();
 }
 

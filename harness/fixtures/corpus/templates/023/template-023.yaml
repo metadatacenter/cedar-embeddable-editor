@@ -24,18 +24,24 @@ children:
       label: "2,3,6-trichlorotoluene"
     values:
       - type: ontology
-        sourceAcronym: "MESH"
-        sourceName: "Medical Subject Headings"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/MESH"
+        vocabulary:
+          acronym: "MESH"
+          system: "bioportal"
+          name: "Medical Subject Headings"
+          serviceUri: "https://data.bioontology.org/ontologies/MESH"
         termCount: 353825
       - type: term
-        sourceAcronym: "MESH"
+        vocabulary:
+          acronym: "MESH"
+          system: "bioportal"
         termIri: "http://purl.bioontology.org/ontology/MESH/D009146"
         termLabel: "Music"
         termDisplayLabel: "Music UI Label added in the editor"
       - type: branch
-        sourceAcronym: "MESH"
-        sourceName: "Medical Subject Headings (MESH)"
+        vocabulary:
+          acronym: "MESH"
+          system: "bioportal"
+          name: "Medical Subject Headings (MESH)"
         termBaseIri: "http://purl.bioontology.org/ontology/MESH/D055641"
         termBaseLabel: "Mathematical Concepts"
         termMaxDepth: 0

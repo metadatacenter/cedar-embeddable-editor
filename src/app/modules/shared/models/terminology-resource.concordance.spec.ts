@@ -97,14 +97,18 @@ const byType = (references: (ConstraintReference | null)[]): ConstraintReference
 
 /** Map the YAML spelling of a choice and its release to the terminology API's JSON keys. */
 type YamlEntry = {
-  sourceVersion?: ConstraintVersion;
-  sourceAcronym: string;
+  vocabulary: { version?: ConstraintVersion; acronym: string; iri?: string; system: string };
 } & ({ type: 'term'; termIri: string } | { type: 'branch'; termBaseIri: string } | { type: 'ontology' });
 const yamlEntries = (field: ControlledTermField): ConstraintReference[] => {
   const template = templateYamlOf(field) as unknown as { children: { values: YamlEntry[] }[] };
-  return template.children[0].values.map(({ sourceVersion, ...entry }): ConstraintReference => {
-    const version = sourceVersion ? { version: sourceVersion } : {};
-    return entry.type === 'term' ? { ...entry, type: 'class', ...version } : { ...entry, ...version };
+  return template.children[0].values.map(({ vocabulary, ...entry }): ConstraintReference => {
+    const source = {
+      sourceAcronym: vocabulary.acronym,
+      sourceIri: vocabulary.iri,
+      sourceSystem: vocabulary.system,
+      ...(vocabulary.version ? { version: vocabulary.version } : {}),
+    };
+    return entry.type === 'term' ? { ...entry, type: 'class', ...source } : { ...entry, ...source };
   });
 };
 

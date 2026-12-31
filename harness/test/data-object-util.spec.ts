@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { CedarBuilders, TemporalGranularity, TemporalType } from 'cedar-model-typescript-library';
 import { DataObjectUtil } from '@cee/util/data-object-util';
+import { ChoiceOption } from '@cee/models/info/choice-option.model';
 import type { FieldComponent } from '@cee/models/component/field-component.model';
 import type { ValueInfo } from '@cee/models/info/value-info.model';
 import { FIELD_KINDS, type FieldKind } from '../src/axes';
@@ -46,6 +47,14 @@ const startsWith = (field: FieldComponent, declared: ValueInfo['defaultValue']) 
 };
 
 describe('the value a declared default seeds', () => {
+  it('uses a selected radio option first and the field default only when none is selected', () => {
+    const field = fieldOf(kindOf('radio'));
+    field.choiceInfo.choices = [new ChoiceOption('A', false), new ChoiceOption('B', true)];
+    expect(startsWith(field, 'A').map(heldValue)).toEqual(['B']);
+    field.choiceInfo.choices = [new ChoiceOption('A', false), new ChoiceOption('B', false)];
+    expect(startsWith(field, 'A').map(heldValue)).toEqual(['A']);
+  });
+
   it('seeds nothing for a controlled term whose default is not a term', () => {
     expect(startsWith(fieldOf(kindOf('controlled')), 'Homo sapiens')).toEqual([]);
   });

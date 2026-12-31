@@ -144,8 +144,10 @@ children:
     datatype: iri
     values:
       - type: branch
-        sourceAcronym: "FDC-GDMT"
-        sourceName: "Ontology for Generic Dataset Metadata Template (FDC-GDMT)"
+        vocabulary:
+          acronym: "FDC-GDMT"
+          system: "bioportal"
+          name: "Ontology for Generic Dataset Metadata Template (FDC-GDMT)"
         termBaseIri: "http://vocab.fairdatacollective.org/gdmt/LicenseIdentifier"
         termBaseLabel: "License Identifier"
         termMaxDepth: 0

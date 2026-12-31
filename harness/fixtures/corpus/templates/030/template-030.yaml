@@ -18,52 +18,72 @@ children:
     datatype: iri
     values:
       - type: ontology
-        sourceAcronym: "HOME"
-        sourceName: "Health Ontology for Minority Equity"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          name: "Health Ontology for Minority Equity"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
         termCount: 82
       - type: term
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Verbal_Abuse"
         termLabel: "Verbal_Abuse"
       - type: branch
-        sourceAcronym: "CWD"
-        sourceName: "undefined (CWD)"
+        vocabulary:
+          acronym: "CWD"
+          system: "bioportal"
+          name: "undefined (CWD)"
         termBaseIri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
         termBaseLabel: "calories"
         termMaxDepth: 0
     actions:
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#At_Elderly_Home"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
       - action: delete
         termIri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#basalMetabolicRate"
-        sourceServiceUri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
-        sourceAcronym: "CWD"
+        vocabulary:
+          acronym: "CWD"
+          system: "bioportal"
+          serviceUri: "http://www.semanticweb.org/jbagwell/ontologies/2017/9/untitled-ontology-6#calories"
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Baton"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Counseling_Preventive_Service"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
       - action: move
         to: 0
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Excessive_Use_Of_Physical_Force"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
       - action: move
         to: 4
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Exposure_To_Harmful_Chemicals"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
       - action: delete
         termIri: "http://www.semanticweb.org/navyarenjith/ontologies/2021/3/untitled-ontology-5#Denial_Of_Ambulatory_Service"
-        sourceServiceUri: "https://data.bioontology.org/ontologies/HOME"
-        sourceAcronym: "HOME"
+        vocabulary:
+          acronym: "HOME"
+          system: "bioportal"
+          serviceUri: "https://data.bioontology.org/ontologies/HOME"
     createdOn: "2024-03-26T13:22:10-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-26T13:22:10-07:00"

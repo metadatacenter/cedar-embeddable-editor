@@ -343,8 +343,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -986,8 +988,10 @@ children:
         datatype: iri
         values:
           - type: ontology
-            sourceAcronym: "MESH"
-            sourceName: "MESH"
+            vocabulary:
+              acronym: "MESH"
+              system: "bioportal"
+              name: "MESH"
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/subjectIdentifier"
       - key: "Subject Identifier Scheme"
@@ -1334,8 +1338,10 @@ children:
           label: "Dataset"
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1406,8 +1412,10 @@ children:
           label: "Person"
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1474,8 +1482,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1543,8 +1553,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1576,8 +1588,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1627,8 +1641,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1659,8 +1675,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1713,8 +1731,10 @@ children:
           label: "Person"
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1781,8 +1801,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1838,8 +1860,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1883,8 +1907,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1922,8 +1948,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/LicenseIdentifier"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -1986,8 +2014,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DateType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2064,8 +2094,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2216,8 +2248,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2292,8 +2326,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2337,8 +2373,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2369,8 +2407,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/MIMEType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2465,8 +2505,10 @@ children:
               label: "Published"
             values:
               - type: branch
-                sourceAcronym: "FDC-GDMT"
-                sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+                vocabulary:
+                  acronym: "FDC-GDMT"
+                  system: "bioportal"
+                  name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
                 termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DataType"
                 termBaseLabel: "FDC-GDMT"
                 termMaxDepth: 2147483647
@@ -2596,8 +2638,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
@@ -2672,8 +2716,10 @@ children:
         datatype: iri
         values:
           - type: branch
-            sourceAcronym: "FDC-GDMT"
-            sourceName: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
+            vocabulary:
+              acronym: "FDC-GDMT"
+              system: "bioportal"
+              name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
             termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
             termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647

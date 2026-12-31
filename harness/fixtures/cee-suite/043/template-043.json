@@ -3373,15 +3373,21 @@
             "_valueConstraints": {
               "valueSets": [],
               "multipleChoice": false,
-              "ontologies": [
+              "ontologies": [],
+              "branches": [
                 {
-                  "numTerms": 68674,
-                  "uri": "http://data.bioontology.org/ontologies/NCBITAXON-GNA",
-                  "name": "NCBITAXON Gnathostomata Module",
-                  "acronym": "NCBITAXON-GNA"
+                  "uri": "http://purl.obolibrary.org/obo/NCBITaxon_7776",
+                  "source": "NCBI organismal classification",
+                  "acronym": "NCBITAXON",
+                  "name": "Gnathostomata <vertebrates>",
+                  "sourceSystem": "bioportal",
+                  "maxDepth": 0,
+                  "operator": "is-a",
+                  "version": {
+                    "id": "0075bf9505ffab5467144b98f37694fcf17873a30ce0cc48b02b7546ea709fc7"
+                  }
                 }
               ],
-              "branches": [],
               "classes": [],
               "requiredValue": true
             },

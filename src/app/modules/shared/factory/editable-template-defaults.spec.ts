@@ -20,11 +20,14 @@ const builders = {
 function holding(kind: keyof typeof builders): Template {
   const field = builders[kind]().withSchemaName('Colour').withSchemaDescription('Colour').build();
   const element = CedarBuilders.templateElementBuilder().withSchemaName('Part').withSchemaDescription('Part').build();
-  const part = element.withChild(field, field.createDeploymentBuilder('Colour').build());
+  const part = element.withChild(
+    field,
+    field.createDeploymentBuilder('Colour').withIri('https://example.org/Colour').build(),
+  );
   const template = CedarBuilders.templateBuilder().withSchemaName('Study').withSchemaDescription('Study').build();
   return template
-    .withChild(field, field.createDeploymentBuilder('Colour').build())
-    .withChild(part, part.createDeploymentBuilder('Part').build());
+    .withChild(field, field.createDeploymentBuilder('Colour').withIri('https://example.org/Colour').build())
+    .withChild(part, part.createDeploymentBuilder('Part').withIri('https://example.org/Part').build());
 }
 
 function json(kind: keyof typeof builders, value: string): JsonNode {
@@ -97,13 +100,13 @@ describe('a field whose rules conflict', () => {
   function documents(kind: keyof typeof fields, settings: Settings): [string, JsonNode][] {
     const field = fields[kind]().withSchemaName('F').withSchemaDescription('F').build();
     const element = CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build();
-    const part = element.withChild(field, field.createDeploymentBuilder('F').build());
+    const part = element.withChild(field, field.createDeploymentBuilder('F').withIri('https://example.org/F').build());
     const template = CedarBuilders.templateBuilder()
       .withSchemaName('T')
       .withSchemaDescription('T')
       .build()
-      .withChild(field, field.createDeploymentBuilder('F').build())
-      .withChild(part, part.createDeploymentBuilder('P').build());
+      .withChild(field, field.createDeploymentBuilder('F').withIri('https://example.org/F').build())
+      .withChild(part, part.createDeploymentBuilder('P').withIri('https://example.org/P').build());
     const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template));
     for (const node of [json.properties.F, json.properties.P.properties.F])
       Object.assign(node._valueConstraints, settings);

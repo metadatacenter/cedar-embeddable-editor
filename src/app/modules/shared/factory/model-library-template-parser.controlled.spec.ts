@@ -95,12 +95,16 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
 
   it('keeps a flat field’s includeInactive and its branch operator', () => {
     const field = flatField(true, 'descendant-leaf');
-    for (const fc of [parseJsonField(templateJsonOf(field)), parseYamlField(templateYamlOf(field))]) {
+    for (const [fc, system] of [
+      [parseJsonField(templateJsonOf(field)), {}],
+      [parseYamlField(templateYamlOf(field)), { sourceSystem: 'bioportal' }],
+    ] as const) {
       expect(fc.controlledInfo.includeInactive).toBe(true);
       expect(fc.controlledInfo.branches).toEqual([
         {
           source: 'Cell Ontology',
           acronym: 'CL',
+          ...system,
           name: 'epithelial cell',
           uri: 'http://purl.obolibrary.org/obo/CL_0000066',
           maxDepth: 0,

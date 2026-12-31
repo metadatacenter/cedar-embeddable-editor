@@ -18,7 +18,9 @@ children:
     datatype: iri
     values:
       - type: term
-        sourceAcronym: "MESH"
+        vocabulary:
+          acronym: "MESH"
+          system: "bioportal"
         termIri: "http://purl.bioontology.org/ontology/MESH/D009146"
         termLabel: "Music"
     createdOn: "2024-03-11T16:27:51-07:00"
