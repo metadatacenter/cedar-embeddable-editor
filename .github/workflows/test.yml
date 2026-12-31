@@ -21,7 +21,7 @@ env:
 
 jobs:
   rdf:
-    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@5dc7c6fb49917711966008b7356f1fa74b8816bb
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@adcc94e69db542ddcc48635bd5ebb9e9be3130de
 
   prepare:
     # arm64 Linux, because the visual suite runs inside Playwright's own container
@@ -345,12 +345,12 @@ jobs:
   performance:
     name: Standalone performance
     needs: prepare
-    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@e4e1aff83d10f2b5c8672e6bf0edb3689439892a
+    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@adcc94e69db542ddcc48635bd5ebb9e9be3130de
     with:
       component: cee
       baseline-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
       candidate-artifact: cee-npm-package
-      harness-ref: e4e1aff83d10f2b5c8672e6bf0edb3689439892a
+      harness-ref: adcc94e69db542ddcc48635bd5ebb9e9be3130de
 
   # Every merge to develop reaches the Nexus dev channel. Until this existed CEE was
   # published only by a release train, so between releases its dev channel stood
