@@ -16,6 +16,8 @@ import {
   ControlledTermField,
   ControlledTermDefaultValueBuilder,
   Iri,
+  IdentifierPolicy,
+  Language,
 } from 'cedar-model-typescript-library';
 
 /** The choice types as JSON and as YAML name them. */
@@ -66,6 +68,38 @@ function refusedRules(source: JsonNode): Record<string, unknown> {
   return held;
 }
 
+/**
+ * The language a JSON template, element or field states in its context, where its reader refuses it. The
+ * readers hold each text entry of a context to `IdentifierPolicy.assertIri`, so the library gives the answer.
+ */
+function refusedLanguage(artifact: JsonNode): string | undefined {
+  const language: unknown = (artifact['@context'] as JsonNode | null | undefined)?.['@language'];
+  if (typeof language !== 'string') return undefined;
+  try {
+    IdentifierPolicy.assertIri(language, '@language');
+    return undefined;
+  } catch {
+    return language;
+  }
+}
+
+/** Take out of one JSON template, element or field, which is changed, the language its reader would refuse. */
+export function removeRefusedLanguage(artifact: JsonNode): void {
+  if (refusedLanguage(artifact) !== undefined) delete (artifact['@context'] as JsonNode)['@language'];
+}
+
+/** The artifact with the language its document states, where the reader refuses that language. */
+export function withRefusedLanguage<T extends Template | TemplateElement | TemplateField>(
+  artifact: T,
+  definition: JsonNode,
+): T {
+  const language = refusedLanguage(definition);
+  if (language === undefined) return artifact;
+  return ModelCopies.withChanges<Template | TemplateElement | TemplateField>(artifact, {
+    language: Language.forValue(language),
+  }) as T;
+}
+
 type DefaultedField = RadioField | LinkField | ControlledTermField | NumericField | TemporalField;
 
 /** The field with this default, held where every field type holds one. */
@@ -105,10 +139,11 @@ function deferredDefault(source: JsonNode): number | string | { termUri: string;
   }
   return undefined;
 }
-/** A copy of a JSON or YAML document without the defaults and rules its reader would refuse. */
+/** A copy of a JSON or YAML document without the defaults, rules and languages its reader would refuse. */
 export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
+    removeRefusedLanguage(node);
     if (defaultOutsideOptions(node) !== undefined || deferredDefault(node) !== undefined) {
       delete node['default'];
       delete (node['_valueConstraints'] as JsonNode | undefined)?.['defaultValue'];
@@ -123,7 +158,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   visit(copy);
   return copy;
 }
-/** Put back on the model the defaults and rules `withoutCheckedDefaults` held back from the same document. */
+/** Put back on the model what `withoutCheckedDefaults` held back from the same document. */
 export function restoreDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(
   model: T,
   source: JsonNode,
@@ -133,6 +168,7 @@ export function restoreDeclaredDefaults(
   source: JsonNode,
 ): Template | TemplateElement | TemplateField {
   const definition = (source['items'] ?? source) as JsonNode;
+  model = withRefusedLanguage(model, definition);
   if (model instanceof Template || model instanceof TemplateElement) {
     const properties = definition['properties'] as JsonNode | undefined;
     for (const child of model.getChildrenInfo().children) {

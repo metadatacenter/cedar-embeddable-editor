@@ -115,9 +115,10 @@ const sampleValue = (kind: FieldKind): CedarEmbeddableFieldValue | null => {
 describe('a field artifact, wrapped in the smallest template that holds it', () => {
   it('maps the synthetic value to a property IRI', () => {
     const { source } = templateForField(fieldArtifact(FIELD_KINDS[0]), false);
-    expect(source).toHaveProperty(['properties', '@context', 'properties', SINGLE_FIELD_PROPERTY, 'enum'], [
-      'urn:cedar:cee:single-field-property',
-    ]);
+    expect(source).toHaveProperty(
+      ['properties', '@context', 'properties', SINGLE_FIELD_PROPERTY, 'enum'],
+      ['urn:cedar:cee:single-field-property'],
+    );
   });
 
   it.each(FIELD_KINDS.map((kind) => [kind.key, kind] as const))('renders %s as one component', (_key, kind) => {
@@ -309,6 +310,21 @@ describe('the shapes a field will and will not take', () => {
     const { children, messages } = mount(artifact);
     expect(messages.errors).toEqual([]);
     expect(children[0].labelInfo.label).toBe('');
+  });
+
+  it.each(FIELD_KINDS.map((kind) => [kind.key]))('opens a %s field whose language the reader refuses', (key) => {
+    const artifact = fieldArtifact(kindNamed(key));
+    const definition = (artifact['type'] === 'array' ? artifact['items'] : artifact) as JsonNode;
+    (definition['@context'] as JsonNode)['@language'] = 'not a tag';
+    const before = JSON.stringify(artifact);
+    for (const reread of [false, true]) {
+      const { children, messages } = mount(artifact, false, reread);
+      expect(messages.errors).toEqual([]);
+      // A static field holds no value, so the editor records no language for one.
+      const expected = kindNamed(key).isStatic ? null : 'not a tag';
+      expect((children[0] as FieldComponent).basicInfo.valueLanguage).toBe(expected);
+    }
+    expect(JSON.stringify(artifact)).toBe(before);
   });
 
   it('refuses a set of attributes for a field that is not one', () => {

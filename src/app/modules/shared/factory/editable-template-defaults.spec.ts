@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CedarBuilders, CedarWriters, JsonNode, Template, YamlSourcePolicy } from 'cedar-model-typescript-library';
+import { FieldComponent } from '../models/component/field-component.model';
+import { MultiElementComponent } from '../models/element/multi-element-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { selectTemplateParser } from './select-template-parser';
@@ -157,5 +159,69 @@ describe('a field whose rules conflict', () => {
     const inYaml = (kind: keyof typeof fields, settings: Settings) => documents(kind, settings)[1][1];
     expect(() => opened(inYaml('numeric', { minValue: '2' }))).toThrow('minValue');
     expect(() => opened(inYaml('text area', { regex: '[0-9]+' }))).toThrow('regex');
+  });
+});
+
+/**
+ * A JSON template, element or field whose language its reader refuses. The editor still opens the
+ * template with the language kept. What shows it drops a tag that is not well formed.
+ */
+describe('a language the reader refuses', () => {
+  type Languages = { template?: string; field?: string; element?: string; inner?: string };
+  type Stated = { '@context': JsonNode; items?: Stated; properties: Record<string, Stated> };
+
+  /** A template holding a field and a repeated element with a field, each stating the language given for it. */
+  function stating(languages: Languages): JsonNode {
+    const field = CedarBuilders.textFieldBuilder().withSchemaName('F').withSchemaDescription('F').build();
+    const placed = field.createDeploymentBuilder('F').withIri('https://example.org/F').build();
+    const part = CedarBuilders.templateElementBuilder()
+      .withSchemaName('P')
+      .withSchemaDescription('P')
+      .build()
+      .withChild(field, placed);
+    const template = CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(field, placed)
+      .withChild(
+        part,
+        part.createDeploymentBuilder('P').withIri('https://example.org/P').withMultiInstance(true).build(),
+      );
+    const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template)) as Stated;
+    const element = json.properties['P'].items!;
+    const artifacts = { template: json, field: json.properties['F'], element, inner: element.properties['F'] };
+    for (const [name, language] of Object.entries(languages))
+      artifacts[name as keyof Languages]['@context']['@language'] = language;
+    return json as unknown as JsonNode;
+  }
+
+  /** The language of the template's text, of the element's text, and of the values of each field. */
+  function languagesOf(template: CedarTemplate) {
+    const [field, element] = template.children as [FieldComponent, MultiElementComponent];
+    return {
+      template: template.labelInfo.language,
+      field: field.basicInfo.valueLanguage,
+      element: element.labelInfo.language,
+      inner: (element.children[0] as FieldComponent).basicInfo.valueLanguage,
+    };
+  }
+
+  it('is kept at every level, and the document the caller holds is not changed', () => {
+    const languages = { template: 'a b', field: 'not a tag', element: 'c d', inner: '<fr>' };
+    const source = stating(languages);
+    const before = JSON.stringify(source);
+    expect(languagesOf(opened(source))).toEqual(languages);
+    expect(JSON.stringify(source)).toBe(before);
+  });
+
+  it("does not leave an element's text in the template's language", () => {
+    expect(languagesOf(opened(stating({ template: 'fr', element: 'not a tag' }))).element).toBe('not a tag');
+    expect(languagesOf(opened(stating({ template: 'fr' }))).element).toBe('fr');
+  });
+
+  it('is the only one held back, so any other text is read as the reader reads it', () => {
+    const languages = { template: 'en', field: 'english', element: 'de-CH', inner: 'x_y' };
+    expect(languagesOf(opened(stating(languages)))).toEqual(languages);
   });
 });
