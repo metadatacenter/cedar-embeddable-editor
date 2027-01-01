@@ -288,13 +288,12 @@ describe('the YAML a host page can ask for instead', () => {
 
     const reparsed = parseYaml(yaml) as Record<string, any>;
     expect(reparsed.type).toBe('instance');
-    // An attribute-value field is not a child in the YAML representation — its
-    // attributes are named at the point of use, so it sits at the root with the
-    // names as keys. One more thing about the serialisation that CEE has no
-    // opinion on and no longer needs one.
+    // An attribute-value field is not a child in the YAML representation. Its
+    // attributes are named at the point of use, so the group sits under
+    // `attributeGroups` with the names as keys. CEE decides none of this.
     if (VALUED[index].key === 'attrValue') {
       expect(reparsed.children, 'an AV-only instance emitted an empty children block').toBeUndefined();
-      expect(reparsed._f?.attrKey?.value, 'the AV field lost its field name, attribute name, or value').toBe(
+      expect(reparsed.attributeGroups?._f?.attrKey?.value, 'the AV field lost its field name, attribute name, or value').toBe(
         VALUED[index].sample,
       );
     } else {

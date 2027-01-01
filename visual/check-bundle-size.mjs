@@ -57,9 +57,9 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // library puts all the growth there, with nothing duplicated. CI measured the standalone file at 2,446,138
 // raw bytes and 660,029 compressed (+4,282 and +1,396). The host-font file measures 568,012 compressed
 // (+1,442). Both gzip ceilings rise by 8,000 bytes. The raw ceilings and Angular's budget stay fixed.
-// The model library at aab1b7b2 refuses a repeated constraint entry and reads attribute-value groups from
-// their own YAML key. A local build on it adds 1,303 raw bytes to each file and leaves the standalone one
-// 557 free. No ceiling moves.
+// The model library at e1394358 refuses a repeated constraint entry and labels that are not text, reads
+// attribute-value groups from their own YAML key and compares value constraint ids as URIs. A local build on
+// it measures the standalone file at 2,447,817 raw bytes (+1,679), which leaves 183 free. No ceiling moves.
 const LIMITS = {
   standalone: { raw: 2_448_000, gzip: 668_000 },
   hostFonts: { raw: 2_328_000, gzip: 576_000 },
