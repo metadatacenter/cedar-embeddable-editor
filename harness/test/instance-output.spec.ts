@@ -288,15 +288,12 @@ describe('the YAML a host page can ask for instead', () => {
 
     const reparsed = parseYaml(yaml) as Record<string, any>;
     expect(reparsed.type).toBe('instance');
-    // An attribute-value field is not a child in the YAML representation. Its
-    // attributes are named at the point of use, so the group sits under
-    // `attributeGroups` with the names as keys. CEE decides none of this.
+    // An attribute-value field sits among the children, and its attributes are the keys
+    // of its mapping. CEE decides none of this.
     if (VALUED[index].key === 'attrValue') {
-      expect(reparsed.children, 'an AV-only instance emitted an empty children block').toBeUndefined();
-      expect(
-        reparsed.attributeGroups?._f?.attrKey?.value,
-        'the AV field lost its field name, attribute name, or value',
-      ).toBe(VALUED[index].sample);
+      expect(reparsed.children?._f?.attrKey?.value, 'the AV field lost its field name, attribute name, or value').toBe(
+        VALUED[index].sample,
+      );
     } else {
       expect(reparsed.children, 'the YAML instance has no children block').toBeTruthy();
       expect(Object.hasOwn(reparsed.children, '_f'), 'the field appears nowhere in YAML children').toBe(true);

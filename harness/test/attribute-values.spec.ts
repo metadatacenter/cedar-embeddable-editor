@@ -446,16 +446,28 @@ describe('names the user did not supply', () => {
     expect(driver.extract.hasValue(reservedName)).toBe(false);
   });
 
-  // Only an attribute-value field's own key competes with YAML metadata; the names inside it do not.
-  it('accepts an attribute named after a YAML metadata key', () => {
+  // An attribute shares its place in YAML with the keys of an answer and of an element occurrence.
+  it.each(['value', 'id', 'language', 'type', 'children', 'annotations'])(
+    'rejects %s, a key an answer or an element has in YAML',
+    (reservedName) => {
+      const driver = new CeeDriver(flat());
+      const component = driver.findOrThrow(['_av']);
+      addAttribute(driver, component, null, 'kept');
+
+      const error = driver.handlerContext.changeAttributeValue(component, reservedName, 'kept');
+
+      expect(read(error)).toBe(`Attribute name "${reservedName}" is reserved for instance metadata.`);
+      expect(driver.extract.hasValue(reservedName)).toBe(false);
+    },
+  );
+
+  it.each(['name', 'Language', 'isBasedOn'])('accepts an attribute named %s', (name) => {
     const driver = new CeeDriver(flat());
     const component = driver.findOrThrow(['_av']);
     addAttribute(driver, component, null, 'kept');
 
-    const error = driver.handlerContext.changeAttributeValue(component, 'type', 'kept');
-
-    expect(error).toBeNull();
-    expect(driver.extract.hasValue('type')).toBe(true);
+    expect(driver.handlerContext.changeAttributeValue(component, name, 'kept')).toBeNull();
+    expect(driver.extract.hasValue(name)).toBe(true);
   });
 
   it('rejects a name already used by another attribute-value field', () => {

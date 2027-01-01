@@ -849,7 +849,7 @@ describe('standalone CEF audit regressions', () => {
         .build(),
     );
 
-  it('mounts the occurrence pager for an editable attribute-value field and accepts "value" as a name', async () => {
+  it('mounts the occurrence pager for an editable attribute-value field and refuses "value" as a name', async () => {
     const m = await mount(attributeValueArtifact());
     expect(m.fixture.debugElement.query(By.css('app-cedar-multi-pager'))).not.toBeNull();
     expect(m.fixture.debugElement.query(By.css('app-cedar-input-attribute-value'))).toBeNull();
@@ -870,9 +870,15 @@ describe('standalone CEF audit regressions', () => {
     inputs[1].dispatchEvent(new Event('input'));
     m.fixture.detectChanges();
     await m.fixture.whenStable();
+    expect(m.element.currentValue).toEqual({ kind: 'none' });
 
-    expect(m.element.currentValue).toEqual({ kind: 'attributes', values: { value: '42' } });
-    expect(m.changes.at(-1)?.value).toEqual({ kind: 'attributes', values: { value: '42' } });
+    inputs[0].value = 'size';
+    inputs[0].dispatchEvent(new Event('input'));
+    m.fixture.detectChanges();
+    await m.fixture.whenStable();
+
+    expect(m.element.currentValue).toEqual({ kind: 'attributes', values: { size: '42' } });
+    expect(m.changes.at(-1)?.value).toEqual({ kind: 'attributes', values: { size: '42' } });
 
     m.element.value = { kind: 'none' };
     m.fixture.detectChanges();

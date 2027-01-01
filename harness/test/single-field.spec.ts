@@ -277,17 +277,17 @@ describe('the shapes a field will and will not take', () => {
     expect(writeFieldValue({ kind: 'none' }, field, handlerContext)).toBeNull();
   });
 
-  it('allows naming an attribute "value" and clears attribute-value slots on host reset', () => {
+  it('names an attribute and clears attribute-value slots on host reset', () => {
     const { field, handlerContext } = mounted('attrValue');
     // Guard against pre-occurrence write before an occurrence is added (currentIndex === -1).
-    expect(handlerContext.changeAttributeValue(field, 'value', '42')).toBeNull();
+    expect(handlerContext.changeAttributeValue(field, 'size', '42')).toBeNull();
     expect(readFieldValue(field, handlerContext)).toEqual({ kind: 'none' });
 
     handlerContext.addMultiInstance(field);
-    expect(handlerContext.changeAttributeValue(field, 'value', '42')).toBeNull();
+    expect(handlerContext.changeAttributeValue(field, 'size', '42')).toBeNull();
     expect(readFieldValue(field, handlerContext)).toEqual({
       kind: 'attributes',
-      values: { value: '42' },
+      values: { size: '42' },
     });
 
     expect(writeFieldValue({ kind: 'none' }, field, handlerContext)).toBeNull();
