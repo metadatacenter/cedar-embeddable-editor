@@ -52,9 +52,14 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // compatibility, and occurrence-scoped autocomplete resolution for CEE and CEF) takes the standalone
 // bundle to 2,440,422 raw bytes and the host-font bundle to 2,318,035 raw bytes; raise both raw
 // ceilings and Angular's initial budget by 8,000 bytes.
+// 2026-12-31: the model library refuses the YAML documents, self-referring value constraints and malformed
+// languages that the Java library refuses, and says where each one is. A build on both versions of the
+// library puts all the growth there, with nothing duplicated. CI measured the standalone file at 2,446,138
+// raw bytes and 660,029 compressed (+4,282 and +1,396). The host-font file measures 568,014 compressed
+// (+1,442). Both gzip ceilings rise by 8,000 bytes. The raw ceilings and Angular's budget stay fixed.
 const LIMITS = {
-  standalone: { raw: 2_448_000, gzip: 660_000 },
-  hostFonts: { raw: 2_328_000, gzip: 568_000 },
+  standalone: { raw: 2_448_000, gzip: 668_000 },
+  hostFonts: { raw: 2_328_000, gzip: 576_000 },
 };
 
 const die = (message) => {
