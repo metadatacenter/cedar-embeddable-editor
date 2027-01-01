@@ -68,19 +68,10 @@ function refusedRules(source: JsonNode): Record<string, unknown> {
   return held;
 }
 
-/**
- * The language a JSON template, element or field states in its context, where its reader refuses it. The
- * readers hold each text entry of a context to `IdentifierPolicy.assertIri`, so the library gives the answer.
- */
+/** The language a JSON template, element or field states in its context, where its reader refuses it. */
 function refusedLanguage(artifact: JsonNode): string | undefined {
   const language: unknown = (artifact['@context'] as JsonNode | null | undefined)?.['@language'];
-  if (typeof language !== 'string') return undefined;
-  try {
-    IdentifierPolicy.assertIri(language, '@language');
-    return undefined;
-  } catch {
-    return language;
-  }
+  return typeof language === 'string' && IdentifierPolicy.isRefusedSchemaLanguage(language) ? language : undefined;
 }
 
 /** Take out of one JSON template, element or field, which is changed, the language its reader would refuse. */
