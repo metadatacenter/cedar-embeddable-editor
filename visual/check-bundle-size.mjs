@@ -55,8 +55,11 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // 2026-12-31: the model library refuses the YAML documents, self-referring value constraints and malformed
 // languages that the Java library refuses, and says where each one is. A build on both versions of the
 // library puts all the growth there, with nothing duplicated. CI measured the standalone file at 2,446,138
-// raw bytes and 660,029 compressed (+4,282 and +1,396). The host-font file measures 568,014 compressed
+// raw bytes and 660,029 compressed (+4,282 and +1,396). The host-font file measures 568,012 compressed
 // (+1,442). Both gzip ceilings rise by 8,000 bytes. The raw ceilings and Angular's budget stay fixed.
+// The model library at aab1b7b2 refuses a repeated constraint entry and reads attribute-value groups from
+// their own YAML key. A local build on it adds 1,303 raw bytes to each file and leaves the standalone one
+// 557 free. No ceiling moves.
 const LIMITS = {
   standalone: { raw: 2_448_000, gzip: 668_000 },
   hostFonts: { raw: 2_328_000, gzip: 576_000 },
