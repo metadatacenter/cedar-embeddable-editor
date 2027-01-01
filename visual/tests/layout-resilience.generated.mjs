@@ -748,8 +748,16 @@ async function inspect(request) {
         box.parentNode.appendChild(line);
         const needed = line.getBoundingClientRect().width;
         line.remove();
+        // An engine may leave a text box's padding out of its clientWidth, so the width comes from its style.
         const frame = style(box);
-        return { needed, available: box.clientWidth - parseFloat(frame.paddingLeft) - parseFloat(frame.paddingRight) };
+        const around =
+          frame.boxSizing === 'border-box'
+            ? ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+            : [];
+        return {
+          needed,
+          available: around.reduce((width, edge) => width - parseFloat(frame[edge]), parseFloat(frame.width)),
+        };
       };
       // A placeholder is text, and it cannot wrap. A read-only box shows a value to be read, and a
       // value longer than its line is cut off with nothing to say so. An editable box is left out,
