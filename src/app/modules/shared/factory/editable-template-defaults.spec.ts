@@ -14,6 +14,8 @@ import {
 } from 'cedar-model-typescript-library';
 import { FieldComponent } from '../models/component/field-component.model';
 import { MultiElementComponent } from '../models/element/multi-element-component.model';
+import { SingleElementComponent } from '../models/element/single-element-component.model';
+import { StaticFieldComponent } from '../models/static/static-field-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { selectTemplateParser } from './select-template-parser';
@@ -327,4 +329,65 @@ describe('a prefixed name the reader refuses', () => {
     expect(inJson(template.parsed!)).toContain('ex:default');
     expect(JSON.stringify(source)).toBe(before);
   });
+});
+
+/**
+ * A static image field whose address is refused by the strict readers (for example a `javascript:`
+ * or `data:` URL). The editor still opens the template so the image widget renders its explicit
+ * refusal notice rather than failing to open the form.
+ */
+describe('a static image address the reader refuses', () => {
+  const imageField = () =>
+    CedarBuilders.imageFieldBuilder()
+      .withSchemaName('Photo')
+      .withSchemaDescription('Photo')
+      .withContent('https://example.org/photo.png')
+      .build();
+
+  function templateWithImage(): Template {
+    const image = imageField();
+    const placed = image.createDeploymentBuilder('Photo').build();
+    const part = CedarBuilders.templateElementBuilder()
+      .withSchemaName('Part')
+      .withSchemaDescription('Part')
+      .build()
+      .withChild(image, placed);
+    return CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(image, placed)
+      .withChild(part, part.createDeploymentBuilder('Part').withIri('https://example.org/Part').build());
+  }
+
+  it.each(['javascript:window.__staticMarkupRan = true', 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='])(
+    'keeps %s in JSON and YAML without mutating the input',
+    (badUrl) => {
+      const jsonDoc = JSON.parse(
+        CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(templateWithImage()),
+      ) as JsonNode;
+      ((jsonDoc['properties'] as JsonNode)['Photo'] as JsonNode)['_ui'] = { inputType: 'image', _content: badUrl };
+      (((jsonDoc['properties'] as JsonNode)['Part'] as JsonNode)['properties'] as JsonNode)['Photo'] = {
+        ...((((jsonDoc['properties'] as JsonNode)['Part'] as JsonNode)['properties'] as JsonNode)['Photo'] as JsonNode),
+        _ui: { inputType: 'image', _content: badUrl },
+      };
+
+      const yamlDoc = YamlSourcePolicy.parse(
+        CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(templateWithImage()),
+      );
+      const [topImage, part] = yamlDoc['children'] as JsonNode[];
+      topImage['content'] = badUrl;
+      (part['children'] as JsonNode[])[0]['content'] = badUrl;
+
+      for (const source of [jsonDoc, yamlDoc]) {
+        const before = JSON.stringify(source);
+        const template = opened(source);
+        const top = template.children[0] as StaticFieldComponent;
+        const nested = (template.children[1] as SingleElementComponent).children[0] as StaticFieldComponent;
+        expect(top.contentInfo.content).toBe(badUrl);
+        expect(nested.contentInfo.content).toBe(badUrl);
+        expect(JSON.stringify(source)).toBe(before);
+      }
+    },
+  );
 });

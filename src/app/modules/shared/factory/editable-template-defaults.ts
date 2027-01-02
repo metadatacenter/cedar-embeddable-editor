@@ -13,6 +13,7 @@ import {
   TemporalField,
   RadioField,
   LinkField,
+  StaticImageField,
   ControlledTermField,
   ControlledTermDefaultValueBuilder,
   Iri,
@@ -83,6 +84,38 @@ function refusedLanguage(artifact: JsonNode): string | undefined {
   return typeof language === 'string' && IdentifierPolicy.isRefusedSchemaLanguage(language) ? language : undefined;
 }
 
+/**
+ * A static image field's address that the strict readers refuse (such as a `javascript:` or `data:`
+ * URL). Holding it back from the read lets the editor open the template and show its own refusal
+ * notice in place of the image rather than failing to open the form.
+ */
+function refusedStaticImageContent(source: JsonNode): string | undefined {
+  const ui = source['_ui'] as JsonNode | undefined;
+  const content: unknown =
+    ui?.['inputType'] === 'image' ? ui['_content'] : source['type'] === 'static-image' ? source['content'] : undefined;
+  return typeof content === 'string' && content !== '' && !IdentifierPolicy.isValidAnnotationKey(content)
+    ? content
+    : undefined;
+}
+
+/** Take out of one static image field, which is changed, an address its reader would refuse. */
+export function removeRefusedStaticImageContent(artifact: JsonNode): void {
+  if (refusedStaticImageContent(artifact) === undefined) return;
+  delete (artifact['_ui'] as JsonNode | undefined)?.['_content'];
+  delete artifact['content'];
+}
+
+/** The field with the static image address its document states, where the reader refuses that address. */
+export function withRefusedStaticImageContent<T extends Template | TemplateElement | TemplateField>(
+  artifact: T,
+  definition: JsonNode,
+): T {
+  if (!(artifact instanceof TemplateField) || artifact.cedarFieldType !== CedarFieldType.STATIC_IMAGE) return artifact;
+  const content = refusedStaticImageContent(definition);
+  if (content === undefined) return artifact;
+  return ModelCopies.withChanges<StaticImageField>(artifact as StaticImageField, { content }) as unknown as T;
+}
+
 /** Take out of one JSON template, element or field, which is changed, the language its reader would refuse. */
 export function removeRefusedLanguage(artifact: JsonNode): void {
   if (refusedLanguage(artifact) !== undefined) delete (artifact['@context'] as JsonNode)['@language'];
@@ -147,6 +180,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
     removeRefusedLanguage(node);
+    removeRefusedStaticImageContent(node);
     if (refusedChoiceDefault(node) !== undefined || deferredDefault(node) !== undefined) {
       delete node['default'];
       delete (node['_valueConstraints'] as JsonNode | undefined)?.['defaultValue'];
@@ -190,6 +224,7 @@ function withDeclaredDefaults(
       }
     }
   } else {
+    if (model.cedarFieldType === CedarFieldType.STATIC_IMAGE) return withRefusedStaticImageContent(model, definition);
     const constraints: object = model.valueConstraints;
     const rules = Object.entries(refusedRules(definition)).filter(([name]) => name in constraints);
     if (rules.length)
