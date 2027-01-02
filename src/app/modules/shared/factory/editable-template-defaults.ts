@@ -19,6 +19,7 @@ import {
   IdentifierPolicy,
   Language,
 } from 'cedar-model-typescript-library';
+import { replacePrefixedNames, restorePrefixedNames } from './prefixed-names';
 
 /** The choice types as JSON and as YAML name them. */
 const CHOICE_TYPE = /^(radio|checkbox|list|(radio|checkbox|(single|multi)-select-list)-field)$/;
@@ -130,7 +131,10 @@ function deferredDefault(source: JsonNode): number | string | { termUri: string;
   }
   return undefined;
 }
-/** A copy of a JSON or YAML document without the defaults, rules and languages its reader would refuse. */
+/**
+ * A copy of a JSON or YAML document without the defaults, rules and languages its reader would refuse, and
+ * with a stand-in for each prefixed name.
+ */
 export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
@@ -147,14 +151,20 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
     if (node['items'] && typeof node['items'] === 'object') visit(node['items'] as JsonNode);
   };
   visit(copy);
+  replacePrefixedNames(copy);
   return copy;
 }
 /** Put back on the model what `withoutCheckedDefaults` held back from the same document. */
 export function restoreDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(
   model: T,
   source: JsonNode,
-): T;
-export function restoreDeclaredDefaults(
+): T {
+  return restorePrefixedNames(withDeclaredDefaults(model, source));
+}
+
+/** The model with the defaults, rules and languages its document states. */
+function withDeclaredDefaults<T extends Template | TemplateElement | TemplateField>(model: T, source: JsonNode): T;
+function withDeclaredDefaults(
   model: Template | TemplateElement | TemplateField,
   source: JsonNode,
 ): Template | TemplateElement | TemplateField {
@@ -167,7 +177,7 @@ export function restoreDeclaredDefaults(
       const original =
         properties?.[child.name] ?? yamlChildren(definition).find((node) => node?.['key'] === child.name);
       if (artifact && original) {
-        const restored: TemplateElement | TemplateField = restoreDeclaredDefaults(artifact, original as JsonNode);
+        const restored: TemplateElement | TemplateField = withDeclaredDefaults(artifact, original as JsonNode);
         if (restored !== artifact) model = model.withChild(restored, child);
       }
     }

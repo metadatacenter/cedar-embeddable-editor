@@ -214,7 +214,7 @@ children:
     modifiedOn: "2021-06-10T10:37:07-07:00"
     modifiedBy: "https://metadatacenter.org/users/24b9c083-f6da-4666-a39b-99bb93d8ee0c"
     configuration:
-      propertyIri: "rdfs:label"
+      propertyIri: "http://www.w3.org/2000/01/rdf-schema#label"
   - key: "URL de acesso"
     type: link-field
     name: "URL de acesso"

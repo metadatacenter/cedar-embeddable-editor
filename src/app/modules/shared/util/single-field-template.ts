@@ -10,6 +10,7 @@ import {
 } from 'cedar-model-typescript-library';
 import { getStrictJsonWriters } from './cedar-writers-cache';
 import { removeRefusedLanguage, withRefusedLanguage } from '../factory/editable-template-defaults';
+import { replacePrefixedNames, restorePrefixedNames } from '../factory/prefixed-names';
 import { ModelLibraryTemplateParser } from '../factory/model-library-template-parser';
 import { TemplateParser } from '../factory/template-parser';
 
@@ -112,10 +113,11 @@ const SINGLE_FIELD_TEMPLATE_ID = 'urn:cedar:cee:single-field-template';
  */
 export function templateForField(fieldJson: JsonNode, required = false): { source: JsonNode; parser: TemplateParser } {
   const readable = withStandInName(fieldJson);
-  // A language the strict reader refuses is held back from the read, as it is from a template's.
+  // A language or a prefixed name the strict reader refuses is held back from the read, as it is from a template's.
   removeRefusedLanguage(definitionOf(readable));
+  replacePrefixedNames(readable);
   let field: TemplateField = CedarReaders.json().getStrict().getTemplateFieldReader().readFromObject(readable).field;
-  field = restoreStatedName(withRefusedLanguage(field, definitionOf(fieldJson)), fieldJson);
+  field = restoreStatedName(withRefusedLanguage(restorePrefixedNames(field), definitionOf(fieldJson)), fieldJson);
   let template = new TemplateBuilder()
     .withAtId(SINGLE_FIELD_TEMPLATE_ID)
     .withSchemaName(SINGLE_FIELD_TEMPLATE_NAME)

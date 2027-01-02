@@ -327,6 +327,16 @@ describe('the shapes a field will and will not take', () => {
     expect(JSON.stringify(artifact)).toBe(before);
   });
 
+  it('opens a controlled-term field that states a prefixed name, and keeps the name', () => {
+    const artifact = fieldArtifact(kindNamed('controlled'));
+    const constraints = artifact['_valueConstraints'] as JsonNode;
+    constraints['defaultValue'] = { termUri: 'schema:name', 'rdfs:label': 'Name' };
+    const { children, messages } = mount(artifact);
+    expect(messages.errors).toEqual([]);
+    const { defaultValue } = (children[0] as FieldComponent).valueInfo;
+    expect(JSON.stringify(defaultValue)).toContain('schema:name');
+  });
+
   it('refuses a set of attributes for a field that is not one', () => {
     const { field, handlerContext } = mounted('text');
     expect(writeFieldValue({ kind: 'attributes', values: { a: 'b' } }, field, handlerContext)).toContain('"literal"');

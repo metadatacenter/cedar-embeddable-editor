@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CedarBuilders, CedarWriters, JsonNode, Template, YamlSourcePolicy } from 'cedar-model-typescript-library';
+import {
+  BioportalTermType,
+  CedarBuilders,
+  CedarWriters,
+  ControlledTermBranchBuilder,
+  ControlledTermClassBuilder,
+  ControlledTermDefaultValueBuilder,
+  Iri,
+  JsonNode,
+  ModelCopies,
+  Template,
+  YamlSourcePolicy,
+} from 'cedar-model-typescript-library';
 import { FieldComponent } from '../models/component/field-component.model';
 import { MultiElementComponent } from '../models/element/multi-element-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
@@ -223,5 +235,83 @@ describe('a language the reader refuses', () => {
   it('is the only one held back, so any other text is read as the reader reads it', () => {
     const languages = { template: 'en', field: 'english', element: 'de-CH', inner: 'x_y' };
     expect(languagesOf(opened(stating(languages)))).toEqual(languages);
+  });
+});
+
+/**
+ * A prefixed name, such as `schema:name`, where a template states the IRI of a property, a term or a
+ * class. The strict readers refuse one, and the editor still shows the form of such a template.
+ */
+describe('a prefixed name the reader refuses', () => {
+  const FULL = 'https://example.org/x/';
+  const iri = (name: string) => new Iri(FULL + name);
+
+  /** A template that states an IRI in every position the rule covers, its repeated element's included. */
+  function naming(): Template {
+    const terms = CedarBuilders.controlledTermFieldBuilder()
+      .withSchemaName('Terms')
+      .withSchemaDescription('Terms')
+      .addClass(
+        new ControlledTermClassBuilder()
+          .withUri(iri('class'))
+          .withSource('DOID')
+          .withLabel('Class')
+          .withPrefLabel('Class')
+          .withType(BioportalTermType.ONTOLOGY_CLASS)
+          .build(),
+      )
+      .addBranch(
+        new ControlledTermBranchBuilder()
+          .withUri(iri('branch'))
+          .withSource('DOID')
+          .withAcronym('DOID')
+          .withName('Branch')
+          .withMaxDepth(0)
+          .build(),
+      )
+      .withDefaultValue(
+        new ControlledTermDefaultValueBuilder().withTermUri(iri('default')).withRdfsLabel('Default').build(),
+      )
+      .build();
+    const placed = terms
+      .createDeploymentBuilder('Terms')
+      .withIri(FULL + 'terms')
+      .build();
+    const part = ModelCopies.withChanges(
+      CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build(),
+      { instanceTypeSpecifications: [FULL + 'Part'] },
+    ).withChild(terms, placed);
+    return ModelCopies.withChanges(
+      CedarBuilders.templateBuilder().withSchemaName('T').withSchemaDescription('T').build(),
+      { instanceTypeSpecifications: [FULL + 'Root', FULL + 'Other'] },
+    )
+      .withChild(terms, placed)
+      .withChild(
+        part,
+        part
+          .createDeploymentBuilder('P')
+          .withIri(FULL + 'part')
+          .withMultiInstance(true)
+          .build(),
+      );
+  }
+
+  const prefixed = (document: string) => document.replaceAll(FULL, 'ex:');
+  const inJson = (template: Template) => CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template);
+  const inYaml = (template: Template) => CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template);
+
+  it.each<[string, string, (document: string) => JsonNode]>([
+    ['JSON', inJson(naming()), (document) => JSON.parse(document) as JsonNode],
+    ['YAML', inYaml(naming()), (document) => YamlSourcePolicy.parse(document)],
+  ])('is kept in %s, and the document the caller holds is not changed', (_form, document, parse) => {
+    const source = parse(prefixed(document));
+    const before = JSON.stringify(source);
+    const template = opened(source);
+    // The same template as with each IRI in full, and the names in their place.
+    const full = opened(parse(document));
+    expect(template.stored).toEqual(JSON.parse(prefixed(JSON.stringify(full.stored))));
+    expect(JSON.parse(inJson(template.parsed!))).toEqual(JSON.parse(prefixed(inJson(full.parsed!))));
+    expect(inJson(template.parsed!)).toContain('ex:default');
+    expect(JSON.stringify(source)).toBe(before);
   });
 });
