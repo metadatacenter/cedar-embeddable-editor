@@ -8,20 +8,6 @@
       "value": "9px",
       "count": 1
     },
-    "32af3f7cc6a03e766a99": {
-      "file": "src/app/modules/shared/components/cedar-multi-pager/cedar-multi-pager.component.scss",
-      "rule": "spacing",
-      "property": "margin-top",
-      "value": "-48px",
-      "count": 1
-    },
-    "44c5ec4cff9629fdd01e": {
-      "file": "src/styles-own.scss",
-      "rule": "spacing",
-      "property": "margin-top",
-      "value": "-26px",
-      "count": 1
-    },
     "541b6eef243bea17f765": {
       "file": "src/app/modules/shared/components/time-picker/time-picker.component.scss",
       "rule": "spacing",
@@ -34,20 +20,6 @@
       "rule": "spacing",
       "property": "margin-inline",
       "value": "0 -1px",
-      "count": 1
-    },
-    "6b9a18466956dd746236": {
-      "file": "src/app/modules/input-types/components/cedar-static-page-break/cedar-static-page-break.component.scss",
-      "rule": "spacing",
-      "property": "padding",
-      "value": "10px",
-      "count": 1
-    },
-    "ca05b858ca9378732ce2": {
-      "file": "src/_cee-material-theme.scss",
-      "rule": "geometry",
-      "property": "chips-overrides.container-height",
-      "value": "26px",
       "count": 1
     }
   },

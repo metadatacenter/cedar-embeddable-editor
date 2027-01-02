@@ -32,7 +32,7 @@
   ::ng-deep .mat-mdc-icon-button {
     width: spacing.$table-row-height;
     height: spacing.$table-row-height;
-    padding: 10px;
+    @include spacing.apply(padding, page-action-icon-inset);
   }
 }
 

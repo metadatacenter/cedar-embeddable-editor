@@ -160,7 +160,7 @@
   justify-content: right;
   align-items: center;
   margin-right: tokens.$space-2;
-  margin-top: -26px;
+  margin-top: -(spacing.$occurrence-row-overlap);
   margin-bottom: -(tokens.$space-1);
 }
 
@@ -470,7 +470,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
  */
 @media (max-height: #{patterns.$short-viewport-height}) {
   .mat-datepicker-content {
-    max-height: calc(100dvh - 2 * var(--cedar-space-4, #{tokens.$space-4}));
+    @include patterns.viewport-fit($size: popover, $axis: block);
     overflow: auto;
   }
 }
@@ -503,7 +503,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
    */
   .mat-mdc-radio-button .mdc-radio,
   .mat-mdc-checkbox .mdc-checkbox {
-    @include spacing.apply(padding, compact);
+    padding: tokens.$space-0-5;
   }
 
   /*
@@ -654,7 +654,7 @@ textarea.cee-line-value {
 :host .mat-mdc-option {
   @include controls.choice-row;
   height: auto;
-  @include spacing.apply(padding-block, compact);
+  padding-block: tokens.$space-0-5;
   padding-inline: tokens.$space-3;
   box-sizing: border-box;
   line-height: var(

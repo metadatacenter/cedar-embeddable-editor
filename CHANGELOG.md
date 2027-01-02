@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Move to Angular CDK and Material 22.3.6 and DOMPurify 3.5.3.
+- The date picker's calendar leaves 8px above and below it in a window shorter than itself.
 
 ### Fixed
 

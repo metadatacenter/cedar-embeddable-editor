@@ -3,6 +3,7 @@
 // existing call sites so @use cannot reorder the cascade inside either shadow root.
 @use 'sass:map';
 @use '@angular/material' as mat;
+@use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
 
 // CEDAR already has a palette and semantic neutrals. Map those directly to M3's
@@ -321,7 +322,7 @@ $_colors: (
 @mixin occurrence-chips() {
   @include mat.chips-overrides(
     (
-      container-height: 26px,
+      container-height: spacing.$occurrence-chip-height,
       label-text-size: tokens.$font-size-small,
       label-text-line-height: tokens.$control-line-height-authoring,
     )
