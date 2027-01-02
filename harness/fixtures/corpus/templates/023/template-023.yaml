@@ -31,20 +31,19 @@ children:
           serviceUri: "https://data.bioontology.org/ontologies/MESH"
         termCount: 353825
       - type: term
+        termIri: "http://purl.bioontology.org/ontology/MESH/D009146"
+        termLabel: "Music"
         vocabulary:
           acronym: "MESH"
           system: "bioportal"
-        termIri: "http://purl.bioontology.org/ontology/MESH/D009146"
-        termLabel: "Music"
         termDisplayLabel: "Music UI Label added in the editor"
       - type: branch
+        termBaseIri: "http://purl.bioontology.org/ontology/MESH/D055641"
+        termBaseLabel: "Mathematical Concepts"
         vocabulary:
           acronym: "MESH"
           system: "bioportal"
           name: "Medical Subject Headings (MESH)"
-        termBaseIri: "http://purl.bioontology.org/ontology/MESH/D055641"
-        termBaseLabel: "Mathematical Concepts"
-        termMaxDepth: 0
     createdOn: "2024-03-11T15:26:26-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-11T15:26:26-07:00"

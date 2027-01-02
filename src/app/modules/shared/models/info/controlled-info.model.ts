@@ -52,32 +52,11 @@ export interface ClassConstraint {
   type?: string;
 }
 
-/**
- * One entry of `_valueConstraints.actions` that CEE sends with a search: a `delete`
- * action, which drops a term from the values a constraint offers.
- *
- * The terminology server applies it, which is why CEE forwards it rather than
- * filtering the results it gets back. A template can also hold a stored `move`,
- * which the server no longer applies and CEE does not send. `to` is the position a
- * stored move names; a `delete` carries none. The keys are optional for the same
- * reason the four source kinds' are.
- */
-export interface ActionConstraint {
-  action?: string;
-  termUri?: string;
-  sourceUri?: string;
-  source?: string;
-  type?: string;
-  to?: number;
-}
-
 export class ControlledInfo {
   /** Empty for a field constrained by none of that kind, which most fields are. */
   ontologies: OntologyConstraint[] = [];
   classes: ClassConstraint[] = [];
   branches: BranchConstraint[] = [];
-  /** The author's arrangement of the offered values, empty for a field with none. */
-  actions: ActionConstraint[] = [];
   /**
    * True when the field admits inactive (obsolete or retired) terms. Absent rather than false on
    * every other field, because the search request carries the key only when it is true.

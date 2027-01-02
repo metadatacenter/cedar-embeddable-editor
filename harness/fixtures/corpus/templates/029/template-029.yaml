@@ -20,11 +20,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Title"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Title"
     children:
       - key: "Title"
         type: text-field
@@ -51,252 +51,497 @@ children:
         prefLabel: "Language"
         values:
           - label: "aa"
+            selected: false
           - label: "ab"
+            selected: false
           - label: "ae"
+            selected: false
           - label: "af"
+            selected: false
           - label: "ak"
+            selected: false
           - label: "am"
+            selected: false
           - label: "an"
+            selected: false
           - label: "ar"
+            selected: false
           - label: "ar-AE"
+            selected: false
           - label: "ar-BH"
+            selected: false
           - label: "ar-DZ"
+            selected: false
           - label: "ar-EG"
+            selected: false
           - label: "ar-IQ"
+            selected: false
           - label: "ar-JO"
+            selected: false
           - label: "ar-KW"
+            selected: false
           - label: "ar-LB"
+            selected: false
           - label: "ar-LY"
+            selected: false
           - label: "ar-MA"
+            selected: false
           - label: "ar-OM"
+            selected: false
           - label: "ar-QA"
+            selected: false
           - label: "ar-SA"
+            selected: false
           - label: "ar-SY"
+            selected: false
           - label: "ar-TN"
+            selected: false
           - label: "ar-YE"
+            selected: false
           - label: "as"
+            selected: false
           - label: "av"
+            selected: false
           - label: "ay"
+            selected: false
           - label: "az"
+            selected: false
           - label: "ba"
+            selected: false
           - label: "be"
+            selected: false
           - label: "bg"
+            selected: false
           - label: "bh"
+            selected: false
           - label: "bi"
+            selected: false
           - label: "bm"
+            selected: false
           - label: "bn"
+            selected: false
           - label: "bo"
+            selected: false
           - label: "br"
+            selected: false
           - label: "bs"
+            selected: false
           - label: "ca"
+            selected: false
           - label: "ce"
+            selected: false
           - label: "ch"
+            selected: false
           - label: "co"
+            selected: false
           - label: "cr"
+            selected: false
           - label: "cs"
+            selected: false
           - label: "cu"
+            selected: false
           - label: "cv"
+            selected: false
           - label: "cy"
+            selected: false
           - label: "da"
+            selected: false
           - label: "de"
+            selected: false
           - label: "de-AT"
+            selected: false
           - label: "de-CH"
+            selected: false
           - label: "de-LI"
+            selected: false
           - label: "de-LU"
+            selected: false
           - label: "dv"
+            selected: false
           - label: "dz"
+            selected: false
           - label: "ee"
+            selected: false
           - label: "el"
+            selected: false
           - label: "en"
             selected: true
           - label: "en-AU"
+            selected: false
           - label: "en-BZ"
+            selected: false
           - label: "en-CA"
+            selected: false
           - label: "en-GB"
+            selected: false
           - label: "en-IE"
+            selected: false
           - label: "en-JM"
+            selected: false
           - label: "en-NZ"
+            selected: false
           - label: "en-TT"
+            selected: false
           - label: "en-US"
+            selected: false
           - label: "en-ZA"
+            selected: false
           - label: "eo"
+            selected: false
           - label: "es"
+            selected: false
           - label: "es-AR"
+            selected: false
           - label: "es-BO"
+            selected: false
           - label: "es-CL"
+            selected: false
           - label: "es-CO"
+            selected: false
           - label: "es-CR"
+            selected: false
           - label: "es-DO"
+            selected: false
           - label: "es-EC"
+            selected: false
           - label: "es-GT"
+            selected: false
           - label: "es-HN"
+            selected: false
           - label: "es-MX"
+            selected: false
           - label: "es-NI"
+            selected: false
           - label: "es-PA"
+            selected: false
           - label: "es-PE"
+            selected: false
           - label: "es-PR"
+            selected: false
           - label: "es-PY"
+            selected: false
           - label: "es-SV"
+            selected: false
           - label: "es-UY"
+            selected: false
           - label: "es-VE"
+            selected: false
           - label: "et"
+            selected: false
           - label: "eu"
+            selected: false
           - label: "fa"
+            selected: false
           - label: "ff"
+            selected: false
           - label: "fi"
+            selected: false
           - label: "fj"
+            selected: false
           - label: "fo"
+            selected: false
           - label: "fr"
+            selected: false
           - label: "fr-BE"
+            selected: false
           - label: "fr-CA"
+            selected: false
           - label: "fr-CH"
+            selected: false
           - label: "fr-LU"
+            selected: false
           - label: "fy"
+            selected: false
           - label: "ga"
+            selected: false
           - label: "gd"
+            selected: false
           - label: "gl"
+            selected: false
           - label: "gn"
+            selected: false
           - label: "gu"
+            selected: false
           - label: "gv"
+            selected: false
           - label: "ha"
+            selected: false
           - label: "he"
+            selected: false
           - label: "hi"
+            selected: false
           - label: "ho"
+            selected: false
           - label: "hr"
+            selected: false
           - label: "ht"
+            selected: false
           - label: "hu"
+            selected: false
           - label: "hy"
+            selected: false
           - label: "hz"
+            selected: false
           - label: "ia"
+            selected: false
           - label: "id"
+            selected: false
           - label: "ie"
+            selected: false
           - label: "ig"
+            selected: false
           - label: "ii"
+            selected: false
           - label: "ik"
+            selected: false
           - label: "io"
+            selected: false
           - label: "is"
+            selected: false
           - label: "it"
+            selected: false
           - label: "it-CH"
+            selected: false
           - label: "iu"
+            selected: false
           - label: "ja"
+            selected: false
           - label: "jv"
+            selected: false
           - label: "ka"
+            selected: false
           - label: "kg"
+            selected: false
           - label: "ki"
+            selected: false
           - label: "kj"
+            selected: false
           - label: "kk"
+            selected: false
           - label: "kl"
+            selected: false
           - label: "km"
+            selected: false
           - label: "kn"
+            selected: false
           - label: "ko"
+            selected: false
           - label: "kr"
+            selected: false
           - label: "ks"
+            selected: false
           - label: "ku"
+            selected: false
           - label: "kv"
+            selected: false
           - label: "kw"
+            selected: false
           - label: "ky"
+            selected: false
           - label: "la"
+            selected: false
           - label: "lb"
+            selected: false
           - label: "lg"
+            selected: false
           - label: "li"
+            selected: false
           - label: "ln"
+            selected: false
           - label: "lo"
+            selected: false
           - label: "lt"
+            selected: false
           - label: "lu"
+            selected: false
           - label: "lv"
+            selected: false
           - label: "mg"
+            selected: false
           - label: "mh"
+            selected: false
           - label: "mi"
+            selected: false
           - label: "mk"
+            selected: false
           - label: "ml"
+            selected: false
           - label: "mn"
+            selected: false
           - label: "mr"
+            selected: false
           - label: "ms"
+            selected: false
           - label: "mt"
+            selected: false
           - label: "my"
+            selected: false
           - label: "na"
+            selected: false
           - label: "nb"
+            selected: false
           - label: "nd"
+            selected: false
           - label: "ne"
+            selected: false
           - label: "ng"
+            selected: false
           - label: "nl"
+            selected: false
           - label: "nl-BE"
+            selected: false
           - label: "nn"
+            selected: false
           - label: "no"
+            selected: false
           - label: "nr"
+            selected: false
           - label: "nv"
+            selected: false
           - label: "ny"
+            selected: false
           - label: "oc"
+            selected: false
           - label: "oj"
+            selected: false
           - label: "om"
+            selected: false
           - label: "or"
+            selected: false
           - label: "os"
+            selected: false
           - label: "pa"
+            selected: false
           - label: "pi"
+            selected: false
           - label: "pl"
+            selected: false
           - label: "ps"
+            selected: false
           - label: "pt"
+            selected: false
           - label: "pt-BR"
+            selected: false
           - label: "qu"
+            selected: false
           - label: "rm"
+            selected: false
           - label: "rn"
+            selected: false
           - label: "ro"
+            selected: false
           - label: "ro-MD"
+            selected: false
           - label: "ru"
+            selected: false
           - label: "ru-MD"
+            selected: false
           - label: "rw"
+            selected: false
           - label: "sa"
+            selected: false
           - label: "sc"
+            selected: false
           - label: "sd"
+            selected: false
           - label: "se"
+            selected: false
           - label: "sg"
+            selected: false
           - label: "si"
+            selected: false
           - label: "sk"
+            selected: false
           - label: "sl"
+            selected: false
           - label: "sm"
+            selected: false
           - label: "sn"
+            selected: false
           - label: "so"
+            selected: false
           - label: "sq"
+            selected: false
           - label: "sr"
+            selected: false
           - label: "ss"
+            selected: false
           - label: "st"
+            selected: false
           - label: "su"
+            selected: false
           - label: "sv"
+            selected: false
           - label: "sv-FI"
+            selected: false
           - label: "sw"
+            selected: false
           - label: "ta"
+            selected: false
           - label: "te"
+            selected: false
           - label: "tg"
+            selected: false
           - label: "th"
+            selected: false
           - label: "ti"
+            selected: false
           - label: "tk"
+            selected: false
           - label: "tl"
+            selected: false
           - label: "tn"
+            selected: false
           - label: "to"
+            selected: false
           - label: "tr"
+            selected: false
           - label: "ts"
+            selected: false
           - label: "tt"
+            selected: false
           - label: "tw"
+            selected: false
           - label: "ty"
+            selected: false
           - label: "ug"
+            selected: false
           - label: "uk"
+            selected: false
           - label: "ur"
+            selected: false
           - label: "uz"
+            selected: false
           - label: "ve"
+            selected: false
           - label: "vi"
+            selected: false
           - label: "vo"
+            selected: false
           - label: "wa"
+            selected: false
           - label: "wo"
+            selected: false
           - label: "xh"
+            selected: false
           - label: "yi"
+            selected: false
           - label: "yo"
+            selected: false
           - label: "za"
+            selected: false
           - label: "zh"
+            selected: false
           - label: "zh-CN"
+            selected: false
           - label: "zh-HK"
+            selected: false
           - label: "zh-SG"
+            selected: false
           - label: "zh-TW"
+            selected: false
           - label: "zu"
+            selected: false
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/language"
     configuration:
@@ -312,11 +557,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Identity"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Identity"
     children:
       - key: "Identifier"
         type: text-field
@@ -343,12 +588,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/dataFileIdentifierType"
@@ -386,11 +631,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Content"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Content"
     configuration:
       propertyIri: "https://schema.metadatacenter.org/properties/082bb4ce-bf1e-41f5-9ee0-bd420ceb7cef"
   - key: "Data File Version"
@@ -402,11 +647,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Version"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Version"
     children:
       - key: "Version"
         type: text-field
@@ -431,11 +676,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Language"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Language"
     children:
       - key: "Primary Language"
         type: single-select-list-field
@@ -449,252 +694,497 @@ children:
         prefLabel: "Primary Language"
         values:
           - label: "aa"
+            selected: false
           - label: "ab"
+            selected: false
           - label: "ae"
+            selected: false
           - label: "af"
+            selected: false
           - label: "ak"
+            selected: false
           - label: "am"
+            selected: false
           - label: "an"
+            selected: false
           - label: "ar"
+            selected: false
           - label: "ar-AE"
+            selected: false
           - label: "ar-BH"
+            selected: false
           - label: "ar-DZ"
+            selected: false
           - label: "ar-EG"
+            selected: false
           - label: "ar-IQ"
+            selected: false
           - label: "ar-JO"
+            selected: false
           - label: "ar-KW"
+            selected: false
           - label: "ar-LB"
+            selected: false
           - label: "ar-LY"
+            selected: false
           - label: "ar-MA"
+            selected: false
           - label: "ar-OM"
+            selected: false
           - label: "ar-QA"
+            selected: false
           - label: "ar-SA"
+            selected: false
           - label: "ar-SY"
+            selected: false
           - label: "ar-TN"
+            selected: false
           - label: "ar-YE"
+            selected: false
           - label: "as"
+            selected: false
           - label: "av"
+            selected: false
           - label: "ay"
+            selected: false
           - label: "az"
+            selected: false
           - label: "ba"
+            selected: false
           - label: "be"
+            selected: false
           - label: "bg"
+            selected: false
           - label: "bh"
+            selected: false
           - label: "bi"
+            selected: false
           - label: "bm"
+            selected: false
           - label: "bn"
+            selected: false
           - label: "bo"
+            selected: false
           - label: "br"
+            selected: false
           - label: "bs"
+            selected: false
           - label: "ca"
+            selected: false
           - label: "ce"
+            selected: false
           - label: "ch"
+            selected: false
           - label: "co"
+            selected: false
           - label: "cr"
+            selected: false
           - label: "cs"
+            selected: false
           - label: "cu"
+            selected: false
           - label: "cv"
+            selected: false
           - label: "cy"
+            selected: false
           - label: "da"
+            selected: false
           - label: "de"
+            selected: false
           - label: "de-AT"
+            selected: false
           - label: "de-CH"
+            selected: false
           - label: "de-LI"
+            selected: false
           - label: "de-LU"
+            selected: false
           - label: "dv"
+            selected: false
           - label: "dz"
+            selected: false
           - label: "ee"
+            selected: false
           - label: "el"
+            selected: false
           - label: "en"
             selected: true
           - label: "en-AU"
+            selected: false
           - label: "en-BZ"
+            selected: false
           - label: "en-CA"
+            selected: false
           - label: "en-GB"
+            selected: false
           - label: "en-IE"
+            selected: false
           - label: "en-JM"
+            selected: false
           - label: "en-NZ"
+            selected: false
           - label: "en-TT"
+            selected: false
           - label: "en-US"
+            selected: false
           - label: "en-ZA"
+            selected: false
           - label: "eo"
+            selected: false
           - label: "es"
+            selected: false
           - label: "es-AR"
+            selected: false
           - label: "es-BO"
+            selected: false
           - label: "es-CL"
+            selected: false
           - label: "es-CO"
+            selected: false
           - label: "es-CR"
+            selected: false
           - label: "es-DO"
+            selected: false
           - label: "es-EC"
+            selected: false
           - label: "es-GT"
+            selected: false
           - label: "es-HN"
+            selected: false
           - label: "es-MX"
+            selected: false
           - label: "es-NI"
+            selected: false
           - label: "es-PA"
+            selected: false
           - label: "es-PE"
+            selected: false
           - label: "es-PR"
+            selected: false
           - label: "es-PY"
+            selected: false
           - label: "es-SV"
+            selected: false
           - label: "es-UY"
+            selected: false
           - label: "es-VE"
+            selected: false
           - label: "et"
+            selected: false
           - label: "eu"
+            selected: false
           - label: "fa"
+            selected: false
           - label: "ff"
+            selected: false
           - label: "fi"
+            selected: false
           - label: "fj"
+            selected: false
           - label: "fo"
+            selected: false
           - label: "fr"
+            selected: false
           - label: "fr-BE"
+            selected: false
           - label: "fr-CA"
+            selected: false
           - label: "fr-CH"
+            selected: false
           - label: "fr-LU"
+            selected: false
           - label: "fy"
+            selected: false
           - label: "ga"
+            selected: false
           - label: "gd"
+            selected: false
           - label: "gl"
+            selected: false
           - label: "gn"
+            selected: false
           - label: "gu"
+            selected: false
           - label: "gv"
+            selected: false
           - label: "ha"
+            selected: false
           - label: "he"
+            selected: false
           - label: "hi"
+            selected: false
           - label: "ho"
+            selected: false
           - label: "hr"
+            selected: false
           - label: "ht"
+            selected: false
           - label: "hu"
+            selected: false
           - label: "hy"
+            selected: false
           - label: "hz"
+            selected: false
           - label: "ia"
+            selected: false
           - label: "id"
+            selected: false
           - label: "ie"
+            selected: false
           - label: "ig"
+            selected: false
           - label: "ii"
+            selected: false
           - label: "ik"
+            selected: false
           - label: "io"
+            selected: false
           - label: "is"
+            selected: false
           - label: "it"
+            selected: false
           - label: "it-CH"
+            selected: false
           - label: "iu"
+            selected: false
           - label: "ja"
+            selected: false
           - label: "jv"
+            selected: false
           - label: "ka"
+            selected: false
           - label: "kg"
+            selected: false
           - label: "ki"
+            selected: false
           - label: "kj"
+            selected: false
           - label: "kk"
+            selected: false
           - label: "kl"
+            selected: false
           - label: "km"
+            selected: false
           - label: "kn"
+            selected: false
           - label: "ko"
+            selected: false
           - label: "kr"
+            selected: false
           - label: "ks"
+            selected: false
           - label: "ku"
+            selected: false
           - label: "kv"
+            selected: false
           - label: "kw"
+            selected: false
           - label: "ky"
+            selected: false
           - label: "la"
+            selected: false
           - label: "lb"
+            selected: false
           - label: "lg"
+            selected: false
           - label: "li"
+            selected: false
           - label: "ln"
+            selected: false
           - label: "lo"
+            selected: false
           - label: "lt"
+            selected: false
           - label: "lu"
+            selected: false
           - label: "lv"
+            selected: false
           - label: "mg"
+            selected: false
           - label: "mh"
+            selected: false
           - label: "mi"
+            selected: false
           - label: "mk"
+            selected: false
           - label: "ml"
+            selected: false
           - label: "mn"
+            selected: false
           - label: "mr"
+            selected: false
           - label: "ms"
+            selected: false
           - label: "mt"
+            selected: false
           - label: "my"
+            selected: false
           - label: "na"
+            selected: false
           - label: "nb"
+            selected: false
           - label: "nd"
+            selected: false
           - label: "ne"
+            selected: false
           - label: "ng"
+            selected: false
           - label: "nl"
+            selected: false
           - label: "nl-BE"
+            selected: false
           - label: "nn"
+            selected: false
           - label: "no"
+            selected: false
           - label: "nr"
+            selected: false
           - label: "nv"
+            selected: false
           - label: "ny"
+            selected: false
           - label: "oc"
+            selected: false
           - label: "oj"
+            selected: false
           - label: "om"
+            selected: false
           - label: "or"
+            selected: false
           - label: "os"
+            selected: false
           - label: "pa"
+            selected: false
           - label: "pi"
+            selected: false
           - label: "pl"
+            selected: false
           - label: "ps"
+            selected: false
           - label: "pt"
+            selected: false
           - label: "pt-BR"
+            selected: false
           - label: "qu"
+            selected: false
           - label: "rm"
+            selected: false
           - label: "rn"
+            selected: false
           - label: "ro"
+            selected: false
           - label: "ro-MD"
+            selected: false
           - label: "ru"
+            selected: false
           - label: "ru-MD"
+            selected: false
           - label: "rw"
+            selected: false
           - label: "sa"
+            selected: false
           - label: "sc"
+            selected: false
           - label: "sd"
+            selected: false
           - label: "se"
+            selected: false
           - label: "sg"
+            selected: false
           - label: "si"
+            selected: false
           - label: "sk"
+            selected: false
           - label: "sl"
+            selected: false
           - label: "sm"
+            selected: false
           - label: "sn"
+            selected: false
           - label: "so"
+            selected: false
           - label: "sq"
+            selected: false
           - label: "sr"
+            selected: false
           - label: "ss"
+            selected: false
           - label: "st"
+            selected: false
           - label: "su"
+            selected: false
           - label: "sv"
+            selected: false
           - label: "sv-FI"
+            selected: false
           - label: "sw"
+            selected: false
           - label: "ta"
+            selected: false
           - label: "te"
+            selected: false
           - label: "tg"
+            selected: false
           - label: "th"
+            selected: false
           - label: "ti"
+            selected: false
           - label: "tk"
+            selected: false
           - label: "tl"
+            selected: false
           - label: "tn"
+            selected: false
           - label: "to"
+            selected: false
           - label: "tr"
+            selected: false
           - label: "ts"
+            selected: false
           - label: "tt"
+            selected: false
           - label: "tw"
+            selected: false
           - label: "ty"
+            selected: false
           - label: "ug"
+            selected: false
           - label: "uk"
+            selected: false
           - label: "ur"
+            selected: false
           - label: "uz"
+            selected: false
           - label: "ve"
+            selected: false
           - label: "vi"
+            selected: false
           - label: "vo"
+            selected: false
           - label: "wa"
+            selected: false
           - label: "wo"
+            selected: false
           - label: "xh"
+            selected: false
           - label: "yi"
+            selected: false
           - label: "yo"
+            selected: false
           - label: "za"
+            selected: false
           - label: "zh"
+            selected: false
           - label: "zh-CN"
+            selected: false
           - label: "zh-HK"
+            selected: false
           - label: "zh-SG"
+            selected: false
           - label: "zh-TW"
+            selected: false
           - label: "zu"
+            selected: false
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/primaryLanguage"
       - key: "Other Language"
@@ -709,251 +1199,497 @@ children:
         prefLabel: "Other Language"
         values:
           - label: "aa"
+            selected: false
           - label: "ab"
+            selected: false
           - label: "ae"
+            selected: false
           - label: "af"
+            selected: false
           - label: "ak"
+            selected: false
           - label: "am"
+            selected: false
           - label: "an"
+            selected: false
           - label: "ar"
+            selected: false
           - label: "ar-AE"
+            selected: false
           - label: "ar-BH"
+            selected: false
           - label: "ar-DZ"
+            selected: false
           - label: "ar-EG"
+            selected: false
           - label: "ar-IQ"
+            selected: false
           - label: "ar-JO"
+            selected: false
           - label: "ar-KW"
+            selected: false
           - label: "ar-LB"
+            selected: false
           - label: "ar-LY"
+            selected: false
           - label: "ar-MA"
+            selected: false
           - label: "ar-OM"
+            selected: false
           - label: "ar-QA"
+            selected: false
           - label: "ar-SA"
+            selected: false
           - label: "ar-SY"
+            selected: false
           - label: "ar-TN"
+            selected: false
           - label: "ar-YE"
+            selected: false
           - label: "as"
+            selected: false
           - label: "av"
+            selected: false
           - label: "ay"
+            selected: false
           - label: "az"
+            selected: false
           - label: "ba"
+            selected: false
           - label: "be"
+            selected: false
           - label: "bg"
+            selected: false
           - label: "bh"
+            selected: false
           - label: "bi"
+            selected: false
           - label: "bm"
+            selected: false
           - label: "bn"
+            selected: false
           - label: "bo"
+            selected: false
           - label: "br"
+            selected: false
           - label: "bs"
+            selected: false
           - label: "ca"
+            selected: false
           - label: "ce"
+            selected: false
           - label: "ch"
+            selected: false
           - label: "co"
+            selected: false
           - label: "cr"
+            selected: false
           - label: "cs"
+            selected: false
           - label: "cu"
+            selected: false
           - label: "cv"
+            selected: false
           - label: "cy"
+            selected: false
           - label: "da"
+            selected: false
           - label: "de"
+            selected: false
           - label: "de-AT"
+            selected: false
           - label: "de-CH"
+            selected: false
           - label: "de-LI"
+            selected: false
           - label: "de-LU"
+            selected: false
           - label: "dv"
+            selected: false
           - label: "dz"
+            selected: false
           - label: "ee"
+            selected: false
           - label: "el"
+            selected: false
           - label: "en"
+            selected: false
           - label: "en-AU"
+            selected: false
           - label: "en-BZ"
+            selected: false
           - label: "en-CA"
+            selected: false
           - label: "en-GB"
+            selected: false
           - label: "en-IE"
+            selected: false
           - label: "en-JM"
+            selected: false
           - label: "en-NZ"
+            selected: false
           - label: "en-TT"
+            selected: false
           - label: "en-US"
+            selected: false
           - label: "en-ZA"
+            selected: false
           - label: "eo"
+            selected: false
           - label: "es"
+            selected: false
           - label: "es-AR"
+            selected: false
           - label: "es-BO"
+            selected: false
           - label: "es-CL"
+            selected: false
           - label: "es-CO"
+            selected: false
           - label: "es-CR"
+            selected: false
           - label: "es-DO"
+            selected: false
           - label: "es-EC"
+            selected: false
           - label: "es-GT"
+            selected: false
           - label: "es-HN"
+            selected: false
           - label: "es-MX"
+            selected: false
           - label: "es-NI"
+            selected: false
           - label: "es-PA"
+            selected: false
           - label: "es-PE"
+            selected: false
           - label: "es-PR"
+            selected: false
           - label: "es-PY"
+            selected: false
           - label: "es-SV"
+            selected: false
           - label: "es-UY"
+            selected: false
           - label: "es-VE"
+            selected: false
           - label: "et"
+            selected: false
           - label: "eu"
+            selected: false
           - label: "fa"
+            selected: false
           - label: "ff"
+            selected: false
           - label: "fi"
+            selected: false
           - label: "fj"
+            selected: false
           - label: "fo"
+            selected: false
           - label: "fr"
+            selected: false
           - label: "fr-BE"
+            selected: false
           - label: "fr-CA"
+            selected: false
           - label: "fr-CH"
+            selected: false
           - label: "fr-LU"
+            selected: false
           - label: "fy"
+            selected: false
           - label: "ga"
+            selected: false
           - label: "gd"
+            selected: false
           - label: "gl"
+            selected: false
           - label: "gn"
+            selected: false
           - label: "gu"
+            selected: false
           - label: "gv"
+            selected: false
           - label: "ha"
+            selected: false
           - label: "he"
+            selected: false
           - label: "hi"
+            selected: false
           - label: "ho"
+            selected: false
           - label: "hr"
+            selected: false
           - label: "ht"
+            selected: false
           - label: "hu"
+            selected: false
           - label: "hy"
+            selected: false
           - label: "hz"
+            selected: false
           - label: "ia"
+            selected: false
           - label: "id"
+            selected: false
           - label: "ie"
+            selected: false
           - label: "ig"
+            selected: false
           - label: "ii"
+            selected: false
           - label: "ik"
+            selected: false
           - label: "io"
+            selected: false
           - label: "is"
+            selected: false
           - label: "it"
+            selected: false
           - label: "it-CH"
+            selected: false
           - label: "iu"
+            selected: false
           - label: "ja"
+            selected: false
           - label: "jv"
+            selected: false
           - label: "ka"
+            selected: false
           - label: "kg"
+            selected: false
           - label: "ki"
+            selected: false
           - label: "kj"
+            selected: false
           - label: "kk"
+            selected: false
           - label: "kl"
+            selected: false
           - label: "km"
+            selected: false
           - label: "kn"
+            selected: false
           - label: "ko"
+            selected: false
           - label: "kr"
+            selected: false
           - label: "ks"
+            selected: false
           - label: "ku"
+            selected: false
           - label: "kv"
+            selected: false
           - label: "kw"
+            selected: false
           - label: "ky"
+            selected: false
           - label: "la"
+            selected: false
           - label: "lb"
+            selected: false
           - label: "lg"
+            selected: false
           - label: "li"
+            selected: false
           - label: "ln"
+            selected: false
           - label: "lo"
+            selected: false
           - label: "lt"
+            selected: false
           - label: "lu"
+            selected: false
           - label: "lv"
+            selected: false
           - label: "mg"
+            selected: false
           - label: "mh"
+            selected: false
           - label: "mi"
+            selected: false
           - label: "mk"
+            selected: false
           - label: "ml"
+            selected: false
           - label: "mn"
+            selected: false
           - label: "mr"
+            selected: false
           - label: "ms"
+            selected: false
           - label: "mt"
+            selected: false
           - label: "my"
+            selected: false
           - label: "na"
+            selected: false
           - label: "nb"
+            selected: false
           - label: "nd"
+            selected: false
           - label: "ne"
+            selected: false
           - label: "ng"
+            selected: false
           - label: "nl"
+            selected: false
           - label: "nl-BE"
+            selected: false
           - label: "nn"
+            selected: false
           - label: "no"
+            selected: false
           - label: "nr"
+            selected: false
           - label: "nv"
+            selected: false
           - label: "ny"
+            selected: false
           - label: "oc"
+            selected: false
           - label: "oj"
+            selected: false
           - label: "om"
+            selected: false
           - label: "or"
+            selected: false
           - label: "os"
+            selected: false
           - label: "pa"
+            selected: false
           - label: "pi"
+            selected: false
           - label: "pl"
+            selected: false
           - label: "ps"
+            selected: false
           - label: "pt"
+            selected: false
           - label: "pt-BR"
+            selected: false
           - label: "qu"
+            selected: false
           - label: "rm"
+            selected: false
           - label: "rn"
+            selected: false
           - label: "ro"
+            selected: false
           - label: "ro-MD"
+            selected: false
           - label: "ru"
+            selected: false
           - label: "ru-MD"
+            selected: false
           - label: "rw"
+            selected: false
           - label: "sa"
+            selected: false
           - label: "sc"
+            selected: false
           - label: "sd"
+            selected: false
           - label: "se"
+            selected: false
           - label: "sg"
+            selected: false
           - label: "si"
+            selected: false
           - label: "sk"
+            selected: false
           - label: "sl"
+            selected: false
           - label: "sm"
+            selected: false
           - label: "sn"
+            selected: false
           - label: "so"
+            selected: false
           - label: "sq"
+            selected: false
           - label: "sr"
+            selected: false
           - label: "ss"
+            selected: false
           - label: "st"
+            selected: false
           - label: "su"
+            selected: false
           - label: "sv"
+            selected: false
           - label: "sv-FI"
+            selected: false
           - label: "sw"
+            selected: false
           - label: "ta"
+            selected: false
           - label: "te"
+            selected: false
           - label: "tg"
+            selected: false
           - label: "th"
+            selected: false
           - label: "ti"
+            selected: false
           - label: "tk"
+            selected: false
           - label: "tl"
+            selected: false
           - label: "tn"
+            selected: false
           - label: "to"
+            selected: false
           - label: "tr"
+            selected: false
           - label: "ts"
+            selected: false
           - label: "tt"
+            selected: false
           - label: "tw"
+            selected: false
           - label: "ty"
+            selected: false
           - label: "ug"
+            selected: false
           - label: "uk"
+            selected: false
           - label: "ur"
+            selected: false
           - label: "uz"
+            selected: false
           - label: "ve"
+            selected: false
           - label: "vi"
+            selected: false
           - label: "vo"
+            selected: false
           - label: "wa"
+            selected: false
           - label: "wo"
+            selected: false
           - label: "xh"
+            selected: false
           - label: "yi"
+            selected: false
           - label: "yo"
+            selected: false
           - label: "za"
+            selected: false
           - label: "zh"
+            selected: false
           - label: "zh-CN"
+            selected: false
           - label: "zh-HK"
+            selected: false
           - label: "zh-SG"
+            selected: false
           - label: "zh-TW"
+            selected: false
           - label: "zu"
+            selected: false
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/otherLanguage"
           multiple: true
@@ -969,11 +1705,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Subjects"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Subjects"
     children:
       - key: "Subject Identifier"
         type: controlled-term-field
@@ -992,6 +1728,7 @@ children:
               acronym: "MESH"
               system: "bioportal"
               name: "MESH"
+              serviceUri: "https://data.bioontology.org/ontologies/MESH"
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/subjectIdentifier"
       - key: "Subject Identifier Scheme"
@@ -1045,11 +1782,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Description"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Description"
     children:
       - key: "Description"
         type: text-area-field
@@ -1075,251 +1812,497 @@ children:
         prefLabel: "Description Language"
         values:
           - label: "aa"
+            selected: false
           - label: "ab"
+            selected: false
           - label: "ae"
+            selected: false
           - label: "af"
+            selected: false
           - label: "ak"
+            selected: false
           - label: "am"
+            selected: false
           - label: "an"
+            selected: false
           - label: "ar"
+            selected: false
           - label: "ar-AE"
+            selected: false
           - label: "ar-BH"
+            selected: false
           - label: "ar-DZ"
+            selected: false
           - label: "ar-EG"
+            selected: false
           - label: "ar-IQ"
+            selected: false
           - label: "ar-JO"
+            selected: false
           - label: "ar-KW"
+            selected: false
           - label: "ar-LB"
+            selected: false
           - label: "ar-LY"
+            selected: false
           - label: "ar-MA"
+            selected: false
           - label: "ar-OM"
+            selected: false
           - label: "ar-QA"
+            selected: false
           - label: "ar-SA"
+            selected: false
           - label: "ar-SY"
+            selected: false
           - label: "ar-TN"
+            selected: false
           - label: "ar-YE"
+            selected: false
           - label: "as"
+            selected: false
           - label: "av"
+            selected: false
           - label: "ay"
+            selected: false
           - label: "az"
+            selected: false
           - label: "ba"
+            selected: false
           - label: "be"
+            selected: false
           - label: "bg"
+            selected: false
           - label: "bh"
+            selected: false
           - label: "bi"
+            selected: false
           - label: "bm"
+            selected: false
           - label: "bn"
+            selected: false
           - label: "bo"
+            selected: false
           - label: "br"
+            selected: false
           - label: "bs"
+            selected: false
           - label: "ca"
+            selected: false
           - label: "ce"
+            selected: false
           - label: "ch"
+            selected: false
           - label: "co"
+            selected: false
           - label: "cr"
+            selected: false
           - label: "cs"
+            selected: false
           - label: "cu"
+            selected: false
           - label: "cv"
+            selected: false
           - label: "cy"
+            selected: false
           - label: "da"
+            selected: false
           - label: "de"
+            selected: false
           - label: "de-AT"
+            selected: false
           - label: "de-CH"
+            selected: false
           - label: "de-LI"
+            selected: false
           - label: "de-LU"
+            selected: false
           - label: "dv"
+            selected: false
           - label: "dz"
+            selected: false
           - label: "ee"
+            selected: false
           - label: "el"
+            selected: false
           - label: "en"
+            selected: false
           - label: "en-AU"
+            selected: false
           - label: "en-BZ"
+            selected: false
           - label: "en-CA"
+            selected: false
           - label: "en-GB"
+            selected: false
           - label: "en-IE"
+            selected: false
           - label: "en-JM"
+            selected: false
           - label: "en-NZ"
+            selected: false
           - label: "en-TT"
+            selected: false
           - label: "en-US"
+            selected: false
           - label: "en-ZA"
+            selected: false
           - label: "eo"
+            selected: false
           - label: "es"
+            selected: false
           - label: "es-AR"
+            selected: false
           - label: "es-BO"
+            selected: false
           - label: "es-CL"
+            selected: false
           - label: "es-CO"
+            selected: false
           - label: "es-CR"
+            selected: false
           - label: "es-DO"
+            selected: false
           - label: "es-EC"
+            selected: false
           - label: "es-GT"
+            selected: false
           - label: "es-HN"
+            selected: false
           - label: "es-MX"
+            selected: false
           - label: "es-NI"
+            selected: false
           - label: "es-PA"
+            selected: false
           - label: "es-PE"
+            selected: false
           - label: "es-PR"
+            selected: false
           - label: "es-PY"
+            selected: false
           - label: "es-SV"
+            selected: false
           - label: "es-UY"
+            selected: false
           - label: "es-VE"
+            selected: false
           - label: "et"
+            selected: false
           - label: "eu"
+            selected: false
           - label: "fa"
+            selected: false
           - label: "ff"
+            selected: false
           - label: "fi"
+            selected: false
           - label: "fj"
+            selected: false
           - label: "fo"
+            selected: false
           - label: "fr"
+            selected: false
           - label: "fr-BE"
+            selected: false
           - label: "fr-CA"
+            selected: false
           - label: "fr-CH"
+            selected: false
           - label: "fr-LU"
+            selected: false
           - label: "fy"
+            selected: false
           - label: "ga"
+            selected: false
           - label: "gd"
+            selected: false
           - label: "gl"
+            selected: false
           - label: "gn"
+            selected: false
           - label: "gu"
+            selected: false
           - label: "gv"
+            selected: false
           - label: "ha"
+            selected: false
           - label: "he"
+            selected: false
           - label: "hi"
+            selected: false
           - label: "ho"
+            selected: false
           - label: "hr"
+            selected: false
           - label: "ht"
+            selected: false
           - label: "hu"
+            selected: false
           - label: "hy"
+            selected: false
           - label: "hz"
+            selected: false
           - label: "ia"
+            selected: false
           - label: "id"
+            selected: false
           - label: "ie"
+            selected: false
           - label: "ig"
+            selected: false
           - label: "ii"
+            selected: false
           - label: "ik"
+            selected: false
           - label: "io"
+            selected: false
           - label: "is"
+            selected: false
           - label: "it"
+            selected: false
           - label: "it-CH"
+            selected: false
           - label: "iu"
+            selected: false
           - label: "ja"
+            selected: false
           - label: "jv"
+            selected: false
           - label: "ka"
+            selected: false
           - label: "kg"
+            selected: false
           - label: "ki"
+            selected: false
           - label: "kj"
+            selected: false
           - label: "kk"
+            selected: false
           - label: "kl"
+            selected: false
           - label: "km"
+            selected: false
           - label: "kn"
+            selected: false
           - label: "ko"
+            selected: false
           - label: "kr"
+            selected: false
           - label: "ks"
+            selected: false
           - label: "ku"
+            selected: false
           - label: "kv"
+            selected: false
           - label: "kw"
+            selected: false
           - label: "ky"
+            selected: false
           - label: "la"
+            selected: false
           - label: "lb"
+            selected: false
           - label: "lg"
+            selected: false
           - label: "li"
+            selected: false
           - label: "ln"
+            selected: false
           - label: "lo"
+            selected: false
           - label: "lt"
+            selected: false
           - label: "lu"
+            selected: false
           - label: "lv"
+            selected: false
           - label: "mg"
+            selected: false
           - label: "mh"
+            selected: false
           - label: "mi"
+            selected: false
           - label: "mk"
+            selected: false
           - label: "ml"
+            selected: false
           - label: "mn"
+            selected: false
           - label: "mr"
+            selected: false
           - label: "ms"
+            selected: false
           - label: "mt"
+            selected: false
           - label: "my"
+            selected: false
           - label: "na"
+            selected: false
           - label: "nb"
+            selected: false
           - label: "nd"
+            selected: false
           - label: "ne"
+            selected: false
           - label: "ng"
+            selected: false
           - label: "nl"
+            selected: false
           - label: "nl-BE"
+            selected: false
           - label: "nn"
+            selected: false
           - label: "no"
+            selected: false
           - label: "nr"
+            selected: false
           - label: "nv"
+            selected: false
           - label: "ny"
+            selected: false
           - label: "oc"
+            selected: false
           - label: "oj"
+            selected: false
           - label: "om"
+            selected: false
           - label: "or"
+            selected: false
           - label: "os"
+            selected: false
           - label: "pa"
+            selected: false
           - label: "pi"
+            selected: false
           - label: "pl"
+            selected: false
           - label: "ps"
+            selected: false
           - label: "pt"
+            selected: false
           - label: "pt-BR"
+            selected: false
           - label: "qu"
+            selected: false
           - label: "rm"
+            selected: false
           - label: "rn"
+            selected: false
           - label: "ro"
+            selected: false
           - label: "ro-MD"
+            selected: false
           - label: "ru"
+            selected: false
           - label: "ru-MD"
+            selected: false
           - label: "rw"
+            selected: false
           - label: "sa"
+            selected: false
           - label: "sc"
+            selected: false
           - label: "sd"
+            selected: false
           - label: "se"
+            selected: false
           - label: "sg"
+            selected: false
           - label: "si"
+            selected: false
           - label: "sk"
+            selected: false
           - label: "sl"
+            selected: false
           - label: "sm"
+            selected: false
           - label: "sn"
+            selected: false
           - label: "so"
+            selected: false
           - label: "sq"
+            selected: false
           - label: "sr"
+            selected: false
           - label: "ss"
+            selected: false
           - label: "st"
+            selected: false
           - label: "su"
+            selected: false
           - label: "sv"
+            selected: false
           - label: "sv-FI"
+            selected: false
           - label: "sw"
+            selected: false
           - label: "ta"
+            selected: false
           - label: "te"
+            selected: false
           - label: "tg"
+            selected: false
           - label: "th"
+            selected: false
           - label: "ti"
+            selected: false
           - label: "tk"
+            selected: false
           - label: "tl"
+            selected: false
           - label: "tn"
+            selected: false
           - label: "to"
+            selected: false
           - label: "tr"
+            selected: false
           - label: "ts"
+            selected: false
           - label: "tt"
+            selected: false
           - label: "tw"
+            selected: false
           - label: "ty"
+            selected: false
           - label: "ug"
+            selected: false
           - label: "uk"
+            selected: false
           - label: "ur"
+            selected: false
           - label: "uz"
+            selected: false
           - label: "ve"
+            selected: false
           - label: "vi"
+            selected: false
           - label: "vo"
+            selected: false
           - label: "wa"
+            selected: false
           - label: "wo"
+            selected: false
           - label: "xh"
+            selected: false
           - label: "yi"
+            selected: false
           - label: "yo"
+            selected: false
           - label: "za"
+            selected: false
           - label: "zh"
+            selected: false
           - label: "zh-CN"
+            selected: false
           - label: "zh-HK"
+            selected: false
           - label: "zh-SG"
+            selected: false
           - label: "zh-TW"
+            selected: false
           - label: "zu"
+            selected: false
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/language"
       - key: "Type Of Content"
@@ -1338,12 +2321,12 @@ children:
           label: "Dataset"
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           hidden: true
@@ -1361,11 +2344,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Dictionary"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Dictionary"
     children:
       - key: "Data Dictionary File Name"
         type: text-field
@@ -1390,11 +2373,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Creator"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Creator"
     children:
       - key: "Creator Type"
         type: controlled-term-field
@@ -1412,12 +2395,12 @@ children:
           label: "Person"
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/creatorType"
@@ -1482,12 +2465,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/creatorIdentifierScheme"
@@ -1553,12 +2536,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/creatorAffiliationIdentifierScheme"
@@ -1588,12 +2571,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/creatorRole"
@@ -1610,11 +2593,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Related Resource"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Related Resource"
     children:
       - key: "Related Resource Identifier"
         type: text-field
@@ -1641,12 +2624,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/relatedResourceIdentifierType"
@@ -1675,12 +2658,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceTypeCategory"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/relatedResourceTypeCategory"
@@ -1709,11 +2692,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Contributor"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Contributor"
     children:
       - key: "Contributor Type"
         type: controlled-term-field
@@ -1731,12 +2714,12 @@ children:
           label: "Person"
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ResourceCreatorType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/contributorType"
@@ -1801,12 +2784,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/contributorIdentifierScheme"
@@ -1860,12 +2843,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/contributorAffiliationIdentifierScheme"
@@ -1907,12 +2890,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/ContributorRole"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/contributorRole"
@@ -1929,11 +2912,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Rights"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Rights"
     children:
       - key: "License Name"
         type: controlled-term-field
@@ -1948,12 +2931,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/LicenseIdentifier"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/LicenseIdentifier"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/licenseName"
@@ -1995,11 +2978,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Date"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Date"
     children:
       - key: "Event Type"
         type: controlled-term-field
@@ -2014,12 +2997,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DateType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DateType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/dateType"
@@ -2050,11 +3033,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Parent Study"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Parent Study"
     children:
       - key: "PHS Identifier"
         type: text-field
@@ -2094,12 +3077,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/parentStudyIdentifierScheme"
@@ -2169,11 +3152,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Funding Source"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Funding Source"
     children:
       - key: "Award Title"
         type: text-field
@@ -2248,12 +3231,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/funderIdentifierScheme"
@@ -2283,11 +3266,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Distribution"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Distribution"
     children:
       - key: "Distribution Publisher"
         type: text-field
@@ -2326,12 +3309,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierScheme"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/distributionPublisherIdentifierScheme"
@@ -2373,12 +3356,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/distributionIdentifierType"
@@ -2407,12 +3390,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/MIMEType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/MIMEType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/distributionMediaType"
@@ -2505,12 +3488,12 @@ children:
               label: "Published"
             values:
               - type: branch
+                termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DataType"
+                termBaseLabel: "FDC-GDMT"
                 vocabulary:
                   acronym: "FDC-GDMT"
                   system: "bioportal"
                   name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-                termBaseIri: "http://vocab.fairdatacollective.org/gdmt/DataType"
-                termBaseLabel: "FDC-GDMT"
                 termMaxDepth: 2147483647
             configuration:
               hidden: true
@@ -2530,11 +3513,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data Characteristics Summary"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data Characteristics Summary"
     children:
       - key: "Data Characteristics Table in HTML"
         type: text-area-field
@@ -2595,11 +3578,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data Source"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data Source"
     children:
       - key: "Data Source Name"
         type: text-field
@@ -2638,12 +3621,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/dataSourceIdentifierScheme"
@@ -2673,11 +3656,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data Stream"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data Stream"
     children:
       - key: "Data Stream Name"
         type: text-field
@@ -2716,12 +3699,12 @@ children:
         datatype: iri
         values:
           - type: branch
+            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
+            termBaseLabel: "FDC-GDMT"
             vocabulary:
               acronym: "FDC-GDMT"
               system: "bioportal"
               name: "https://bioportal.bioontology.org/ontologies/FDC-GDMT"
-            termBaseIri: "http://vocab.fairdatacollective.org/gdmt/IdentifierType"
-            termBaseLabel: "FDC-GDMT"
             termMaxDepth: 2147483647
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/dataStreamIdentifierScheme"
@@ -2777,11 +3760,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Creation Process"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Creation Process"
     children:
       - key: "Process Name"
         type: text-field
@@ -2844,11 +3827,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Temporal Coverage"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Temporal Coverage"
     children:
       - key: "Temporal Extent Minimum Value"
         type: temporal-field
@@ -2915,11 +3898,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Spatial Coverage"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Spatial Coverage"
     children:
       - key: "Bounding Box"
         type: element
@@ -3007,7 +3990,6 @@ children:
             modelVersion: 1.6.0
             prefLabel: "Point Number"
             datatype: xsd:int
-            unit: ""
             configuration:
               propertyIri: "http://purl.org/radx-terms/metadata-terms/pointNumber"
           - key: "Latitude"
@@ -3021,7 +4003,6 @@ children:
             modelVersion: 1.6.0
             prefLabel: "Latitude"
             datatype: xsd:float
-            unit: ""
             configuration:
               propertyIri: "http://purl.org/radx-terms/metadata-terms/latitude"
           - key: "Longitude"
@@ -3035,7 +4016,6 @@ children:
             modelVersion: 1.6.0
             prefLabel: "Longitude"
             datatype: xsd:float
-            unit: ""
             configuration:
               propertyIri: "http://purl.org/radx-terms/metadata-terms/longitude"
         configuration:
@@ -3084,11 +4064,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Data File Elevation Coverage"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Data File Elevation Coverage"
     children:
       - key: "Vertical Extent Minimum Value"
         type: numeric-field
@@ -3101,7 +4081,6 @@ children:
         modelVersion: 1.6.0
         prefLabel: "Vertical Extent Minimum Value"
         datatype: xsd:float
-        unit: ""
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/minElevation"
       - key: "Vertical Extent Maximum Value"
@@ -3115,7 +4094,6 @@ children:
         modelVersion: 1.6.0
         prefLabel: "Vertical Extent Maximum Value"
         datatype: xsd:float
-        unit: ""
         configuration:
           propertyIri: "http://purl.org/radx-terms/metadata-terms/maxElevation"
       - key: "Vertical Extent Datum"
@@ -3155,11 +4133,11 @@ children:
     status: draft
     version: 0.0.1
     modelVersion: 1.6.0
+    prefLabel: "Auxiliary Metadata"
     createdOn: "2022-10-13T12:45:10-07:00"
     createdBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
     modifiedOn: "2022-10-13T12:45:10-07:00"
     modifiedBy: "https://metadatacenter.org/users/819b3cfd-49a9-4e72-b5d5-18166366f014"
-    prefLabel: "Auxiliary Metadata"
     children:
       - key: "Data File Descriptive Key-Value Pair"
         type: attribute-value-field

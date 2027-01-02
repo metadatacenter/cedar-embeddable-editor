@@ -58,6 +58,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -95,7 +99,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -104,7 +110,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -113,7 +121,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -122,7 +132,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -131,7 +143,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -140,7 +154,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -149,7 +165,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -158,7 +176,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -167,7 +187,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -176,7 +198,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "Monitoring Scheme Identification" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/e70b743a-0444-4348-bc51-9f873dded7dd" ]
@@ -258,6 +282,32 @@
       "type" : [ "string", "null" ],
       "format" : "uri"
     },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
+    },
     "Monitoring Scheme Identification" : {
       "@id" : "https://repo.metadatacenter.org/template-elements/be89d739-f71f-46cc-a9cd-988a9ff6b390",
       "@type" : "https://schema.metadatacenter.org/core/TemplateElement",
@@ -320,6 +370,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Monitoring scheme name" : {
               "enum" : [ "http://loki.cae.drexel.edu/~wbs/ontology/2004/09/iso-19115#title" ]
             },
@@ -356,6 +410,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Monitoring scheme nameRT" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/3ab48873-2282-4975-a039-eb4aba4602c0",
@@ -635,6 +715,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Online locator",
@@ -722,7 +828,8 @@
                 "uri" : "https://data.bioontology.org/ontologies/ENVTHES",
                 "acronym" : "ENVTHES",
                 "name" : "Thesaurus for long-term ecological research, monitoring, experiments",
-                "numTerms" : 2
+                "numTerms" : 2,
+                "sourceSystem" : "bioportal"
               } ],
               "valueSets" : [ ],
               "classes" : [ ],
@@ -743,6 +850,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "keyword",
@@ -925,6 +1058,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Responsible organization" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/9169e8c8-544b-46d5-b89d-57d7473f0929" ]
             },
@@ -964,6 +1101,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Responsible organizationRT" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/8145c793-775b-4f32-9534-1c1d2fb7b2c3",
@@ -1049,6 +1212,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Responsible organization",
@@ -1107,6 +1296,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Organization type" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/9ffd234e-5291-4699-977a-612bb2437b3d" ]
                 },
@@ -1134,6 +1327,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Organization type" : {
               "type" : "array",
@@ -1187,22 +1406,16 @@
                     "source" : "ELTER_CL",
                     "label" : "other",
                     "prefLabel" : "other",
-                    "type" : "OntologyClass"
+                    "type" : "OntologyClass",
+                    "sourceSystem" : "bioportal"
                   } ],
                   "branches" : [ {
                     "uri" : "http://vocabs.lter-europe.net/elter_cl/10461",
                     "source" : "eLTER Controlled Lists (ELTER_CL)",
                     "acronym" : "ELTER_CL",
                     "name" : "institution type",
-                    "maxDepth" : 0
-                  } ],
-                  "actions" : [ {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "template",
-                    "to" : 4
+                    "maxDepth" : 0,
+                    "sourceSystem" : "bioportal"
                   } ],
                   "requiredValue" : false
                 },
@@ -1220,6 +1433,32 @@
                   },
                   "skos:notation" : {
                     "type" : [ "string", "null" ]
+                  },
+                  "sourceSystem" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "sourceIri" : {
+                    "type" : "string",
+                    "format" : "uri",
+                    "minLength" : 1
+                  },
+                  "version" : {
+                    "type" : "object",
+                    "properties" : {
+                      "id" : {
+                        "type" : "string",
+                        "minLength" : 1
+                      },
+                      "effectiveDate" : {
+                        "type" : "string"
+                      },
+                      "declaredVersion" : {
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "id" ],
+                    "additionalProperties" : false
                   }
                 },
                 "schema:name" : "Organization type",
@@ -1436,26 +1675,12 @@
               "uri" : "https://data.bioontology.org/ontologies/ISO19115ROLES",
               "acronym" : "ISO19115ROLES",
               "name" : "ISO 19115 Role Codes",
-              "numTerms" : 2
+              "numTerms" : 2,
+              "sourceSystem" : "bioportal"
             } ],
             "valueSets" : [ ],
             "classes" : [ ],
             "branches" : [ ],
-            "actions" : [ {
-              "termUri" : "http://def.isotc211.org/iso19115/-1/2014/CitationAndResponsiblePartyInformation/code/CI_RoleCode/owner",
-              "source" : "ISO19115ROLES",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "https://data.bioontology.org/ontologies/ISO19115ROLES",
-              "to" : 7
-            }, {
-              "termUri" : "http://def.isotc211.org/iso19115/-1/2014/CitationAndResponsiblePartyInformation/code/CI_RoleCode/owner",
-              "source" : "ISO19115ROLES",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "https://data.bioontology.org/ontologies/ISO19115ROLES",
-              "to" : 0
-            } ],
             "requiredValue" : true
           },
           "properties" : {
@@ -1472,6 +1697,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Responsible Person Role",
@@ -1615,6 +1866,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "orcid",
@@ -1692,6 +1969,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Funding source" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/b1b51507-86d9-4948-ac32-1908e306de98" ]
             },
@@ -1722,6 +2003,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Funding source" : {
           "@id" : "https://repo.metadatacenter.org/template-elements/b707e5cf-9cfa-4c91-a17b-1d26999c0fd9",
@@ -1769,6 +2076,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Funding source" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/cb667174-8739-4843-9c74-a3111e1b2935" ]
                 },
@@ -1796,6 +2107,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Funding source" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/7ad97368-2ac1-4d15-9514-de0f275d3ea0",
@@ -1847,120 +2184,15 @@
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "funding source",
-                  "maxDepth" : 0
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 }, {
                   "uri" : "http://vocabs.lter-europe.net/elter_cl/10192",
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "generic answer option",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C45252",
-                  "source" : "NCIT",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "template"
-                }, {
-                  "termUri" : "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C61423",
-                  "source" : "NCIT",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "template"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "template"
-                }, {
-                  "termUri" : "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C17649",
-                  "source" : "NCIT",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "template"
-                }, {
-                  "termUri" : "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25643",
-                  "source" : "NCIT",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "template"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10566",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10563",
-                  "to" : 2
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10568",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10563",
-                  "to" : 3
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10567",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10563",
-                  "to" : 3
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10193",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10565",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10563",
-                  "to" : 1
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -1978,6 +2210,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "Funding source",
@@ -2160,6 +2418,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Funding agency",
@@ -2211,7 +2495,12 @@
           "properties" : {
             "@context" : {
               "type" : "object",
-              "properties" : { },
+              "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                }
+              },
               "additionalProperties" : false
             },
             "@id" : {
@@ -2231,6 +2520,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             }
           },
           "required" : [ "@context", "@id" ],
@@ -2308,6 +2623,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Data availability" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/dc11b930-cd40-40b8-92f3-ca6cd9d82380" ]
             },
@@ -2338,6 +2657,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Data availability" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/aa5ee3fe-b811-4626-b30e-989a1502fd1f",
@@ -2389,15 +2734,8 @@
               "source" : "eLTER Controlled Lists (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "data availability",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10466",
-              "to" : 3
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : true
           },
@@ -2415,6 +2753,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Data availability",
@@ -2473,6 +2837,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "License" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/a4c601a7-a094-48a6-b273-b19faaa66f26" ]
                 },
@@ -2500,6 +2868,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "License" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/4a93d3fa-680c-4d8d-9ff1-50f7febc0cc8",
@@ -2551,62 +2945,15 @@
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "license",
-                  "maxDepth" : 0
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 }, {
                   "uri" : "http://vocabs.lter-europe.net/elter_cl/10192",
                   "source" : "eLTER Controlled Lists (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "generic answer option",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10193",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -2624,6 +2971,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "License",
@@ -2771,22 +3144,8 @@
               "source" : "undefined (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "willingness to share data",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10475",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10471",
-              "to" : 3
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10474",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10471",
-              "to" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -2804,6 +3163,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Willingness to share data",
@@ -2898,6 +3283,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Motivation to launch monitoring scheme" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/30270eff-c032-468e-b113-1c160868e389" ]
             },
@@ -2947,6 +3336,32 @@
             "uniqueItems" : true
           } ]
         },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
+        },
         "Motivation to launch monitoring scheme" : {
           "@id" : "https://repo.metadatacenter.org/template-elements/f0aeabc9-1974-4699-a01f-e980a7d0e823",
           "@type" : "https://schema.metadatacenter.org/core/TemplateElement",
@@ -2993,6 +3408,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Motivation to launch monitoring scheme" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/fce3b181-0f33-40b7-8e05-64e40925c8b7" ]
                 },
@@ -3020,6 +3439,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Motivation to launch monitoring scheme" : {
               "type" : "array",
@@ -3074,29 +3519,8 @@
                     "source" : "undefined (ELTER_CL)",
                     "acronym" : "ELTER_CL",
                     "name" : "motivation to launch monitoring scheme",
-                    "maxDepth" : 0
-                  } ],
-                  "actions" : [ {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10571",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10569",
-                    "to" : 1
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10572",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10569",
-                    "to" : 2
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10573",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10569",
-                    "to" : 3
+                    "maxDepth" : 0,
+                    "sourceSystem" : "bioportal"
                   } ],
                   "requiredValue" : false
                 },
@@ -3114,6 +3538,32 @@
                   },
                   "skos:notation" : {
                     "type" : [ "string", "null" ]
+                  },
+                  "sourceSystem" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "sourceIri" : {
+                    "type" : "string",
+                    "format" : "uri",
+                    "minLength" : 1
+                  },
+                  "version" : {
+                    "type" : "object",
+                    "properties" : {
+                      "id" : {
+                        "type" : "string",
+                        "minLength" : 1
+                      },
+                      "effectiveDate" : {
+                        "type" : "string"
+                      },
+                      "declaredVersion" : {
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "id" ],
+                    "additionalProperties" : false
                   }
                 },
                 "schema:name" : "Motivation to launch monitoring scheme",
@@ -3258,6 +3708,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Scope of monitoring" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/a63353a5-5609-4fc4-b941-fd30421f6444" ]
                 },
@@ -3285,6 +3739,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Scope of monitoring" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/af08a2e6-6efb-4919-bedc-0dcdbad4fa86",
@@ -3336,104 +3816,15 @@
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "scope of monitoring",
-                  "maxDepth" : 0
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 }, {
                   "uri" : "http://vocabs.lter-europe.net/elter_cl/10192",
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "generic answer option",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10576",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 0
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10577",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 1
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10578",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 2
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/30299",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 3
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/21478",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 5
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10193",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10579",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10575",
-                  "to" : 8
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -3451,6 +3842,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "Scope of monitoring",
@@ -3594,6 +4011,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Type of data collected" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/29e22041-34c0-4520-a504-cfe82025ab31" ]
                 },
@@ -3621,6 +4042,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Type of data collected" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/edfde1c4-20f2-4bd5-a545-fb7885d484e9",
@@ -3672,78 +4119,8 @@
                   "source" : "eLTER Controlled Lists (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "type of data collected",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10585",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 0
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/21548",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 1
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/21541",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 2
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/21539",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 3
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10586",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 4
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10587",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 5
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/20986",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 6
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10588",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 7
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10589",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 8
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/EnvThes/21647",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10584",
-                  "to" : 9
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -3761,6 +4138,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "Type of data collected",
@@ -3904,6 +4307,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Biodiversity threats and pressures addressed" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/f5bccb8f-5451-4c8d-92fe-c54c055b737e" ]
                 },
@@ -3931,6 +4338,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Biodiversity threats and pressures addressed" : {
               "type" : "array",
@@ -3985,132 +4418,15 @@
                     "source" : "eLTER Controlled Lists (ELTER_CL)",
                     "acronym" : "ELTER_CL",
                     "name" : "biodiversity threats and pressures addressed",
-                    "maxDepth" : 0
+                    "maxDepth" : 0,
+                    "sourceSystem" : "bioportal"
                   }, {
                     "uri" : "http://vocabs.lter-europe.net/elter_cl/10192",
                     "source" : "undefined (ELTER_CL)",
                     "acronym" : "ELTER_CL",
                     "name" : "generic answer option",
-                    "maxDepth" : 0
-                  } ],
-                  "actions" : [ {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/20387",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 0
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/22143",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 0
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/30300",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 1
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/20728",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 3
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10581",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 3
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10582",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 4
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10581",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 2
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/20728",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 4
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/20383",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 6
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/EnvThes/21126",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "move",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10580",
-                    "to" : 6
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10193",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                  }, {
-                    "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-                    "source" : "ELTER_CL",
-                    "type" : "OntologyClass",
-                    "action" : "delete",
-                    "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
+                    "maxDepth" : 0,
+                    "sourceSystem" : "bioportal"
                   } ],
                   "requiredValue" : false
                 },
@@ -4128,6 +4444,32 @@
                   },
                   "skos:notation" : {
                     "type" : [ "string", "null" ]
+                  },
+                  "sourceSystem" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "sourceIri" : {
+                    "type" : "string",
+                    "format" : "uri",
+                    "minLength" : 1
+                  },
+                  "version" : {
+                    "type" : "object",
+                    "properties" : {
+                      "id" : {
+                        "type" : "string",
+                        "minLength" : 1
+                      },
+                      "effectiveDate" : {
+                        "type" : "string"
+                      },
+                      "declaredVersion" : {
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "id" ],
+                    "additionalProperties" : false
                   }
                 },
                 "schema:name" : "Biodiversity threats and pressures addressed",
@@ -4276,57 +4618,8 @@
               "source" : "eLTER Controlled Lists (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "generic answer option",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192",
-              "to" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -4344,6 +4637,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Traning / expert knowledge required to take part in data collection",
@@ -4824,6 +5143,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Geographical scope" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/00e7f279-a808-4eeb-8d40-ceac03e511ea" ]
             },
@@ -4869,6 +5192,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Geographical scopeRT" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/0af17317-5c24-4999-b93c-e66b9e2f5a15",
@@ -4948,7 +5297,8 @@
                 "source" : "ELTER_CL",
                 "label" : "geographical scope",
                 "prefLabel" : "geographical scope",
-                "type" : "OntologyClass"
+                "type" : "OntologyClass",
+                "sourceSystem" : "bioportal"
               } ],
               "branches" : [ ],
               "requiredValue" : false
@@ -4967,6 +5317,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Geographical scope",
@@ -5029,7 +5405,8 @@
               "source" : "NCIT",
               "label" : "Country Code",
               "prefLabel" : "Country Code",
-              "type" : "OntologyClass"
+              "type" : "OntologyClass",
+              "sourceSystem" : "bioportal"
             } ],
             "branches" : [ ],
             "requiredValue" : false
@@ -5048,6 +5425,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Country",
@@ -5110,7 +5513,8 @@
               "source" : "undefined (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "Bio-geographical Region",
-              "maxDepth" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -5128,6 +5532,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Biogeographic region",
@@ -5288,51 +5718,8 @@
               "source" : "eLTER Controlled Lists (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "generic answer option",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192",
-              "to" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -5350,6 +5737,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Sampling sites located in protected areas",
@@ -5580,15 +5993,8 @@
               "source" : "undefined (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "habitat classification authority",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10599",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10596",
-              "to" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -5606,6 +6012,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Habitat classification authority",
@@ -5680,6 +6112,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Start year" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/4ee7b752-3625-4966-971c-f5259069e835" ]
             },
@@ -5707,6 +6143,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Start year" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/d9053c85-91fc-4ee1-b101-91c17036d816",
@@ -5940,6 +6402,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Taxonomic group" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/e1cdc933-e700-4e4b-a749-f3d2b5c5b5d1" ]
             },
@@ -5970,6 +6436,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Taxonomic group" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/638da43b-1cda-43d8-81d4-fc095397fb81",
@@ -6262,6 +6754,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Experimental design" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/9d8ebf52-77d0-46c3-a055-50a87e92f63e" ]
             },
@@ -6310,6 +6806,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Experimental design" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/f84e7814-50c0-4979-ba88-027dbdb8c0ab",
@@ -6361,7 +6883,8 @@
               "source" : "undefined (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "experimental design",
-              "maxDepth" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -6379,6 +6902,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Experimental design",
@@ -6437,6 +6986,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Site selection" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/06700792-0926-4dfd-b6fe-8bc1833c9378" ]
                 },
@@ -6464,6 +7017,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Site selection" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/90ec20d1-6e82-4a59-8d7c-27b5d19a5179",
@@ -6515,69 +7094,15 @@
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "site selection",
-                  "maxDepth" : 0
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 }, {
                   "uri" : "http://vocabs.lter-europe.net/elter_cl/10192",
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "generic answer option",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10193",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "move",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192",
-                  "to" : 6
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -6595,6 +7120,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "Site selection",
@@ -6912,63 +7463,8 @@
               "source" : "undefined (ELTER_CL)",
               "acronym" : "ELTER_CL",
               "name" : "generic answer option",
-              "maxDepth" : 0
-            } ],
-            "actions" : [ {
-              "termUri" : "http://purl.org/zonmw/generic/10100",
-              "source" : "ZONMW-GENERIC",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "template"
-            }, {
-              "termUri" : "http://purl.org/zonmw/generic/10101",
-              "source" : "ZONMW-GENERIC",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "template"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "delete",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-            }, {
-              "termUri" : "http://vocabs.lter-europe.net/elter_cl/10197",
-              "source" : "ELTER_CL",
-              "type" : "OntologyClass",
-              "action" : "move",
-              "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192",
-              "to" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -6986,6 +7482,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Detection probability",
@@ -7212,6 +7734,10 @@
             "@context" : {
               "type" : "object",
               "properties" : {
+                "_annotations" : {
+                  "type" : "string",
+                  "enum" : [ "@nest" ]
+                },
                 "Changes in monitoring procedure during monitoring scheme lifetime" : {
                   "enum" : [ "https://schema.metadatacenter.org/properties/66ea3310-4847-4055-954a-340f9fdc80ec" ]
                 },
@@ -7239,6 +7765,32 @@
                 },
                 "uniqueItems" : true
               } ]
+            },
+            "_annotations" : {
+              "type" : "object",
+              "patternProperties" : {
+                "^.+$" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "properties" : {
+                      "@id" : {
+                        "type" : "string",
+                        "format" : "uri"
+                      }
+                    },
+                    "additionalProperties" : false
+                  }, {
+                    "type" : "object",
+                    "properties" : {
+                      "@value" : {
+                        "type" : [ "string", "number", "boolean", "null" ]
+                      }
+                    },
+                    "additionalProperties" : false
+                  } ]
+                }
+              },
+              "additionalProperties" : false
             },
             "Changes in monitoring procedure during monitoring scheme lifetime" : {
               "@id" : "https://repo.metadatacenter.org/template-fields/9535414d-d968-46e1-8980-207d373c86e7",
@@ -7290,50 +7842,8 @@
                   "source" : "undefined (ELTER_CL)",
                   "acronym" : "ELTER_CL",
                   "name" : "generic answer option",
-                  "maxDepth" : 0
-                } ],
-                "actions" : [ {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10595",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10194",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10227",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10469",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10195",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10594",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
-                }, {
-                  "termUri" : "http://vocabs.lter-europe.net/elter_cl/10196",
-                  "source" : "ELTER_CL",
-                  "type" : "OntologyClass",
-                  "action" : "delete",
-                  "sourceUri" : "http://vocabs.lter-europe.net/elter_cl/10192"
+                  "maxDepth" : 0,
+                  "sourceSystem" : "bioportal"
                 } ],
                 "requiredValue" : false
               },
@@ -7351,6 +7861,32 @@
                 },
                 "skos:notation" : {
                   "type" : [ "string", "null" ]
+                },
+                "sourceSystem" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "sourceIri" : {
+                  "type" : "string",
+                  "format" : "uri",
+                  "minLength" : 1
+                },
+                "version" : {
+                  "type" : "object",
+                  "properties" : {
+                    "id" : {
+                      "type" : "string",
+                      "minLength" : 1
+                    },
+                    "effectiveDate" : {
+                      "type" : "string"
+                    },
+                    "declaredVersion" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "id" ],
+                  "additionalProperties" : false
                 }
               },
               "schema:name" : "Changes in monitoring procedure during monitoring scheme lifetime",

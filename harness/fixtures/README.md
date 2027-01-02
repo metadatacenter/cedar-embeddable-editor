@@ -12,9 +12,7 @@ workspace.
 - 21 JSON instances
 
 Source: `metadatacenter/cedar-test-artifacts`, branch `develop`, commit
-`775448d5a4013a708229fed8535d22e4fc1e6a65`. Template 033 is taken from the later
-commit `ae8b13b8812e0bd9b59b8df4a07c13764e9ae35a`, which corrects its
-`pav:previousVersion`.
+`83c3130cac1fabf603b434ff3c5b0112f02d4d56`.
 
 To refresh it, copy `template-NNN.json`, `template-NNN.yaml`, and
 `instance-NNN.json` from that repository's `artifacts/templates/` and
@@ -28,7 +26,7 @@ paired instances. Case 086 intentionally contains malformed template JSON and
 is declared as such by the loader; its instance remains part of the inventory.
 
 Source: `metadatacenter/cedar-test-artifacts`, branch `develop`, commit
-`51581826f047ba4b17a1a6464c41c14c468ee3cb`, directory
+`83c3130cac1fabf603b434ff3c5b0112f02d4d56`, directory
 `artifacts/cee-suite/`.
 
 ## HuBMAP corpus
@@ -36,7 +34,7 @@ Source: `metadatacenter/cedar-test-artifacts`, branch `develop`, commit
 `hubmap/` contains 57 production template JSON files.
 
 Source: `metadatacenter/cedar-artifact-library`, branch `develop`, commit
-`aad2e8a6be35403d8831ddf300e94e0cb6f81660`, directory
+`5cdc2317a58fcf976160bb9ed4af060b622c4bbd`, directory
 `src/test/resources/templates-json/`.
 
 These snapshots are mandatory test inputs. `harness/src/corpus.ts` checks the

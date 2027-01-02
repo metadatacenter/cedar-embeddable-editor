@@ -113,13 +113,13 @@ describe('the integrated-search request carries a field’s inactive-term and co
     return body['valueConstraints'] as Record<string, unknown>;
   }
 
-  it('sends a flat field that admits no inactive terms with exactly the five grouped keys', async () => {
+  it('sends a flat field that admits no inactive terms with exactly the three grouped keys', async () => {
     for (const fc of [
       parseJsonField(templateJsonOf(flatField(false))),
       parseYamlField(templateYamlOf(flatField(false))),
     ]) {
       const constraints = await requestConstraints(fc);
-      expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies']);
+      expect(Object.keys(constraints).sort()).toEqual(['branches', 'classes', 'ontologies']);
     }
   });
 
@@ -129,13 +129,7 @@ describe('the integrated-search request carries a field’s inactive-term and co
       const constraints = await requestConstraints(fc);
       expect(constraints['includeInactive']).toBe(true);
       expect(constraints['branches']).toMatchObject([{ acronym: 'CL', operator: 'descendant-leaf' }]);
-      expect(Object.keys(constraints).sort()).toEqual([
-        'actions',
-        'branches',
-        'classes',
-        'includeInactive',
-        'ontologies',
-      ]);
+      expect(Object.keys(constraints).sort()).toEqual(['branches', 'classes', 'includeInactive', 'ontologies']);
     }
   });
 
@@ -147,7 +141,7 @@ describe('the integrated-search request carries a field’s inactive-term and co
       expect(constraints['values']).toEqual(fc.controlledInfo.values);
       expect(constraints['exclude']).toEqual(fc.controlledInfo.exclude);
       expect(constraints['includeInactive']).toBe(true);
-      expect(constraints).toMatchObject({ ontologies: [], classes: [], branches: [], actions: [] });
+      expect(constraints).toMatchObject({ ontologies: [], classes: [], branches: [] });
       const [intersection] = constraints['values'] as Record<string, unknown>[];
       expect(intersection['type']).toBe('intersection');
       expect((intersection['of'] as Record<string, unknown>[])[1]).toHaveProperty('resolved.values');
@@ -164,13 +158,12 @@ describe('the integrated-search request carries a field’s inactive-term and co
         ontologies: [{ acronym: 'DOID' }],
         classes: [],
         branches: [],
-        actions: [],
         includeInactive: false,
         values: [],
         exclude: [],
       },
     } as unknown as FieldComponent;
     const constraints = await requestConstraints(field);
-    expect(Object.keys(constraints).sort()).toEqual(['actions', 'branches', 'classes', 'ontologies']);
+    expect(Object.keys(constraints).sort()).toEqual(['branches', 'classes', 'ontologies']);
   });
 });

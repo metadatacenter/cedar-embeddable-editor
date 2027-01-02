@@ -120,6 +120,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -157,7 +161,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -166,7 +172,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -175,7 +183,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -184,7 +194,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -193,7 +205,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -202,7 +216,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -211,7 +227,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -220,7 +238,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -229,7 +249,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -238,7 +260,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "Text Field" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/278a2a18-4545-4668-9605-31505a7403ca" ]
@@ -341,6 +365,9 @@
         },
         "Classes Value Field" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/ec9aebeb-86c8-404b-898e-d531a356d123" ]
+        },
+        "My A-V Field" : {
+          "enum" : [ "https://schema.metadatacenter.org/properties/252cff51-3347-43c3-ade8-c18c7b4bb71d" ]
         }
       },
       "required" : [ "xsd", "pav", "schema", "oslc", "schema:isBasedOn", "schema:name", "schema:description", "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy", "Text Field", "Text Field - Default Value", "Text Field - Min/Max String Lengths", "Text Field - Hidden", "Datetime Field - Datetime (hh:mm:ss)", "Datetime Field - Datetime (hh:mm:ss, seconds)", "Datetime Field - Date (hh:mm)", "Datetime Field - Datetime (hh)", "Datetime Field - Date (YYYY-MM-DD)", "Datetime Field - Date (YYYY-MM)", "Datetime Field - Date (YYYY)", "Datetime Field - Time (hh:mm:ss, seconds)", "Datetime Field - Time (hh:mm:ss)", "Datetime Field - Time (hh:mm)", "Datetime Field - Time (hh)", "Email", "Numeric - Basic", "Numeric - With Unit", "Numeric - Long", "Numeric - Integer", "Numeric - Double Precision Real", "Numeric - Single Precision Real", "Numeric - Min and Max", "Numeric - Decimal Places", "Link", "Paragraph", "Multiple Choice", "Checkbox", "Pick from a List - Single Select", "Pick from a List - Multi Select", "Phone", "Ontology Value Field", "Ontology Branch Value Field", "Classes Value Field" ],
@@ -397,6 +424,32 @@
     "oslc:modifiedBy" : {
       "type" : [ "string", "null" ],
       "format" : "uri"
+    },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
     },
     "Text Field" : {
       "@id" : "https://repo.metadatacenter.org/template-fields/dbfdbc7f-6a42-4bfb-bfa7-9039d2b82099",
@@ -725,12 +778,12 @@
       "description" : "Datetime Field - Datetime (hh:mm:ss) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "second",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:dateTime",
+        "temporalGranularity" : "second",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -800,12 +853,12 @@
       "description" : "Datetime Field - Datetime (hh:mm:ss, seconds) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "decimalSecond",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:dateTime",
+        "temporalGranularity" : "decimalSecond",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -875,12 +928,12 @@
       "description" : "Datetime Field - Date (hh:mm) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "minute",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:dateTime",
+        "temporalGranularity" : "minute",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -950,12 +1003,12 @@
       "description" : "Datetime Field - Datetime (hh) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "hour",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:dateTime",
+        "temporalGranularity" : "hour",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -1024,11 +1077,11 @@
       "title" : "Datetime Field - Date (YYYY-MM-DD) field schema",
       "description" : "Datetime Field - Date (YYYY-MM-DD) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
-        "inputType" : "temporal",
-        "temporalGranularity" : "day"
+        "inputType" : "temporal"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:date",
+        "temporalGranularity" : "day",
         "requiredValue" : false
       },
       "properties" : {
@@ -1097,11 +1150,11 @@
       "title" : "Datetime Field - Date (YYYY-MM) field schema",
       "description" : "Datetime Field - Date (YYYY-MM) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
-        "inputType" : "temporal",
-        "temporalGranularity" : "month"
+        "inputType" : "temporal"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:date",
+        "temporalGranularity" : "month",
         "requiredValue" : false
       },
       "properties" : {
@@ -1170,11 +1223,11 @@
       "title" : "Datetime Field - Date (YYYY) field schema",
       "description" : "Datetime Field - Date (YYYY) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
-        "inputType" : "temporal",
-        "temporalGranularity" : "year"
+        "inputType" : "temporal"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:date",
+        "temporalGranularity" : "year",
         "requiredValue" : false
       },
       "properties" : {
@@ -1244,12 +1297,12 @@
       "description" : "Datetime Field - Time (hh:mm:ss, seconds) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "decimalSecond",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:time",
+        "temporalGranularity" : "decimalSecond",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -1319,12 +1372,12 @@
       "description" : "Datetime Field - Time (hh:mm:ss) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "second",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:time",
+        "temporalGranularity" : "second",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -1394,12 +1447,12 @@
       "description" : "Datetime Field - Time (hh:mm) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "minute",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:time",
+        "temporalGranularity" : "minute",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -1469,12 +1522,12 @@
       "description" : "Datetime Field - Time (hh) field schema generated by the CEDAR Artifact Library",
       "_ui" : {
         "inputType" : "temporal",
-        "temporalGranularity" : "hour",
-        "inputTimeFormat" : "12h",
-        "timezoneEnabled" : true
+        "inputTimeFormat" : "12h"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:time",
+        "temporalGranularity" : "hour",
+        "timezoneEnabled" : true,
         "requiredValue" : false
       },
       "properties" : {
@@ -2213,6 +2266,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "Link",
@@ -2376,7 +2455,7 @@
     },
     "Checkbox" : {
       "type" : "array",
-      "minItems" : 0,
+      "minItems" : 1,
       "items" : {
         "@id" : "https://repo.metadatacenter.org/template-fields/656135d0-8baa-4118-baef-851b4b9749e2",
         "@type" : "https://schema.metadatacenter.org/core/TemplateField",
@@ -2536,7 +2615,7 @@
     },
     "Pick from a List - Multi Select" : {
       "type" : "array",
-      "minItems" : 0,
+      "minItems" : 1,
       "items" : {
         "@id" : "https://repo.metadatacenter.org/template-fields/00035382-1410-4e04-8973-7456ff801dd6",
         "@type" : "https://schema.metadatacenter.org/core/TemplateField",
@@ -2812,7 +2891,8 @@
           "uri" : "https://data.bioontology.org/ontologies/DOID",
           "acronym" : "DOID",
           "name" : "Human Disease Ontology",
-          "numTerms" : 18055
+          "numTerms" : 18055,
+          "sourceSystem" : "bioportal"
         } ],
         "valueSets" : [ ],
         "classes" : [ ],
@@ -2833,6 +2913,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "Ontology Value Field",
@@ -2895,7 +3001,8 @@
           "source" : "Human Disease Ontology (DOID)",
           "acronym" : "DOID",
           "name" : "disease",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2913,6 +3020,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "Ontology Branch Value Field",
@@ -2974,19 +3107,22 @@
           "source" : "DOID",
           "label" : "eyelid disease",
           "prefLabel" : "eyelid disease",
-          "type" : "OntologyClass"
+          "type" : "OntologyClass",
+          "sourceSystem" : "bioportal"
         }, {
           "uri" : "http://purl.obolibrary.org/obo/DOID_2825",
           "source" : "DOID",
           "label" : "nose disease",
           "prefLabel" : "nose disease",
-          "type" : "OntologyClass"
+          "type" : "OntologyClass",
+          "sourceSystem" : "bioportal"
         }, {
           "uri" : "http://purl.obolibrary.org/obo/DOID_850",
           "source" : "DOID",
           "label" : "lung disease",
           "prefLabel" : "lung disease",
-          "type" : "OntologyClass"
+          "type" : "OntologyClass",
+          "sourceSystem" : "bioportal"
         } ],
         "branches" : [ ],
         "requiredValue" : false
@@ -3005,6 +3141,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "Classes Value Field",
@@ -3021,7 +3183,7 @@
       "type" : "array",
       "minItems" : 0,
       "items" : {
-        "@id" : "tmp-1680730278523-26677",
+        "@id" : "https://repo.metadatacenter.org/template-fields/tmp-1680730278523-26677",
         "@type" : "https://schema.metadatacenter.org/core/TemplateField",
         "@context" : {
           "xsd" : "http://www.w3.org/2001/XMLSchema#",
@@ -3073,7 +3235,7 @@
       }
     },
     "My Page Break" : {
-      "@id" : "tmp-1680730298918-47074",
+      "@id" : "https://repo.metadatacenter.org/template-fields/tmp-1680730298918-47074",
       "@type" : "https://schema.metadatacenter.org/core/StaticTemplateField",
       "@context" : {
         "schema" : "http://schema.org/",
@@ -3099,7 +3261,7 @@
       "$schema" : "http://json-schema.org/draft-04/schema#"
     },
     "My Section Break" : {
-      "@id" : "tmp-1680730310146-58302",
+      "@id" : "https://repo.metadatacenter.org/template-fields/tmp-1680730310146-58302",
       "@type" : "https://schema.metadatacenter.org/core/StaticTemplateField",
       "@context" : {
         "schema" : "http://schema.org/",

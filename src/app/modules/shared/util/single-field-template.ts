@@ -148,7 +148,7 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
         // Use the same model-to-component mapper as the ordinary template reader, retaining
         // the canonical source for validation and the model for instance construction.
         ModelLibraryTemplateParser.mapParsedTemplate(template, representation);
-        // An unnamed standalone field must not fall through to the synthetic SINGLE_FIELD_PROPERTY ('value').
+        // An unnamed standalone field must not fall through to the synthetic SINGLE_FIELD_PROPERTY ('__cee_single_field__').
         if (statesNoName(definitionOf(fieldJson)) && representation.children[0]) {
           representation.children[0].labelInfo.label = '';
         }

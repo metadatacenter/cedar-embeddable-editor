@@ -338,17 +338,7 @@
             "source": "CADSR-VS"
           }
         ],
-        "branches": [],
-        "actions": [
-          {
-            "to": 0,
-            "action": "move",
-            "termUri": "https://cadsr.nci.nih.gov/metadata/CADSR-VS/78d215b4d52d89ab6f485206f41d5bc1aac23770",
-            "type": "OntologyClass",
-            "sourceUri": "template",
-            "source": "CADSR-VS"
-          }
-        ]
+        "branches": []
       },
       "properties": {
         "@type": {

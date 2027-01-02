@@ -287,7 +287,7 @@ const identifiers = [
 describe.each(depths)('incoming identifiers at depth %i', (depth) => {
   describe.each(['orcid', 'controlled'])('%s', (key) => {
     it('reports general IRI structure separately from unchecked authority semantics', () => {
-      const iri = 'orcid:0000-0002-1825-0097';
+      const iri = 'https://example.org/0000-0002-1825-0097';
       const value = key === 'controlled' ? { '@id': iri, 'rdfs:label': 'Term' } : { '@id': iri };
       const fixture = nested({ kind: kind(key), name: 'f' }, value, depth);
       const driver = new CeeDriver(fixture.template, { instance: fixture.instance });

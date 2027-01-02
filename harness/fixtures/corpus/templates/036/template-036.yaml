@@ -18,19 +18,11 @@ children:
     datatype: iri
     values:
       - type: term
-        vocabulary:
-          acronym: "CADSR-VS"
-          system: "bioportal"
         termIri: "https://cadsr.nci.nih.gov/metadata/CADSR-VS/78d215b4d52d89ab6f485206f41d5bc1aac23770"
         termLabel: "Malignant Neoplasm"
-    actions:
-      - action: move
-        to: 0
-        termIri: "https://cadsr.nci.nih.gov/metadata/CADSR-VS/78d215b4d52d89ab6f485206f41d5bc1aac23770"
         vocabulary:
           acronym: "CADSR-VS"
           system: "bioportal"
-          serviceUri: "template"
     createdOn: "2024-06-26T13:29:48-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-06-26T13:29:48-07:00"

@@ -588,7 +588,7 @@
     },
     "Datetime Field 3 (datetime no timezone)": {
       "$schema": "http://json-schema.org/draft-04/schema#",
-      "@id": "tmp-1639259284568-69791929",
+      "@id": "https://repo.metadatacenter.org/template-fields/tmp-1639259284568-69791929",
       "@type": "https://schema.metadatacenter.org/core/TemplateField",
       "@context": {
         "xsd": "http://www.w3.org/2001/XMLSchema#",
