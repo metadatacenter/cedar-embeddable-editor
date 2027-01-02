@@ -1,3 +1,4 @@
+@use '@org.metadatacenter/cedar-design-tokens/spacing';
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as ui-tokens;
 .page-break-paginator-container {
   margin-top: 0;
@@ -24,14 +25,14 @@
   }
 
   ::ng-deep .mat-mdc-paginator-container {
-    min-height: 48px;
+    min-height: ui-tokens.$control-height-default + ui-tokens.$space-3;
     padding-inline: ui-tokens.$space-1;
   }
 
   ::ng-deep .mat-mdc-icon-button {
-    width: 44px;
-    height: 44px;
-    padding: 10px;
+    width: spacing.$table-row-height;
+    height: spacing.$table-row-height;
+    @include spacing.apply(padding, page-action-icon-inset);
   }
 }
 

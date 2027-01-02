@@ -4,7 +4,7 @@ A headless, generative test harness for the CEDAR Embeddable Editor's domain
 layer — template parsing, instance construction, path resolution, value writes,
 multi-instance mechanics, and the data quality report.
 
-> **Status: 7,436 tests, all passing** on Node 24.24.0 / Vitest 5.0.
+> **Status:** Headless domain suite running on Node 26.15.1 / Vitest 5.1.
 > Verified non-vacuous by mutation testing — see [Does it have teeth?](#does-it-have-teeth).
 > Four CEE defects found, all four fixed. See [What it found](#what-it-found).
 
@@ -87,7 +87,7 @@ normalizes a legacy template before validating it.
 | `stubs/angular-core.ts`            | No-op decorators, so the harness never loads Angular                           |
 | `test/coverage.spec.ts`            | Drift detection: does the generator still cover every `InputType`?             |
 | `test/roundtrip.spec.ts`           | The oracle, swept across the cross-product                                     |
-| `test/controlled-terms.spec.ts`    | All 15 constraint-kind subsets × cardinality × nesting × reload                |
+| `test/controlled-terms.spec.ts`    | All 7 constraint-kind subsets  × cardinality × nesting × reload                |
 | `test/cardinality.spec.ts`         | minItems, required values, two-level multi nesting                             |
 | `test/instance-schema-population.spec.ts` | Every value-bearing field × field cardinality × seven element placements, populated and validated against its template |
 | `test/template-consistency.spec.ts` | Raw-template contradictions, including object-shaped inherently multiple fields |
@@ -105,7 +105,7 @@ normalizes a legacy template before validating it.
 | Cardinality        | single / multi, `minItems` ∈ {0, 1, 2, 3, 5}                                                                                    |
 | Nesting            | root; one-level single/multi elements; all four outer/inner single/multi combinations through two levels                       |
 | Required           | every non-static kind, single and inside multi elements                                                                         |
-| Controlled terms   | all 15 non-empty subsets of {ontologies, classes, branches, valueSets}, plus multiplicity                                       |
+| Controlled terms   | all 7 non-empty subsets of {ontologies, classes, branches}, plus multiplicity                                                  |
 | Value constraints  | min/maxLength, default, numberType × 5, min/maxValue, decimalPlaces, unitOfMeasure, temporalType × 3, granularity × 7, timezone |
 | Choice literals    | list (single + multiple), radio, checkbox; `selectedByDefault` and its instance pre-seeding                                     |
 | Instance lifecycle | build → write → save → reload, across the controlled-term matrix                                                                |
@@ -119,15 +119,15 @@ matches real templates: `values` 601, `regex` 150, `minValue` 127, `default` 96,
 
 ## Running it
 
-The harness depends on the built model library, resolved from
-`@org.metadatacenter/cedar-model-typescript-library` on the BMIR Nexus, so no
-local build of that library is needed.
+The harness declares no separate copy of the model library; it resolves the root
+`cedar-model-typescript-library` installation (from npmjs.org), so run `npm ci` at the
+repository root first.
 
 ```bash
-cd /Users/martin/CEDAR/cedar-embeddable-editor/harness && npm install && npm test
+cd harness && npm ci && npm test
 ```
 
-Requires Node 24.24.0, the same version everything else in CEE uses — `nvm use` in
+Requires Node 26.15.1, the same version everything else in CEE uses — `nvm use` in
 the repository root picks it up. There is no longer a version to switch between:
 that was Angular 14's toolchain and the test tools disagreeing, and it ended at
 Angular 15.

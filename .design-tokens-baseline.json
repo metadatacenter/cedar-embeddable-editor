@@ -1,60 +1,11 @@
 {
   "schema": 1,
   "findings": {
-    "13ef215a3aa2b8462bd9": {
-      "file": "src/app/modules/shared/components/cedar-multi-pager/cedar-multi-pager.component.scss",
-      "rule": "geometry",
-      "property": "min-height",
-      "value": "48px",
-      "count": 1
-    },
     "155f1f73923207fc72ea": {
       "file": "src/styles-own.scss",
       "rule": "spacing",
       "property": "padding-inline",
       "value": "9px",
-      "count": 1
-    },
-    "1962c94c58b678870962": {
-      "file": "src/app/app.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "97px",
-      "count": 1
-    },
-    "1e7114893efaa42b9bdf": {
-      "file": "src/app/modules/shared/components/cedar-component-header/cedar-component-header.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "18px",
-      "count": 1
-    },
-    "32af3f7cc6a03e766a99": {
-      "file": "src/app/modules/shared/components/cedar-multi-pager/cedar-multi-pager.component.scss",
-      "rule": "spacing",
-      "property": "margin-top",
-      "value": "-48px",
-      "count": 1
-    },
-    "34150c5478de69c0f560": {
-      "file": "src/app/modules/shared/components/cedar-multi-pager/cedar-multi-pager.component.scss",
-      "rule": "spacing",
-      "property": "margin-top",
-      "value": "-40px",
-      "count": 1
-    },
-    "3e0537e535ccc68962a1": {
-      "file": "src/app/modules/shared/components/time-picker/time-picker.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "48px",
-      "count": 1
-    },
-    "44c5ec4cff9629fdd01e": {
-      "file": "src/styles-own.scss",
-      "rule": "spacing",
-      "property": "margin-top",
-      "value": "-26px",
       "count": 1
     },
     "541b6eef243bea17f765": {
@@ -64,67 +15,11 @@
       "value": "10px",
       "count": 1
     },
-    "58cd2b3f9a209eef0da8": {
-      "file": "src/app/modules/input-types/components/cedar-static-page-break/cedar-static-page-break.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "44px",
-      "count": 1
-    },
-    "59a6c8eec91858b55db5": {
-      "file": "src/app/modules/input-types/components/cedar-static-page-break/cedar-static-page-break.component.scss",
-      "rule": "geometry",
-      "property": "min-height",
-      "value": "48px",
-      "count": 1
-    },
     "5be7effa169e101bdb14": {
       "file": "src/app/modules/input-types/components/cedar-input-datetime/cedar-input-datetime.component.scss",
       "rule": "spacing",
       "property": "margin-inline",
       "value": "0 -1px",
-      "count": 1
-    },
-    "6b9a18466956dd746236": {
-      "file": "src/app/modules/input-types/components/cedar-static-page-break/cedar-static-page-break.component.scss",
-      "rule": "spacing",
-      "property": "padding",
-      "value": "10px",
-      "count": 1
-    },
-    "7797430001e9c29066ec": {
-      "file": "src/app/modules/shared/components/cedar-component-renderer/cedar-component-renderer.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "48px",
-      "count": 1
-    },
-    "7a8f88aba32d3772821f": {
-      "file": "src/app/app.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "60px",
-      "count": 2
-    },
-    "ca05b858ca9378732ce2": {
-      "file": "src/_cee-material-theme.scss",
-      "rule": "geometry",
-      "property": "chips-overrides.container-height",
-      "value": "26px",
-      "count": 1
-    },
-    "deceb0e2377937335e0d": {
-      "file": "src/_cee-material-theme.scss",
-      "rule": "geometry",
-      "property": "form-field-overrides.container-height",
-      "value": "48px",
-      "count": 1
-    },
-    "f2617f19da46b08096a3": {
-      "file": "src/app/modules/shared/components/time-picker/time-picker.component.scss",
-      "rule": "geometry",
-      "property": "min-height",
-      "value": "48px",
       "count": 1
     }
   },

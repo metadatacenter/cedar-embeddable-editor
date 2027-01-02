@@ -22,7 +22,7 @@
   <mat-form-field class="full-width" [class.cee-hidden]="showsLinkAsValue">
     <input
       spellcheck="false"
-      autocomplete="off"
+      [attr.autocomplete]="autocompleteToken"
       #valueBox
       matInput
       [errorStateMatcher]="previewErrorStateMatcher"

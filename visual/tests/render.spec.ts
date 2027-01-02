@@ -3949,7 +3949,7 @@ test.describe('date calendar selection', () => {
 
     await openCalendar(month);
     await chooseCell(page, '2030');
-    await chooseCell(page, '08/2030');
+    await chooseCell(page, 'August 2030');
 
     await expect(month).toHaveValue('08/2030');
     await expect.poll(() => storedValue(page, '_date_month')).toBe('2030-08-01');
@@ -3960,7 +3960,7 @@ test.describe('date calendar selection', () => {
     const day = page.getByRole('textbox', { name: /, select date$/ }).first();
 
     await openCalendar(day);
-    await chooseCell(page, '03/15/2026');
+    await chooseCell(page, 'March 15, 2026');
 
     await expect(day).toHaveValue('03/15/2026');
     await expect.poll(() => storedValue(page, '_day_only')).toBe('2026-03-15');

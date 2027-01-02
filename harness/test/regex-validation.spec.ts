@@ -12,7 +12,7 @@ import { buildTemplate } from '../src/generate';
 const patternField = (regex: string): FieldKind => ({
   ...FIELD_KINDS.find((kind) => kind.key === 'text')!,
   make: () => CedarBuilders.textFieldBuilder(),
-  configure: (builder) => builder.withRegex(regex),
+  configure: (builder) => (regex ? builder.withRegex(regex) : builder),
 });
 const editor = (regex: string) => {
   const kind = patternField(regex);

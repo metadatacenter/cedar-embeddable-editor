@@ -42,6 +42,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -79,7 +83,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -88,7 +94,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -97,7 +105,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -106,7 +116,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -115,7 +127,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -124,7 +138,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -133,7 +149,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -142,7 +160,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -151,7 +171,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -160,7 +182,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "Title Type" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/bb75bef2-61a2-48eb-827d-23e3f9fc6706" ]
@@ -218,6 +242,32 @@
       "type" : [ "string", "null" ],
       "format" : "uri"
     },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
+    },
     "Title Type" : {
       "@id" : "https://repo.metadatacenter.org/template-fields/7f06f16e-8155-4e62-8cee-5eb479cddf1c",
       "@type" : "https://schema.metadatacenter.org/core/TemplateField",
@@ -268,14 +318,8 @@
           "source" : "DATACITE V4.4 (DATACITE-VOCAB)",
           "acronym" : "DATACITE-VOCAB",
           "name" : "Title Type",
-          "maxDepth" : 0
-        } ],
-        "actions" : [ {
-          "termUri" : "http://purl.org/datacite/v4.4/OtherTitle",
-          "source" : "DATACITE-VOCAB",
-          "type" : "OntologyClass",
-          "action" : "delete",
-          "sourceUri" : "http://purl.org/datacite/v4.4/TitleType"
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -293,6 +337,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "Title Type",

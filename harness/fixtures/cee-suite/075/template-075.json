@@ -43,7 +43,7 @@
   },
   "type": "object",
   "@type": "https://schema.metadatacenter.org/core/Template",
-  "title": "Human cognitive neuroscience data (v1) template schema",
+  "title": "Human Cognitive Neuroscience Data (v1) template schema",
   "$schema": "http://json-schema.org/draft-04/schema#",
   "@context": {
     "pav": "http://purl.org/pav/",
@@ -213,7 +213,10 @@
       ],
       "properties": {
         "@id": {
-          "type": [ "string", "null" ],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "@type": {
@@ -330,7 +333,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -640,8 +646,7 @@
           "items": {
             "@id": "https://repo.metadatacenter.org/template-fields/6d46f9a3-7961-4867-a9fe-a35469990db0",
             "_ui": {
-              "inputType": "textfield",
-              "valueRecommendationEnabled": true
+              "inputType": "textfield"
             },
             "type": "object",
             "@type": "https://schema.metadatacenter.org/core/TemplateField",
@@ -823,7 +828,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -1282,7 +1290,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -1386,7 +1397,6 @@
                 "skos:prefLabel": "ORCID of data manager",
                 "oslc:modifiedBy": "https://metadatacenter.org/users/25812a28-7019-4f23-8a16-23bf249e4f66",
                 "_valueConstraints": {
-                  "defaultValue": "",
                   "requiredValue": false
                 },
                 "pav:lastUpdatedOn": "2024-01-22T04:07:55-08:00",
@@ -2214,7 +2224,10 @@
       ],
       "properties": {
         "@id": {
-          "type": [ "string", "null" ],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "@type": {
@@ -2876,7 +2889,10 @@
       ],
       "properties": {
         "@id": {
-          "type": [ "string", "null" ],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "@type": {
@@ -2978,7 +2994,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -3825,7 +3844,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -5083,7 +5105,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {
@@ -6178,7 +6203,10 @@
       ],
       "properties": {
         "@id": {
-          "type": [ "string", "null" ],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "uri"
         },
         "@type": {
@@ -6277,7 +6305,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "Name": {
@@ -6415,7 +6446,7 @@
               },
               "type": "object",
               "@type": "https://schema.metadatacenter.org/core/TemplateField",
-              "title": "Untitled field schema",
+              "title": "Identifier field schema",
               "$schema": "http://json-schema.org/draft-04/schema#",
               "@context": {
                 "pav": "http://purl.org/pav/",
@@ -6613,7 +6644,10 @@
           ],
           "properties": {
             "@id": {
-              "type": [ "string", "null" ],
+              "type": [
+                "string",
+                "null"
+              ],
               "format": "uri"
             },
             "@type": {

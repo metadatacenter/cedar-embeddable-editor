@@ -380,7 +380,7 @@ const PINNED: ConstraintReference = { ...LATEST, version: { id: 'doid-v1' } };
 const MISSING_PIN: ConstraintReference = { ...LATEST, version: { id: 'doid-v0' } };
 const OTHER_AUTHORITY: ConstraintReference = { ...LATEST, sourceSystem: 'ols' };
 const EPA_SET: ConstraintReference = {
-  type: 'valueSet',
+  type: 'branch',
   sourceSystem: 'epa',
   sourceAcronym: 'EPA-PFAS',
   termBaseIri: 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477',
@@ -392,7 +392,7 @@ function described(ref: ConstraintReference, version: string, link: string): Res
   return { constraint: { ...normalized, version: { id: version } }, links: { landingPage: link } };
 }
 
-/** The usual catalog: DOID at doid-v1 for latest and the pin, and one EPA value set. */
+/** The usual catalog: DOID at doid-v1 for latest and the pin, and one EPA branch. */
 function seed(server: FakeServer): void {
   server.sources.set('DOID', token('s1', 1));
   server.sources.set('EPA-PFAS', token('s1', 2));

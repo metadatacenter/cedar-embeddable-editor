@@ -1,4 +1,4 @@
-import { JsonSourcePolicy } from 'cedar-model-typescript-library';
+import { JsonSourcePolicy, ModelDrafts } from 'cedar-model-typescript-library';
 import { componentsAlong } from '../../util/component-location';
 import { describeValidationProblem } from '../../validation/validation-message';
 import {
@@ -230,6 +230,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
   private readonly configuration: WrapperConfigCoordinator;
   private lastPublishedState = '';
   private serializedCache: SerializedMetadataCache | null = null;
+  private hostInstanceName: string | null = null;
   artifactRevision = 0;
 
   // Constructor-assigned, so no `= null` placeholder: unlike the editor's, which
@@ -394,7 +395,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       root,
       () => this.handlerContext.dataContext.instanceFullData?.dataContainer ?? null,
       () => {
-        context.invalidateDerivedViews();
+        context.countInstanceChange();
         this.lastPublishedState = this.validationStateKey();
       },
     );
@@ -455,6 +456,34 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     this.installArtifactState();
   }
 
+  /**
+   * Host-owned instance name (`schema:name`), kept in sync for exports and filenames without
+   * triggering a synthetic `metadataChange` loop back to the host that assigned it.
+   */
+  get instanceName(): string | null {
+    return this.hostInstanceName;
+  }
+
+  @Input() set instanceName(value: string | null) {
+    if (value !== null && typeof value !== 'string') {
+      this.messageHandlerService.error('"instanceName" ignored because it must be a string or null.');
+      return;
+    }
+    const trimmed = value === null ? '' : value.trim();
+    this.hostInstanceName = trimmed.length > 0 ? trimmed : null;
+    this.applyHostInstanceName();
+  }
+
+  private applyHostInstanceName(): void {
+    const instance = this.handlerContext.dataContext.instanceFullData;
+    if (!instance || this.hostInstanceName === null || instance.schema_name === this.hostInstanceName) {
+      return;
+    }
+    ModelDrafts.assign(instance, { schema_name: this.hostInstanceName });
+    this.handlerContext.dataContext.countInstanceChange();
+    this.lastPublishedState = this.validationStateKey();
+  }
+
   private installArtifactState(): void {
     const state = this.artifacts.state;
     this.resourceDescriptions?.cancelPending();
@@ -479,6 +508,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
     });
     this.artifactRevision = state.revision;
     this.doInitialize();
+    this.applyHostInstanceName();
     this.lastPublishedState = this.validationStateKey();
   }
 

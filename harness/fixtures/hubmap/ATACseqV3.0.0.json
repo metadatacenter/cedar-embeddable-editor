@@ -134,6 +134,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -171,7 +175,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -180,7 +186,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -189,7 +197,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -198,7 +208,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -207,7 +219,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -216,7 +230,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -225,7 +241,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -234,7 +252,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -243,7 +263,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -252,7 +274,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "parent_sample_id" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/eb023621-6861-47e1-aeb0-2802139e9734" ]
@@ -447,6 +471,32 @@
     "oslc:modifiedBy" : {
       "type" : [ "string", "null" ],
       "format" : "uri"
+    },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
     },
     "parent_sample_id" : {
       "@id" : "https://repo.metadatacenter.org/template-fields/3cd0be1e-4770-4fa1-8976-12eb3934916d",
@@ -655,6 +705,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "preparation_protocol_doi",
@@ -720,7 +796,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Dataset type",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "defaultValue" : {
           "termUri" : "https://purl.humanatlas.io/vocab/hravs#HRAVS_0000309",
@@ -742,6 +819,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "dataset_type",
@@ -807,7 +910,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Analyte class",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -825,6 +929,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "analyte_class",
@@ -971,7 +1101,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Acquisition instrument vendor",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -989,6 +1120,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "acquisition_instrument_vendor",
@@ -1054,7 +1211,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Acquisition instrument model",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -1072,6 +1230,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "acquisition_instrument_model",
@@ -1213,7 +1397,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Source storage duration unit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -1231,6 +1416,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "source_storage_duration_unit",
@@ -1372,7 +1583,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Time since acquisition instrument calibration unit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1390,6 +1602,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "time_since_acquisition_instrument_calibration_unit",
@@ -1693,7 +1931,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Barcode read",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -1711,6 +1950,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "barcode_read",
@@ -1946,7 +2211,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "UMI read",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -1964,6 +2230,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "umi_read",
@@ -2115,7 +2407,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Assay input entity",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -2133,6 +2426,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "assay_input_entity",
@@ -2497,7 +2816,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Library input amount unit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2515,6 +2835,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "library_input_amount_unit",
@@ -2655,7 +3001,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Library output amount unit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2673,6 +3020,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "library_output_amount_unit",
@@ -2813,7 +3186,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Library concentration unit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -2831,6 +3205,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "library_concentration_unit",
@@ -2896,7 +3296,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Library layout",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -2914,6 +3315,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "library_layout",
@@ -3054,7 +3481,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Library preparation kit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -3072,6 +3500,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "library_preparation_kit",
@@ -3137,7 +3591,8 @@
           "source" : "Human Reference Atlas Value Set (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Sample indexing kit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -3155,6 +3610,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "sample_indexing_kit",
@@ -3449,7 +3930,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Sequencing reagent kit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -3467,6 +3949,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "sequencing_reagent_kit",
@@ -3606,7 +4114,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Transposition reagent kit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -3624,6 +4133,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "transposition_reagent_kit",
@@ -3689,7 +4224,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Transposition method",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : true
       },
@@ -3707,6 +4243,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "transposition_method",
@@ -3920,7 +4482,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Preparation instrument vendor",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -3938,6 +4501,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "preparation_instrument_vendor",
@@ -4003,7 +4592,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Preparation instrument model",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -4021,6 +4611,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "preparation_instrument_model",
@@ -4086,7 +4702,8 @@
           "source" : "undefined (HRAVS)",
           "acronym" : "HRAVS",
           "name" : "Preparation instrument kit",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -4104,6 +4721,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "preparation_instrument_kit",

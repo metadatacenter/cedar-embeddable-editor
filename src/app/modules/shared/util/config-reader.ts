@@ -1,3 +1,5 @@
+import type { NormalizedInputPurposeRule } from '../a11y/input-purpose';
+
 /**
  * Typed accessors for host-supplied configuration.
  *
@@ -19,6 +21,8 @@ export const CEE_CONFIG_KEY = {
   trustTemplateRichText: 'trustTemplateRichText',
   showDownloadMenu: 'showDownloadMenu',
   showExpandCollapseAll: 'showExpandCollapseAll',
+  inputPurposes: 'inputPurposes',
+  inputPurpose: 'inputPurpose',
   terminologyBaseUrl: 'terminologyBaseUrl',
   bridgeBaseUrl: 'bridgeBaseUrl',
   defaultLanguage: 'defaultLanguage',
@@ -32,6 +36,19 @@ export function configFlag(config: CeeConfig, key: string, current: boolean): bo
 
 export function configText(config: CeeConfig, key: string, current: string): string {
   return config != null && Object.hasOwn(config, key) ? String(config[key]) : current;
+}
+
+export function configInputPurposes(config: CeeConfig, key: string): readonly NormalizedInputPurposeRule[] {
+  if (config == null || !Object.hasOwn(config, key)) {
+    return [];
+  }
+  const value = config[key];
+  return Array.isArray(value) ? (value as readonly NormalizedInputPurposeRule[]) : [];
+}
+
+export function configInputPurpose(config: CeeConfig, key: string): string | null {
+  const value = configText(config, key, '');
+  return value === '' ? null : value;
 }
 
 /**

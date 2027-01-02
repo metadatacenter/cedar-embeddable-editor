@@ -8,7 +8,6 @@
  *   ontologies  — uri, acronym, name, numTerms
  *   classes     — uri, source, label, prefLabel, type
  *   branches    — uri, source, acronym, name, maxDepth
- *   valueSets   — uri, vsCollection, name, numTerms
  *
  * CEE flattens all four into `ControlledInfo` and — critically — uses their
  * mere presence to *override* the declared input type:
@@ -26,12 +25,11 @@ import {
   ControlledTermBranchBuilder,
   ControlledTermClassBuilder,
   ControlledTermOntologyBuilder,
-  ControlledTermValueSetBuilder,
   Iri,
 } from 'cedar-model-typescript-library';
 
-/** The four constraint kinds, as CEE names them on `ControlledInfo`. */
-export const CONSTRAINT_KINDS = ['ontologies', 'classes', 'branches', 'valueSets'] as const;
+/** The three constraint kinds, as CEE names them on `ControlledInfo`. */
+export const CONSTRAINT_KINDS = ['ontologies', 'classes', 'branches'] as const;
 export type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
 
 /**
@@ -71,15 +69,6 @@ export const addConstraint = (builder: any, kind: ConstraintKind, index = 0): an
           .withUri(new Iri(`http://purl.org/branch/B${index}`))
           .build(),
       );
-    case 'valueSets':
-      return builder.addValueSet(
-        new ControlledTermValueSetBuilder()
-          .withName(`Value Set ${index}`)
-          .withNumTerms(50 + index)
-          .withVsCollection(`VSC${index}`)
-          .withUri(new Iri(`https://purl.humanatlas.io/vocab/vs#VS_${index}`))
-          .build(),
-      );
   }
 };
 
@@ -91,7 +80,7 @@ export interface ConstraintCombination {
 }
 
 /**
- * Every non-empty subset of the four constraint kinds — 15 combinations.
+ * Every non-empty subset of the three constraint kinds — 7 combinations.
  *
  * Enumerated by bitmask rather than hand-listed so it stays exhaustive if a
  * fifth constraint kind is ever added to CONSTRAINT_KINDS.
@@ -121,11 +110,10 @@ export const MULTIPLICITY_COMBINATIONS: ConstraintCombination[] = [
   { label: 'ontologies×3', kinds: ['ontologies'], counts: { ontologies: 3 } },
   { label: 'classes×3', kinds: ['classes'], counts: { classes: 3 } },
   { label: 'branches×2', kinds: ['branches'], counts: { branches: 2 } },
-  { label: 'valueSets×2', kinds: ['valueSets'], counts: { valueSets: 2 } },
   {
     label: 'all4×2',
     kinds: [...CONSTRAINT_KINDS],
-    counts: { ontologies: 2, classes: 2, branches: 2, valueSets: 2 },
+    counts: { ontologies: 2, classes: 2, branches: 2 },
   },
 ];
 

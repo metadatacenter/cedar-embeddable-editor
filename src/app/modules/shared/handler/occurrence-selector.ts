@@ -18,10 +18,8 @@ import { MultiInstanceObjectHandler } from './multi-instance-object.handler';
  *   report had to walk the instance itself to answer "is any occurrence of this
  *   required field filled in".
  *
- * Making the choice a parameter is what fixes that. The walk is now pure in the
- * ordinary sense — same inputs, same node — and "read the cursor" becomes one
- * named, obvious thing a caller opts into rather than the only behaviour
- * available.
+ * The choice is therefore a parameter. The walk is pure: same inputs, same node. A caller that wants
+ * the cursor says so.
  *
  * Returning `null` means there is no such occurrence, and resolution stops.
  */
@@ -43,26 +41,6 @@ export class OccurrenceSelectors {
         return null;
       }
       return info.currentIndex;
-    };
-  }
-
-  /**
-   * Specific occurrences, outermost first.
-   *
-   * One index per multi ancestor along the path, in the order they are
-   * descended through — which is the only sensible shape for this, because an
-   * inner element's occurrences live *inside* an outer element's chosen
-   * occurrence. "Which occurrence" is not one number when there is nesting.
-   *
-   * A selector is single-use: it consumes its indices as the walk descends. Build
-   * a fresh one per resolution.
-   */
-  static at(indices: ReadonlyArray<number>): OccurrenceSelector {
-    let consumed = 0;
-    return (): number | null => {
-      const index = indices[consumed];
-      consumed += 1;
-      return index === undefined ? null : index;
     };
   }
 }

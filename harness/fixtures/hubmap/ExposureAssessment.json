@@ -24,7 +24,8 @@
     },
     "oslc:modifiedBy" : {
       "@type" : "@id"
-    }
+    },
+    "_annotations" : "@nest"
   },
   "type" : "object",
   "title" : "Environmental Exposure Assessment template schema",
@@ -132,6 +133,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -169,7 +174,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -178,7 +185,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -187,7 +196,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -196,7 +207,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -205,7 +218,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -214,7 +229,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -223,7 +240,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -232,7 +251,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -241,7 +262,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -250,7 +273,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "study_design" : {
           "enum" : [ "https://schema.metadatacenter.org/properties/d2a4dbe4-14bd-43cd-86c5-cf6bb8d26933" ]
@@ -392,6 +417,32 @@
       "type" : [ "string", "null" ],
       "format" : "uri"
     },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
+    },
     "6ae3b93e-fcf4-4389-a3ff-58da7ffe769b" : {
       "@id" : "https://repo.metadatacenter.org/template-fields/07b2eae2-11db-49b7-8197-64d635754708",
       "@type" : "https://schema.metadatacenter.org/core/StaticTemplateField",
@@ -529,7 +580,8 @@
           "source" : "undefined (HHEARVS)",
           "acronym" : "HHEARVS",
           "name" : "Study Design Classification",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -547,6 +599,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_design",
@@ -610,7 +688,8 @@
           "source" : "undefined (NCIT)",
           "acronym" : "NCIT",
           "name" : "Country",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -628,6 +707,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_country",
@@ -691,7 +796,8 @@
           "source" : "undefined (HHEARVS)",
           "acronym" : "HHEARVS",
           "name" : "Study State",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -709,6 +815,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_state_or_province",
@@ -761,11 +893,11 @@
       "title" : "study_start_year field schema",
       "description" : "study_start_year field schema generated by the CEDAR Artifact Library",
       "_ui" : {
-        "inputType" : "temporal",
-        "temporalGranularity" : "year"
+        "inputType" : "temporal"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:date",
+        "temporalGranularity" : "year",
         "requiredValue" : false
       },
       "properties" : {
@@ -835,11 +967,11 @@
       "title" : "study_end_year field schema",
       "description" : "study_end_year field schema generated by the CEDAR Artifact Library",
       "_ui" : {
-        "inputType" : "temporal",
-        "temporalGranularity" : "year"
+        "inputType" : "temporal"
       },
       "_valueConstraints" : {
         "temporalType" : "xsd:date",
+        "temporalGranularity" : "year",
         "requiredValue" : false
       },
       "properties" : {
@@ -920,7 +1052,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Study Population Sampling Design",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -938,6 +1071,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_sampling_method",
@@ -1059,7 +1218,8 @@
           "source" : "undefined (HHEARVS)",
           "acronym" : "HHEARVS",
           "name" : "Study Life Stages",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1077,6 +1237,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_life_stage",
@@ -1140,7 +1326,8 @@
           "source" : "undefined (SDOHO)",
           "acronym" : "SDOHO",
           "name" : "Biological_Sex",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1158,6 +1345,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "biological_sex",
@@ -1221,7 +1434,8 @@
           "source" : "undefined (SDOHO)",
           "acronym" : "SDOHO",
           "name" : "Gender_Identity",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1239,6 +1453,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "gender_identity",
@@ -1302,7 +1542,8 @@
           "source" : "undefined (SDOHO)",
           "acronym" : "SDOHO",
           "name" : "Ethnicity",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1320,6 +1561,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "ethnicity",
@@ -1383,7 +1650,8 @@
           "source" : "undefined (SDOHO)",
           "acronym" : "SDOHO",
           "name" : "Race",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1401,6 +1669,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "race",
@@ -1464,7 +1758,8 @@
           "source" : "SNOMED CT (SNOMEDCT)",
           "acronym" : "SNOMEDCT",
           "name" : "Occupation",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1482,6 +1777,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "occupation",
@@ -1603,7 +1924,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Environmental Stressor",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1621,6 +1943,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "exposure_stressor",
@@ -1684,7 +2032,8 @@
           "source" : "Exposure Value Set (EVS)",
           "acronym" : "EVS",
           "name" : "Exposure Assessment Method",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1702,6 +2051,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "environmental_measurement",
@@ -1765,7 +2140,8 @@
           "source" : "undefined (HHEARVS)",
           "acronym" : "HHEARVS",
           "name" : "Study Environmental Exposures Assessed",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1783,6 +2159,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "study_environmental_exposures_assessed",
@@ -1846,7 +2248,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Exposure Route",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -1864,6 +2267,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "exposure_route",
@@ -2064,7 +2493,8 @@
           "source" : "Exposure Value Set (EVS)",
           "acronym" : "EVS",
           "name" : "Survey Assessment Method",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2082,6 +2512,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "survey_type",
@@ -2285,7 +2741,8 @@
           "source" : "Exposure Value Set (EVS)",
           "acronym" : "EVS",
           "name" : "Sampled Environmental Media",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2303,6 +2760,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "sampled_media",
@@ -2366,7 +2849,8 @@
           "source" : "Exposure Value Set (EVS)",
           "acronym" : "EVS",
           "name" : "Type of Water Sampled",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2384,6 +2868,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "water_type",
@@ -2447,7 +2957,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Air Sampling Location",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2465,6 +2976,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "air_sampling_location",
@@ -2528,7 +3065,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Type of Dermal Sample",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2546,6 +3084,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "skin_sampling_method",
@@ -2749,7 +3313,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Sampled Biological Media",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2767,6 +3332,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "biological_media",
@@ -2970,7 +3561,8 @@
           "source" : "undefined (EVS)",
           "acronym" : "EVS",
           "name" : "Exposure Model",
-          "maxDepth" : 0
+          "maxDepth" : 0,
+          "sourceSystem" : "bioportal"
         } ],
         "requiredValue" : false
       },
@@ -2988,6 +3580,32 @@
         },
         "skos:notation" : {
           "type" : [ "string", "null" ]
+        },
+        "sourceSystem" : {
+          "type" : "string",
+          "minLength" : 1
+        },
+        "sourceIri" : {
+          "type" : "string",
+          "format" : "uri",
+          "minLength" : 1
+        },
+        "version" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "effectiveDate" : {
+              "type" : "string"
+            },
+            "declaredVersion" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id" ],
+          "additionalProperties" : false
         }
       },
       "schema:name" : "exposure_model",

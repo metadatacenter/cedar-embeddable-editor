@@ -21,7 +21,7 @@ env:
 
 jobs:
   rdf:
-    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@5dc7c6fb49917711966008b7356f1fa74b8816bb
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@adcc94e69db542ddcc48635bd5ebb9e9be3130de
 
   prepare:
     # arm64 Linux, because the visual suite runs inside Playwright's own container
@@ -63,13 +63,13 @@ jobs:
       # ^24.15.0 || >=26", so this is where it moved, as the previous note said it
       # would have to.
       #
-      # 24, not 22, of the two the range allows: 24 is the active LTS and 22 is in
-      # maintenance, so this is the version with the longer life rather than the
-      # smaller number. 26 does not exist yet.
-      - name: Use Node.js 24
+      # 26 is the newest line the range allows. It has been the active LTS since
+      # October 2026, while 24 and 22 are in maintenance, so it is the version with
+      # the longest life.
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -136,10 +136,10 @@ jobs:
         with:
           path: cedar-embeddable-editor
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -210,10 +210,10 @@ jobs:
           name: cee-production-dist
           path: cedar-embeddable-editor/dist
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             cedar-embeddable-editor/package-lock.json
@@ -274,10 +274,10 @@ jobs:
       - name: Check out CEE
         uses: actions/checkout@v7
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
 
       - name: Collect all four shard reports
         uses: actions/download-artifact@v8
@@ -301,10 +301,10 @@ jobs:
           ref: develop
           path: cedar-component-demo
 
-      - name: Use Node 24
+      - name: Use Node 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: cedar-component-demo/*/package-lock.json
 
@@ -345,12 +345,12 @@ jobs:
   performance:
     name: Standalone performance
     needs: prepare
-    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@e4e1aff83d10f2b5c8672e6bf0edb3689439892a
+    uses: metadatacenter/cedar-development/.github/workflows/frontend-performance-paired.yml@adcc94e69db542ddcc48635bd5ebb9e9be3130de
     with:
       component: cee
       baseline-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
       candidate-artifact: cee-npm-package
-      harness-ref: e4e1aff83d10f2b5c8672e6bf0edb3689439892a
+      harness-ref: adcc94e69db542ddcc48635bd5ebb9e9be3130de
 
   # Every merge to develop reaches the Nexus dev channel. Until this existed CEE was
   # published only by a release train, so between releases its dev channel stood
@@ -376,10 +376,10 @@ jobs:
         with:
           path: cedar-embeddable-editor
 
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.1
 
       - name: Restore the staged npm package
         uses: actions/download-artifact@v8

@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { FIELD_KINDS } from '../src/axes';
 import { buildTemplate } from '../src/generate';
 import { CeeDriver } from '../src/driver';
+import { at } from '../src/nodes';
 import {
   containerValue,
   heldValue,
@@ -81,10 +82,8 @@ describe('problem locations', () => {
     });
 
     expect(located(driver)).toEqual([{ code: 'email', path: ['_outer', '_inner', '_email'], occurrences: [1, 2] }]);
-    // The location is the one CEE's own cursor-free walk resolves.
-    expect(heldValue(driver.handlerContext.getDataObjectNodeAt(['_outer', '_inner', '_email'], [1, 2]))).toBe(
-      BAD_EMAIL,
-    );
+    // The location identifies the entry that holds the value.
+    expect(heldValue(at(driver.fullData, '_outer', 1, '_inner', 2, '_email'))).toBe(BAD_EMAIL);
   });
 
   it('locates an entry of a repeating field, inside and outside a repeating element', () => {

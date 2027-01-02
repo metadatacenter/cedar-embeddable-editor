@@ -29,12 +29,10 @@ describe('termAcronymOf', () => {
     expect(termAcronymOf(controlled, 'http://purl.obolibrary.org/obo/DOID_2841')).toBe('DOID');
   });
 
-  it('names none when the sources span several ontologies or add a value set', () => {
+  it('names none when the sources span several ontologies', () => {
     const several = constraints({ ontologies: [{ acronym: 'NCIT' }, { acronym: 'DOID' }] });
-    const withValueSet = constraints({ ontologies: [{ acronym: 'NCIT' }], valueSets: [{ vsCollection: 'CADSR-VS' }] });
     const none = constraints({ ontologies: [{ uri: 'https://data.bioontology.org/ontologies/X' }] });
     expect(termAcronymOf(several, HRAVS_TERM)).toBeNull();
-    expect(termAcronymOf(withValueSet, HRAVS_TERM)).toBeNull();
     expect(termAcronymOf(none, HRAVS_TERM)).toBeNull();
   });
 

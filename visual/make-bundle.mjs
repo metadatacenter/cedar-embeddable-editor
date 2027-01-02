@@ -76,7 +76,22 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
     const { minify } = await import('terser');
     const { code } = await minify(Buffer.concat(parts).toString('utf8'), {
       ecma: 2022,
-      compress: { defaults: false, join_vars: true, reduce_vars: true, collapse_vars: true, unused: true },
+      compress: {
+        defaults: false,
+        passes: 2,
+        join_vars: true,
+        reduce_vars: true,
+        collapse_vars: true,
+        unused: true,
+        booleans: true,
+        conditionals: true,
+        comparisons: true,
+        evaluate: true,
+        dead_code: true,
+        if_return: true,
+        properties: true,
+        hoist_props: true,
+      },
       mangle: true,
       format: { ascii_only: true, comments: 'some' },
     });

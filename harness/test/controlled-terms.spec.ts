@@ -2,7 +2,7 @@
  * Controlled-term constraints: the widest value space in the model.
  *
  * Exhaustive over the 15 non-empty subsets of {ontologies, classes, branches,
- * valueSets}, plus a multiplicity pass, plus the cardinality and nesting axes
+ * branches}, plus a multiplicity pass, plus the cardinality and nesting axes
  * that interact with them.
  *
  * Nothing in CEE's existing suite touches `ControlledInfo` at all, and the
@@ -73,7 +73,7 @@ describe('constraint-kind combinations', () => {
 
 describe('controlled terms across cardinality and nesting', () => {
   const combos = CONSTRAINT_COMBINATIONS.filter((c) =>
-    ['ontologies', 'classes', 'branches', 'valueSets', 'ontologies+classes+branches+valueSets'].includes(c.label),
+    ['ontologies', 'classes', 'branches', 'ontologies+classes+branches+valueSets'].includes(c.label),
   );
 
   const positions = [

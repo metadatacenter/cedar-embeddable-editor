@@ -19,10 +19,10 @@ children:
       - "Alt label 1"
       - "Alt label 2"
     datatype: xsd:decimal
+    unit: "um."
     minValue: 32
     maxValue: 1024
     decimalPlaces: 3
-    unit: "um."
     createdOn: "2024-03-06T17:49:03-08:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-06T17:49:03-08:00"

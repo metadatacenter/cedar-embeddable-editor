@@ -49,15 +49,11 @@
     "GazCoverage": "GAZ branches follow subclasses only. Geographic containment is excluded.",
     "HhearCoverage": "HHEARVS coverage is partial. Some institutions and parent links are missing.",
     "Searching": "Searching…",
-    "SAVE": "SAVE",
     "Infinite": "Infinite",
     "ExpandAll": "Expand All",
     "CollapseAll": "Collapse All",
-    "Copy": "Copy",
     "Page": "Page",
     "PageOf": "Page {{number}} of {{count}}",
-    "Name": "name",
-    "Value": "value",
     "AttributeName": "Attribute Name",
     "AttributeValue": "Attribute Value",
     "True": "True",
@@ -70,7 +66,6 @@
     "SelectYearFor": "{{label}}, select year",
     "SelectYearAndMonthFor": "{{label}}, select year and month",
     "SelectDateFor": "{{label}}, select date",
-    "CedarLogo": "Cedar Logo",
     "DecimalSeconds": "decimal seconds",
     "Filter": "Start typing to filter",
     "VocabularyHint": "Vocabulary: {{vocabulary}}",
@@ -89,12 +84,6 @@
     "Hour": "Hour",
     "Minute": "Minute",
     "Second": "Second",
-    "IncrementHour": "Increment hour",
-    "DecrementHour": "Decrement hour",
-    "IncrementMinute": "Increment minute",
-    "DecrementMinute": "Decrement minute",
-    "IncrementSecond": "Increment second",
-    "DecrementSecond": "Decrement second",
     "ToggleMeridian": "Switch between AM and PM",
     "Download": "Download",
     "TemplateVersion": "Template version {{version}}",
@@ -126,12 +115,6 @@
     "NoTermsAvailable": "No terms available"
   },
   "Extra": {
-    "SampleTemplate": {
-      "Title": "Sample templates",
-      "Select": "Select template",
-      "Find": "Find template...",
-      "FindNoMatch": "No matching templates found"
-    },
     "JsonLD": {
       "Instance": "Instance - JSON-LD"
     },
@@ -278,7 +261,6 @@
     "DecimalPlaces": "{{decimalPlace}} decimal places",
     "TemporalTimeFormat": "{{inputTimeFormat}} clock",
     "TemporalZoneOptional": "time zone optional",
-    "PermittedValues": "values",
     "Keyword": {
       "Min": "min",
       "Max": "max",

@@ -11,19 +11,6 @@ export function pathKey(path: readonly string[]): string {
   return JSON.stringify(path);
 }
 
-/** True when `scopePath` is the same path as `targetPath` or an ancestor prefix of it. */
-export function isScopeAncestorOrSelf(scopePath: readonly string[], targetPath: readonly string[]): boolean {
-  if (scopePath.length > targetPath.length) {
-    return false;
-  }
-  for (let i = 0; i < scopePath.length; i++) {
-    if (scopePath[i] !== targetPath[i]) {
-      return false;
-    }
-  }
-  return true;
-}
-
 /**
  * Return the problems in `report` whose path matches `path` in O(1) after indexing `report` once.
  */

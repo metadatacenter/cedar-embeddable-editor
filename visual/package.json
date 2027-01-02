@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Visual regression baseline for the CEDAR Embeddable Editor web component",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "bundle": "node make-bundle.mjs",
@@ -24,11 +24,11 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "cedar-model-typescript-library": "1.0.42"
+    "cedar-model-typescript-library": "1.0.43"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.13.0",
-    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "esbuild": "^0.28.2",
     "terser": "5.51.4"
   }

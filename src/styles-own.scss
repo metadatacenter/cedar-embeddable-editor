@@ -160,7 +160,7 @@
   justify-content: right;
   align-items: center;
   margin-right: tokens.$space-2;
-  margin-top: -26px;
+  margin-top: -(spacing.$occurrence-row-overlap);
   margin-bottom: -(tokens.$space-1);
 }
 
@@ -462,6 +462,19 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
   @include controls.focus-ring(var(--cedar-control-focus, var(--cedar-color-primary, #{tokens.$color-primary})));
 }
 
+/**
+ * An open calendar in a window too short for it, such as one zoomed to 400%.
+ *
+ * Material gives the calendar a fixed height and the overlay does not scroll, so its later weeks lay
+ * below the window with no way to them. It scrolls within the window there instead.
+ */
+@media (max-height: #{patterns.$short-viewport-height}) {
+  .mat-datepicker-content {
+    @include patterns.viewport-fit($size: popover, $axis: block);
+    overflow: auto;
+  }
+}
+
 // Shared editable choice typography; read-only and disabled states keep their own treatment.
 :host :where(.mat-mdc-checkbox:not(:has(input:disabled))) .mdc-label,
 :host :where(.mat-mdc-radio-button:not(:has(input:disabled))) .mdc-label,
@@ -490,7 +503,7 @@ app-cedar-component-renderer:has(> mat-accordion) + app-cedar-component-renderer
    */
   .mat-mdc-radio-button .mdc-radio,
   .mat-mdc-checkbox .mdc-checkbox {
-    @include spacing.apply(padding, compact);
+    padding: tokens.$space-0-5;
   }
 
   /*
@@ -641,7 +654,7 @@ textarea.cee-line-value {
 :host .mat-mdc-option {
   @include controls.choice-row;
   height: auto;
-  @include spacing.apply(padding-block, compact);
+  padding-block: tokens.$space-0-5;
   padding-inline: tokens.$space-3;
   box-sizing: border-box;
   line-height: var(

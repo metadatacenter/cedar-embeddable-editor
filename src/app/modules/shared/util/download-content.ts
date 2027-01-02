@@ -31,7 +31,7 @@ const asJson = (value: unknown): string => JsonSourcePolicy.stringify(value ?? n
  * The bytes of one download.
  *
  * The instance is written by the model library rather than taken from CEE's
- * working tree. The panel this replaces once printed `instanceExtractData`
+ * working tree. The panel this replaces once printed that tree
  * straight out, which is a *model*, so what a developer saw was `_values` and
  * `_iris` — CEE's internals offered as their metadata.
  *

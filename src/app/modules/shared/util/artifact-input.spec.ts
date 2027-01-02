@@ -267,6 +267,7 @@ describe('host transactions under unexpected dependency failures', () => {
         {
           type: 'text-field',
           key: 'code',
+          configuration: { propertyIri: 'https://example.org/code' },
           name: 'Specimen code',
           modelVersion: '1.7.0',
           constraint: {

@@ -86,13 +86,7 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
       parseJsonField(templateJsonOf(flatField(false))),
       parseYamlField(templateYamlOf(flatField(false))),
     ]) {
-      expect(Object.keys(fc.controlledInfo).sort()).toEqual([
-        'actions',
-        'branches',
-        'classes',
-        'ontologies',
-        'valueSets',
-      ]);
+      expect(Object.keys(fc.controlledInfo).sort()).toEqual(['branches', 'classes', 'ontologies']);
       expect(fc.controlledInfo.branches).toHaveLength(1);
       expect(fc.controlledInfo.branches[0]).not.toHaveProperty('operator');
       expect(fc.controlledInfo.ontologies).toMatchObject([{ acronym: 'DOID' }]);
@@ -101,12 +95,16 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
 
   it('keeps a flat field’s includeInactive and its branch operator', () => {
     const field = flatField(true, 'descendant-leaf');
-    for (const fc of [parseJsonField(templateJsonOf(field)), parseYamlField(templateYamlOf(field))]) {
+    for (const [fc, system] of [
+      [parseJsonField(templateJsonOf(field)), {}],
+      [parseYamlField(templateYamlOf(field)), { sourceSystem: 'bioportal' }],
+    ] as const) {
       expect(fc.controlledInfo.includeInactive).toBe(true);
       expect(fc.controlledInfo.branches).toEqual([
         {
           source: 'Cell Ontology',
           acronym: 'CL',
+          ...system,
           name: 'epithelial cell',
           uri: 'http://purl.obolibrary.org/obo/CL_0000066',
           maxDepth: 0,
@@ -123,7 +121,7 @@ describe('ModelLibraryTemplateParser reads a controlled field’s inactive-term 
     expect(fc.controlledInfo.values).toEqual(COMPOSED_VALUES);
     expect(fc.controlledInfo.exclude).toEqual(COMPOSED_EXCLUDE);
     expect(fc.controlledInfo.includeInactive).toBe(true);
-    for (const kind of ['ontologies', 'valueSets', 'classes', 'branches', 'actions'] as const) {
+    for (const kind of ['ontologies', 'classes', 'branches'] as const) {
       expect(fc.controlledInfo[kind]).toEqual([]);
     }
   });

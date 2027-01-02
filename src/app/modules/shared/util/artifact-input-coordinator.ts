@@ -177,7 +177,7 @@ export class ArtifactInputCoordinator {
   private contextOnly(instance: TemplateInstance | null, instanceSupplied: boolean): ArtifactEditorState {
     const dataContext = new DataContext();
     dataContext.instanceFullData = instance;
-    dataContext.invalidateDerivedViews();
+    dataContext.countInstanceChange();
     const handlerContext = new HandlerContext(dataContext, this.messages);
     handlerContext.instanceSupplied = instanceSupplied;
     return {

@@ -2,7 +2,7 @@
   <mat-form-field class="full-width">
     <input
       spellcheck="false"
-      autocomplete="off"
+      [attr.autocomplete]="autocompleteToken"
       #valueBox
       matInput
       [errorStateMatcher]="previewErrorStateMatcher"

@@ -49,15 +49,11 @@
     "GazCoverage": "A GAZ ágai csak az alosztályokat követik, a földrajzi elhelyezkedést nem.",
     "HhearCoverage": "A HHEARVS lefedettsége részleges. Egyes intézmények és szülőkapcsolatok hiányoznak.",
     "Searching": "Keresés…",
-    "SAVE": "MENTÉS",
     "Infinite": "Végtelen",
     "ExpandAll": "Mindet kinyit",
     "CollapseAll": "Mindet bezár",
-    "Copy": "Másolás",
     "Page": "Oldal",
     "PageOf": "Oldal: {{number}} / {{count}}",
-    "Name": "név",
-    "Value": "érték",
     "AttributeName": "Attribútumnév",
     "AttributeValue": "Attribútumérték",
     "True": "Igaz",
@@ -70,7 +66,6 @@
     "SelectYearFor": "{{label}}, év kiválasztása",
     "SelectYearAndMonthFor": "{{label}}, év és hónap kiválasztása",
     "SelectDateFor": "{{label}}, dátum kiválasztása",
-    "CedarLogo": "CEDAR logó",
     "DecimalSeconds": "törtmásodpercek",
     "Filter": "Kezdjen el írni a szűréshez",
     "VocabularyHint": "Szótár: {{vocabulary}}",
@@ -89,12 +84,6 @@
     "Hour": "Óra",
     "Minute": "Perc",
     "Second": "Másodperc",
-    "IncrementHour": "Óra növelése",
-    "DecrementHour": "Óra csökkentése",
-    "IncrementMinute": "Perc növelése",
-    "DecrementMinute": "Perc csökkentése",
-    "IncrementSecond": "Másodperc növelése",
-    "DecrementSecond": "Másodperc csökkentése",
     "ToggleMeridian": "Váltás AM és PM között",
     "Download": "Letöltés",
     "TemplateVersion": "Verzió {{version}}",
@@ -126,12 +115,6 @@
     "NoTermsAvailable": "Nincs elérhető fogalom"
   },
   "Extra": {
-    "SampleTemplate": {
-      "Title": "Mintasablonok",
-      "Select": "Válasszon sablont",
-      "Find": "Sablon keresése...",
-      "FindNoMatch": "Nincs egyező sablon"
-    },
     "JsonLD": {
       "Instance": "Példány - JSON-LD"
     },
@@ -278,7 +261,6 @@
     "DecimalPlaces": "{{decimalPlace}} tizedesjegy",
     "TemporalTimeFormat": "{{inputTimeFormat}} órakijelzés",
     "TemporalZoneOptional": "időzóna megadása opcionális",
-    "PermittedValues": "értékek",
     "Keyword": {
       "Min": "min.",
       "Max": "max.",

@@ -5,7 +5,6 @@ import {
   ControlledTermClassBuilder,
   ControlledTermField,
   ControlledTermOntologyBuilder,
-  ControlledTermValueSetBuilder,
   ControlledTermVersion,
   Iri,
 } from 'cedar-model-typescript-library';
@@ -78,16 +77,6 @@ function fieldOfEveryKind(pin: ConstraintVersion | null): ControlledTermField {
         .withVersion(version)
         .build(),
     )
-    .addValueSet(
-      new ControlledTermValueSetBuilder()
-        .withVsCollection('SET')
-        .withName('value set')
-        .withUri(new Iri('https://example.org/term/set'))
-        .withSourceSystem(SOURCE_SYSTEM)
-        .withIri(sourceIri)
-        .withVersion(version)
-        .build(),
-    )
     .build();
 }
 
@@ -97,7 +86,6 @@ function expectedReferences(version: ConstraintVersion | null): ConstraintRefere
     { type: 'ontology', sourceAcronym: 'ONT', ...source },
     { type: 'class', sourceAcronym: 'CLS', ...source, termIri: 'https://example.org/term/class' },
     { type: 'branch', sourceAcronym: 'BRA', ...source, termBaseIri: 'https://example.org/term/branch' },
-    { type: 'valueSet', sourceAcronym: 'SET', ...source, termBaseIri: 'https://example.org/term/set' },
   ]);
 }
 
@@ -107,10 +95,21 @@ const byType = (references: (ConstraintReference | null)[]): ConstraintReference
     .filter((reference): reference is ConstraintReference => reference !== null)
     .sort((a, b) => a.type.localeCompare(b.type));
 
-/** The entries as the YAML states them, which use the reference's own keys beside descriptive ones. */
+/** Map the YAML spelling of a choice and its release to the terminology API's JSON keys. */
+type YamlEntry = {
+  vocabulary: { version?: ConstraintVersion; acronym: string; iri?: string; system: string };
+} & ({ type: 'term'; termIri: string } | { type: 'branch'; termBaseIri: string } | { type: 'ontology' });
 const yamlEntries = (field: ControlledTermField): ConstraintReference[] => {
-  const template = templateYamlOf(field) as unknown as { children: { values: ConstraintReference[] }[] };
-  return template.children[0].values;
+  const template = templateYamlOf(field) as unknown as { children: { values: YamlEntry[] }[] };
+  return template.children[0].values.map(({ vocabulary, ...entry }): ConstraintReference => {
+    const source = {
+      sourceAcronym: vocabulary.acronym,
+      sourceIri: vocabulary.iri,
+      sourceSystem: vocabulary.system,
+      ...(vocabulary.version ? { version: vocabulary.version } : {}),
+    };
+    return entry.type === 'term' ? { ...entry, type: 'class', ...source } : { ...entry, ...source };
+  });
 };
 
 describe.each([
@@ -127,9 +126,9 @@ describe.each([
     }
   });
 
-  it('are the identifying keys of the YAML entries', () => {
+  it('preserve the identifiers and release from YAML entries', () => {
     const entries = yamlEntries(field);
-    expect(entries).toHaveLength(4);
+    expect(entries).toHaveLength(3);
     const reduced = byType(entries.map(normalizeConstraintReference));
     expect(reduced).toEqual(expectedReferences(pin));
 

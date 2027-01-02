@@ -8,6 +8,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UserPreferencesService } from '../../service/user-preferences.service';
 import { ActiveComponentRegistryService } from '../../service/active-component-registry.service';
 import { CedarComponent } from '../component/cedar-component.model';
+import type { FieldComponent } from '../component/field-component.model';
 import { MultiFieldComponent } from '../field/multi-field-component.model';
 import { BasicInfo } from '../info/basic-info.model';
 import { InputType } from '../input-type.model';
@@ -112,6 +113,21 @@ export abstract class CedarUIDirective implements OnInit, OnDestroy {
     return this.optionLanguage === null ? null : this.uiLanguage;
   }
 
+  /**
+   * The HTML `autocomplete` attribute for editable inputs in this widget.
+   *
+   * Defaults to `'off'` so browsers never offer cross-form typed history over generic metadata or
+   * fields about other people. Only an explicit host/author declaration for the current user's own
+   * personal information (matching path, active occurrences and input type) leaves `'off'`.
+   */
+  get autocompleteToken(): string {
+    if (this.readOnlyMode || !this.component || !('basicInfo' in this.component)) {
+      return 'off';
+    }
+    const handlerContext = (this as { handlerContext?: HandlerContext }).handlerContext;
+    return this.userPreferencesService.resolveAutocomplete(this.component as FieldComponent, handlerContext);
+  }
+
   /** The language CEE's own text is in, or null where it cannot be told. */
   private get uiLanguage(): string | null {
     return this.translate === null || this.globalSettings === null
@@ -173,6 +189,9 @@ export abstract class CedarUIDirective implements OnInit, OnDestroy {
       this.readOnlyMode = mode;
       this.onReadOnlyModeChange(mode);
     });
+    this.userPreferencesService.inputPurposesChanged$
+      ?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cdr.markForCheck());
     const handlerContext = (this as { handlerContext?: HandlerContext }).handlerContext;
     if (handlerContext?.subscribeScope && this.component) {
       const unsubscribe = handlerContext.subscribeScope(this.component.path, () => this.cdr.markForCheck());

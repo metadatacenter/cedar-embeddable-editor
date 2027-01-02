@@ -30,7 +30,7 @@ mat-paginator {
 .mat-mdc-paginator ::ng-deep .mat-mdc-icon-button.mat-mdc-button-base {
   width: spacing.$occurrence-action-size;
   height: spacing.$occurrence-action-size;
-  @include spacing.apply(padding, occurrence-action-inset);
+  padding: tokens.$space-1-5;
 }
 
 /*
@@ -58,7 +58,7 @@ mat-paginator {
   width: spacing.$occurrence-action-size;
   height: spacing.$occurrence-action-size;
   box-sizing: border-box;
-  @include spacing.apply(padding, occurrence-action-inset);
+  padding: tokens.$space-1-5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,8 +87,8 @@ mat-paginator {
   justify-content: right;
   align-items: center;
   @include spacing.apply(margin-right, editable-occurrence-alignment);
-  min-height: 48px;
-  margin-top: -48px;
+  min-height: spacing.$element-heading-height;
+  margin-top: -(spacing.$element-heading-height);
   margin-bottom: 0;
 }
 
@@ -101,7 +101,7 @@ mat-paginator {
 :host-context(.cee-read-only) .aligned-up {
   @include spacing.apply(margin-right, read-only-occurrence-alignment);
   min-height: 0;
-  margin-top: -40px;
+  margin-top: -(spacing.$header-action-slot);
   margin-bottom: tokens.$space-4;
 }
 

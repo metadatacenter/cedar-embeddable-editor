@@ -94,6 +94,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -131,7 +135,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -140,7 +146,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -149,7 +157,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -158,7 +168,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -167,7 +179,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -176,7 +190,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -185,7 +201,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -194,7 +212,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -203,7 +223,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -212,7 +234,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "File Name" : {
           "enum" : [ "https://w3id.org/radx/radmo/fileName" ]
@@ -347,6 +371,32 @@
     "oslc:modifiedBy" : {
       "type" : [ "string", "null" ],
       "format" : "uri"
+    },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
     },
     "File Name" : {
       "@id" : "https://repo.metadatacenter.org/template-fields/5ceebe68-3a3f-466a-844d-e91451aaad11",
@@ -997,9 +1047,10 @@
         },
         "_valueConstraints" : {
           "ontologies" : [ {
-            "uri" : "https://data.bioontology.org/ontologies/MESH",
+            "uri" : "https://bioportal.bioontology.org/ontologies/MESH",
             "acronym" : "MESH",
-            "name" : "MESH"
+            "name" : "MESH",
+            "sourceSystem" : "bioportal"
           } ],
           "valueSets" : [ ],
           "classes" : [ ],
@@ -1020,6 +1071,32 @@
           },
           "skos:notation" : {
             "type" : [ "string", "null" ]
+          },
+          "sourceSystem" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "sourceIri" : {
+            "type" : "string",
+            "format" : "uri",
+            "minLength" : 1
+          },
+          "version" : {
+            "type" : "object",
+            "properties" : {
+              "id" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "effectiveDate" : {
+                "type" : "string"
+              },
+              "declaredVersion" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "id" ],
+            "additionalProperties" : false
           }
         },
         "schema:name" : "Subjects",
@@ -1248,6 +1325,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Creator Type" : {
                 "enum" : [ "https://w3id.org/radx/radmo/creatorType" ]
               },
@@ -1296,6 +1377,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Creator Type" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/acbe89b2-09ca-4644-9744-5182890181ad",
@@ -1347,7 +1454,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "defaultValue" : {
                 "termUri" : "https://w3id.org/gdmt/Person",
@@ -1369,6 +1477,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Creator Type",
@@ -1948,7 +2082,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -1966,6 +2101,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Creator Role",
@@ -2050,6 +2211,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Related Resource Identifier" : {
                 "enum" : [ "https://w3id.org/radx/radmo/relatedResourceIdentifier" ]
               },
@@ -2086,6 +2251,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Related Resource Identifier" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/d220917e-433f-47aa-92a6-b00fd1c8fd2a",
@@ -2210,7 +2401,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -2228,6 +2420,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Related Resource Identifier Type",
@@ -2365,7 +2583,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -2383,6 +2602,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Related Resource Type Category",
@@ -2548,6 +2793,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Contributor Type" : {
                 "enum" : [ "https://w3id.org/radx/radmo/contributorType" ]
               },
@@ -2596,6 +2845,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Contributor Type" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/f26bfc52-00d9-4b66-bf3a-7e969e7de628",
@@ -2647,7 +2922,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "defaultValue" : {
                 "termUri" : "https://w3id.org/gdmt/Person",
@@ -2669,6 +2945,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Contributor Type",
@@ -3248,7 +3550,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -3266,6 +3569,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Contributor Role",
@@ -3344,6 +3673,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "License Name" : {
                 "enum" : [ "https://w3id.org/radx/radmo/licenseName" ]
               },
@@ -3371,6 +3704,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "License Name" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/fb665d39-2e6d-46f3-ad44-7145d69690fd",
@@ -3422,7 +3781,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -3440,6 +3800,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "License Name",
@@ -3591,6 +3977,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Event Type" : {
                 "enum" : [ "https://w3id.org/radx/radmo/eventType" ]
               },
@@ -3618,6 +4008,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Event Type" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/c05ebeee-ccdc-411b-9dfd-2bbaae61d79b",
@@ -3669,7 +4085,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -3687,6 +4104,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Event Type",
@@ -3740,11 +4183,11 @@
             "title" : "Date field schema",
             "description" : "Date field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -3846,6 +4289,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "PHS Identifier" : {
                 "enum" : [ "https://w3id.org/radx/radmo/parentStudyPhsIdentifier" ]
               },
@@ -3882,6 +4329,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "PHS Identifier" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/b0ce9cd4-1917-4f90-ac40-dd6c557ed603",
@@ -4141,11 +4614,11 @@
             "title" : "Study Start Date field schema",
             "description" : "Study Start Date field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -4216,11 +4689,11 @@
             "title" : "Study End Date field schema",
             "description" : "Study End Date field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -4322,6 +4795,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Award Title" : {
                 "enum" : [ "https://w3id.org/radx/radmo/awardTitle" ]
               },
@@ -4358,6 +4835,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Award Title" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/42fd2988-7327-4e41-8bd4-de5945738832",
@@ -4490,6 +4993,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Award Page URL",
@@ -4807,6 +5336,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Distribution Publisher" : {
                 "enum" : [ "https://w3id.org/radx/radmo/distributionPublisher" ]
               },
@@ -4864,6 +5397,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Distribution Publisher" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/d333d974-44db-42f0-86cf-2185410193f7",
@@ -4988,7 +5547,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -5006,6 +5566,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Distribution Publisher Identifier",
@@ -5143,7 +5729,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -5161,6 +5748,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Distribution Identifier Type",
@@ -5298,7 +5911,8 @@
                 "source" : "https://bioportal.bioontology.org/ontologies/GDMT",
                 "acronym" : "GDMT",
                 "name" : "GDMT",
-                "maxDepth" : 2147483647
+                "maxDepth" : 2147483647,
+                "sourceSystem" : "bioportal"
               } ],
               "requiredValue" : false
             },
@@ -5316,6 +5930,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Distribution Media Type",
@@ -5661,11 +6301,11 @@
             "title" : "Data File Publication Date field schema",
             "description" : "Data File Publication Date field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -5836,6 +6476,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Data Characteristics Table in HTML" : {
               "enum" : [ "https://w3id.org/radx/radmo/dataCharacteristicsTableInHtml" ]
             },
@@ -5869,6 +6513,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Data Characteristics Table in HTML" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/03896b0a-aef6-4580-b4c0-f2abbd66b742",
@@ -6222,6 +6892,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Data Source Name" : {
                 "enum" : [ "https://w3id.org/radx/radmo/dataSourceName" ]
               },
@@ -6249,6 +6923,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Data Source Name" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/c5a8955e-9b59-4aa1-b31d-0f55aa906d6d",
@@ -6464,6 +7164,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Data Stream Name" : {
                 "enum" : [ "https://w3id.org/radx/radmo/dataStreamName" ]
               },
@@ -6497,6 +7201,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Data Stream Name" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/cd443432-069e-4261-8c0c-38fdadd7296d",
@@ -6862,6 +7592,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Process Name" : {
                 "enum" : [ "https://w3id.org/radx/radmo/creationProcessName" ]
               },
@@ -6895,6 +7629,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Process Name" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/1a293313-c1da-4d00-b048-d18dde280449",
@@ -7256,6 +8016,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Temporal Extent Minimum Value" : {
                 "enum" : [ "https://w3id.org/radx/radmo/temporalExtentMinimumValue" ]
               },
@@ -7289,6 +8053,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Temporal Extent Minimum Value" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/ddf3cffe-4dbd-4784-8651-19409da131fd",
@@ -7329,11 +8119,11 @@
             "title" : "Temporal Extent Minimum Value field schema",
             "description" : "Temporal Extent Minimum Value field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -7404,11 +8194,11 @@
             "title" : "Temporal Extent Maximum Value field schema",
             "description" : "Temporal Extent Maximum Value field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "temporal",
-              "temporalGranularity" : "day"
+              "inputType" : "temporal"
             },
             "_valueConstraints" : {
               "temporalType" : "xsd:date",
+              "temporalGranularity" : "day",
               "requiredValue" : false
             },
             "properties" : {
@@ -7652,6 +8442,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Bounding Boxes" : {
                 "enum" : [ "https://w3id.org/radx/radmo/boundingBoxDescriptor" ]
               },
@@ -7682,6 +8476,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Bounding Boxes" : {
             "type" : "array",
@@ -7736,6 +8556,10 @@
                 "@context" : {
                   "type" : "object",
                   "properties" : {
+                    "_annotations" : {
+                      "type" : "string",
+                      "enum" : [ "@nest" ]
+                    },
                     "Maximum Latitude" : {
                       "enum" : [ "https://w3id.org/radx/radmo/maxLatitude" ]
                     },
@@ -7769,6 +8593,32 @@
                     },
                     "uniqueItems" : true
                   } ]
+                },
+                "_annotations" : {
+                  "type" : "object",
+                  "patternProperties" : {
+                    "^.+$" : {
+                      "oneOf" : [ {
+                        "type" : "object",
+                        "properties" : {
+                          "@id" : {
+                            "type" : "string",
+                            "format" : "uri"
+                          }
+                        },
+                        "additionalProperties" : false
+                      }, {
+                        "type" : "object",
+                        "properties" : {
+                          "@value" : {
+                            "type" : [ "string", "number", "boolean", "null" ]
+                          }
+                        },
+                        "additionalProperties" : false
+                      } ]
+                    }
+                  },
+                  "additionalProperties" : false
                 },
                 "Maximum Latitude" : {
                   "@id" : "https://repo.metadatacenter.org/template-fields/f7aecb34-2968-45e5-a938-be018524c92a",
@@ -8128,6 +8978,10 @@
                 "@context" : {
                   "type" : "object",
                   "properties" : {
+                    "_annotations" : {
+                      "type" : "string",
+                      "enum" : [ "@nest" ]
+                    },
                     "Point Number" : {
                       "enum" : [ "https://w3id.org/radx/radmo/pointNumber" ]
                     },
@@ -8158,6 +9012,32 @@
                     },
                     "uniqueItems" : true
                   } ]
+                },
+                "_annotations" : {
+                  "type" : "object",
+                  "patternProperties" : {
+                    "^.+$" : {
+                      "oneOf" : [ {
+                        "type" : "object",
+                        "properties" : {
+                          "@id" : {
+                            "type" : "string",
+                            "format" : "uri"
+                          }
+                        },
+                        "additionalProperties" : false
+                      }, {
+                        "type" : "object",
+                        "properties" : {
+                          "@value" : {
+                            "type" : [ "string", "number", "boolean", "null" ]
+                          }
+                        },
+                        "additionalProperties" : false
+                      } ]
+                    }
+                  },
+                  "additionalProperties" : false
                 },
                 "Point Number" : {
                   "@id" : "https://repo.metadatacenter.org/template-fields/ed3d6e63-df16-4f37-8a65-1ca88d1b7bd2",
@@ -8443,6 +9323,10 @@
                 "@context" : {
                   "type" : "object",
                   "properties" : {
+                    "_annotations" : {
+                      "type" : "string",
+                      "enum" : [ "@nest" ]
+                    },
                     "Geopolitical region" : {
                       "enum" : [ "https://w3id.org/radx/radmo/geographicalPlaceName" ]
                     }
@@ -8467,6 +9351,32 @@
                     },
                     "uniqueItems" : true
                   } ]
+                },
+                "_annotations" : {
+                  "type" : "object",
+                  "patternProperties" : {
+                    "^.+$" : {
+                      "oneOf" : [ {
+                        "type" : "object",
+                        "properties" : {
+                          "@id" : {
+                            "type" : "string",
+                            "format" : "uri"
+                          }
+                        },
+                        "additionalProperties" : false
+                      }, {
+                        "type" : "object",
+                        "properties" : {
+                          "@value" : {
+                            "type" : [ "string", "number", "boolean", "null" ]
+                          }
+                        },
+                        "additionalProperties" : false
+                      } ]
+                    }
+                  },
+                  "additionalProperties" : false
                 },
                 "Geopolitical region" : {
                   "type" : "array",
@@ -8628,6 +9538,10 @@
           "@context" : {
             "type" : "object",
             "properties" : {
+              "_annotations" : {
+                "type" : "string",
+                "enum" : [ "@nest" ]
+              },
               "Vertical Extent Minimum Value" : {
                 "enum" : [ "https://w3id.org/radx/radmo/minElevation" ]
               },
@@ -8661,6 +9575,32 @@
               },
               "uniqueItems" : true
             } ]
+          },
+          "_annotations" : {
+            "type" : "object",
+            "patternProperties" : {
+              "^.+$" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "properties" : {
+                    "@id" : {
+                      "type" : "string",
+                      "format" : "uri"
+                    }
+                  },
+                  "additionalProperties" : false
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "@value" : {
+                      "type" : [ "string", "number", "boolean", "null" ]
+                    }
+                  },
+                  "additionalProperties" : false
+                } ]
+              }
+            },
+            "additionalProperties" : false
           },
           "Vertical Extent Minimum Value" : {
             "@id" : "https://repo.metadatacenter.org/template-fields/b82da3d3-fa07-48d0-8407-b3b679fdd4e3",
@@ -8941,6 +9881,32 @@
               },
               "skos:notation" : {
                 "type" : [ "string", "null" ]
+              },
+              "sourceSystem" : {
+                "type" : "string",
+                "minLength" : 1
+              },
+              "sourceIri" : {
+                "type" : "string",
+                "format" : "uri",
+                "minLength" : 1
+              },
+              "version" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "effectiveDate" : {
+                    "type" : "string"
+                  },
+                  "declaredVersion" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "id" ],
+                "additionalProperties" : false
               }
             },
             "schema:name" : "Vertical Extent Datum IRI",
@@ -9016,6 +9982,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "Additional Commentary" : {
               "enum" : [ "https://w3id.org/radx/radmo/auxiliaryMetadataCommentary" ]
             }
@@ -9043,6 +10013,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "Data File Descriptive Key-Value Pairs" : {
           "type" : "array",
@@ -9216,7 +10212,7 @@
   "oslc:modifiedBy" : null,
   "pav:version" : "0.0.2",
   "bibo:status" : "bibo:published",
-  "pav:previousVersion" : "0.0.1",
+  "pav:previousVersion" : "https://repo.metadatacenter.org/templates/3f0e4b2a-9c1d-4e5f-8a7b-6c5d4e3f2a10",
   "schema:schemaVersion" : "1.6.0",
   "schema:identifier" : "e0ef7a86-8a58-485b-ab7f-3e4fffcba6f1",
   "$schema" : "http://json-schema.org/draft-04/schema#"

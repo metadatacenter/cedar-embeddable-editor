@@ -32,6 +32,7 @@ import inputTypesTemplate from '../../../../../../visual/fixtures/01-input-types
 import nestedTemplate from '../../../../../../visual/fixtures/03-nested-multi.json';
 import choicesFixture from '../../../../../../visual/fixtures/02-choices.json';
 import { InstanceSerializer } from '../../util/instance-serializer';
+import { downloadContentFor, downloadFilenameFor } from '../../util/download-content';
 import { FieldComponent } from '../../models/component/field-component.model';
 import { CedarInputSelectComponent } from '../../../input-types/components/cedar-input-select/cedar-input-select.component';
 import { ComponentDataService } from '../../service/component-data.service';
@@ -438,7 +439,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(toYamlSpy).toHaveBeenCalledTimes(2);
 
     // Explicit view invalidation (such as save ID/provenance minting) invalidates cached serialization.
-    component.dataContext.invalidateDerivedViews();
+    component.dataContext.countInstanceChange();
     const callsAfterEdit = toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length;
     void component.currentMetadata;
     expect(toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length).toBe(callsAfterEdit + 1);
@@ -475,6 +476,58 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(JsonSourcePolicy.stringify(component.dataQualityReport)).toBe(report);
     expect(changes.map((change) => change.value)).toEqual(['edited', 'edited again']);
     expect(component.currentMetadata).toEqual({});
+  });
+
+  it('keeps host-owned instanceName in sync across exports and filenames without synthetic change events', async () => {
+    const { component, mocks } = make();
+    const metadataChanges: CeeChangeDetail[] = [];
+    mocks.host.addEventListener('metadataChange', (event) =>
+      metadataChanges.push((event as CustomEvent<CeeChangeDetail>).detail),
+    );
+
+    component.ngOnInit();
+    component.templateObject = validTemplate;
+    component.instanceName = '  Renamed Sample Metadata  ';
+
+    expect(component.instanceName).toBe('Renamed Sample Metadata');
+    expect((component.currentMetadata as CeeJsonObject)['schema:name']).toBe('Renamed Sample Metadata');
+    expect(component.currentMetadataYaml).toContain('Renamed Sample Metadata');
+    expect(downloadFilenameFor('instance', component.handlerContext.dataContext)).toBe(
+      'Renamed-Sample-Metadata-instance.json',
+    );
+    const downloadedJson = JSON.parse(await downloadContentFor('instance', component.handlerContext.dataContext));
+    expect(downloadedJson['schema:name']).toBe('Renamed Sample Metadata');
+    expect(metadataChanges).toEqual([]);
+
+    // Clearing or setting whitespace does not blank a loaded instance's schema:name.
+    component.instanceName = '   ';
+    expect(component.instanceName).toBeNull();
+    expect((component.currentMetadata as CeeJsonObject)['schema:name']).toBe('Renamed Sample Metadata');
+
+    // Subsequent edits still publish metadataChange carrying the synced title.
+    const field = component.dataContext.templateRepresentation?.children.find(
+      (child): child is FieldComponent => 'basicInfo' in child,
+    ) as FieldComponent;
+    component.handlerContext.changeValue(field, 'hello');
+    expect(metadataChanges).toHaveLength(1);
+    expect(metadataChanges[0].title).toBe('Renamed Sample Metadata');
+    component.ngOnDestroy();
+  });
+
+  it('applies instanceName assigned before the artifact loads and rejects non-string values', () => {
+    const { component } = make();
+    component.ngOnInit();
+    component.instanceName = 123 as unknown as string;
+    expect(component.instanceName).toBeNull();
+
+    component.instanceName = 'Early Host Title';
+    component.templateObject = validTemplate;
+
+    expect((component.currentMetadata as CeeJsonObject)['schema:name']).toBe('Early Host Title');
+    expect(downloadFilenameFor('instance', component.handlerContext.dataContext)).toBe(
+      'Early-Host-Title-instance.json',
+    );
+    component.ngOnDestroy();
   });
 });
 

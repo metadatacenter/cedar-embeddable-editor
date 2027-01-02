@@ -390,13 +390,17 @@ text below the player; it is not automatically a caption track or audio descript
 rich-text sanitizer excludes audio, video and iframe elements. A host enabling
 `trustTemplateRichText` accepts responsibility for reviewing the additional markup and media.
 
-CEE currently has **no input-purpose configuration**. Text, email and phone controls use
-`autocomplete="off"`; labels and field types do not declare whether an input asks for the current
-user's personal details. Consequently, forms collecting information covered by WCAG 1.3.5 cannot
-claim that criterion through CEE's current contract. Forms about specimens or other people are
-outside that criterion's personal-information scope. Do not enable autofill indiscriminately or
-infer personal purpose from a label: an explicit author/host declaration and scoped autocomplete
-tokens are needed. See
+Text, email, phone, link and numeric controls default to `autocomplete="off"` so generic
+metadata and fields about other people never surface unrelated browser history. When a form or
+standalone field collects the current user's own personal information covered by WCAG 1.3.5, declare
+it explicitly through `config.inputPurposes` on `<cedar-embeddable-editor>` or
+`config.inputPurpose` on `<cedar-embeddable-field>` using validated HTML / WCAG 2.2 Section 7
+autocomplete tokens (for example `'given-name'`, `'work email'`, or `'section-submitter tel'`).
+For fields inside a repeating element or repeating field, pass explicit `occurrences` indices (such
+as `[0]`) so personal autofill applies only to the declared occurrence and never leaks into entries
+about other people. Read-only forms, incompatible input types, and undeclared or invalid tokens
+keep `autocomplete="off"`. Do not enable autofill indiscriminately or infer personal purpose from a
+label. See
 [Identify Input Purpose](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html).
 
 The host also owns document language, page title, navigation and real authentication. Verify native
@@ -418,7 +422,7 @@ npm run build:production
 npm run test:visual:prebuilt
 ```
 
-Use Node 24.24.0, which `.nvmrc`, `package.json` and CI all specify. The build and
+Use Node 26.15.1, which `.nvmrc`, `package.json` and CI all specify. The build and
 tests use that same version, so the distribution is produced by the toolchain
 that exercises it.
 
@@ -502,7 +506,7 @@ The visual suite installs nothing here. It runs inside Playwright's own containe
 which carries the browsers it drives, and installs its dependencies there against a
 named volume — so it needs Docker running and no `playwright install` of its own.
 
-The CEE uses Angular 22.3 and Node 24.24.0. `.nvmrc`, the package `engines` field and
+The CEE uses Angular 22.3 and Node 26.15.1. `.nvmrc`, the package `engines` field and
 CI specify the Node version.
 
 The application bundle and the visual fixture generator each install the model

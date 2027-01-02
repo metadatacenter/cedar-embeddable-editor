@@ -49,6 +49,7 @@ children:
         configuration:
           required: true
           propertyIri: "https://schema.metadatacenter.org/properties/95fb84a4-78bc-4922-9fa5-485ec44638af"
+          minItems: 1
     configuration:
       propertyIri: "https://schema.metadatacenter.org/properties/a61ce8cd-37e7-4a0f-9035-5cd0e5f6756c"
   - key: "catalogTitleRT"
@@ -144,11 +145,12 @@ children:
     datatype: iri
     values:
       - type: branch
-        sourceAcronym: "FDC-GDMT"
-        sourceName: "Ontology for Generic Dataset Metadata Template (FDC-GDMT)"
         termBaseIri: "http://vocab.fairdatacollective.org/gdmt/LicenseIdentifier"
         termBaseLabel: "License Identifier"
-        termMaxDepth: 0
+        vocabulary:
+          acronym: "FDC-GDMT"
+          system: "bioportal"
+          name: "Ontology for Generic Dataset Metadata Template (FDC-GDMT)"
     createdOn: "2022-06-19T21:59:19-07:00"
     createdBy: "https://metadatacenter.org/users/ffbb4dc6-7829-4a3c-8708-a2e4c386997b"
     modifiedOn: "2022-06-19T21:59:19-07:00"

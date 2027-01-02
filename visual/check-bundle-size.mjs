@@ -48,9 +48,25 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // indicators, CEF inline problems, accessibility & i18n fixes) take the standalone bundle to
 // 2,432,562 raw bytes and the host-font bundle to 2,310,167 raw bytes; raise both raw ceilings and
 // Angular's initial budget by 16,000 bytes.
+// 2026-12-30: explicit WCAG 1.3.5 input-purpose configuration (token grammar validation, input-type
+// compatibility, and occurrence-scoped autocomplete resolution for CEE and CEF) takes the standalone
+// bundle to 2,440,422 raw bytes and the host-font bundle to 2,318,035 raw bytes; raise both raw
+// ceilings and Angular's initial budget by 8,000 bytes.
+// 2026-12-31: the model library refuses the YAML documents, self-referring value constraints and malformed
+// languages that the Java library refuses, and says where each one is. A build on both versions of the
+// library puts all the growth there, with nothing duplicated. CI measured the standalone file at 2,446,138
+// raw bytes and 660,029 compressed (+4,282 and +1,396). The host-font file measures 568,012 compressed
+// (+1,442). Both gzip ceilings rise by 8,000 bytes. The raw ceilings and Angular's budget stay fixed.
+// The model library at e1394358 refuses a repeated constraint entry and labels that are not text, reads
+// attribute-value groups from their own YAML key and compares value constraint ids as URIs. A local build on
+// it measures the standalone file at 2,447,817 raw bytes (+1,679), which leaves 183 free. No ceiling moves.
+// 2027-01-01: the model library refuses a prefixed name as the IRI of a property, a term or a class, and the
+// editor holds such a name back so the form still opens. The two add about 3,460 raw bytes. Packaging now lets
+// terser replace a local object's constant properties with variables (`hoist_props`), which removes 5,900. A
+// local build measures the standalone file at 2,445,382 and the host-font file at 2,322,995. No ceiling moves.
 const LIMITS = {
-  standalone: { raw: 2_440_000, gzip: 660_000 },
-  hostFonts: { raw: 2_320_000, gzip: 568_000 },
+  standalone: { raw: 2_448_000, gzip: 668_000 },
+  hostFonts: { raw: 2_328_000, gzip: 576_000 },
 };
 
 const die = (message) => {

@@ -40,7 +40,7 @@ describe('the injected event handler', () => {
     ]);
   });
 
-  it('passes the object through for the object-carrying variants', () => {
+  it('passes the object of an error through', () => {
     silence();
     const seen: Array<[string, unknown]> = [];
     const service = new MessageHandlerService();
@@ -50,13 +50,9 @@ describe('the injected event handler', () => {
     });
 
     const payload = { why: 'diagnostics' };
-    service.traceObject('with an object', payload);
     service.errorObject('failed', payload);
 
-    expect(seen).toEqual([
-      ['with an object', payload],
-      ['failed', payload],
-    ]);
+    expect(seen).toEqual([['failed', payload]]);
   });
 
   it('emits ready once for the element, however many render paths complete', () => {
@@ -150,7 +146,6 @@ describe('the injected event handler', () => {
     expect(() => {
       service.trace('t');
       service.error('e');
-      service.traceObject('t', {});
       service.errorObject('e', {});
       service.ready();
     }).not.toThrow();

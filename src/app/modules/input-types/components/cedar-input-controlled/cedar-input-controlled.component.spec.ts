@@ -323,7 +323,7 @@ describe('CedarInputControlledComponent', () => {
     component.component = {
       basicInfo: { inputType: InputType.controlled },
       valueInfo: { requiredValue: false },
-      controlledInfo: { ontologies: [], valueSets: [], classes: [], branches: [] },
+      controlledInfo: { ontologies: [], classes: [], branches: [] },
       path: ['term'],
     } as never;
     const written: { iri: string | null; label: string | null }[] = [];

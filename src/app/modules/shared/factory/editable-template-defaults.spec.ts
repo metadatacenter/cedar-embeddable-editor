@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { CedarBuilders, CedarWriters, JsonNode, Template, YamlSourcePolicy } from 'cedar-model-typescript-library';
+import {
+  BioportalTermType,
+  CedarBuilders,
+  CedarWriters,
+  ControlledTermBranchBuilder,
+  ControlledTermClassBuilder,
+  ControlledTermDefaultValueBuilder,
+  Iri,
+  JsonNode,
+  ModelCopies,
+  Template,
+  YamlSourcePolicy,
+} from 'cedar-model-typescript-library';
+import { FieldComponent } from '../models/component/field-component.model';
+import { MultiElementComponent } from '../models/element/multi-element-component.model';
+import { SingleElementComponent } from '../models/element/single-element-component.model';
+import { StaticFieldComponent } from '../models/static/static-field-component.model';
 import { CedarTemplate } from '../models/template/cedar-template.model';
 import { HandlerContext } from '../util/handler-context';
 import { selectTemplateParser } from './select-template-parser';
@@ -20,11 +36,14 @@ const builders = {
 function holding(kind: keyof typeof builders): Template {
   const field = builders[kind]().withSchemaName('Colour').withSchemaDescription('Colour').build();
   const element = CedarBuilders.templateElementBuilder().withSchemaName('Part').withSchemaDescription('Part').build();
-  const part = element.withChild(field, field.createDeploymentBuilder('Colour').build());
+  const part = element.withChild(
+    field,
+    field.createDeploymentBuilder('Colour').withIri('https://example.org/Colour').build(),
+  );
   const template = CedarBuilders.templateBuilder().withSchemaName('Study').withSchemaDescription('Study').build();
   return template
-    .withChild(field, field.createDeploymentBuilder('Colour').build())
-    .withChild(part, part.createDeploymentBuilder('Part').build());
+    .withChild(field, field.createDeploymentBuilder('Colour').withIri('https://example.org/Colour').build())
+    .withChild(part, part.createDeploymentBuilder('Part').withIri('https://example.org/Part').build());
 }
 
 function json(kind: keyof typeof builders, value: string): JsonNode {
@@ -72,6 +91,19 @@ describe.each(Object.keys(builders) as (keyof typeof builders)[])('a %s default 
   });
 });
 
+it.each(['radio', 'single-choice list'] as const)(
+  'opens YAML whose %s default is not the selected option, with both kept',
+  (kind) => {
+    const source = yaml(kind, 'Green');
+    const [field, part] = source['children'] as JsonNode[];
+    for (const choice of [field, (part['children'] as JsonNode[])[0]])
+      (choice['values'] as JsonNode[])[0]['selected'] = true;
+    const stored = opened(source).stored;
+    expect(defaultsOf(stored)).toEqual(['Green', 'Green']);
+    expect(JSON.stringify(stored).match(/"label":"Red","selectedByDefault":true/g)).toHaveLength(2);
+  },
+);
+
 it('reads a default that is an option as the reader does', () => {
   for (const write of [json, yaml])
     expect(defaultsOf(opened(write('radio', 'Green')).stored)).toEqual(['Green', 'Green']);
@@ -97,13 +129,13 @@ describe('a field whose rules conflict', () => {
   function documents(kind: keyof typeof fields, settings: Settings): [string, JsonNode][] {
     const field = fields[kind]().withSchemaName('F').withSchemaDescription('F').build();
     const element = CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build();
-    const part = element.withChild(field, field.createDeploymentBuilder('F').build());
+    const part = element.withChild(field, field.createDeploymentBuilder('F').withIri('https://example.org/F').build());
     const template = CedarBuilders.templateBuilder()
       .withSchemaName('T')
       .withSchemaDescription('T')
       .build()
-      .withChild(field, field.createDeploymentBuilder('F').build())
-      .withChild(part, part.createDeploymentBuilder('P').build());
+      .withChild(field, field.createDeploymentBuilder('F').withIri('https://example.org/F').build())
+      .withChild(part, part.createDeploymentBuilder('P').withIri('https://example.org/P').build());
     const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template));
     for (const node of [json.properties.F, json.properties.P.properties.F])
       Object.assign(node._valueConstraints, settings);
@@ -155,4 +187,207 @@ describe('a field whose rules conflict', () => {
     expect(() => opened(inYaml('numeric', { minValue: '2' }))).toThrow('minValue');
     expect(() => opened(inYaml('text area', { regex: '[0-9]+' }))).toThrow('regex');
   });
+});
+
+/**
+ * A JSON template, element or field whose language its reader refuses. The editor still opens the
+ * template with the language kept. What shows it drops a tag that is not well formed.
+ */
+describe('a language the reader refuses', () => {
+  type Languages = { template?: string; field?: string; element?: string; inner?: string };
+  type Stated = { '@context': JsonNode; items?: Stated; properties: Record<string, Stated> };
+
+  /** A template holding a field and a repeated element with a field, each stating the language given for it. */
+  function stating(languages: Languages): JsonNode {
+    const field = CedarBuilders.textFieldBuilder().withSchemaName('F').withSchemaDescription('F').build();
+    const placed = field.createDeploymentBuilder('F').withIri('https://example.org/F').build();
+    const part = CedarBuilders.templateElementBuilder()
+      .withSchemaName('P')
+      .withSchemaDescription('P')
+      .build()
+      .withChild(field, placed);
+    const template = CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(field, placed)
+      .withChild(
+        part,
+        part.createDeploymentBuilder('P').withIri('https://example.org/P').withMultiInstance(true).build(),
+      );
+    const json = JSON.parse(CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template)) as Stated;
+    const element = json.properties['P'].items!;
+    const artifacts = { template: json, field: json.properties['F'], element, inner: element.properties['F'] };
+    for (const [name, language] of Object.entries(languages))
+      artifacts[name as keyof Languages]['@context']['@language'] = language;
+    return json as unknown as JsonNode;
+  }
+
+  /** The language of the template's text, of the element's text, and of the values of each field. */
+  function languagesOf(template: CedarTemplate) {
+    const [field, element] = template.children as [FieldComponent, MultiElementComponent];
+    return {
+      template: template.labelInfo.language,
+      field: field.basicInfo.valueLanguage,
+      element: element.labelInfo.language,
+      inner: (element.children[0] as FieldComponent).basicInfo.valueLanguage,
+    };
+  }
+
+  it('is kept at every level, and the document the caller holds is not changed', () => {
+    const languages = { template: 'a b', field: 'not a tag', element: 'c d', inner: '<fr>' };
+    const source = stating(languages);
+    const before = JSON.stringify(source);
+    expect(languagesOf(opened(source))).toEqual(languages);
+    expect(JSON.stringify(source)).toBe(before);
+  });
+
+  it("does not leave an element's text in the template's language", () => {
+    expect(languagesOf(opened(stating({ template: 'fr', element: 'not a tag' }))).element).toBe('not a tag');
+    expect(languagesOf(opened(stating({ template: 'fr' }))).element).toBe('fr');
+  });
+
+  it('is the only one held back, so any other text is read as the reader reads it', () => {
+    const languages = { template: 'en', field: 'english', element: 'de-CH', inner: 'x_y' };
+    expect(languagesOf(opened(stating(languages)))).toEqual(languages);
+  });
+});
+
+/**
+ * A prefixed name, such as `schema:name`, where a template states the IRI of a property, a term or a
+ * class. The strict readers refuse one, and the editor still shows the form of such a template.
+ */
+describe('a prefixed name the reader refuses', () => {
+  const FULL = 'https://example.org/x/';
+  const iri = (name: string) => new Iri(FULL + name);
+
+  /** A template that states an IRI in every position the rule covers, its repeated element's included. */
+  function naming(): Template {
+    const terms = CedarBuilders.controlledTermFieldBuilder()
+      .withSchemaName('Terms')
+      .withSchemaDescription('Terms')
+      .addClass(
+        new ControlledTermClassBuilder()
+          .withUri(iri('class'))
+          .withSource('DOID')
+          .withLabel('Class')
+          .withPrefLabel('Class')
+          .withType(BioportalTermType.ONTOLOGY_CLASS)
+          .build(),
+      )
+      .addBranch(
+        new ControlledTermBranchBuilder()
+          .withUri(iri('branch'))
+          .withSource('DOID')
+          .withAcronym('DOID')
+          .withName('Branch')
+          .withMaxDepth(0)
+          .build(),
+      )
+      .withDefaultValue(
+        new ControlledTermDefaultValueBuilder().withTermUri(iri('default')).withRdfsLabel('Default').build(),
+      )
+      .build();
+    const placed = terms
+      .createDeploymentBuilder('Terms')
+      .withIri(FULL + 'terms')
+      .build();
+    const part = ModelCopies.withChanges(
+      CedarBuilders.templateElementBuilder().withSchemaName('P').withSchemaDescription('P').build(),
+      { instanceTypeSpecifications: [FULL + 'Part'] },
+    ).withChild(terms, placed);
+    return ModelCopies.withChanges(
+      CedarBuilders.templateBuilder().withSchemaName('T').withSchemaDescription('T').build(),
+      { instanceTypeSpecifications: [FULL + 'Root', FULL + 'Other'] },
+    )
+      .withChild(terms, placed)
+      .withChild(
+        part,
+        part
+          .createDeploymentBuilder('P')
+          .withIri(FULL + 'part')
+          .withMultiInstance(true)
+          .build(),
+      );
+  }
+
+  const prefixed = (document: string) => document.replaceAll(FULL, 'ex:');
+  const inJson = (template: Template) => CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(template);
+  const inYaml = (template: Template) => CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(template);
+
+  it.each<[string, string, (document: string) => JsonNode]>([
+    ['JSON', inJson(naming()), (document) => JSON.parse(document) as JsonNode],
+    ['YAML', inYaml(naming()), (document) => YamlSourcePolicy.parse(document)],
+  ])('is kept in %s, and the document the caller holds is not changed', (_form, document, parse) => {
+    const source = parse(prefixed(document));
+    const before = JSON.stringify(source);
+    const template = opened(source);
+    // The same template as with each IRI in full, and the names in their place.
+    const full = opened(parse(document));
+    expect(template.stored).toEqual(JSON.parse(prefixed(JSON.stringify(full.stored))));
+    expect(JSON.parse(inJson(template.parsed!))).toEqual(JSON.parse(prefixed(inJson(full.parsed!))));
+    expect(inJson(template.parsed!)).toContain('ex:default');
+    expect(JSON.stringify(source)).toBe(before);
+  });
+});
+
+/**
+ * A static image field whose address is refused by the strict readers (for example a `javascript:`
+ * or `data:` URL). The editor still opens the template so the image widget renders its explicit
+ * refusal notice rather than failing to open the form.
+ */
+describe('a static image address the reader refuses', () => {
+  const imageField = () =>
+    CedarBuilders.imageFieldBuilder()
+      .withSchemaName('Photo')
+      .withSchemaDescription('Photo')
+      .withContent('https://example.org/photo.png')
+      .build();
+
+  function templateWithImage(): Template {
+    const image = imageField();
+    const placed = image.createDeploymentBuilder('Photo').build();
+    const part = CedarBuilders.templateElementBuilder()
+      .withSchemaName('Part')
+      .withSchemaDescription('Part')
+      .build()
+      .withChild(image, placed);
+    return CedarBuilders.templateBuilder()
+      .withSchemaName('T')
+      .withSchemaDescription('T')
+      .build()
+      .withChild(image, placed)
+      .withChild(part, part.createDeploymentBuilder('Part').withIri('https://example.org/Part').build());
+  }
+
+  it.each(['javascript:window.__staticMarkupRan = true', 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='])(
+    'keeps %s in JSON and YAML without mutating the input',
+    (badUrl) => {
+      const jsonDoc = JSON.parse(
+        CedarWriters.json().getStrict().getTemplateWriter().getAsJsonString(templateWithImage()),
+      ) as JsonNode;
+      ((jsonDoc['properties'] as JsonNode)['Photo'] as JsonNode)['_ui'] = { inputType: 'image', _content: badUrl };
+      (((jsonDoc['properties'] as JsonNode)['Part'] as JsonNode)['properties'] as JsonNode)['Photo'] = {
+        ...((((jsonDoc['properties'] as JsonNode)['Part'] as JsonNode)['properties'] as JsonNode)['Photo'] as JsonNode),
+        _ui: { inputType: 'image', _content: badUrl },
+      };
+
+      const yamlDoc = YamlSourcePolicy.parse(
+        CedarWriters.yaml().getStrict().getTemplateWriter().getAsYamlString(templateWithImage()),
+      );
+      const [topImage, part] = yamlDoc['children'] as JsonNode[];
+      topImage['content'] = badUrl;
+      (part['children'] as JsonNode[])[0]['content'] = badUrl;
+
+      for (const source of [jsonDoc, yamlDoc]) {
+        const before = JSON.stringify(source);
+        const template = opened(source);
+        const top = template.children[0] as StaticFieldComponent;
+        const nested = (template.children[1] as SingleElementComponent).children[0] as StaticFieldComponent;
+        expect(top.contentInfo.content).toBe(badUrl);
+        expect(nested.contentInfo.content).toBe(badUrl);
+        expect(JSON.stringify(source)).toBe(before);
+      }
+    },
+  );
 });

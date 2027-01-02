@@ -63,7 +63,7 @@ const answered = <T>(observable: Observable<T>): Promise<T | typeof FAILED> =>
 describe('controlled-term search with no terminology server', () => {
   const field = (): FieldComponent =>
     ({
-      controlledInfo: { branches: [], classes: [], ontologies: [], valueSets: [], actions: [] },
+      controlledInfo: { branches: [], classes: [], ontologies: [] },
     }) as unknown as FieldComponent;
 
   it('offers no terms and names the key that would turn it on', async () => {

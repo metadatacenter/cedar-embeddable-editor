@@ -27,10 +27,6 @@ export interface CarriedForm {
 
 /** A single element's one occurrence is also addressed with a zero. */
 export type FormPlace = ReadonlyArray<string | number>;
-export interface CarriedCursor {
-  readonly place: FormPlace;
-  readonly index: number;
-}
 
 type Holding = 'one' | 'paged' | 'selection';
 interface Carried {
@@ -66,7 +62,7 @@ export function carryAnswers(
   const settle = () => {
     after.multiInstanceObjectService.buildNewOrFromMetadata(next.template, next.instance.dataContainer);
     carrier.restoreCursors(next);
-    after.dataContext.invalidateDerivedViews();
+    after.dataContext.countInstanceChange();
     after.buildQualityReport();
   };
   settle();

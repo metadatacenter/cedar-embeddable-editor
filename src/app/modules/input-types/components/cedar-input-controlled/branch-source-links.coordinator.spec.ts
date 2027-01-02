@@ -97,11 +97,7 @@ describe('terminology sources in read-only controlled fields', () => {
   it.each([
     [
       'ontology',
-      { ontologies: [{ name: 'Exposure Value Set (EVS)', acronym: 'EVS', uri: 'https://example.org/EVS' }] },
-    ],
-    [
-      'value set',
-      { valueSets: [{ name: 'Exposure Value Set (EVS)', vsCollection: 'EVS', uri: 'https://example.org/EVS' }] },
+      { ontologies: [{ name: 'Exposure Hierarchy (EVS)', acronym: 'EVS', uri: 'https://example.org/EVS' }] },
     ],
     ['class', { classes: [{ prefLabel: 'Exposure (EVS)', source: 'EVS', uri: 'https://example.org/term' }] }],
     [
@@ -118,7 +114,6 @@ describe('terminology sources in read-only controlled fields', () => {
   it.each([
     { branches: [{ name: '', uri: 'https://example.org/branch' }] },
     { ontologies: [{ name: '  ', uri: 'https://example.org/ontology' }] },
-    { valueSets: [{ name: '', uri: 'https://example.org/value-set' }] },
     { classes: [{ prefLabel: '', label: 'Fallback label', uri: 'https://example.org/class' }] },
   ] satisfies Partial<ControlledInfo>[])('keeps a readable fallback for empty labels: %j', async (constraints) => {
     const root = await renderConstraints(constraints);
@@ -133,9 +128,8 @@ describe('terminology sources in read-only controlled fields', () => {
         branches: [{ name: 'Branch one', acronym: 'EVS', uri: 'https://example.org/shared' }],
         classes: [{ prefLabel: 'Class one', source: 'DOID', uri: 'https://example.org/shared' }],
         ontologies: [{ name: 'Ontology one', acronym: 'EVS' }],
-        valueSets: [{ name: 'Value set one' }],
       });
-      for (const name of ['Branch one', 'Class one', 'Ontology one', 'Value set one']) {
+      for (const name of ['Branch one', 'Class one', 'Ontology one']) {
         expect(root.textContent).toContain(name);
       }
       expect(root.querySelectorAll('a[href*="bioportal.bioontology.org"]')).toHaveLength(3);
@@ -145,7 +139,7 @@ describe('terminology sources in read-only controlled fields', () => {
     }
   });
 
-  it.each(['Exposure Value Set (EVS)', 'Exposure Value Set', 'undefined (EVS)', undefined])(
+  it.each(['Exposure Hierarchy (EVS)', 'Exposure Hierarchy', 'undefined (EVS)', undefined])(
     'keeps the link and states the acronym once for source %s',
     async (source) => {
       const root = await render(source);
@@ -159,26 +153,26 @@ describe('terminology sources in read-only controlled fields', () => {
       expect(anchor!.textContent).toContain('Sampled Environmental Media');
       expect(anchor!.textContent!.match(/\(EVS\)/g)).toHaveLength(1);
       expect(anchor!.textContent).not.toContain('undefined');
-      if (source?.startsWith('Exposure')) expect(anchor!.textContent).toContain('Exposure Value Set');
+      if (source?.startsWith('Exposure')) expect(anchor!.textContent).toContain('Exposure Hierarchy');
     },
   );
 
   it('keeps the source name as plain text when the acronym is absent', async () => {
-    const root = await render('Exposure Value Set', '');
+    const root = await render('Exposure Hierarchy', '');
     expect(root.querySelector('a[href*="bioportal.bioontology.org"]')).toBeNull();
     expect(root.textContent).toContain('Sampled Environmental Media');
-    expect(root.textContent).toContain('Exposure Value Set');
+    expect(root.textContent).toContain('Exposure Hierarchy');
   });
 
-  it('links each of two selected EPA value sets to its own list page', async () => {
+  it('links each of two selected EPA branches to its own list page', async () => {
     const pages = [
       ['PFAS — EPA Method 533', 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/477'],
       ['PFAS — EPA Method 537.1', 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/475'],
     ];
     const root = await renderConstraints({
-      valueSets: pages.map(([name, uri]) => ({
+      branches: pages.map(([name, uri]) => ({
         sourceSystem: 'epa',
-        vsCollection: 'EPA-PFAS',
+        acronym: 'EPA-PFAS',
         name,
         uri,
       })),
@@ -198,9 +192,9 @@ describe('terminology sources in read-only controlled fields', () => {
     declaredPages.set('urn:future:set:1', 'https://future.example/lists/one');
     declaredPages.set('urn:future:set:2', 'https://future.example/lists/two');
     const root = await renderConstraints({
-      valueSets: [1, 2].map((id) => ({
+      branches: [1, 2].map((id) => ({
         sourceSystem: 'unknown-future-provider',
-        vsCollection: 'FUTURE',
+        acronym: 'FUTURE',
         iri: 'urn:future:source',
         version: { id: 'exact-release' },
         uri: 'urn:future:set:' + id,
@@ -219,7 +213,7 @@ describe('terminology sources in read-only controlled fields', () => {
     TestBed.inject(UserPreferencesService).setReadOnlyMode(readOnly);
     const field = new SingleFieldComponent();
     field.basicInfo.inputType = InputType.controlled;
-    field.controlledInfo.valueSets = [{ sourceSystem: 'epa', vsCollection: 'EPA-PFAS', name: 'Method 533' }];
+    field.controlledInfo.branches = [{ sourceSystem: 'epa', acronym: 'EPA-PFAS', name: 'Method 533' }];
     const fixture = TestBed.createComponent(CedarInputControlledComponent);
     fixture.componentInstance.componentToRender = field;
     fixture.componentInstance.handlerContext = { statesSpecification: false } as HandlerContext;

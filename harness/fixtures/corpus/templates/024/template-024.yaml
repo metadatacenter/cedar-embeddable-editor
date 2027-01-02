@@ -17,11 +17,12 @@ children:
     modelVersion: 1.6.0
     datatype: iri
     values:
-      - type: class
-        sourceAcronym: "MESH"
+      - type: term
         termIri: "http://purl.bioontology.org/ontology/MESH/D009146"
-        termType: class
         termLabel: "Music"
+        vocabulary:
+          acronym: "MESH"
+          system: "bioportal"
     createdOn: "2024-03-11T16:27:51-07:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-11T16:27:51-07:00"
@@ -29,7 +30,6 @@ children:
     configuration:
       required: true
       propertyIri: "https://schema.metadatacenter.org/properties/21a47ba3-18dc-4e6c-bcd3-63a4976f7658"
-      valueRecommendation: true
       multiple: true
       minItems: 4
       maxItems: 7

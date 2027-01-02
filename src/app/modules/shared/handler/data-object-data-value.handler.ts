@@ -191,7 +191,7 @@ export class DataObjectDataValueHandler {
       return { key: 'Validation.Attribute.NameInvalid' };
     }
     // The model library's ReservedNames decides which names an attribute may not take.
-    if (ReservedNames.isReservedName(newName)) {
+    if (ReservedNames.isReservedAttributeName(newName)) {
       return { key: 'Validation.Attribute.NameReserved', params: { name: newName } };
     }
 

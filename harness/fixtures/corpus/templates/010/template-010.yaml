@@ -18,6 +18,7 @@ children:
     prefLabel: "Simple date preferred"
     datatype: xsd:date
     granularity: day
+    default: "2026-08-20"
     createdOn: "2024-03-06T14:35:02-08:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-06T14:35:02-08:00"
@@ -33,8 +34,9 @@ children:
     prefLabel: "Simple time preferred"
     datatype: xsd:time
     granularity: second
+    default: "14:30:45-07:00"
     inputTimeFormat: 12h
-    inputTimeZone: true
+    timezoneEnabled: true
     createdOn: "2024-03-06T14:35:02-08:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-06T14:35:02-08:00"
@@ -52,9 +54,10 @@ children:
       - "Alt label 1"
       - "Alt label 2"
     datatype: xsd:dateTime
-    granularity: decimalSecond
+    granularity: fractional-second
+    default: "2026-08-20T14:30:45.125-07:00"
     inputTimeFormat: 12h
-    inputTimeZone: true
+    timezoneEnabled: true
     createdOn: "2024-03-06T14:35:02-08:00"
     createdBy: "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
     modifiedOn: "2024-03-06T14:35:02-08:00"

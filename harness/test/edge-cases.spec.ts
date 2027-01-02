@@ -420,18 +420,6 @@ describe('multi-instance elements', () => {
 });
 
 describe('multi-instance state ownership', () => {
-  it('recognizes only the exact template and instance pair it was built for', () => {
-    const driver = new CeeDriver(buildTemplate({ name: 'state_owner', children: [{ kind: TEXT, name: 'field' }] }));
-    const other = new CeeDriver(buildTemplate({ name: 'state_owner_other', children: [{ kind: TEXT, name: 'field' }] }));
-    const state = driver.handlerContext.multiInstanceObjectService;
-    const instance = driver.dataContext.instanceExtractData;
-
-    expect(new MultiInstanceObjectHandler().isBuiltFor(driver.representation, instance)).toBe(false);
-    expect(state.isBuiltFor(other.representation, instance)).toBe(false);
-    expect(state.isBuiltFor(driver.representation, null)).toBe(false);
-    expect(state.isBuiltFor(driver.representation, instance)).toBe(true);
-  });
-
   it('has no nested state or copy source when an outer component has no occurrences', () => {
     const driver = new CeeDriver(
       buildTemplate({

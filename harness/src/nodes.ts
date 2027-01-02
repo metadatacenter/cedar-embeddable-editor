@@ -86,17 +86,6 @@ export const arrayAt = (root: InstanceNode | null | undefined, ...path: PathStep
 };
 
 /**
- * Asserts that an instance container (such as `DataContext.instanceExtractData`)
- * is non-null once a template or instance has been loaded.
- */
-export const present = (instance: InstanceObject | null, what = 'the instance'): InstanceObject => {
-  if (instance === null) {
-    throw new Error(`${what} is null: nothing has been loaded into this driver.`);
-  }
-  return instance;
-};
-
-/**
  * A component's occurrence info, asserted present.
  *
  * `getMultiInstanceInfoForComponent` answers null for a component the info tree

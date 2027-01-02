@@ -54,8 +54,8 @@ const collectTemporalDeclarations = (
       declarations.push({
         source,
         temporalType: String(constraints?.['temporalType'] ?? ''),
-        granularity: String(ui['temporalGranularity'] ?? ''),
-        timezoneEnabled: ui['timezoneEnabled'] === true,
+        granularity: String(constraints?.['temporalGranularity'] ?? ui['temporalGranularity'] ?? ''),
+        timezoneEnabled: (constraints?.['timezoneEnabled'] ?? ui['timezoneEnabled']) === true,
       });
     }
 

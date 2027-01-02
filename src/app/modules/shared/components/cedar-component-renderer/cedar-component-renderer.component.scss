@@ -110,7 +110,7 @@ $element-content-inset: tokens.$space-4;
  * field. One height also means the heading does not shift when the panel opens.
  */
 .mat-expansion-panel-header.mat-expanded {
-  height: 48px;
+  height: tokens.$control-height-default + tokens.$space-3;
 }
 
 // Full-name hosts also need room for wrapped element identities. Keep the

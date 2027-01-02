@@ -48,6 +48,10 @@
     "@context" : {
       "type" : "object",
       "properties" : {
+        "_annotations" : {
+          "type" : "string",
+          "enum" : [ "@nest" ]
+        },
         "rdfs" : {
           "type" : "string",
           "format" : "uri",
@@ -85,7 +89,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:isBasedOn" : {
           "type" : "object",
@@ -94,7 +100,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:name" : {
           "type" : "object",
@@ -103,7 +111,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "schema:description" : {
           "type" : "object",
@@ -112,7 +122,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:derivedFrom" : {
           "type" : "object",
@@ -121,7 +133,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdOn" : {
           "type" : "object",
@@ -130,7 +144,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:createdBy" : {
           "type" : "object",
@@ -139,7 +155,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "pav:lastUpdatedOn" : {
           "type" : "object",
@@ -148,7 +166,9 @@
               "type" : "string",
               "enum" : [ "xsd:dateTime" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "oslc:modifiedBy" : {
           "type" : "object",
@@ -157,7 +177,9 @@
               "type" : "string",
               "enum" : [ "@id" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "skos:notation" : {
           "type" : "object",
@@ -166,7 +188,9 @@
               "type" : "string",
               "enum" : [ "xsd:string" ]
             }
-          }
+          },
+          "required" : [ "@type" ],
+          "additionalProperties" : false
         },
         "Work Title" : {
           "enum" : [ "http://bibliotek-o.org/1.1/ontology/hasPreferredTitle" ]
@@ -233,6 +257,32 @@
       "type" : [ "string", "null" ],
       "format" : "uri"
     },
+    "_annotations" : {
+      "type" : "object",
+      "patternProperties" : {
+        "^.+$" : {
+          "oneOf" : [ {
+            "type" : "object",
+            "properties" : {
+              "@id" : {
+                "type" : "string",
+                "format" : "uri"
+              }
+            },
+            "additionalProperties" : false
+          }, {
+            "type" : "object",
+            "properties" : {
+              "@value" : {
+                "type" : [ "string", "number", "boolean", "null" ]
+              }
+            },
+            "additionalProperties" : false
+          } ]
+        }
+      },
+      "additionalProperties" : false
+    },
     "Work Title" : {
       "@id" : "https://repo.metadatacenter.org/template-elements/eb9b16fa-ea07-420d-904b-0d8dc4e3ccfa",
       "@type" : "https://schema.metadatacenter.org/core/TemplateElement",
@@ -277,6 +327,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "has Preferred Title" : {
               "enum" : [ "http://bibliotek-o.org/1.1/ontology/hasPreferredTitle" ]
             }
@@ -301,6 +355,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "has Preferred Title" : {
           "@id" : "https://repo.metadatacenter.org/template-fields/c5ce002e-9ab0-45f4-b55f-da7febc3ea32",
@@ -433,6 +513,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "typeOfActivity" : {
               "enum" : [ "https://schema.metadatacenter.net/properties/typeOfActivity" ]
             },
@@ -460,6 +544,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "typeOfActivity" : {
           "@id" : "https://repo.metadatacenter.net/template-fields/a3cd71ee-942f-4f72-b046-b0ba4df1804a",
@@ -511,7 +621,8 @@
               "source" : "The Biblioteko Ontology (BIBLIOTEK-O)",
               "acronym" : "BIBLIOTEK-O",
               "name" : "Activity",
-              "maxDepth" : 0
+              "maxDepth" : 0,
+              "sourceSystem" : "bioportal"
             } ],
             "requiredValue" : false
           },
@@ -529,6 +640,32 @@
             },
             "skos:notation" : {
               "type" : [ "string", "null" ]
+            },
+            "sourceSystem" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sourceIri" : {
+              "type" : "string",
+              "format" : "uri",
+              "minLength" : 1
+            },
+            "version" : {
+              "type" : "object",
+              "properties" : {
+                "id" : {
+                  "type" : "string",
+                  "minLength" : 1
+                },
+                "effectiveDate" : {
+                  "type" : "string"
+                },
+                "declaredVersion" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id" ],
+              "additionalProperties" : false
             }
           },
           "schema:name" : "Type of Activity",
@@ -668,8 +805,7 @@
         "title" : "hasInstance field schema",
         "description" : "hasInstance field schema generated by the CEDAR Artifact Library",
         "_ui" : {
-          "inputType" : "textfield",
-          "valueRecommendationEnabled" : true
+          "inputType" : "textfield"
         },
         "_valueConstraints" : {
           "requiredValue" : false
@@ -746,6 +882,10 @@
         "@context" : {
           "type" : "object",
           "properties" : {
+            "_annotations" : {
+              "type" : "string",
+              "enum" : [ "@nest" ]
+            },
             "genreForm" : {
               "enum" : [ "https://schema.metadatacenter.org/properties/1c96f039-2c02-4da8-b4c3-27e039a06839" ]
             }
@@ -770,6 +910,32 @@
             },
             "uniqueItems" : true
           } ]
+        },
+        "_annotations" : {
+          "type" : "object",
+          "patternProperties" : {
+            "^.+$" : {
+              "oneOf" : [ {
+                "type" : "object",
+                "properties" : {
+                  "@id" : {
+                    "type" : "string",
+                    "format" : "uri"
+                  }
+                },
+                "additionalProperties" : false
+              }, {
+                "type" : "object",
+                "properties" : {
+                  "@value" : {
+                    "type" : [ "string", "number", "boolean", "null" ]
+                  }
+                },
+                "additionalProperties" : false
+              } ]
+            }
+          },
+          "additionalProperties" : false
         },
         "genreForm" : {
           "type" : "array",
@@ -813,8 +979,7 @@
             "title" : "genreForm field schema",
             "description" : "genreForm field schema generated by the CEDAR Artifact Library",
             "_ui" : {
-              "inputType" : "textfield",
-              "valueRecommendationEnabled" : true
+              "inputType" : "textfield"
             },
             "_valueConstraints" : {
               "requiredValue" : false

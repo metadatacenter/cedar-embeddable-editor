@@ -339,7 +339,7 @@ export class HandlerContext {
           held.some((node) => node instanceof InstanceDataAttributeValueFieldName && node.name === attributeName),
       );
       if (!stillReferenced) parent.removeValue(attributeName);
-      this.dataContext.invalidateDerivedViews();
+      this.dataContext.countInstanceChange();
     }
     this.buildQualityReport();
     this.reportMutation('multiInstanceDeleted', component, {
@@ -378,7 +378,7 @@ export class HandlerContext {
       info.currentIndex = -1;
     }
     this.emitScopeChange(component.path);
-    this.dataContext.invalidateDerivedViews();
+    this.dataContext.countInstanceChange();
     this.buildQualityReport();
   }
 
@@ -388,8 +388,7 @@ export class HandlerContext {
    * Cursor-dependent, and now says so: two calls with a page turn between them
    * return different nodes. That is what the widgets and the pager want — they
    * act on the visible form — but it makes every caller order-dependent on a
-   * mutation, so anything that wants a *particular* occurrence should say which
-   * with `getDataObjectNodeAt`.
+   * mutation.
    */
   getDataObjectNodeByPath(path: string[]): InstanceExtractData {
     const representation = this.dataContext.templateRepresentation;
@@ -401,26 +400,6 @@ export class HandlerContext {
       representation,
       path,
       OccurrenceSelectors.fromCursor(this.multiInstanceObjectService),
-    );
-  }
-
-  /**
-   * The node at this path, in the occurrences named — outermost multi ancestor
-   * first.
-   *
-   * The same walk with the cursor taken out of it. Same arguments, same node,
-   * whatever the user has since paged to.
-   */
-  getDataObjectNodeAt(path: string[], occurrences: ReadonlyArray<number>): InstanceExtractData {
-    const representation = this.dataContext.templateRepresentation;
-    if (representation === null) {
-      return null;
-    }
-    return this.dataObjectManipulationService.getDataPathNodeRecursively(
-      this.dataContext.instanceFullData?.dataContainer ?? null,
-      representation,
-      path,
-      OccurrenceSelectors.at(occurrences),
     );
   }
 
@@ -436,21 +415,6 @@ export class HandlerContext {
       representation,
       path,
       OccurrenceSelectors.fromCursor(this.multiInstanceObjectService),
-    );
-  }
-
-  /** The enclosing object at this path, in the occurrences named. */
-  getParentDataObjectNodeAt(path: string[], occurrences: ReadonlyArray<number>): InstanceExtractData {
-    const representation = this.dataContext.templateRepresentation;
-    if (representation === null) {
-      return null;
-    }
-    return this.dataObjectManipulationService.getParentDataPathNodeRecursively(
-      this.dataContext.instanceFullData?.dataContainer ?? null,
-      null,
-      representation,
-      path,
-      OccurrenceSelectors.at(occurrences),
     );
   }
 

@@ -145,13 +145,10 @@ const isMultiComponent = (component: CedarComponent): component is MultiComponen
  * path rather than to the model.
  */
 type ControlledConstraints = ControlledTermField['valueConstraints'];
-type ControlledAction = ControlledConstraints['actions'][number];
 type ControlledConstraintEntry =
   | ControlledConstraints['ontologies'][number]
-  | ControlledConstraints['valueSets'][number]
   | ControlledConstraints['classes'][number]
-  | ControlledConstraints['branches'][number]
-  | ControlledAction;
+  | ControlledConstraints['branches'][number];
 
 /**
  * Builds CEE's component tree from the CEDAR Model TypeScript Library's parsed model.
@@ -425,7 +422,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
   ): void {
     const fieldType = field.cedarFieldType;
     // `controlled` is CEE's own pseudo-type: the template says `textfield`, and
-    // the presence of ontologies, classes, branches or value sets is what makes
+    // the presence of ontologies, classes or branches is what makes
     // it a controlled term. The library decides the same way and records the
     // answer in `cedarFieldType`.
     fc.basicInfo.inputType =
@@ -536,7 +533,7 @@ export class ModelLibraryTemplateParser implements TemplateParser {
    * change the request body.
    *
    * `includeInactive` is set only when true, and `values` and `exclude` only on a
-   * composed field, so a flat field's constraints keep the five keys they had.
+   * composed field, so a flat field's constraints keep the three source keys.
    */
   private static extractControlledInfo(field: ControlledTermField, fc: FieldComponent): void {
     const vc: ControlledConstraints = field.valueConstraints;
@@ -545,10 +542,8 @@ export class ModelLibraryTemplateParser implements TemplateParser {
       list.map((entry) => writers.getWriterForValueConstraint(entry).getAsJsonNode(entry));
 
     fc.controlledInfo.ontologies = asJson(vc.ontologies);
-    fc.controlledInfo.valueSets = asJson(vc.valueSets);
     fc.controlledInfo.classes = asJson(vc.classes);
     fc.controlledInfo.branches = asJson(vc.branches);
-    fc.controlledInfo.actions = asJson(vc.actions.filter(ModelLibraryTemplateParser.isServableAction));
 
     if (vc.includeInactive) {
       fc.controlledInfo.includeInactive = true;
@@ -589,28 +584,6 @@ export class ModelLibraryTemplateParser implements TemplateParser {
     if (Array.isArray(exclude) && exclude.length > 0) {
       fc.controlledInfo.exclude = exclude as object[];
     }
-  }
-
-  /**
-   * Whether this arrangement is sent to the terminology server.
-   *
-   * Only a complete `delete`. The server validates every action it is sent and
-   * answers 400 for the whole request when one of them is incomplete, so a malformed
-   * arrangement would cost the field its autocomplete rather than just its own
-   * effect. Incomplete is reachable: the library reads an absent `action`, `source`
-   * or `type` as empty, and an absent `termUri` as the empty IRI, so a template that
-   * stored a partial action parses into one. Dropping it here leaves the rest of the
-   * field's arrangements working.
-   *
-   * A `move` is not sent. The server no longer applies one, since its position
-   * referred to one query's window of results rather than to the field. Templates
-   * saved with moves still parse; their moves are simply left out of the request.
-   */
-  private static isServableAction(action: ControlledAction): boolean {
-    if (action.termUri.isEmpty() || action.source.length === 0 || action.type.getJsonValue() === null) {
-      return false;
-    }
-    return action.action === 'delete';
   }
 
   /**

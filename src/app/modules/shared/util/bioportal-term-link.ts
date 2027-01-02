@@ -9,5 +9,5 @@ export const termAcronymOf = (controlled: ControlledInfo, iri: string): string |
     return listed;
   }
   const acronyms = new Set(sources.map((source) => source.acronym).filter((acronym): acronym is string => !!acronym));
-  return acronyms.size === 1 && controlled.valueSets.length === 0 ? [...acronyms][0] : null;
+  return acronyms.size === 1 ? [...acronyms][0] : null;
 };

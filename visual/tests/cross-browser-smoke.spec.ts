@@ -150,7 +150,7 @@ test('selects and records a fixed UTC offset', async ({ page }) => {
   // are complete, the previously selected offset is emitted atomically with
   // the canonical minute-granularity value.
   await page.locator('mat-datepicker-toggle button').click();
-  await page.getByRole('button', { name: '01/01/2026', exact: true }).click();
+  await page.getByRole('button', { name: 'January 1, 2026', exact: true }).click();
 
   const time = page.locator('.cee-time-picker');
   // Send separate input events with a real pause between them. `fill('09')`
@@ -169,7 +169,7 @@ test('returns calendar focus to its toggle when the user has not moved on', asyn
   const toggle = page.locator('mat-datepicker-toggle button');
 
   await toggle.click();
-  await page.getByRole('button', { name: '01/01/2026', exact: true }).click();
+  await page.getByRole('button', { name: 'January 1, 2026', exact: true }).click();
 
   await expect(toggle).toBeFocused();
 });

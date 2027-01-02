@@ -84,9 +84,12 @@ export class CustomDateAdapter extends NativeDateAdapter implements OnDestroy {
     this.languageChanges.unsubscribe();
   }
 
-  public override format(date: Date, _displayFormat: object): string {
+  public override format(date: Date, displayFormat: object): string {
     if (!this.isValid(date)) {
       throw Error('CustomDateAdapter: Cannot format invalid date.');
+    }
+    if (this.isA11yLabelFormat(displayFormat)) {
+      return super.format(date, displayFormat);
     }
     const year = date.getFullYear().toString().padStart(4, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -100,6 +103,22 @@ export class CustomDateAdapter extends NativeDateAdapter implements OnDestroy {
       return notation.month(year, month);
     }
     return notation.day(year, month, day);
+  }
+
+  /**
+   * Material requests accessible calendar labels with `month: 'long'` (`dateA11yLabel` and
+   * `monthYearA11yLabel`), while the input box (`dateInput`) uses `month: 'numeric'` and the
+   * calendar period button (`monthYearLabel`) uses `month: 'short'`. Delegating long-month formats
+   * to `NativeDateAdapter` keeps unpadded day tokens (such as "January 2, 2026") aligned with the
+   * visible calendar cells under WCAG 2.5.3 while preserving CEDAR's notation in the input and
+   * calendar header.
+   */
+  private isA11yLabelFormat(displayFormat: object): boolean {
+    return (
+      typeof displayFormat === 'object' &&
+      displayFormat !== null &&
+      (displayFormat as Intl.DateTimeFormatOptions).month === 'long'
+    );
   }
 
   /**

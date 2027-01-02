@@ -303,11 +303,11 @@ describe('what a controlled-term field states', () => {
   it('falls back to the identifier when a constraint names nothing, rather than showing a blank', () => {
     const field = new SingleFieldComponent();
     field.basicInfo.inputType = InputType.controlled;
-    field.controlledInfo.valueSets = [{ uri: 'https://example.org/vs/1' }];
+    field.controlledInfo.branches = [{ uri: 'https://example.org/vs/1' }];
 
     expect(specTermSourcesOf(field)).toStrictEqual([
       {
-        kind: 'valueSet',
+        kind: 'branch',
         name: 'https://example.org/vs/1',
         container: null,
         acronym: null,
@@ -355,10 +355,10 @@ describe('what a controlled-term field states', () => {
     const field = new SingleFieldComponent();
     field.basicInfo.inputType = InputType.controlled;
     const uri = `https://purl.exposure.io/vocab/evs/${id}`;
-    field.controlledInfo.branches = [{ source: 'Exposure Value Set (EVS)', acronym: 'EVS', name, uri }];
+    field.controlledInfo.branches = [{ source: 'Exposure Hierarchy (EVS)', acronym: 'EVS', name, uri }];
 
     const source = specTermSourcesOf(field)[0];
-    expect(source.container).toBe('Exposure Value Set (EVS)');
+    expect(source.container).toBe('Exposure Hierarchy (EVS)');
     expect(sourceReference(source)).toEqual({ type: 'branch', sourceAcronym: 'EVS', termBaseIri: uri });
   });
 
@@ -612,7 +612,6 @@ describe('the less-travelled halves', () => {
     const field = new SingleFieldComponent();
     field.basicInfo.inputType = InputType.controlled;
     field.controlledInfo.ontologies = [{ uri: 'https://data.bioontology.org/ontologies/DOID' }];
-    field.controlledInfo.valueSets = [{ uri: 'https://cadsr.nci.nih.gov/vs/Grade' }];
     field.controlledInfo.classes = [{ uri: 'http://purl.obolibrary.org/obo/DOID_2841' }];
     field.controlledInfo.branches = [{ uri: 'http://purl.obolibrary.org/obo/DOID_4' }];
 
@@ -621,7 +620,6 @@ describe('the less-travelled halves', () => {
     ).toStrictEqual([
       ['branch', 'http://purl.obolibrary.org/obo/DOID_4', null, null],
       ['ontology', 'https://data.bioontology.org/ontologies/DOID', null, null],
-      ['valueSet', 'https://cadsr.nci.nih.gov/vs/Grade', null, null],
       ['class', 'http://purl.obolibrary.org/obo/DOID_2841', null, null],
     ]);
   });

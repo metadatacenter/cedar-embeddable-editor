@@ -97,6 +97,31 @@ export interface CeeCommonConfig {
 }
 
 /**
+ * Declares the HTML/WCAG 2.2 input purpose for one field collecting the current user's personal
+ * information, enabling scoped browser autofill without exposing unrelated fields to history.
+ */
+export interface CeeInputPurposeRule {
+  /**
+   * Component path from the template root, matching `CeeLocation.path` (for example
+   * `['Submitter', 'Email']`).
+   */
+  path: readonly string[];
+  /**
+   * 0-based occurrence indices for repeating components along `path`, outermost first (matching
+   * `CeeLocation.occurrences`). Omit (or pass `[]`) when no component along `path` repeats. On a
+   * repeating field or inside a repeating element, a rule applies only to the exact occurrence
+   * tuple listed here so personal autofill does not carry over to entries about other people.
+   */
+  occurrences?: readonly number[];
+  /**
+   * Scoped HTML/WCAG 2.2 Section 7 autocomplete token sequence for the current user's own data
+   * (for example `'email'`, `'work email'`, `'section-submitter given-name'`, `'tel'`). `'on'` and
+   * `'off'` are rejected; undeclared fields keep `autocomplete="off"`.
+   */
+  autocomplete: string;
+}
+
+/**
  * The configuration `<cedar-embeddable-editor>` accepts.
  *
  * Every key is optional and an omitted key takes its default, because
@@ -131,6 +156,13 @@ export interface CeeConfig extends CeeCommonConfig {
    * still opens and closes on its own header.
    */
   showExpandCollapseAll?: boolean;
+
+  /**
+   * Explicit personal input-purpose declarations for fields collecting the current user's own
+   * information (WCAG 2.2 SC 1.3.5). Undeclared fields, read-only fields, and generic metadata or
+   * third-party fields keep `autocomplete="off"`.
+   */
+  inputPurposes?: readonly CeeInputPurposeRule[];
 }
 
 /** Supported values of the host `density` HTML attribute on CEE and CEF. */
@@ -455,6 +487,15 @@ export interface CedarEmbeddableEditorElement extends HTMLElement {
   set templateAndInstanceObject(value: CeeTemplateAndInstance | null);
 
   /**
+   * Host-owned instance name (`schema:name`), kept in sync for exports (`currentMetadata`,
+   * `currentMetadataYaml`, and the download menu's contents and filenames). May be reassigned as
+   * the user edits a host-owned name control; empty/whitespace values and `null` clear any pending
+   * override without blanking a loaded instance's name.
+   */
+  get instanceName(): string | null;
+  set instanceName(value: string | null);
+
+  /**
    * Host callbacks, which may be replaced or cleared with `null`: the last one assigned receives.
    *
    * Set-once protects the inputs that decide what the editor *is*, because the same
@@ -595,6 +636,13 @@ export interface CedarEmbeddableFieldConfig extends CeeCommonConfig {
    * `suppressEmptyFieldErrors` is set.
    */
   required?: boolean;
+
+  /**
+   * Explicit HTML/WCAG 2.2 Section 7 personal input-purpose token sequence (for example `'email'`,
+   * `'work tel'`, `'given-name'`) when this standalone field collects the current user's own
+   * information. Defaults to `'off'`; `'on'` and `'off'` are rejected.
+   */
+  inputPurpose?: string;
 }
 
 /**
