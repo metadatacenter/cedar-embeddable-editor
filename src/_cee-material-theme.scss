@@ -68,6 +68,45 @@ $_colors: (
   neutral-variant20: tokens.$text-muted,
 );
 
+// Material defaults use rem. Embedders own html's size, so state all levels
+// in px, including the shorthand used by menus and datepicker overlays. Every
+// level takes CEDAR's sizes and weights, with Roboto's own spacing: Material's
+// per-level tracking made the same font read differently in each control.
+@function _type-levels() {
+  $levels: ();
+  @each $role, $size, $height, $weight
+      in (
+        (body-large, tokens.$font-size, 24px, tokens.$font-weight-regular),
+        (body-medium, tokens.$font-size, 24px, tokens.$font-weight-regular),
+        (body-small, tokens.$font-size-small, 20px, tokens.$font-weight-regular),
+        (label-large, tokens.$font-size, 20px, tokens.$font-weight-medium),
+        (label-medium, tokens.$font-size-small, 16px, tokens.$font-weight-medium),
+        (label-small, tokens.$font-size-small, 16px, tokens.$font-weight-medium),
+        (title-large, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
+        (title-medium, tokens.$font-size, 24px, tokens.$font-weight-medium),
+        (title-small, tokens.$font-size, 20px, tokens.$font-weight-medium),
+        (headline-large, tokens.$font-size-large, 32px, tokens.$font-weight-medium),
+        (headline-medium, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
+        (headline-small, tokens.$font-size-large, 24px, tokens.$font-weight-medium),
+        (display-large, tokens.$font-size-large, 32px, tokens.$font-weight-medium),
+        (display-medium, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
+        (display-small, tokens.$font-size-large, 24px, tokens.$font-weight-medium)
+      )
+  {
+    $levels: map.merge(
+      $levels,
+      (
+        #{$role}: #{$weight} #{$size}/#{$height} #{tokens.$font-family},
+        #{$role}-size: $size,
+        #{$role}-line-height: $height,
+        #{$role}-tracking: normal,
+        #{$role}-weight: $weight,
+      )
+    );
+  }
+  @return $levels;
+}
+
 // No `mat.elevation-classes()`: nothing inside CEE's shadow root carries a
 // `mat-elevation-z*` class, and a host cannot add one there, so its 5.6 KB of
 // utilities could never match.
@@ -87,7 +126,7 @@ $_colors: (
       typography: tokens.$font-family,
       density: 0,
     ),
-    $_colors
+    map.merge($_colors, _type-levels())
   );
 
   // A host page with a Material theme of its own (Bridging's and OpenView's are M2)
@@ -136,40 +175,6 @@ $_colors: (
   @include mat.select-theme($own-theme);
   @include mat.toolbar-theme($own-theme);
   @include mat.tooltip-theme($own-theme);
-
-  // Material defaults use rem. Embedders own html's size, so state all levels
-  // in px, including the shorthand used by menus and datepicker overlays. Every
-  // level takes CEDAR's sizes and weights, with Roboto's own spacing: Material's
-  // per-level tracking made the same font read differently in each control.
-  @each $role, $size, $height, $weight
-      in (
-        (body-large, tokens.$font-size, 24px, tokens.$font-weight-regular),
-        (body-medium, tokens.$font-size, 24px, tokens.$font-weight-regular),
-        (body-small, tokens.$font-size-small, 20px, tokens.$font-weight-regular),
-        (label-large, tokens.$font-size, 20px, tokens.$font-weight-medium),
-        (label-medium, tokens.$font-size-small, 16px, tokens.$font-weight-medium),
-        (label-small, tokens.$font-size-small, 16px, tokens.$font-weight-medium),
-        (title-large, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
-        (title-medium, tokens.$font-size, 24px, tokens.$font-weight-medium),
-        (title-small, tokens.$font-size, 20px, tokens.$font-weight-medium),
-        (headline-large, tokens.$font-size-large, 32px, tokens.$font-weight-medium),
-        (headline-medium, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
-        (headline-small, tokens.$font-size-large, 24px, tokens.$font-weight-medium),
-        (display-large, tokens.$font-size-large, 32px, tokens.$font-weight-medium),
-        (display-medium, tokens.$font-size-large, 28px, tokens.$font-weight-medium),
-        (display-small, tokens.$font-size-large, 24px, tokens.$font-weight-medium)
-      )
-  {
-    @include mat.theme-overrides(
-      (
-        #{$role}: #{$weight} #{$size}/#{$height} #{tokens.$font-family},
-        #{$role}-size: $size,
-        #{$role}-line-height: $height,
-        #{$role}-tracking: normal,
-        #{$role}-weight: $weight
-      )
-    );
-  }
 
   // One corner for every box. Material's cards, panels and buttons default to 12px
   // and fully rounded shapes; chips are the one pill.
