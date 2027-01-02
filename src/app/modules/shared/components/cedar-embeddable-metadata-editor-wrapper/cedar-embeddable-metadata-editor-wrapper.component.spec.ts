@@ -439,7 +439,7 @@ describe('CedarEmbeddableMetadataEditorWrapperComponent lifecycle', () => {
     expect(toYamlSpy).toHaveBeenCalledTimes(2);
 
     // Explicit view invalidation (such as save ID/provenance minting) invalidates cached serialization.
-    component.dataContext.invalidateDerivedViews();
+    component.dataContext.countInstanceChange();
     const callsAfterEdit = toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length;
     void component.currentMetadata;
     expect(toComparableSpy.mock.calls.length + toHostSpy.mock.calls.length).toBe(callsAfterEdit + 1);

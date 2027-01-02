@@ -5,7 +5,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { GlobalSettingsContextService } from './global-settings-context.service';
 import { ResourceDescriptionService } from './resource-description.service';
 import { ControlledInfo } from '../models/info/controlled-info.model';
-import { BatchResourceDescriptionRequest, ConstraintReference } from '../models/terminology-resource';
+import { BatchResourceRevalidationRequest, ConstraintReference } from '../models/terminology-resource';
 import { SharedModule } from '../shared.module';
 import { InputTypesModule } from '../../input-types/input-types.module';
 import { SingleFieldComponent } from '../models/field/single-field-component.model';
@@ -85,7 +85,7 @@ describe('resource descriptions on reopening', () => {
 
     const request = TestBed.inject(HttpTestingController).expectOne((req) => req.url.endsWith('/resources/describe'));
     expect(request.request.method).toBe('POST');
-    const body = request.request.body as BatchResourceDescriptionRequest;
+    const body = request.request.body as BatchResourceRevalidationRequest;
     expect(body.items).toHaveLength(1);
     expect(body.items[0].reference).toEqual(ref);
     const description = {
@@ -105,7 +105,7 @@ describe('resource descriptions on reopening', () => {
     service.describe(ref);
     service.flush();
     const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/resources/describe'));
-    const item = (req.request.body as BatchResourceDescriptionRequest).items[0];
+    const item = (req.request.body as BatchResourceRevalidationRequest).items[0];
     expect((item.reference.version as { id: string }).id).toBe('pinned-hash');
     req.flush({
       results: [{ key: item.key, error: { statusCode: 404, status: 'NOT_FOUND', message: 'Version not held' } }],
@@ -138,7 +138,7 @@ describe('resource descriptions on reopening', () => {
       if (pending.length === 0) break;
       for (const request of pending) {
         posts++;
-        const items = (request.request.body as BatchResourceDescriptionRequest).items;
+        const items = (request.request.body as BatchResourceRevalidationRequest).items;
         expect(items.length).toBeLessThanOrEqual(100);
         request.flush({
           results: items.map((item) => ({
@@ -239,7 +239,7 @@ describe('resource descriptions on reopening', () => {
     const answer = (landingPage: string) => {
       service.flush();
       const request = controller.expectOne((req) => req.url.endsWith('/resources/describe'));
-      const items = (request.request.body as BatchResourceDescriptionRequest).items;
+      const items = (request.request.body as BatchResourceRevalidationRequest).items;
       request.flush({
         results: items.map((item) => ({
           key: item.key,
@@ -365,7 +365,7 @@ describe('resource descriptions on reopening', () => {
     service.flush();
     const batchReq = controller.expectOne((r) => r.url.endsWith('/resources/describe'));
     controller.expectNone((r) => r.url.endsWith('/resources/description'));
-    const items = (batchReq.request.body as BatchResourceDescriptionRequest).items;
+    const items = (batchReq.request.body as BatchResourceRevalidationRequest).items;
     expect(items).toHaveLength(7);
 
     batchReq.flush({

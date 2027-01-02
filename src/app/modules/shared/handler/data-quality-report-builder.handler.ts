@@ -38,7 +38,7 @@ type InspectedComponent = CedarComponent & {
  * A node the walk has reached, and where it sits.
  *
  * `occurrences` holds the entry taken at each repeating component above the node,
- * outermost first, which is the shape `HandlerContext.getDataObjectNodeAt` reads.
+ * outermost first.
  * A component path alone names one node per entry of every repeating ancestor, so
  * a problem located by its path could not say which entry held the bad value, and
  * a host could not take the user to it. `node` is null where the instance holds

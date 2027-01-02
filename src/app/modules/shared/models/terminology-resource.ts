@@ -20,10 +20,6 @@ export interface BatchResourceDescriptionItem {
   readonly reference: ConstraintReference;
 }
 
-export interface BatchResourceDescriptionRequest {
-  readonly items: readonly BatchResourceDescriptionItem[];
-}
-
 export interface ResourceDescriptionError {
   readonly status?: string;
   readonly statusCode?: number;

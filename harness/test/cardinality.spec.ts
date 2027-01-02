@@ -727,7 +727,7 @@ describe('structural edits refuse an instance shaped the wrong way', () => {
     const field = driver.findOrThrow(['_f']) as any;
     // The instance says something the template does not describe.
     driver.dataContext.instanceFullData!.dataContainer.setValue('_f', nodeAtPath as never);
-    driver.dataContext.invalidateDerivedViews();
+    driver.dataContext.countInstanceChange();
     const info = driver.handlerContext.multiInstanceObjectService.getMultiInstanceInfoForComponent(field)!;
     info.currentIndex = currentIndex;
     return { driver, field };

@@ -62,7 +62,7 @@ export function carryAnswers(
   const settle = () => {
     after.multiInstanceObjectService.buildNewOrFromMetadata(next.template, next.instance.dataContainer);
     carrier.restoreCursors(next);
-    after.dataContext.invalidateDerivedViews();
+    after.dataContext.countInstanceChange();
     after.buildQualityReport();
   };
   settle();

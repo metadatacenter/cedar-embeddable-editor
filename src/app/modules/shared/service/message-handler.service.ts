@@ -67,10 +67,6 @@ export class MessageHandlerService {
     this.emit('trace', group + ' : ' + label);
   }
 
-  traceObject(label: string, value: object): void {
-    this.emit('trace', label, value);
-  }
-
   error(label: string): void {
     console.error('CEE ERROR: ' + label);
     this.emit('error', label);

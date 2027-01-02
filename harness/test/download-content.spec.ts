@@ -8,7 +8,7 @@
  * and against every shape the corpus has.
  *
  * The instance one is not academic. The panel this replaces once printed
- * `instanceExtractData` straight through the `json` pipe, which is a *model*, so a
+ * the working tree straight through the `json` pipe, which is a *model*, so a
  * developer was shown `_values` and `_iris` — CEE's internals offered as their
  * metadata.
  */

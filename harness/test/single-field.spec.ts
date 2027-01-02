@@ -699,7 +699,9 @@ describe('single-field initialization reuses its strictly read model', () => {
               (reread.children[0] as FieldComponent)[property],
             );
           }
-          expect(direct.dataContext.instanceExtractData).toEqual(reread.dataContext.instanceExtractData);
+          expect(direct.dataContext.instanceFullData?.dataContainer).toEqual(
+            reread.dataContext.instanceFullData?.dataContainer,
+          );
           expect(direct.dataContext.dataQualityReport).toEqual(reread.dataContext.dataQualityReport);
           expect(direct.messages.errors).toEqual(reread.messages.errors);
           expect(artifact).toEqual(before);

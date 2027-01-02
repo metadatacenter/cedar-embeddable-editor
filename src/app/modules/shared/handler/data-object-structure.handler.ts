@@ -182,9 +182,7 @@ export class DataObjectStructureHandler {
     }
 
     // The new occurrence is built with the envelope, because the instance is the
-    // artifact and that is what an occurrence in one looks like. There used to be
-    // a second, envelope-free copy of the whole instance to build it into as
-    // well — see `DataContext.instanceExtractData`, now a derived view.
+    // artifact and that is what an occurrence in one looks like.
     dataContext.mutate((instance) =>
       this.performItemAdd(instance, templateRepresentation, component, multiInstanceObjectService, multiInstanceInfo),
     );

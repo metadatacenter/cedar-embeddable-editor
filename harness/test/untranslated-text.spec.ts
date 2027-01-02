@@ -97,7 +97,7 @@ const EXCLUDED_FILES = new Set([
  * Calls whose argument is a developer diagnostic, reported to the host's console or error channel
  * rather than shown in the form. A literal anywhere inside such a call is never a finding.
  */
-const DIAGNOSTIC_CALLS = new Set(['error', 'trace', 'traceObject', 'traceGroup']);
+const DIAGNOSTIC_CALLS = new Set(['error', 'trace', 'traceGroup']);
 
 const LETTER = /\p{L}/u;
 

@@ -11,7 +11,7 @@ import { MultiInstanceObjectHandler } from '../handler/multi-instance-object.han
 import { DataObjectBuilderHandler } from '../handler/data-object-builder.handler';
 import { PageBreakPaginatorService } from '../service/page-break-paginator.service';
 import { DataQualityReport } from '../models/data-quality-report.model';
-import { InstanceNode, InstanceObject } from '../models/instance-node.model';
+import { InstanceNode } from '../models/instance-node.model';
 
 export class DataContext {
   templateInput: CedarInputTemplate | null = null;
@@ -23,39 +23,16 @@ export class DataContext {
   /** Null until a template is saved, and reset to null when one is replaced. */
   savedTemplateID: string | null = null;
 
-  private derivedExtract: InstanceObject | null = null;
-
   public constructor() {}
 
-  /**
-   * The instance with its envelope left off, at every depth.
-   *
-   * **Derived, not maintained.** `instanceFullData` is the only tree CEE mutates;
-   * this getter derives the envelope-free view via `InstanceDeserializer` and caches
-   * it until `invalidateDerivedViews()` runs (automatically via `mutate()`).
-   */
-  get instanceExtractData(): InstanceObject | null {
-    if (this.derivedExtract === null && this.instanceFullData !== null) {
-      this.derivedExtract = this.instanceFullData.dataContainer;
-    }
-    return this.derivedExtract;
-  }
-
-  /**
-   * Change the instance.
-   *
-   * One tree, so one call — and the building mode is no longer a parameter,
-   * because there is no longer a second shape to build. Every mutation goes
-   * through here so the derived view cannot go stale behind one.
-   */
+  /** Change the instance and count the change. */
   mutate(change: (instance: InstanceNode | null) => void): void {
     change(this.instanceFullData?.dataContainer ?? null);
-    this.invalidateDerivedViews();
+    this.countInstanceChange();
   }
 
-  /** Forget the derived view. Called for any change made outside `mutate`. */
-  invalidateDerivedViews(): void {
-    this.derivedExtract = null;
+  /** Count a change to the instance. Called for any change made outside `mutate`. */
+  countInstanceChange(): void {
     this.instanceRevision++;
   }
 
@@ -89,7 +66,7 @@ export class DataContext {
     if (this.instanceFullData === null) {
       const dataObjectService: DataObjectBuilderHandler = handlerContext.dataObjectBuilderService;
       this.instanceFullData = dataObjectService.buildNewFullDataObject(this.templateRepresentation);
-      this.invalidateDerivedViews();
+      this.countInstanceChange();
       multiInstanceObjectService.buildNewOrFromMetadata(
         this.templateRepresentation,
         this.instanceFullData.dataContainer,
@@ -124,7 +101,7 @@ export class DataContext {
     // `TemplateInstance` carries those fields wherever it came from, and the
     // writer emits them; only the missing template link above can be recovered
     // from the template CEE was explicitly given.
-    this.invalidateDerivedViews();
+    this.countInstanceChange();
 
     this.savedTemplateID = null;
     handlerContext.previewEdits.seed(this.instanceFullData.dataContainer);

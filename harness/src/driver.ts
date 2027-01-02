@@ -26,7 +26,6 @@ import { PageBreakPaginatorService } from '@cee/service/page-break-paginator.ser
 import type { TemplateParser } from '@cee/factory/template-parser';
 import type { InstanceCardinalityReader } from '@cee/handler/instance-cardinality-reader';
 import type { FieldKind } from './axes';
-import { present } from './nodes';
 import { InstanceSerializer } from '@cee/util/instance-serializer';
 import { CedarTemplate } from '@cee/models/template/cedar-template.model';
 import type { Template, TemplateInstance } from 'cedar-model-typescript-library';
@@ -50,9 +49,6 @@ export class RecordingMessageHandler extends MessageHandlerService {
   }
   override traceGroup(group: string, label: string): void {
     this.traces.push(`${group}: ${label}`);
-  }
-  override traceObject(label: string, _value: object): void {
-    this.traces.push(label);
   }
   override error(label: string): void {
     this.errors.push(label);
@@ -108,7 +104,7 @@ export class CeeDriver {
       // library into the tree CEE keeps.
       const { full } = InstanceDeserializer.read(opts.instance, (m) => this.messages.error(m));
       this.dataContext.instanceFullData = full;
-      this.dataContext.invalidateDerivedViews();
+      this.dataContext.countInstanceChange();
       this.handlerContext.instanceSupplied = true;
     }
 
@@ -148,16 +144,6 @@ export class CeeDriver {
       throw new Error('instanceFullData is null');
     }
     return instance.dataContainer;
-  }
-
-  /**
-   * The live extract view, asserted present.
-   *
-   * Derived from `fullData` and recomputed after every mutation — the same
-   * object the source panel reads.
-   */
-  get extractData(): InstanceObject {
-    return present(this.dataContext.instanceExtractData, 'instanceExtractData');
   }
 
   /**

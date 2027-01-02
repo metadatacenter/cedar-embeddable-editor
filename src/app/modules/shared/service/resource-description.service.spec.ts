@@ -10,7 +10,7 @@ import {
   ResourceDescriptionService,
 } from './resource-description.service';
 import {
-  BatchResourceDescriptionRequest,
+  BatchResourceRevalidationRequest,
   BatchResourceDescriptionResponse,
   BatchResourceDescriptionResult,
   ConstraintReference,
@@ -88,7 +88,7 @@ function answerBatch(
   ) => { description?: ResourceDescription; error?: { statusCode: number; status?: string; message?: string } },
   options?: { reverse?: boolean; omitKeys?: string[]; duplicateFirst?: boolean; extraUnknownKey?: boolean },
 ): void {
-  const body = post.body as BatchResourceDescriptionRequest;
+  const body = post.body as BatchResourceRevalidationRequest;
   const results: BatchResourceDescriptionResult[] = [];
   body.items.forEach((item, index) => {
     if (options?.omitKeys?.includes(item.key)) return;
@@ -178,9 +178,9 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     for (const ref of refs) service.describe(ref);
     service.flush();
     http.posts[0].subject.error(new HttpErrorResponse({ status: 413 }));
-    expect((http.posts[1].body as BatchResourceDescriptionRequest).items).toHaveLength(2);
+    expect((http.posts[1].body as BatchResourceRevalidationRequest).items).toHaveLength(2);
     http.posts[1].subject.complete();
-    expect((http.posts[2].body as BatchResourceDescriptionRequest).items).toHaveLength(1);
+    expect((http.posts[2].body as BatchResourceRevalidationRequest).items).toHaveLength(1);
     answerBatch(http.posts[2], ({ reference }) => ({ description: { constraint: reference } }));
     expect(service.describe(refs[2])?.constraint).toEqual(refs[2]);
   });
@@ -235,7 +235,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     // Exactly ONE batch POST with 4 deduplicated distinct references
     expect(http.posts).toHaveLength(1);
     expect(http.posts[0].url).toBe('https://terms.example/resources/describe');
-    const reqBody = http.posts[0].body as BatchResourceDescriptionRequest;
+    const reqBody = http.posts[0].body as BatchResourceRevalidationRequest;
     expect(reqBody.items).toHaveLength(4);
 
     // Return response in REVERSED order to verify key correlation
@@ -280,7 +280,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
 
     // Initial unknown-capability probe sends 1 batch of 100 first
     expect(http.pending('/resources/describe')).toHaveLength(1);
-    expect((http.posts[0].body as BatchResourceDescriptionRequest).items).toHaveLength(100);
+    expect((http.posts[0].body as BatchResourceRevalidationRequest).items).toHaveLength(100);
 
     // Complete probe -> remaining 450 items dispatch up to maxConcurrentRequests (3)
     answerBatch(http.posts[0], (item) => ({
@@ -291,7 +291,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
 
     while (http.pending('/resources/describe').length > 0) {
       const next = http.pending('/resources/describe')[0];
-      expect((next.body as BatchResourceDescriptionRequest).items.length).toBeLessThanOrEqual(100);
+      expect((next.body as BatchResourceRevalidationRequest).items.length).toBeLessThanOrEqual(100);
       answerBatch(next, (item) => ({
         description: { constraint: item.reference, links: { landingPage: 'https://example.org/p' } },
       }));
@@ -395,7 +395,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     vi.advanceTimersByTime(10);
 
     const post = http.posts[0];
-    const body = post.body as BatchResourceDescriptionRequest;
+    const body = post.body as BatchResourceRevalidationRequest;
     const keyOf = (termIri: string, versionId?: string) =>
       body.items.find(
         (it) =>
@@ -591,7 +591,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     expect(service.describe(latestRef)?.links?.landingPage).toBe('https://example.org/v1');
     vi.advanceTimersByTime(10);
     expect(http.posts).toHaveLength(2);
-    expect((http.posts[1].body as BatchResourceDescriptionRequest).items).toHaveLength(1);
+    expect((http.posts[1].body as BatchResourceRevalidationRequest).items).toHaveLength(1);
     answerBatch(http.posts[1], (item) => ({
       description: { constraint: item.reference, links: { landingPage: 'https://example.org/v2' } },
     }));
@@ -761,7 +761,7 @@ describe('ResourceDescriptionService batching, fallback, isolation and caching',
     // 28 network-eligible visible slot reads -> deduplicated into 11 unique references in EXACTLY 1 batch request!
     expect(http.posts).toHaveLength(1);
     expect(http.posts[0].url).toBe('https://terms.example/resources/describe');
-    const batchItems = (http.posts[0].body as BatchResourceDescriptionRequest).items;
+    const batchItems = (http.posts[0].body as BatchResourceRevalidationRequest).items;
     expect(batchItems).toHaveLength(11);
 
     answerBatch(http.posts[0], (item) => {

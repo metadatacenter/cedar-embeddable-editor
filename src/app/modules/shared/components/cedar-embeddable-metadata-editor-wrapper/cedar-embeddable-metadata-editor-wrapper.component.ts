@@ -395,7 +395,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       root,
       () => this.handlerContext.dataContext.instanceFullData?.dataContainer ?? null,
       () => {
-        context.invalidateDerivedViews();
+        context.countInstanceChange();
         this.lastPublishedState = this.validationStateKey();
       },
     );
@@ -480,7 +480,7 @@ export class CedarEmbeddableMetadataEditorWrapperComponent implements OnInit, On
       return;
     }
     ModelDrafts.assign(instance, { schema_name: this.hostInstanceName });
-    this.handlerContext.dataContext.invalidateDerivedViews();
+    this.handlerContext.dataContext.countInstanceChange();
     this.lastPublishedState = this.validationStateKey();
   }
 

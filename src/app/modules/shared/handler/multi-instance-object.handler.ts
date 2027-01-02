@@ -20,7 +20,6 @@ export class MultiInstanceObjectHandler {
   /** The sole multi-instance state tree for this editor. */
   private stateRoot = new MultiInstanceInfo();
   private templateRepresentation: TemplateComponent | null = null;
-  private sourceInstance: InstanceObject | null = null;
   private initialized = false;
 
   /**
@@ -71,7 +70,6 @@ export class MultiInstanceObjectHandler {
     instanceReader: InstanceCardinalityReader = MultiInstanceObjectHandler.defaultInstanceReader,
   ): void {
     this.initialized = false;
-    this.sourceInstance = null;
     this.templateRepresentation = templateRepresentation;
     this.stateRoot = new MultiInstanceInfo();
     this.buildRecursively(templateRepresentation, this.stateRoot, instance === null);
@@ -81,18 +79,12 @@ export class MultiInstanceObjectHandler {
       // do not pre-inflate `occurrences[]` ahead of what the instance actually holds.
       instanceReader.read(instance, (path, count) => this.setSingleMultiInstance(path, count, this.stateRoot));
     }
-    this.sourceInstance = instance;
     this.initialized = true;
   }
 
   /** Whether the state tree has been built successfully for the current template. */
   isInitialized(): boolean {
     return this.initialized;
-  }
-
-  /** Whether this tree already describes this exact template/instance pair. */
-  isBuiltFor(template: TemplateComponent, instance: InstanceObject | null): boolean {
-    return this.initialized && this.templateRepresentation === template && this.sourceInstance === instance;
   }
 
   private setSingleMultiInstance(path: string[], count: number, multiInstanceObject: MultiInstanceInfo): void {
