@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Hosts can declare WCAG 2.2 input purposes for fields that collect the current user's personal information through `inputPurposes` on `cedar-embeddable-editor` (scoped by field path and optional repeating occurrence indices) and `inputPurpose` on `cedar-embeddable-field`. Only validated HTML autocomplete tokens compatible with the input type are emitted; generic metadata, fields about other people, repeating entries outside the declared occurrence, and read-only views keep `autocomplete="off"`.
 
+### Changed
+
+- Move to Angular CDK and Material 22.3.6 and DOMPurify 3.5.3.
+
 ### Fixed
 
 - The date picker's calendar scrolls in a window shorter than itself, such as one at 400% zoom. Its later weeks were out of reach.
