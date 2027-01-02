@@ -120,7 +120,7 @@ depend on the network.
 
 Needs Node 26.15.1, which is what the app build uses too — one version for
 everything, since Angular 15 ended the split that required two. See
-[FRONTEND-RUNBOOK.md](../../cedar-development/ops/FRONTEND-RUNBOOK.md#cee).
+[FRONTEND-RUNBOOK.md](https://github.com/metadatacenter/cedar-development/blob/develop/ops/FRONTEND-RUNBOOK.md#cee).
 
 First time:
 
@@ -245,8 +245,9 @@ one stable:
    port on purpose. The baseline must never depend on a live terminology
    server, and autocomplete panels are not screenshotted.
 
-`maxDiffPixelRatio` is 0.01 — enough to absorb font rasterisation differences
-between machines, far below what a Material DOM rewrite moves.
+`maxDiffPixels` is `0` with a `0.02` per-pixel color `threshold` — running in Playwright's
+pinned container keeps rasterisation deterministic across laptops and CI so pixel regressions
+cannot hide behind a diff-ratio budget.
 
 ## A finding from building this
 

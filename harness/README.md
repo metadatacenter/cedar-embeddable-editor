@@ -4,7 +4,7 @@ A headless, generative test harness for the CEDAR Embeddable Editor's domain
 layer — template parsing, instance construction, path resolution, value writes,
 multi-instance mechanics, and the data quality report.
 
-> **Status: 7,436 tests, all passing** on Node 26.15.1 / Vitest 5.0.
+> **Status:** Headless domain suite running on Node 26.15.1 / Vitest 5.1.
 > Verified non-vacuous by mutation testing — see [Does it have teeth?](#does-it-have-teeth).
 > Four CEE defects found, all four fixed. See [What it found](#what-it-found).
 
@@ -119,12 +119,12 @@ matches real templates: `values` 601, `regex` 150, `minValue` 127, `default` 96,
 
 ## Running it
 
-The harness depends on the built model library, resolved from
-`@org.metadatacenter/cedar-model-typescript-library` on the BMIR Nexus, so no
-local build of that library is needed.
+The harness declares no separate copy of the model library; it resolves the root
+`cedar-model-typescript-library` installation (from npmjs.org), so run `npm ci` at the
+repository root first.
 
 ```bash
-cd /Users/martin/CEDAR/cedar-embeddable-editor/harness && npm install && npm test
+cd harness && npm ci && npm test
 ```
 
 Requires Node 26.15.1, the same version everything else in CEE uses — `nvm use` in
