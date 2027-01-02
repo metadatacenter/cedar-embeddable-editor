@@ -7,10 +7,10 @@ import {
   SchemaVersion,
   TemplateBuilder,
   TemplateField,
+  PrefixedNames,
 } from 'cedar-model-typescript-library';
 import { getStrictJsonWriters } from './cedar-writers-cache';
 import { removeRefusedLanguage, withRefusedLanguage } from '../factory/editable-template-defaults';
-import { replacePrefixedNames, restorePrefixedNames } from '../factory/prefixed-names';
 import { ModelLibraryTemplateParser } from '../factory/model-library-template-parser';
 import { TemplateParser } from '../factory/template-parser';
 
@@ -115,9 +115,9 @@ export function templateForField(fieldJson: JsonNode, required = false): { sourc
   const readable = withStandInName(fieldJson);
   // A language or a prefixed name the strict reader refuses is held back from the read, as it is from a template's.
   removeRefusedLanguage(definitionOf(readable));
-  replacePrefixedNames(readable);
+  PrefixedNames.replace(readable);
   let field: TemplateField = CedarReaders.json().getStrict().getTemplateFieldReader().readFromObject(readable).field;
-  field = restoreStatedName(withRefusedLanguage(restorePrefixedNames(field), definitionOf(fieldJson)), fieldJson);
+  field = restoreStatedName(withRefusedLanguage(PrefixedNames.restore(field), definitionOf(fieldJson)), fieldJson);
   let template = new TemplateBuilder()
     .withAtId(SINGLE_FIELD_TEMPLATE_ID)
     .withSchemaName(SINGLE_FIELD_TEMPLATE_NAME)

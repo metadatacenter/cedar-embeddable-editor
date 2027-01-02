@@ -18,24 +18,32 @@ import {
   Iri,
   IdentifierPolicy,
   Language,
+  PrefixedNames,
 } from 'cedar-model-typescript-library';
-import { replacePrefixedNames, restorePrefixedNames } from './prefixed-names';
 
 /** The choice types as JSON and as YAML name them. */
 const CHOICE_TYPE = /^(radio|checkbox|list|(radio|checkbox|(single|multi)-select-list)-field)$/;
 
+/** The YAML types whose answer is one option. */
+const ONE_CHOICE_TYPE = /^(radio|single-select-list)-field$/;
+
 /**
- * A choice default a reader refuses: text that is none of the options, where the field has any. JSON
- * states both under `_valueConstraints`, and YAML on the field itself.
+ * A choice default a reader refuses. It is text that is none of the options, where the field has any. In
+ * a YAML field that takes one option, it is also text other than the selected option. JSON states the
+ * default and the options under `_valueConstraints`, and YAML on the field itself.
  */
-function defaultOutsideOptions(source: JsonNode): string | undefined {
+function refusedChoiceDefault(source: JsonNode): string | undefined {
   const constraints = source['_valueConstraints'] as JsonNode | undefined;
   const type: unknown = (source['_ui'] as JsonNode | undefined)?.['inputType'] ?? source['type'];
   const options: unknown = constraints ? constraints['literals'] : source['values'];
   const value: unknown = constraints ? constraints['defaultValue'] : source['default'];
   if (typeof value !== 'string' || !value || !Array.isArray(options) || !options.length) return undefined;
   if (!CHOICE_TYPE.test(String(type))) return undefined;
-  return options.some((option: { label?: unknown } | null) => option?.label === value) ? undefined : value;
+  const stated = options as ({ label?: unknown; selected?: unknown } | null)[];
+  const offered = stated.some((option) => option?.label === value);
+  const conflicts =
+    ONE_CHOICE_TYPE.test(String(type)) && stated.some((option) => option?.selected === true && option.label !== value);
+  return offered && !conflicts ? undefined : value;
 }
 
 /** A length or a number of decimal places as the readers accept one, which is a 32-bit integer. */
@@ -139,7 +147,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
   const copy = JsonSourcePolicy.clone(source);
   const visit = (node: JsonNode) => {
     removeRefusedLanguage(node);
-    if (defaultOutsideOptions(node) !== undefined || deferredDefault(node) !== undefined) {
+    if (refusedChoiceDefault(node) !== undefined || deferredDefault(node) !== undefined) {
       delete node['default'];
       delete (node['_valueConstraints'] as JsonNode | undefined)?.['defaultValue'];
     }
@@ -151,7 +159,7 @@ export function withoutCheckedDefaults(source: JsonNode): JsonNode {
     if (node['items'] && typeof node['items'] === 'object') visit(node['items'] as JsonNode);
   };
   visit(copy);
-  replacePrefixedNames(copy);
+  PrefixedNames.replace(copy);
   return copy;
 }
 /** Put back on the model what `withoutCheckedDefaults` held back from the same document. */
@@ -159,7 +167,7 @@ export function restoreDeclaredDefaults<T extends Template | TemplateElement | T
   model: T,
   source: JsonNode,
 ): T {
-  return restorePrefixedNames(withDeclaredDefaults(model, source));
+  return PrefixedNames.restore(withDeclaredDefaults(model, source));
 }
 
 /** The model with the defaults, rules and languages its document states. */
@@ -188,7 +196,7 @@ function withDeclaredDefaults(
       model = ModelCopies.withChanges(model, {
         valueConstraints: ModelCopies.withChanges(constraints, Object.fromEntries(rules)),
       } as object);
-    const choice = defaultOutsideOptions(definition);
+    const choice = refusedChoiceDefault(definition);
     if (choice !== undefined) return withDefault(model as RadioField, choice);
     const value = deferredDefault(definition);
     const type = (definition['_ui'] as JsonNode | undefined)?.['inputType'];

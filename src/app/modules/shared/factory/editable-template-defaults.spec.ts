@@ -89,6 +89,19 @@ describe.each(Object.keys(builders) as (keyof typeof builders)[])('a %s default 
   });
 });
 
+it.each(['radio', 'single-choice list'] as const)(
+  'opens YAML whose %s default is not the selected option, with both kept',
+  (kind) => {
+    const source = yaml(kind, 'Green');
+    const [field, part] = source['children'] as JsonNode[];
+    for (const choice of [field, (part['children'] as JsonNode[])[0]])
+      (choice['values'] as JsonNode[])[0]['selected'] = true;
+    const stored = opened(source).stored;
+    expect(defaultsOf(stored)).toEqual(['Green', 'Green']);
+    expect(JSON.stringify(stored).match(/"label":"Red","selectedByDefault":true/g)).toHaveLength(2);
+  },
+);
+
 it('reads a default that is an option as the reader does', () => {
   for (const write of [json, yaml])
     expect(defaultsOf(opened(write('radio', 'Green')).stored)).toEqual(['Green', 'Green']);
