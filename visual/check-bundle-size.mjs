@@ -60,6 +60,10 @@ const COPY = fileURLToPath(new URL('./public/cedar-embeddable-editor.js', import
 // The model library at e1394358 refuses a repeated constraint entry and labels that are not text, reads
 // attribute-value groups from their own YAML key and compares value constraint ids as URIs. A local build on
 // it measures the standalone file at 2,447,817 raw bytes (+1,679), which leaves 183 free. No ceiling moves.
+// 2027-01-01: the model library refuses a prefixed name as the IRI of a property, a term or a class, and the
+// editor holds such a name back so the form still opens. The two add about 3,460 raw bytes. Packaging now lets
+// terser replace a local object's constant properties with variables (`hoist_props`), which removes 5,900. A
+// local build measures the standalone file at 2,445,382 and the host-font file at 2,322,995. No ceiling moves.
 const LIMITS = {
   standalone: { raw: 2_448_000, gzip: 668_000 },
   hostFonts: { raw: 2_328_000, gzip: 576_000 },

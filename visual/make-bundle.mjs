@@ -90,6 +90,7 @@ export const produceBundle = async (dist = DEFAULT_DIST, sourcePackage = SOURCE_
         dead_code: true,
         if_return: true,
         properties: true,
+        hoist_props: true,
       },
       mangle: true,
       format: { ascii_only: true, comments: 'some' },
