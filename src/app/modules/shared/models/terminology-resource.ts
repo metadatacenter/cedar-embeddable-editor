@@ -72,25 +72,6 @@ export interface BatchResourceRevalidationRequest {
   readonly items: readonly BatchResourceRevalidationItem[];
 }
 
-/** One outcome of the revision extension: a description, a confirmation that it is unchanged, or an error. */
-export interface BatchResourceRevisionResult extends BatchResourceDescriptionResult {
-  /** True when the reference resolved again to exactly the description the sent validator names. */
-  readonly unchanged?: true;
-  /** Validator of the current description for this reference. */
-  readonly validator?: string;
-}
-
-export interface BatchResourceRevisionResponse {
-  readonly results: readonly BatchResourceRevisionResult[];
-  /** Source acronym to opaque source revision, for the sources the request named. */
-  readonly sources: Readonly<Record<string, string>>;
-}
-
-/** The answer to `GET /resources/revision`. */
-export interface ResourceRevisionSignal {
-  readonly sources: Readonly<Record<string, string>>;
-}
-
 /**
  * Reads the source revisions a server reported for the acronyms a request named. A value that is not
  * a well-formed token is ignored, so a malformed revision never stands for a source.

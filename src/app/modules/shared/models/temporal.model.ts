@@ -8,5 +8,4 @@ export class Temporal {
   static decimalSecond = 'decimalSecond';
 
   static inputType12h = '12h';
-  static inputType24h = '24h';
 }
