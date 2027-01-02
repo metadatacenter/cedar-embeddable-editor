@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.55] - 2027-01-02
+
+Aligns with `cedar-model-typescript-library@1.0.43`.
+
+### Added
+
+- Hosts can declare WCAG 2.2 input purposes for fields that collect the current user's personal information through `inputPurposes` on `cedar-embeddable-editor` (scoped by field path and optional repeating occurrence indices) and `inputPurpose` on `cedar-embeddable-field`. Only validated HTML autocomplete tokens compatible with the input type are emitted; generic metadata, fields about other people, repeating entries outside the declared occurrence, and read-only views keep `autocomplete="off"`.
+
+### Changed
+
+- Move to Angular CDK and Material 22.3.6 and DOMPurify 3.5.3.
+- The date picker's calendar leaves 8px above and below it in a window shorter than itself.
+- Defers RDF codec initialization inside the standalone editor bundle so forms initialize sooner.
+- Removes retired value-constraint actions and restricts controlled answers to supported terms, branches, and ontologies.
+- Continues opening legacy templates that contain prefixed names, refused schema languages, conflicting choice defaults, or invalid static image addresses so users see clear form feedback instead of a load failure.
+
+### Fixed
+
+- The date picker's calendar scrolls in a window shorter than itself, such as one at 400% zoom. Its later weeks were out of reach.
+- Keeps the host-supplied `instanceName` synchronized for downloaded exports and moves keyboard focus reliably after removing a repeating occurrence or changing pages.
+
 ## [2.0.54] - 2026-12-28
 
 Aligns with `cedar-model-typescript-library@1.0.42`.
